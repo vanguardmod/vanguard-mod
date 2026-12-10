@@ -1,0 +1,200 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 wahke
+// SPDX-FileCopyrightText: 2026 VanguardMod Project Contributors
+//
+// This file is part of VanguardMod.
+// Built on ETLegacy (https://www.etlegacy.com), licensed under GPL-3.0-or-later.
+// Licensed under GPL-3.0-or-later. See LICENSE for details.
+//
+// ============================================================
+//
+// VanguardMod human_base.hit — Pass 1+2 retune (2026-04-28)
+//
+// Geometry retuned based on measured bone distances from
+// docs/notes/bone_distance_dump_2026-04-28.txt (body.mdx,
+// 53 bones), captured during Phase 6.1.3 Pass 0 diagnosis.
+//
+// Live-test of v0.3.3 showed ~10% real-hit-rate for body
+// shots; the bone-dump revealed two structural issues:
+//
+//   - GUT: Spine ↔ Spine1 (parent_dist 0.431 Quake-units)
+//     was practically a 2D plane in the Z direction. Now
+//     using Pelvis ↔ Spine2 — chained distance ≈10.53
+//     Quake-units (Pelvis→Spine 4.876 + Spine→Spine1 0.431
+//     + Spine1→Spine2 5.222), covering the lower torso.
+//
+//   - CHEST: Spine2 ↔ Spine3 (5.083 units) was a thin slice.
+//     Now Spine1 ↔ Neck — chained distance ≈16.58 units
+//     (5.222 + 5.083 + 6.274), spanning most of the upper
+//     torso. Intentional overlap with GUT around Spine1-2
+//     gives redundant coverage of the chest/belly boundary.
+//
+//   - GROIN: pelvis sphere widened from radius 5 → 7 to
+//     cover the hip / lower-pelvis area more reliably.
+//
+//   - Limb cylinders: bone distances are correct
+//     (Thigh→Calf 16.531, Calf→Foot 15.916), but the
+//     radius=3 was too tight for the visible mesh
+//     thickness. Bumped:
+//       SHOULDER: radius 3,4 → 5,5
+//       KNEE:     radius 3,3 → 6,6
+//       LEGS:     radius 3,2/3 → 6,6
+//
+// HEAD unchanged: radius 6 sphere matches the legacy
+// REALHEAD_HEAD size (g_combat.c:G_BuildHead) and was the
+// only region that worked reliably in v0.3.3.
+//
+// Auto-loaded by mdx_LoadHitsFile from
+// characterDef.animationgroup ("animations/human_base.anim"
+// → "animations/human_base.hit"). Shared by all 10 vanilla
+// ETLegacy classes (Soldier/Medic/Engineer/FieldOps/Cvops
+// × Allies/Axis).
+//
+// 9 distinct impact-points, 15 hit-areas (LEGS has 2:
+// left + right calf-foot cylinders; ARM coverage is split across
+// shoulder + upper-arm + forearm cylinders per side, all three
+// reusing shoulder_left/right for damage-multiplier purposes).
+//
+// Bone names: 3DS-Max Biped naming with "Bip01" prefix.
+// Quoted because they contain spaces.
+//
+// Format constraints (verified parser behaviour, see
+// docs/HITS_FORMAT.md §3.0 and §3.2):
+//   1. TAG and HIT blocks must be SINGLE-LINE — the parser
+//      uses COM_ParseExt with allowLineBreaks=qfalse, so it
+//      stops at newlines inside a block.
+//   2. HIT blocks resolve names via cachetag_cache /
+//      mdm_tag_lookup, NOT mdx_bone_lookup. Bone names from
+//      the .mdx skeleton must be bridged through TAG blocks
+//      first; only TAG block second-tokens hit the bone-name
+//      lookup path.
+//
+// Spec: docs/HITS_FORMAT.md
+// Plan: docs/notes/HITBOX_SCALE_ANALYSIS.md (Phase 6.1.3)
+
+// ---- TAG bridges (internal-tag → bone) ----
+// Each TAG declares an internal tag that wraps a real
+// skeleton bone. mdx_bone_lookup is case-sensitive (strcmp),
+// so the bone-name spelling must match the .mdx exactly.
+//
+// _vg_head (v0.11.1): anchored on the MDM tag `tag_head` - the very
+// tag cgame hangs the visible head model on (CG_PositionRotatedEntityOnTag
+// in cg_players.c) - instead of on the raw `Bip01 Head` bone, with
+// `headangles` so the head's own rotation (view angles minus torso angles,
+// plus lean roll) is applied like the renderer applies it. The offset is
+// in the head's frame (x forward, y left, z up): 0.5 forward, 6.5 up -
+// the same skull-centre constants ETLegacy's own server head box uses
+// (mdx_head_position in g_mdx.c), so the sphere centre is exactly where
+// the stock engine believes the head is.
+//
+// History: v0.4.2 - v0.11.0 used `"Bip01 Head" offset 6.5 0 0` (bone
+// local +X). In the bind pose that lands within 0.7 units of the tag_head
+// point (tag_head = bone + (-0.24, 0.22, 0), its up axis is bone +X
+// rotated 12 degrees), but it ignored the head rotation: a target looking
+// far up or down (head pitch = 25% of view pitch relative to the torso)
+// or turning the head against the torso moved the visible skull up to
+// ~2.5 units away from the sphere. Using the engine's own tag removes
+// that and the hand-tuned bone offset in one go.
+//
+// NOTE: cgame's dev overlay (cg_vanguard_dev.c, HEAD entry) draws this
+// sphere from the rendered head entity (cent->pe.headRefEnt) with the
+// same 0.5 / 6.5 offset. Keep both in sync.
+
+TAG _vg_head      tag_head offset 0.5 0 6.5 headangles
+TAG _vg_neck      "Bip01 Neck"
+TAG _vg_spine_lo  "Bip01 Spine"
+TAG _vg_spine_mid "Bip01 Spine1"
+TAG _vg_spine_up  "Bip01 Spine2"
+TAG _vg_spine_top "Bip01 Spine3"
+TAG _vg_pelvis    "Bip01 Pelvis"
+TAG _vg_clav_l    "Bip01 L Clavicle"
+TAG _vg_uarm_l    "Bip01 L UpperArm"
+TAG _vg_farm_l    "Bip01 L Forearm"
+TAG _vg_hand_l    "Bip01 L Hand"
+TAG _vg_clav_r    "Bip01 R Clavicle"
+TAG _vg_uarm_r    "Bip01 R UpperArm"
+TAG _vg_farm_r    "Bip01 R Forearm"
+TAG _vg_hand_r    "Bip01 R Hand"
+TAG _vg_thigh_l   "Bip01 L Thigh"
+TAG _vg_calf_l    "Bip01 L Calf"
+TAG _vg_foot_l    "Bip01 L Foot"
+TAG _vg_thigh_r   "Bip01 R Thigh"
+TAG _vg_calf_r    "Bip01 R Calf"
+TAG _vg_foot_r    "Bip01 R Foot"
+
+// ---- HIT areas (10 blocks, 9 distinct impact-points) ----
+// Each line is one HIT block. tokens are: hit_type, then
+// 1-2 internal-tag references, then per-tag and per-hit
+// modifiers, all on the same line. impactpoint is the
+// per-region damage classification used by the multiplier
+// table; hit_type is the coarser pain-animation category.
+
+// Head — sphere on the head bone (1 tag, no box → sphere).
+//
+// v0.5.2.3: radius 6 → 7. A cup tester reported headshots
+// "almost impossible" on v0.5.2.1; the visible helmet half-width on
+// the soldier mesh is ~7-8 units, so r=6 left a ~1-2 unit gap on
+// each lateral side. r=7 covers the typical helmet width. Vertical
+// reach grows from chin..top-of-helmet (4.85..16.85 over neck-bone)
+// to ~3.85..17.85, still anatomically inside the visible head.
+// See docs/notes/PHASE_7_0_2_AUDIT.md §G.1.
+HIT head _vg_head radius 7 impactpoint head
+
+// Neck / collar — sphere at the neck bone, fills the gap between
+// the HEAD sphere bottom (4.85 over neck-bone, post-G.1: ~3.85) and
+// the CHEST box top (anchored AT the neck bone). v0.5.2.3 added per
+// docs/notes/PHASE_7_0_2_AUDIT.md §G.4b. Tagged as `chest`
+// impactpoint so neck shots get the chest damage multiplier (no
+// headshot multiplier for a throat hit — those are body shots).
+// Sphere centre at the bone, radius 4 covers the throat and front
+// of collar without overlapping the HEAD sphere (centre-to-centre
+// distance ~10.85 units, sum of radii 4+7=11 → just barely
+// overlaps, intentional sliver of redundant coverage at the
+// chin/throat boundary).
+HIT body _vg_neck radius 4 impactpoint chest
+
+// Chest — box Spine1 → Neck (Z ≈ 16.58 units), upper torso.
+HIT body _vg_spine_mid _vg_neck scale 9 7 5 scale 9 7 5 impactpoint chest box
+
+// Gut — box Pelvis → Spine2 (Z ≈ 10.53 units), lower torso.
+HIT body _vg_pelvis _vg_spine_up scale 9 7 5 scale 9 7 5 impactpoint gut box
+
+// Groin — sphere at the pelvis bone, hip/lower-pelvis area.
+HIT body _vg_pelvis radius 7 impactpoint groin
+
+// Left Shoulder — cylinder Clavicle → UpperArm.
+HIT arm_L _vg_clav_l _vg_uarm_l radius 5 radius 5 impactpoint shoulder_left
+
+// Right Shoulder — mirror of left.
+HIT arm_R _vg_clav_r _vg_uarm_r radius 5 radius 5 impactpoint shoulder_right
+
+// Left Upper Arm — cylinder UpperArm → Forearm (the bicep / outer
+// upper-arm). v0.5.2.3 added per audit §G.5. Tagged as
+// shoulder_left so the existing 0.8x multiplier applies — limb
+// hits at 0.8x match the cup-mod convention. Without this,
+// upper-arm shots fall through to the AABB broadphase and reject
+// under strict mode. radius 4 ≈ visible bicep half-width.
+HIT arm_L _vg_uarm_l _vg_farm_l radius 4 radius 4 impactpoint shoulder_left
+
+// Right Upper Arm — mirror of left.
+HIT arm_R _vg_uarm_r _vg_farm_r radius 4 radius 4 impactpoint shoulder_right
+
+// Left Forearm + Hand — cylinder Forearm → Hand. Same impactpoint
+// as upper-arm; one continuous arm region from clavicle to fingers.
+HIT arm_L _vg_farm_l _vg_hand_l radius 4 radius 4 impactpoint shoulder_left
+
+// Right Forearm + Hand — mirror of left.
+HIT arm_R _vg_farm_r _vg_hand_r radius 4 radius 4 impactpoint shoulder_right
+
+// Left Knee — cylinder Thigh → Calf; mid-region = knee joint.
+HIT leg_L _vg_thigh_l _vg_calf_l radius 6 radius 6 impactpoint knee_left
+
+// Right Knee — mirror of left.
+HIT leg_R _vg_thigh_r _vg_calf_r radius 6 radius 6 impactpoint knee_right
+
+// Left Leg (calf/shin) — cylinder Calf → Foot. Both legs
+// share IMPACTPOINT_LEGS — the enum has no L/R split.
+HIT leg_L _vg_calf_l _vg_foot_l radius 6 radius 6 impactpoint legs
+
+// Right Leg (calf/shin).
+HIT leg_R _vg_calf_r _vg_foot_r radius 6 radius 6 impactpoint legs

@@ -1,0 +1,773 @@
+# Upstream ETLegacy msgids that VanguardMod translates itself
+# (tools/vg_i18n_extract.py, read_overrides; docs/I18N.md).
+# One msgid per line, exactly as in the source. Each one must have a
+# msgstr in every assets/locale/<lang>.po; the pk3 appends our entries
+# after upstream's catalogue, so ours win.
+#
+# Main menu buttons (server hub, etmain/ui/main.menu): upstream's de.po
+# has no entry for them, so the German menu showed English words
+# (owner, 2026-12-06: SPIELEN / SERVER ERSTELLEN / AENDERUNGEN /
+# BEENDEN, PROFIL instead of PROFILE). All nine are listed so the
+# German rail is one consistent set.
+MSGID_MENU_MAIN_PLAY
+MSGID_MENU_MAIN_HOST
+MSGID_MENU_MAIN_REPLAYS
+MSGID_MENU_MAIN_OPTIONS
+MSGID_MENU_MAIN_PROFILE
+MSGID_MENU_MAIN_MODS
+MSGID_MENU_MAIN_CHANGELOG
+MSGID_MENU_MAIN_CREDITS
+MSGID_MENU_MAIN_QUIT
+
+# Server browser (menu redesign stage 2, etmain/ui/playonline*.menu):
+# upstream's de.po leaves these English or empty, so the German browser
+# mixed languages (title, tabs, search placeholder, favourite buttons,
+# humans chip values).
+SERVER BROWSER
+INTERNET
+FAVORITES
+LOCAL
+SERVER NAME
+ADD FAVORITE
+REMOVE FAVORITE
+With humans...
+Without humans...
+
+# In-game menus stage 1 (2026-12-07): buttons, section titles and dialog
+# texts of the redesigned ESC / vote / options pages that upstream's
+# de.po leaves empty (English in the German menu) or translates wrongly
+# (NÄCHSTE KAMAGNE, "Himmel" for Low Quality Sky, Kamerad #6 for #5,
+# the quit dialog's "ICH habe", the warn tooltip "wurde gesendet").
+MSGID_MENU_CHANGELOG_NEWER
+MSGID_MENU_CHANGELOG_OLDER
+MSGID_MENU_INGAME_SERVER_INFO_FAVORITE
+CHANGELOG
+Add this server to your favorites?
+Remove this server from your favorites?
+HUD EDITOR
+OPEN HOME
+GEOLOCATION
+ITEMS
+LANGUAGE
+SCOPE
+SCREENSHOTS
+SELECTION MENUS
+SHUFFLE
+NO RESTART SHUFFLE
+RANDOM
+MAKE SHOUTCASTER
+MUTE SPECS
+NEXT CAMPAIGN
+Yeah, right, like YOU have
+anything better to do!
+Warning message to send to a player
+Low Quality Sky:
+Select Member #5:
+Select Member #7:
+Select Member #8:
+Crosshair Pulsing:
+Auto Map Zoom:
+# The in-game rail and the option tabs (no German upstream at all).
+MSGID_MENU_INGAME_LIMBO_MENU
+MSGID_MENU_INGAME_VOTE
+MSGID_MENU_INGAME_REFEREE
+MSGID_MENU_INGAME_RCON
+MSGID_MENU_INGAME_SERVER_INFO
+MSGID_MENU_INGAME_OPTIONS
+MSGID_MENU_INGAME_FAVORITE
+MSGID_MENU_INGAME_CHANGELOG
+MSGID_MENU_INGAME_DISCONNECT
+MSGID_MENU_INGAME_EXIT
+MSGID_MENU_OPTION_GAME
+MSGID_MENU_OPTION_VIEW
+MSGID_MENU_OPTION_HUD_EDITOR
+MSGID_MENU_OPTION_CONTROLS
+MSGID_MENU_OPTION_SYSTEM
+MSGID_MENU_OPTION_OPEN_HOME
+# Team name Axis in capitals: ACHSE, not upstream's ACHSEN (matches
+# "Axis" -> "Achse" and the in-game top bar).
+AXIS
+AXIS BOTS
+
+# Menu redesign stage 3 (2026-12-07): the vote pages still showed
+# upstream's clumsy German (owner: "STARTE SPIEL", "KARTEN NEUSTART",
+# "TAUSCHE TEAMS", "Zeit Limit", "Spiel Typ", "Einzel Karten Ziel",
+# "EIGENBESCHUß", the tooltip typo "Aufwäme"). One consistent style for
+# every vote button and row: verb last like the ET community writes it
+# ("MAP NEU STARTEN", "TEAMS SPERREN"), "Map" instead of "Karte" (as in
+# the admin menu), ss instead of ß (modern spelling), and German for
+# the few labels upstream has no translation for (COINTOSS, Config:,
+# UN-SHOUTCAST). The overrides change these msgids everywhere they are
+# used (e.g. "Single-Map Objective" in the server info and browser),
+# which is wanted: one wording in the whole game.
+MISC
+MAPS
+START MATCH
+RESET MATCH
+RESTART MAP
+RESTART CAMPAIGN
+SWAP TEAMS
+NEXT MAP
+UNMUTE SPECS
+FRIENDLY FIRE ON
+FRIENDLY FIRE OFF
+Friendly Fire
+BALANCED TEAMS ON
+BALANCED TEAMS OFF
+Select the warm-up damage mode to vote on
+Time Limit:
+Specify a time limit to vote on
+Game Type:
+Select the game type to vote on
+Single-Map Objective
+Map Voting
+UNPAUSE
+LOCK TEAMS
+UNLOCK TEAMS
+LOCK SPECS
+UNLOCK SPECS
+Enable or disable warmup damage
+Set the time limit for the server
+Set the game type
+MUTE
+UN-MUTE
+MAKE REFEREE
+UN-REFEREE
+MAKE AXIS
+MAKE ALLIED
+MAKE SPEC
+WARN
+WARN PLAYER
+KICK ALL BOTS
+Voting is disabled
+on this server.
+COINTOSS
+Config:
+UN-SHOUTCAST
+
+# menu redesign stage 3, debriefing chat target button: upstream German
+# is empty, the button showed English in a German debriefing
+^2TO GLOBAL
+^5TO TEAM
+^3TO FIRETEAM
+
+# menu redesign stage 3, +stats / +topshots column heads: the upstream
+# German heads ("Treffergenauigkeit", "Treffer / Schüsse", "Kopfschüsse")
+# are wider than their columns and ran into the next head / out of the
+# card; Kills / Deaths are English there already, so Headshots too
+Accuracy
+Hits / Shots
+Headshots
+
+# menu redesign stage 3, scoreboard double-TAB hint: upstream German is
+# empty ("Prestige view" is missing upstream), the hint was English in a
+# German game
+Skill Rating view
+Prestige view
+XP view
+%s - Press double-%s quickly to switch scoreboard
+
+# menu redesign stage 3, +stats: upstream "Keine Waffen Info verfügbar."
+# is wrong German (owner review)
+No weapon info available.
+
+# German polish v0.18.0 (2026-12-07): ONE word for fireteams. Upstream
+# German says "Feuerteam", our menus, manual and the debriefing say
+# "Fireteam" (the ET community word). Every upstream text that a German
+# player sees with "Feuerteam" is overridden to "Fireteam", and the
+# fireteam texts upstream never translated get a German text with the
+# same word.
+Fireteam
+FIRE-TEAMS
+FIRETEAMS
+Fire-Team Admin:
+Fireteam Chat:
+Fireteam Quick Chat:
+Make Fireteam private?
+Create a Fireteam?
+Join a Fireteam?
+Your fireteam is now public
+Your fireteam is now private
+You have been kicked from the fireteam
+You are now the leader of your fireteam
+The fireteam you are on has been disbanded
+You have been given fireteam admin rights
+You have been been stripped of fireteam admin rights
+The other player is already on a fireteam
+You are already on a fireteam, leave it first
+You have been warned by your fireteam leader
+You are already on a fireteam
+No free fireteams available
+Only players on a team can create a fireteam
+Your team already has the maximum number of fireteams allowed
+You are not on the same team as that fireteam
+The leader has now left the fireteam you applied to
+Too many players already on this fireteam
+You are not the leader of a fireteam
+You are not on the same fireteam as the other player
+The fireteam you requested does not exist
+You are not on a fireteam
+You must be a fireteam admin to give admin rights to someone else
+The other player must be on the same fireteam for you to give admin rights to
+The other player must be a human and not a bot
+You are not a fireteam admin
+Accept ^7%s^*'s application to join your fireteam?
+Accept ^7%s^*'s proposition to invite ^7%s^* to join your fireteam?
+Accept ^7%s^*'s invitation to join their fireteam?
+Your application has been submitted
+Your application failed
+Your application has been approved
+Your application reply has been sent
+Your proposition has been submitted
+Your proposition was rejected
+Your proposition was accepted
+Your proposition reply has been sent
+Can't buddy voice chat as a spectator.\n
+Can't team voice chat as a spectator.\n
+
+# German polish v0.18.0: +stats window (cg_servercmds.c CG_parseWeaponStats_cmd).
+# The lines are drawn in a fixed-width font and their columns line up
+# with each other: every German line keeps the English length (51) and
+# the column starts (lines 3-5: 0 / 15 / 34), only the labels change.
+# Gamer German like the column heads: Kills, Deaths, Headshots, Gibs,
+# Assists, Teamkills / Selfkills / Teamgibs stay; Schaden, Präzision and
+# Spielzeit are German. The Assists line is identical in both languages
+# and needs no entry.
+Damage Given: %6d      Team Damage Given: %6d
+Damage Recvd: %6d      Team Damage Recvd: %6d
+Kills:  %3d    Team Kills: %3d    Accuracy:  %5.1f%%
+Deaths: %3d    Self Kills: %3d    Headshots: %5.1f%%
+Gibs:   %3d    Team Gibs:  %3d    Playtime:  %5.1f%%
+XP (Total / Next Level)
+No skills acquired!
+^3No skills acquired!\n
+HeadShots
+\"TOPSHOT\" ACCURACIES
+
+# German polish v0.18.0: kill messages. The centre prints for the killer
+# and for spectators were a translated fragment plus the name, which
+# German cannot word ("Du hast X getötet"), and upstream had no German
+# for them; cg_event.c now uses whole sentences. "Killed by" is the
+# victim's centre print (qagame, vg_Tr), worded like the killer-info fun
+# texts ("Getötet von").
+
+# German polish v0.18.0: respawn, warm-up and spawn point texts of the HUD
+# and limbo (cg_draw.c, cg_spawnpoints.c, cg_limbopanel.c); upstream has
+# no German for them. "Spiel" for match as on the vote buttons
+# (SPIEL STARTEN), "Aufwärmphase" as in the server info.
+Deploying in ^3%d ^*seconds
+Deploying in ^3%d ^*second
+Deploying in %s%d ^*seconds
+Deploying in %s%d ^*second
+Bonus Life! Deploying in ^3%d ^*seconds
+Bonus Life! Deploying in ^3%d ^*second
+^3WARMUP:^* Waiting on ^2%i^* %s
+^3WARMUP:^* All players ready!
+^3WARMUP:^* Match begins now!
+^3WARMUP:^* Match begins in
+Config: ^7%s^*
+^2Ready
+^*Type ^3\\notready^* in the console to unready
+^*Press ^3%s^* to unready
+^*Type ^3\\ready^* in the console to start
+^*Press ^3%s^* to start
+Your spawn point will be auto-picked.
+You will spawn at %s.
+CHOOSE SPAWNPOINT
+You will spawn as an %s %s with a %s and %s.
+You will spawn as an %s %s with a %s and a %s.
+You will spawn as an %s %s with a %s.
+Press %s to follow %s
+^*Press %s to follow previous player
+Can't vote as %s
+The %s team is speclocked!
+
+# German polish v0.18.0: popups (objectives, landmines, skills, prestige;
+# cg_popupmessages.c, cg_players.c). The team names inside are already
+# translated (Alliierte / Achse), so the flag texts are worded without a
+# verb that would have to agree with them.
+Planted at %s.
+Defused at %s.
+%s has been constructed.
+Spotted by %s^7 at %s
+Spotted by %s
+%s have stolen %s!
+%s have returned %s!
+Increased %s skill to level %i!
+Prestige point progression: %i/7
+Prestige point ready to be collected!
+
+# German polish v0.18.0: debriefing (stopwatch result, map vote details).
+# "ACHSE" as in the team bar (upstream: ACHSEN).
+ALLIES SUCCESSFULLY BEAT THE CLOCK!
+ALLIES COULDN'T BEAT THE CLOCK!
+AXIS SUCCESSFULLY BEAT THE CLOCK!
+AXIS COULDN'T BEAT THE CLOCK!
+VOTED
+VOTE NOW
+Last Played  : %s
+Times Played : %d
+Map Bias     :
+History :
+
+# German polish v0.18.0: download / connect screen (ui_loadpanel.c and
+# our ui_vg_connect.c share these msgids; upstream has no German).
+Downloading:
+Estimated time left:
+Transfer rate:
+estimating
+copied
+sec
+Your ET: Legacy client is outdated. New update is available for download at www.etlegacy.com
+
+# German polish v0.18.0: server messages to every player (votes, teams,
+# pause, inactivity). Texts without a number are looked up as a whole by
+# the client and translated here; the ones with numbers are vg_Tr
+# segments since this release (g_main.c, g_active.c, g_match.c).
+# "Schiedsrichter" as on the referee buttons.
+^1Vote CANCELED!\n
+^1Vote CANCELED! Caller switched team\n
+^1Vote CANCELED! Caller disconnected\n
+Countdown started, vote canceled!\n
+^1Teams have been swapped!\n
+^1Teams have been shuffled by XP!\n
+^1Teams have been shuffled by Skill Rating!\n
+^1COUNTDOWN STOPPED!^7  Back to warmup...\n
+^3Moved to spectator for inactivity\n
+^3Dropped for inactivity\n
+^3Match resuming in 10 seconds!\n
+
+# German polish v0.18.0, found on the rig: upstream German "Antwort
+# Gesendet" (capital G is wrong) after a fireteam prompt, and "Limbo
+# Menu" half English in the spectator hint.
+Response Sent
+Press %s to open Limbo Menu
+
+# Letter shortcuts of the German menus (fix in v0.19.0): upstream's German
+# has no "^_" accelerator in these buttons; ours mark one (de.po).
+MSGID_MENU_BACK
+MSGID_MENU_YES
+MSGID_MENU_NO
+MSGID_MENU_ADVANCED
+MSGID_MENU_EXTENDED
+MSGID_MENU_DEFAULT
+MSGID_MENU_APPLY
+MSGID_MENU_HOST_START_SERVER
+MSGID_MENU_INGAME_REFEREE_BOTS_BOTS_ON
+MSGID_MENU_INGAME_REFEREE_BOTS_BOTS_OFF
+MSGID_MENU_INGAME_SERVER_INFO_REFRESH
+MSGID_MENU_MODS_LOAD
+MSGID_MENU_PLAY_CONNECT_TO_IP
+MSGID_MENU_PLAY_DELETE_FAVS
+MSGID_MENU_PLAY_JOIN_SERVER
+MSGID_MENU_PLAY_REFRESH_LIST
+MSGID_MENU_PLAY_SERVER_INFO
+MSGID_MENU_PLAY_SERVER_INFO_REFRESH
+MSGID_MENU_PROFILE_SELECT
+MSGID_MENU_REPLAYS_DELETE
+MSGID_MENU_REPLAYS_VIEW
+
+# Server browser counter (ui_main.c UI_BuildServerDisplayList, shown top
+# right by ui_vg_browser.c): upstream marks it but has no German, so
+# the German browser read "Filtered/Total" (fix in v0.19.0).
+Filtered/Total: %03i/%03i
+^3Check your filters - no servers found!              ^9Filtered/Total: ^3%03i^9/%03i
+^1No Connection or master down - no servers found!    ^9Filtered/Total: ^1000^9/000
+
+# Debriefing (fix in v0.19.0): award titles without (good) German upstream
+# (cg_debriefing.c awardNames, shown through CG_TranslateString), the
+# weapon stats headers of the STATISTIK page (now drawn translated,
+# CG_Debriefing_RenderTextTr) and the header's "Spectator". Gamer words
+# stay English (docs/I18N.md "Terms").
+Most Prestigious Player
+Highest Skill Rating
+Highest Experience Points
+Most Highly Decorated
+Most Assists
+Highest Battle Sense
+Best Field Ops
+Highest Light Weapons
+Best Covert Ops
+Highest Headshots Percentage
+Best Survivor
+Most Damage Given
+Most Gibs
+Most Selfkills
+Most Deaths
+I Ain't Got No Friends Award
+Welcome Newbie! Award
+Weapon Stats
+Shots
+Hits
+Kills
+Spectator
+Shoutcaster
+
+# Options pages (fix in v0.19.0): setting names and section titles that
+# upstream's de.po leaves empty, so the German OPTIONS pages were mostly
+# English. Only the labels; the long tooltips stay English for now.
+AVI FPS F1:
+AVI FPS F2:
+AVI FPS F3:
+AVI FPS F4:
+AVI FPS F5:
+Activate lean:
+Allies team name:
+Alt Weapon Reloads:
+Alt Weapon Switches:
+Anisotropic Filtering:
+Auto Clear:
+Auto Command:
+Auto Folders:
+Auto Pickup:
+Auto Time Scale Weapons:
+Auto Time Scale:
+Axis Speed:
+Axis team name:
+BLOOD
+Background Color:
+Banner Time:
+Bar Fade:
+Blood Flash Time:
+Blood Flash:
+Blood Puff:
+Blood Time:
+Bullet Tracers:
+COMPASS
+CONSOLE
+CUSTOM CROSSHAIR
+Center Print Time:
+Center Window:
+Chat Log:
+Class selection:
+Command Map Time:
+Cross Color:
+Cross Gap:
+Cross Length:
+Cross Outline Color:
+Cross Outline Width:
+Cross Spread Distance:
+Cross Spread OTG Coef:
+Cross Width:
+Crosshair Health Info:
+Custom Crosshair:
+Cycle All Weapons:
+DEMO
+Decrease blue score:
+Decrease red score:
+Default Height:
+Deselect All Members:
+Display Gamma:
+Display Mode:
+Dot Color:
+Dot Outline Width:
+Dot Width:
+Draw 2D:
+Draw Airstrike Planes:
+Draw Breath Puffs:
+Draw Corona:
+Draw Cross Outline:
+Draw Dot Outline:
+Draw Help:
+Draw Notify Text:
+Draw Sky Box Ents:
+Draw Spawn Points:
+Draw Sprites:
+Draw Time Scale:
+Draw Weapon:
+Dynamic Health:
+Dynamic Icons Distance:
+Dynamic Icons Max Scale:
+Dynamic Icons Min Scale:
+Dynamic Icons Size:
+Dynamic Icons:
+Dynamic Shadows:
+EDV
+Ejecting Brass:
+Enemy spawntimer reset:
+Env Awarn. Icons Size:
+Env Awarn. Scale:
+Environment Awareness:
+FIRETEAM
+Follow Distance:
+Font Name:
+Format:
+Forward-Back Sensitivity:
+Free Cam Speed:
+Freeze Gun Frame:
+Gibs:
+HINT
+Highlight Items:
+Hint Alpha:
+Hint Fade:
+Hint Icon Alpha:
+Hint Icon Fade:
+Ignore Hardware Gamma:
+Increase blue score:
+Increase red score:
+Instant Tapout:
+JPEG Quality:
+Kick rejoin time ms:
+Left-Right Sensitivity:
+Limbo Class Click:
+Line Color:
+Locations Max Chars:
+MG Auto Prone:
+Map Overbright Bits:
+Max FPS:
+Muzzle Dynamic Flash:
+Muzzle Flash Old Scale:
+Name Align:
+Name Max Chars:
+No Ammo Auto Switch:
+No Ammo Sounds Switch:
+No Blood Puffs:
+No Pitch:
+Open Speed:
+Optimize Prediction:
+PVS Hint:
+Pickup Auto Switch:
+Pitch:
+Quality Preset:
+Rail Trail Time:
+Reconnect time ms:
+Reinforcement TickTock:
+Request artillery:
+Reset blue score:
+Reset red score:
+Reticle Dot Thickness:
+Reticle Line Thickness:
+Reticle Style:
+SCOPE RETICLE
+SDL Sample Count:
+SHOUTCAST
+SHOUTCASTER
+Scale X:
+Scale Y:
+Scoped Sensitivity:
+Scoreboard Tab:
+Selfkill:
+Sensitivity Scaler:
+Sensitivity:
+Share Location:
+Sharetimer Custom Text:
+Sharetimer fireteam:
+Sharetimer:
+Shift timer backward:
+Shift timer forward:
+Shoutcaster HUD:
+Show Help:
+Show grenade trail:
+Show player health:
+Side Print:
+Simple Items Scale:
+Simple Items:
+Sound System:
+Spawn selection:
+Spectator Draw Names:
+Sprites Color Selected:
+Sprites Color:
+Sprites Follow Heads:
+Swap teams name & score:
+Swing Speed:
+Team Chat Mention:
+Team Chat Time:
+Team Only Missile Cam:
+Team Voice chat:
+Team selection:
+Texture Bits:
+Texture Filtering:
+Time Nudge:
+Toggle HUD Editor:
+Unit System:
+Up-Down Sensitivity:
+Use Cvar Crosshair:
+Use Joystick #:
+View bobbing scale:
+Visual Effects:
+WEAPONS DISPLAY
+Wall Mark Lifetime:
+Weapon Animations:
+Weapon Bank Collision:
+Weapon Camera:
+Weapon Cycle Delay:
+Weapon Cycle for Zoom:
+Weapon Revive Raising:
+Weapon X Offset:
+Weapon Y Offset:
+Weapon Z Offset:
+X Offset:
+Y Offset:
+Yaw:
+
+# Single leftovers on German pages (fix in v0.19.0): bot class name of the
+# admin BOTS page, vote MISC "PUBLIC", ESC menu build / upgrade notes,
+# the "Drop Objective" key binding.
+Covert Ops
+PUBLIC
+DEVELOPMENT BUILD
+Upgrade!
+^1UPGRADE NOW
+Drop Objective
+
+# XP popup reasons (fix after v0.19.0): the server sends them as English
+# text ("xpgain", G_AddSkillPoints) and the client looks each one up as a
+# whole (src/cgame/cg_popupmessages.c, CG_PMXPReason). Upstream's German
+# catalogue has none, so "+5 XP splash kill" stayed English. The texts of
+# ETLegacy's own code (g_stats.c, g_weapon.c, g_combat.c, ...) are listed
+# here; VanguardMod's own reasons (dog tag, Hide 'n Seek, ...) are marked
+# with VG_N_ at the call. Gamer words stay English: Kill, Headshot, Assist.
+kill
+headshot kill
+armshot kill
+bodyshot kill
+legshot kill
+splash kill
+hit kill
+kill assist
+kill near obj.
+obj. carrier killed
+revive
+healing
+resupply
+constructing
+repairing
+destroying objective
+objective captured
+objective stolen
+objective returned
+checkpoint captured
+landmine spotted
+defusing landmine
+disarming satchel
+defusing dynamite
+combatstate warm
+combatstate hot
+combatstate super-hot
+uniform stealed
+give skill
+give skill none
+
+# Backlog fix batch 1 (2026-12-08): the German options pages still
+# showed English texts. (1) The HUD EDITOR dialog text on the options
+# pages (etmain/ui/options_customise_hudeditor_fui.menu, gen_optroot.py)
+# is an upstream msgid upstream never translated. (2) The values of the
+# select boxes (cvarFloatList / cvarStrList): the ui translates every
+# value at parse time (src/ui/ui_parse.c, DC->translateString) even
+# without a _() marker, but upstream's de.po has no or an empty entry
+# for these, so they stayed English. "Custom" is what a select box
+# shows when the cvar holds a value outside its list (ui_menuitem.c).
+# Left English on purpose: language names (native names), technical
+# values (x2, SDL2, Demo + SS, 3 s), Magenta / Imperial (same word in
+# German) and the gamer terms of docs/I18N.md (Prestige, SkillRating).
+HUD editor is only available in-game.
+Custom
+0.5 s
+1.5 s
+7 Levels of Zoom
+14 Levels of Zoom
+22 khz (medium)
+44 khz (high)
+48 khz (ultra high)
+Aimed only
+All the Way In
+All the way Out
+Always Switch
+If New
+If Better
+New or Better
+As text
+As health bar
+Very Dark
+Dark
+Bright
+Coordinates Only
+Fireteam Overlay
+Team and Fireteam Chat
+Chat + FT Overlay
+Direct + Override
+Direct + Mute
+Override + Mute
+Direct + Over. + Mute
+DOT
+Dot With Small Cross
+Small Cross
+Full Cross
+Enabled & No sound
+Enabled (Single-pass)
+Enabled (Multi-pass)
+Fine reticle
+German Reticle
+Move
+Firing
+Reload
+Switch
+Move + Firing
+Move + Reload
+Move + Switch
+Move + Firing + Reload
+Move + Firing + Switch
+Move + Reload + Switch
+Firing + Reload
+Firing + Switch
+Firing + Reload + Switch
+Reload + Switch
+Hide Weapons Only
+Force Off
+Force On
+Force On But Self
+Forced
+Full Color
+White Color
+Medium Red
+Medium Blue
+Medium Cyan
+Lowest
+Very Low
+Very Low (15)
+Low (30)
+Low (43 FPS)
+Med
+Medium (4)
+Medium (60)
+Medium (76 FPS)
+High (8)
+High (100)
+High (125 FPS)
+Very High
+Very High (16)
+Very High (125)
+Very High (250 FPS)
+Instant
+Slow
+Item objectives
+Secondary objectives
+Primary objectives
+Item + Secondary obj
+Item + Primary obj
+Primary + Secondary obj
+Yes except objectives
+Unit
+Metric
+On (reverse)
+Only own tracers
+Only others tracers
+JPEG (lossy)
+PNG (lossless)
+TGA (lossless)
+Stats Dump
+Borderless Fullscreen
+Desktop resolution
+Custom resolution
+# Tooltips of the in-game rail (etmain/ui/vg_shell.h, VG_RAILBUTTON):
+# VanguardMod's own shell shows them on every in-game page, upstream's
+# de.po leaves them empty. The other ~340 untranslated upstream texts
+# (mostly option tooltips and the quick chat lists) stay English for
+# now: docs/I18N.md "Known gaps".
+Browse changelog files
+Disconnect your connection from current server
+Don't press this. Be warned!
+Print all server info
+Select your team, class, weapon and spawnpoint
+Set available game options
+Set or unset this server as favorite

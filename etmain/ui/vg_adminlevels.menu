@@ -1,0 +1,151 @@
+// VanguardMod admin pages, LEVELS (v0.16.0; a tab of the admin pages
+// since the menu/UI redesign stage 3, mockup adm-levels): the admin levels of
+// vg_adminlevels.cfg - list, permissions as a check list with readable
+// labels, rename, greeting, add and delete levels, and the stored
+// admins of a level with "set level" (also for offline admins).
+//
+// Opened with the LEVELS tab of every admin page or "/vg_adminmenu
+// levels" (bindable: Options -> Controls -> VANGUARDMOD); ESC returns
+// to the admin menu. Opening it also loads the level names that the
+// "Your admin level: N · <name>" line of every admin page shows. Code: src/ui/ui_vg_admin_pages.c ("uiScript vgAdmin
+// lvl...", feeders FEEDER_VG_ADMLEVELS / _ADMLVLPERMS / _ADMLVLADMINS);
+// data: vgadm_lvls / vgadm_lvl / vgadm_lvlah / vgadm_lvla
+// (bg_vg_admin_proto.h).
+//
+// Every button sends ONE admin command: "!level perms <n> <letters>"
+// (the whole permission set: one command per SAVE, so the rate limit
+// of 5 commands per 10 s is never hit), "!level name", "!level
+// greeting", "!level add", "!level del", "!setlevel #id <n>". The
+// SERVER enforces the safety rules (src/game/g_vg_admin_core.c,
+// vg_AdminLvl_*): only levels below your own, no permission you lack
+// yourself, the top level can be neither deleted nor downgraded, level
+// 0 cannot be deleted, a level in use cannot be deleted. It writes
+// vg_adminlevels.cfg with a timestamped backup, reloads it, logs the
+// change and answers under LAST RESULTS (also when the file is
+// read-only). The [-] marks and greyed buttons here are cosmetic.
+//
+// Toggling: select a permission (mouse, or TAB to the list and the
+// arrow keys) and press TOGGLE (hotkey T) or double-click it; nothing
+// is sent until SAVE PERMISSIONS (hotkey S).
+//
+// Stage 3 layout: three columns as before (levels, permissions of the
+// selected level, its admins), the mockup's look; rename / greeting
+// (not in the mockup) stay under the permission list.
+// Labels: English here, German from assets/locale/de.po (cl_lang).
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#include "ui/vg_shell.h"
+#include "ui/vg_adminpage.h"
+
+// Columns: levels, permissions, admins (fractions of the content width)
+#define LX				VG_CX
+#define LW				(VG_CW*.26)
+#define PX				(LX+LW+8)
+#define PW				(VG_CW*.45)
+#define AX				(PX+PW+8)
+#define AW				(VG_CR-AX)
+
+// A level-editor button with its greyed twin (VGA_PBTN). GATE is the
+// cvar that must be "1" (ui_vg_admlvl_canedit for the level editor,
+// ui_vg_admp_setlevel for SET LEVEL), DENIED the vgAdmin action of the
+// twin (lvldenied / denied) that prints the reason.
+#define VGLVLBTN(NAME, X, Y, WD, TEXT, ACTION, TIP, GATE, DENIED) \
+	VGA_PBTN(NAME, X, Y, WD, VGA_BTN_H, TEXT, VGA_SC, ACTION, GATE, TIP, _("Not allowed at your admin level"), uiScript vgAdmin DENIED)
+
+menuDef {
+	name		"vg_adminlevels"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onEsc {
+		close vg_adminlevels ;
+		open vg_admin
+	}
+
+	VGA_PAGE(vg_adminlevels, _("ADMIN ^1//^9 LEVELS"), _("LEVELS"), 3)
+	VGA_TABS(vg_adminlevels)
+	VGA_TABON_LEVELS
+
+	// Without the leveledit permission the page is a viewer: one line
+	// says so (the buttons are greyed as well).
+	itemDef {
+		name		"vgLvlViewOnly"
+		rect		$evalfloat(VG_CX) 120 $evalfloat(VG_CW) 12
+		type		ITEM_TYPE_TEXT
+		text		_("View only: editing levels needs the leveledit permission.")
+		textfont	UI_FONT_COURBD_21
+		textscale	.14
+		textaligny	9
+		forecolor	.91 .765 .353 1
+		visible		1
+		decoration
+		cvarTest	"ui_vg_admlvl_canedit"
+		hideCvar	{ "1" }
+	}
+
+// Levels (number, name, admins) //
+	VG_PANEL(LX, 135, LW, 132)
+	VGA_HEAD(LX+6, 138, 20, _("#"))
+	VGA_HEAD(LX+6+LW*.2, 138, LW*.5, _("Name"))
+	VGA_HEAD(LX+LW*.72, 138, LW*.28, _("Admins"))
+	VG_FILL(LX, 148, LW, .6, VG_COL_BORDER)
+	VGA_TABLE("vgLvlList", LX+1, 149, LW-2, 117, FEEDER_VG_ADMLEVELS, 14, .15,
+		3	2 $evalfloat(LW*.2) 6	$evalfloat(LW*.2) $evalfloat(LW*.52) 16	$evalfloat(LW*.78) $evalfloat(LW*.2) 4,
+		border WINDOW_BORDER_NONE)
+	VGLVLBTN("vgLvlDel", LX, 270, LW, _("DELETE LEVEL"), uiScript vgAdmin lvldel, _("!level del: remove the selected level (not the top level, not 0, not while admins have it)"), "ui_vg_admlvl_canedit", lvldenied)
+	VG_PANEL(LX, 292, LW, 92)
+	VG_SECTION(LX+8, 291, LW-16, _("NEW LEVEL"))
+	VGA_LABEL(LX+8, 312, LW*.32, _("Number:"))
+	VGA_EDIT("vglinNum", LX+8+LW*.32, 312, LW*.68-16, "ui_vg_admlvl_newnum", 6, 6, _("Number of the new level: below your own level"))
+	VGA_LABEL(LX+8, 330, LW*.32, _("Name:"))
+	VGA_EDIT("vglinName", LX+8+LW*.32, 330, LW*.68-16, "ui_vg_admlvl_newname", 39, 14, _("Name of the new level"))
+	VGLVLBTN("vgLvlAdd", LX+8, 352, LW-16, _("ADD LEVEL"), uiScript vgAdmin lvladd, _("!level add: a new level without permissions - then tick them and SAVE"), "ui_vg_admlvl_canedit", lvldenied)
+
+// Permissions of the selected level //
+	// "Level 5: Server Owner - 1 admin(s)" (ui_vg_admlvl_sel, built and
+	// translated in ui_vg_admin_pages.c)
+	VG_CVARTEXT(PX, 137, PW, 10, "ui_vg_admlvl_sel", UI_FONT_COURBD_21, .14, VG_COL_MUTED)
+	// Double-click (or TOGGLE / T) switches the selected permission.
+	// The description column ends left of the scroll bar (16 units) and
+	// cuts its text to what fits (about 4.2 units per character at
+	// .14): at 4:3 the column is narrow, and an uncut "Eigenes
+	// Admin-Level (!admintest)" ran under the scroll bar. $evalint
+	// computes in integers (".65" would be 0), hence PW*.65 written
+	// as VG_CW*2925/10000 and "/4.6" as "*10/46" (4.6: a little margin
+	// before the scroll bar).
+	VGA_TABLE("vgLvlPerms", PX, 149, PW, 169, FEEDER_VG_ADMLVLPERMS, 13, .14,
+		3	2 $evalfloat(PW*.09) 4	$evalfloat(PW*.09) $evalfloat(PW*.26) 14	$evalfloat(PW*.35) $evalfloat(PW*.65-18) $evalint((VG_CW*2925/10000-18)*10/46),
+		doubleclick { uiScript vgAdmin lvltoggle })
+	VGLVLBTN("vgLvlToggle", PX, 322, (PW-6)*.5, _("^_TOGGLE"), uiScript vgAdmin lvltoggle, _("Switch the selected permission on or off (also double-click; hotkey T) - SAVE PERMISSIONS sends it"), "ui_vg_admlvl_canedit", lvldenied)
+	// SAVE PERMISSIONS: the page's primary action (mockup: red).
+	VGA_TWIN("vgLvlSave", PX+(PW-6)*.5+6, 322, (PW-6)*.5, VGA_BTN_H, _("^_SAVE PERMISSIONS"), VGA_SC, "ui_vg_admlvl_canedit", _("Not allowed at your admin level"), uiScript vgAdmin lvldenied)
+	VG_BUTTONRED("vgLvlSave", PX+(PW-6)*.5+6, 322, (PW-6)*.5, VGA_BTN_H, _("^_SAVE PERMISSIONS"), VGA_SC, uiScript vgAdmin lvlsaveperms, tooltip _("!level perms: save the ticked permissions, back up and reload vg_adminlevels.cfg (hotkey S)") cvarTest "ui_vg_admlvl_canedit" showCvar { "1" })
+	VG_TEXT(PX, 341, PW, 10, _("[x] granted   [ ] not granted   [-] you cannot grant it"), UI_FONT_COURBD_21, .12, ITEM_ALIGN_LEFT, 0, VG_COL_MUTED)
+	VGA_LABEL(PX, 354, PW*.2, _("Name:"))
+	VGA_EDIT("vglinLvlName", PX+PW*.2, 354, PW*.55, "ui_vg_admlvl_name", 39, 18, _("New name of the selected level"))
+	VGLVLBTN("vgLvlRename", PX+PW*.77, 353, PW*.23, _("RENAME"), uiScript vgAdmin lvlrename, _("!level name: rename the selected level"), "ui_vg_admlvl_canedit", lvldenied)
+	VGA_LABEL(PX, 372, PW*.2, _("Greeting:"))
+	VGA_EDIT("vglinGreet", PX+PW*.2, 372, PW*.55, "ui_vg_admlvl_greeting", 120, 18, _("Shown when an admin of this level connects; [n] = name, [l] = level name; empty = none"))
+	VGLVLBTN("vgLvlGreet", PX+PW*.77, 371, PW*.23, _("SET"), uiScript vgAdmin lvlgreeting, _("!level greeting: set the greeting of the selected level"), "ui_vg_admlvl_canedit", lvldenied)
+
+// Admins of the selected level (also offline ones) + set level. The
+// table shows 7 rows (a page of 10 scrolls) so that the note under SET
+// LEVEL keeps the 6 lines it needs at 4:3 //
+	VG_PANEL(AX, 135, AW, 249)
+	VG_SECTION(AX+8, 134, AW-16, _("ADMINS OF THIS LEVEL"))
+	VGA_TABLE("vgLvlAdmins", AX+8, 155, AW-16, 84, FEEDER_VG_ADMLVLADMINS, 12, .14,
+		3	2 $evalfloat((AW-16)*.32) 8	$evalfloat((AW-16)*.33) $evalfloat((AW-16)*.48) 16	$evalfloat((AW-16)*.82) $evalfloat((AW-16)*.18) 7,
+		VG_NOEXTRA)
+	VG_CVARTEXT(AX+8, 242, AW-16, 10, "ui_vg_admlvl_admst", UI_FONT_COURBD_21, .12, VG_COL_MUTED)
+	VGA_PLAIN("vgLvlAdmPrev", AX+8, 256, (AW-22)*.5, _("< PREV"), uiScript vgAdmin lvladmprev, _("Previous page of admins"))
+	VGA_PLAIN("vgLvlAdmNext", AX+14+(AW-22)*.5, 256, (AW-22)*.5, _("NEXT >"), uiScript vgAdmin lvladmnext, _("Next page of admins"))
+	VGA_LABEL(AX+8, 279, (AW-16)*.45, _("New level:"))
+	VGA_EDIT("vglinTarget", AX+8+(AW-16)*.45, 279, (AW-16)*.55, "ui_vg_admlvl_target", 6, 6, _("Level number for the selected admin: below your own level"))
+	VGLVLBTN("vgLvlSetLevel", AX+8, 298, AW-16, _("SET LEVEL"), uiScript vgAdmin lvlsetlevel, _("!setlevel #id: give the selected admin the new level (works while he is offline too)"), "ui_vg_admp_setlevel", denied)
+	VGA_NOTE(AX+8, 319, AW-16, 64, _("Changes are checked by the server: only levels below your own, and no permission your level lacks. The top level and level 0 cannot be deleted."))
+
+// Results //
+	VGA_RESULTS("vgLvlResults", VG_CX, 388, VG_CW, 446-388)
+}

@@ -1,0 +1,197 @@
+// VanguardMod in-game admin menu (admin system phase 2; page look since
+// the menu/UI redesign stage 3, mockup adm-menu).
+//
+// Opened with the console command /vg_adminmenu (bind a key:
+// "bind F9 vg_adminmenu") or the ESC menu's ADMIN entry; only for
+// players the server reports with an admin level > 0. Code:
+// src/ui/ui_vg_admin.c (uiScript vgAdmin ..., feeders
+// FEEDER_VG_ADMINPLAYERS / FEEDER_VG_ADMINMAPS /
+// FEEDER_VG_ADMINOUT_NARROW), data from cgame (src/cgame/cg_vg_admin.c).
+// The other admin pages are tabs of this one (ui/vg_adminpage.h):
+// INFO PANEL (vg_adminpanel.menu), FUN (vg_adminfun.menu), BOTS
+// (vg_adminbots.menu), BANNERS and LEVELS. Design: docs/ADMIN.md.
+//
+// Every button sends a normal "!command <slot> ..." to the server, so
+// the server checks permission, protection, rate limit and logs it
+// like a typed command. The page additionally greys out the buttons
+// whose command is not in the admin's own list (vgadm_perms, see
+// VGA_PBTN in vg_adminpage.h) - purely cosmetic: a forged cvar only
+// re-enables a button that the server still refuses.
+//
+// Texts are English; the UI translates every menu text at load time
+// through the mod catalog (cl_lang), German comes from the .po file.
+// A label whose English text is already an upstream ETLegacy msgid
+// gets the UPSTREAM German translation (our de.po must not repeat an
+// upstream msgid, tools/vg_i18n_extract.py --check). Where upstream's
+// German does not fit our style ("KARTEN NEUSTART", "SPERRE TEAMS",
+// "Stufe", "STUMM") the label uses its own English wording instead
+// ("RESTART THIS MAP", "LOCK BOTH TEAMS", "Lvl", "MUTE CHAT"), so
+// assets/locale/de.po can give it the German the ET community uses
+// ("MAP NEU STARTEN", "TEAMS SPERREN", "Level", "STUMMSCHALTEN").
+//
+// Stage 3 layout (fractions of the content column, so 4:3 fits too):
+//   column 1  player list (# NAME TEAM LVL MARKS), under it the inputs
+//             the actions use (reason, duration, new name) and the hint;
+//   column 2  PLAYER // <selected>: the player actions as a 2-column
+//             grid, REFRESH and LIST PLAYERS in its last row;
+//   column 3  MATCH: the match controls as a 2-column grid, MAP LIST
+//             and CHANGE MAP;
+//   columns 2+3 at the bottom: LAST RESULTS.
+// The old buttons INFO PANEL, FUN ..., BOTS ..., BANNERS ..., LEVELS ...
+// and CLOSE became the tab row (same actions and gates) and ESC.
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#include "ui/vg_shell.h"
+#include "ui/vg_adminpage.h"
+
+// Columns //
+#define C1X			VG_CX
+#define C1W			(VG_CW*.37)
+#define C2X			(C1X+C1W+11)
+#define C2W			(VG_CW*.29)
+#define C3X			(C2X+C2W+11)
+#define C3W			(VG_CR-C3X)
+// button grids (2 per row, 19 units a row: 7 player rows and 5 match
+// rows plus the map list fit above LAST RESULTS)
+#define G_Y			156
+#define G_STEP		19
+#define B2W			((C2W-6)*.5)
+#define B2X(C)		(C2X+(C)*(B2W+6))
+#define B3W			((C3W-6)*.5)
+#define B3X(C)		(C3X+(C)*(B3W+6))
+#define GY(R)		(G_Y+(R)*G_STEP)
+// column 1: list panel and input panel
+#define LIST_Y		137
+#define LIST_B		330
+#define IN_Y		336
+#define IN_LW		(C1W*.34)
+#define IN_X		(C1X+10+IN_LW)
+#define IN_W		(C1W-20-IN_LW)
+// LAST RESULTS over columns 2+3
+#define RES_Y		348
+
+menuDef {
+	name		"vg_admin"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onOpen {
+		uiScript vgAdmin refresh
+	}
+
+	// ESC closes the menus (back to the game), as the old window did;
+	// the other admin pages' ESC comes back here.
+	onEsc {
+		uiScript closeingame
+	}
+
+	VGA_PAGE(vg_admin, _("ADMIN ^1//^9 ADMIN MENU"), _("ADMIN"), 4)
+	VGA_TABS(vg_admin)
+	VGA_TABON_MENU
+
+// Player list: slot, name, team, admin level, marks (M muted, W<n>
+// warnings, B bot). A panel with the column heads; the listbox (no
+// frame of its own) sits in it under the heads. Column positions are
+// fractions of the list width; the listbox's text inset is 4 units.
+	VG_PANEL(C1X, LIST_Y, C1W, LIST_B-LIST_Y)
+	VGA_HEAD(C1X+6, LIST_Y+5, 20, _("#"))
+	VGA_HEAD(C1X+6+C1W*.1, LIST_Y+5, C1W*.4, _("Name"))
+	VGA_HEAD(C1X+6+C1W*.58, LIST_Y+5, C1W*.14, _("Team"))
+	// "Lvl", not "Level": "Level" is an upstream msgid whose German is
+	// "Stufe", while the level line says "Admin-Level" (see top).
+	VGA_HEAD(C1X+6+C1W*.72, LIST_Y+5, C1W*.12, _("Lvl"))
+	VGA_HEAD(C1X+6+C1W*.84, LIST_Y+5, C1W*.16, _("Marks"))
+	VG_FILL(C1X, LIST_Y+17, C1W, .6, VG_COL_BORDER)
+	// outlinecolor = the selected row's highlight; ETL paints it AFTER
+	// the row's text (Item_ListBox_Paint), so it is a translucent red
+	// tint over the row, not a fill under it.
+	VGA_TABLE("vgAdminPlayers", C1X+1, LIST_Y+18, C1W-2, LIST_B-LIST_Y-19, FEEDER_VG_ADMINPLAYERS, 15, .16,
+		5	2 $evalfloat(C1W*.1) 3	$evalfloat(C1W*.1) $evalfloat(C1W*.47) 20	$evalfloat(C1W*.58) $evalfloat(C1W*.14) 3	$evalfloat(C1W*.72) $evalfloat(C1W*.12) 6	$evalfloat(C1W*.84) $evalfloat(C1W*.16) 6,
+		border WINDOW_BORDER_NONE)
+
+// Inputs used by the player actions //
+	VG_PANEL(C1X, IN_Y, C1W, 446-IN_Y)
+	VGA_LABEL(C1X+10, IN_Y+8, IN_LW, _("Reason:"))
+	VGA_EDIT("vgin_reason", IN_X, IN_Y+8, IN_W, "ui_vg_adm_reason", 100, 40, _("Reason for kick, ban, mute, warn and report (optional for kick, ban and mute)"))
+	// Duration: a cycling selector. The duration names are wrapped in
+	// _() so the i18n extractor finds them; the UI translates every
+	// cvarStrList display entry at parse time (ui_parse.c), while the
+	// values (10m, 1d, perm) stay untranslated because they are sent to
+	// the server as the !ban/!mute duration.
+	VGA_LABEL(C1X+10, IN_Y+26, IN_LW, _("Duration:"))
+	VGA_SEL("vgdur", IN_X, IN_Y+26, IN_W, "ui_vg_adm_duration", { _("10 minutes"); "10m"; _("30 minutes"); "30m"; _("1 hour"); "1h"; _("1 day"); "1d"; _("1 week"); "1w"; _("Permanent"); "perm" }, _("Duration for ban and mute - click for the next value, right-click for the previous (permanent bans need the permban permission)"))
+	VGA_LABEL(C1X+10, IN_Y+44, IN_LW, _("New name:"))
+	VGA_EDIT("vgin_newname", IN_X, IN_Y+44, IN_W, "ui_vg_adm_newname", 35, 30, _("New name for RENAME"))
+	VGA_NOTE(C1X+10, IN_Y+64, C1W-20, 40, _("Actions use the slot number of the selected player. The answer appears under LAST RESULTS and in the console."))
+
+// Player actions: PLAYER // <selected player> (ownerdraw), then the
+// grid. Order as in the mockup; REFRESH / LIST PLAYERS in the last row.
+	VG_OWNERDRAW(C2X, 135, C2W, 10, UI_VG_IG_ADMSEL, 0)
+	VGA_BTN("vgb_finger", B2X(0), GY(0), B2W, _("FINGER"), uiScript vgAdmin finger, "ui_vg_admp_finger", _("Level, id, last seen, aliases and warnings of the selected player"))
+	VGA_BTN("vgb_kick", B2X(1), GY(0), B2W, _("KICK"), uiScript vgAdmin kick, "ui_vg_admp_kick", _("Kick the selected player (reason optional)"))
+	VGA_BTN("vgb_ban", B2X(0), GY(1), B2W, _("BAN"), uiScript vgAdmin ban, "ui_vg_admp_ban", _("Ban the selected player for the chosen duration"))
+	// "MUTE CHAT"/"UNMUTE CHAT", not "MUTE"/"UN-MUTE": both of those
+	// are upstream ETLegacy msgids whose German ("STUMM",
+	// "STUMMSCHALTUNG AUFHEBEN") is no verb or too wide for the button.
+	VGA_BTN("vgb_mute", B2X(1), GY(1), B2W, _("MUTE CHAT"), uiScript vgAdmin mute, "ui_vg_admp_mute", _("Mute the selected player for the chosen duration"))
+	VGA_BTN("vgb_unmute", B2X(0), GY(2), B2W, _("UNMUTE CHAT"), uiScript vgAdmin unmute, "ui_vg_admp_unmute", _("Lift the mute of the selected player"))
+	VGA_BTN("vgb_warn", B2X(1), GY(2), B2W, _("WARN"), uiScript vgAdmin warn, "ui_vg_admp_warn", _("Warn the selected player (uses the reason)"))
+	VGA_BTN("vgb_putr", B2X(0), GY(3), B2W, _("PUT AXIS"), uiScript vgAdmin put r, "ui_vg_admp_put", _("Move the selected player to the Axis team"))
+	VGA_BTN("vgb_putb", B2X(1), GY(3), B2W, _("PUT ALLIES"), uiScript vgAdmin put b, "ui_vg_admp_put", _("Move the selected player to the Allied team"))
+	VGA_BTN("vgb_puts", B2X(0), GY(4), B2W, _("PUT SPEC"), uiScript vgAdmin put s, "ui_vg_admp_put", _("Move the selected player to the spectators"))
+	VGA_BTN("vgb_rename", B2X(1), GY(4), B2W, _("RENAME"), uiScript vgAdmin rename, "ui_vg_admp_rename", _("Give the selected player the new name"))
+	// REPORT: the one player action a Regular (level 1) has by default.
+	VGA_BTN("vgb_report", B2X(0), GY(5), B2W, _("REPORT"), uiScript vgAdmin report, "ui_vg_admp_report", _("Report the selected player to the online admins (uses the reason)"))
+	VGA_BTN("vgb_showbans", B2X(1), GY(5), B2W, _("SHOW BANS"), uiScript vgAdmin showbans, "ui_vg_admp_showbans", _("The local bans; INFO PANEL has the table with UNBAN"))
+	// REFRESH needs no permission: vgadm_list answers every admin.
+	VGA_PLAIN("vgb_refresh", B2X(0), GY(6), B2W, _("REFRESH"), uiScript vgAdmin refresh, _("Reload levels and marks from the server"))
+	VGA_BTN("vgb_listplayers", B2X(1), GY(6), B2W, _("LIST PLAYERS"), uiScript vgAdmin listplayers, "ui_vg_admp_listplayers", _("!listplayers: slots, levels and short ids (under LAST RESULTS)"))
+	VGA_NOTE(C2X, GY(7)+4, C2W, 30, _("Greyed-out buttons are not allowed at your admin level."))
+
+// Match controls //
+	VG_SECTION(C3X, 132, C3W, _("MATCH"))
+	VGA_BTN("vgb_restart", B3X(0), GY(0), B3W, _("RESTART THIS MAP"), uiScript vgAdmin restart, "ui_vg_admp_restart", _("Restart the current map"))
+	VGA_BTN("vgb_nextmap", B3X(1), GY(0), B3W, _("LOAD NEXT MAP"), uiScript vgAdmin nextmap, "ui_vg_admp_nextmap", _("Go to the next map of the rotation"))
+	VGA_BTN("vgb_lock", B3X(0), GY(1), B3W, _("LOCK BOTH TEAMS"), uiScript vgAdmin lock, "ui_vg_admp_lock", _("Lock both teams"))
+	VGA_BTN("vgb_unlock", B3X(1), GY(1), B3W, _("UNLOCK BOTH TEAMS"), uiScript vgAdmin unlock, "ui_vg_admp_unlock", _("Unlock both teams"))
+	VGA_BTN("vgb_shuffle", B3X(0), GY(2), B3W, _("SHUFFLE TEAMS"), uiScript vgAdmin shuffle, "ui_vg_admp_shuffle", _("Shuffle the teams by XP (restarts the map)"))
+	VGA_BTN("vgb_swap", B3X(1), GY(2), B3W, _("SWAP SIDES"), uiScript vgAdmin swap, "ui_vg_admp_swap", _("Swap the teams"))
+	VGA_BTN("vgb_cancelvote", B3X(0), GY(3), B3W, _("CANCEL VOTE"), uiScript vgAdmin cancelvote, "ui_vg_admp_cancelvote", _("Cancel the running vote"))
+	VGA_BTN("vgb_passvote", B3X(1), GY(3), B3W, _("PASS VOTE"), uiScript vgAdmin passvote, "ui_vg_admp_passvote", _("Pass the running vote"))
+	VGA_BTN("vgb_spec999", B3X(0), GY(4), B3W, _("SPEC 999"), uiScript vgAdmin spec999, "ui_vg_admp_spec999", _("Move players with ping 999 to the spectators"))
+
+// Map list (installed maps) + change. Shown only with the map
+// permission; otherwise one line in its place says why (a list you
+// cannot use would only invite clicks).
+	VG_SECTION(C3X, GY(5)+1, C3W, _("MAP LIST"))
+	VGA_TABLE("vgAdminMaps", C3X, GY(5)+20, C3W, 48, FEEDER_VG_ADMINMAPS, 12, .16,
+		1 4 $evalfloat(C3W-16) 24,
+		cvarTest "ui_vg_admp_map" showCvar { "1" })
+	itemDef {
+		name			"vgAdminMapsDenied"
+		rect			$evalfloat(C3X) $evalfloat(GY(5)+20) $evalfloat(C3W) 40
+		type			ITEM_TYPE_TEXT
+		text			_("Changing the map is not allowed at your admin level.")
+		textfont		UI_FONT_COURBD_21
+		textscale		.13
+		textalignx		2
+		textaligny		10
+		forecolor		VG_COL_DIM
+		visible			1
+		decoration
+		autowrapped
+		cvarTest		"ui_vg_admp_map"
+		hideCvar		{ "1" }
+	}
+	VGA_BTN("vgb_map", C3X, GY(5)+71, C3W, _("CHANGE MAP"), uiScript vgAdmin map, "ui_vg_admp_map", _("Change to the selected map"))
+
+// Last results (v0.12.0): what the server answered to this admin's
+// commands, newest at the bottom (FEEDER_VG_ADMINOUT_NARROW: the same
+// rows as INFO PANEL -> RESULTS, wrapped at 58 characters for this
+// strip, so a long answer continues on the next row instead of losing
+// its end; .13 keeps 58 characters inside columns 2+3 even at 4:3).
+	VG_SECTION(C2X, RES_Y-3, VG_CR-C2X, _("LAST RESULTS"))
+	VGA_OUTLIST("vgAdminResults", C2X, RES_Y+16, VG_CR-C2X, 446-RES_Y-16, FEEDER_VG_ADMINOUT_NARROW, 60)
+}

@@ -1,0 +1,73 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#define VG_ROW_H		14.5
+#include "ui/vg_shell.h"
+
+/* VANGUARD: options_customise_hud_2 - the VIEW options, redesigned (in-game menu redesign stage 1,
+ * mockups opt-*, hub-options). The rows are the old window's rows,
+ * converted one by one: same cvars, value lists, ranges, actions and
+ * tooltips (vg_shell.h VG_YESNO / VG_MULTI / VG_SLIDER / VG_BIND / ...).
+ * A combo box became a MULTI row with the same list and action; a check
+ * box a YES / NO row. The page has more rows than fit one screen in the
+ * new look, so it is split into 2 page(s): options_customise_hud, options_customise_hud_2.
+ * Same shell in the main menu and in game (VG_SHELL, by FUI). */
+
+menuDef {
+	name		"options_customise_hud_2"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onESC {
+		close options_customise_hud_2 ;
+		open options
+	}
+
+	VG_SHELL(options_customise_hud_2, _("IN GAME ^1//^9 OPTIONS"), _("SERVER HUB ^1//^9 OPTIONS"), VG_MARK_OPTIONS)
+	VG_PAGEHEAD(_("OPTIONS ^1//^9 VIEW"), _("VIEW"))
+	VG_TABLINE
+	VG_TAB("vgb_tabgame", 0, 52, _("MSGID_MENU_OPTION_GAME"), close options_customise_hud_2 ; open options_customise_game)
+	VG_TAB("vgb_tabhud", 112, 84, _("MSGID_MENU_OPTION_HUD_EDITOR"), VG_OPT_HUDEDITOR(options_customise_hud_2))
+	VG_TAB("vgb_tabcontrols", 200, 80, _("MSGID_MENU_OPTION_CONTROLS"), close options_customise_hud_2 ; open options_controls)
+	VG_TAB("vgb_tabsystem", 284, 64, _("MSGID_MENU_OPTION_SYSTEM"), close options_customise_hud_2 ; open options_system)
+	VG_TABON(56, 52, _("VIEW"))
+	VG_BUTTON("vgb_openhome", VG_CR-84, VG_TABS_Y+2, 84, 18, _("MSGID_MENU_OPTION_OPEN_HOME"), .15, uiScript open_homepath, VG_NOEXTRA)
+	VG_BUTTON("vgb_page0", VG_CX+VG_CW-84-8-2*22, VG_TABS_Y+2, 20, 18, "1", .17, close options_customise_hud_2 ; open options_customise_hud, VG_NOEXTRA)
+	VG_FILL(VG_CX+VG_CW-84-8-1*22, VG_TABS_Y+2, 20, 18, VG_COL_BTNRED)
+	VG_TEXT(VG_CX+VG_CW-84-8-1*22, VG_TABS_Y+2, 20, 16, "2", UI_FONT_ARIBLK_16, .17, ITEM_ALIGN_CENTER, 10, VG_COL_WHITE)
+
+// Rows //
+	VG_PANEL(VG_COL_X(0), 120.0, VG_COL_W, 306.0)
+	VG_SECTION(VG_ROWX(0), 120.0, VG_ROW_IN_W, _("IN-GAME DISPLAY"))
+	VG_SLIDER(0, 141.0, _("Field Of View:"), "cg_fov" 90 75 160, "cg_fov", _("Set field of view"))
+	VG_MULTI(0, 155.5, _("Draw Corona:"), "cg_coronas", cvarFloatList { "Off" 0 "On" 1 "Forced" 2 }, _("Draw corona on screen"))
+	VG_MULTI(0, 170.0, _("Corona Distance:"), "cg_coronafardist", cvarFloatList { "Off" 0 "Near" 800 "Normal" 1536 "Far" 4096 "Extreme" 16000 }, _("Set the maximum distance light corona is displayed"))
+	VG_MULTI(0, 184.5, _("Wall Mark Lifetime:"), "cg_markTime", cvarFloatList { "Off" 0 "Short" 10000 "Normal" 20000 "Long" 30000 }, _("Set duration of bullet marks on walls"))
+	VG_YESNO(0, 199.0, _("Atmospheric Effects:"), "cg_atmosphericEffects", _("Draw atmospheric effects (snow/rain) on-screen"))
+	VG_YESNO(0, 213.5, _("Visual Effects:"), "cg_visualEffects", _("Draw additional visual effects (debris)"))
+	VG_SLIDER(0, 228.0, _("Swing Speed:"), "cg_swingSpeed" .1 0 5, "cg_swingSpeed", _("Set the torso and legs swing speed while rotating"))
+	VG_YESNO(0, 242.5, _("Sprites Follow Heads:"), "cg_spritesFollowHeads", _("Draw player icons (revive icon etc.) to follow\nplayer heads when they are downed"))
+	VG_YESNO(0, 257.0, _("Draw Breath Puffs:"), "cg_drawBreathPuffs", _("Draw players breath puff"))
+	VG_YESNO(0, 271.5, _("Draw Airstrike Planes:"), "cg_drawAirstrikePlanes", _("Show airstrike plane models in the sky"))
+	VG_YESNO(0, 286.0, _("Draw Spawn Points:"), "cg_drawSpawnpoints", _("Draw spawn points slots on ground during warmup"))
+	VG_MULTI(0, 300.5, _("Spectator Draw Names:"), "cg_drawSpectatorNames", cvarFloatList { "Off" 0 "White Color" 1 "Full Color" 2 }, _("Display players names above their heads while spectating"))
+	VG_SECTION(VG_ROWX(0), 317.0, VG_ROW_IN_W, _("SHOUTCAST"))
+	VG_MULTI(0, 338.0, _("Show grenade trail:"), "cg_shoutcastGrenadeTrail", cvarFloatList { "Off" 0 "On" 1 }, _("Display red trail for grenades"))
+	VG_MULTI(0, 352.5, _("Show player health:"), "cg_shoutcastDrawHealth", cvarFloatList { "Off" 0 "As text" 1 "As health bar" 2 }, _("Display player health above them"))
+	VG_EDIT(0, 367.0, _("Axis team name:"), "cg_shoutcastTeamNameRed", 64, 18, _("Set axis team name (Axis if empty)"))
+	VG_EDIT(0, 381.5, _("Allies team name:"), "cg_shoutcastTeamNameBlue", 64, 18, _("Set allies team name (Allies if empty)"))
+	VG_PANEL(VG_COL_X(1), 120.0, VG_COL_W, 306.0)
+	VG_SECTION(VG_ROWX(1), 120.0, VG_ROW_IN_W, _("FIRETEAM"))
+	VG_NUMERIC(1, 141.0, _("Name Max Chars:"), "cg_fireteamNameMaxChars", 2, _("Set the maximum characters used to display names"))
+	VG_YESNO(1, 155.5, _("Name Align:"), "cg_allowGeoIP", _("Force Name to be right aligned in fireteam overlay"))
+	VG_YESNO(1, 170.0, _("Draw Sprites:"), "cg_fireteamSprites", _("Toggle fireteam sprites over players head"))
+	VG_MULTI(1, 184.5, _("Sprites Color:"), "cg_fireteamSpritesColor", cvarStrList { "White"; "white"; "Yellow"; "yellow"; "Red"; "red"; "Green"; "green"; "Blue"; "blue"; "Magenta"; "magenta"; "Cyan"; "cyan"; "Orange"; "orange"; "Light Blue"; "0xa0c0ff"; "Medium Blue"; "mdblue"; "Light Red"; "0xffc0a0"; "Medium Red"; "mdred"; "Light Green"; "0xa0ffc0"; "Medium Green"; "mdgreen"; "Dark Green"; "dkgreen"; "Medium Cyan"; "mdcyan"; "Medium Yellow"; "mdyellow"; "Medium Orange"; "mdorange"; "Light Grey"; "ltgrey"; "Medium Grey"; "mdgrey"; "Dark Grey"; "dkgrey"; "Black"; "black" }, _("Set the color for the fireteam sprites"))
+	VG_MULTI(1, 199.0, _("Sprites Color Selected:"), "cg_fireteamSpritesColorSelected", cvarStrList { "White"; "white"; "Yellow"; "yellow"; "Red"; "red"; "Green"; "green"; "Blue"; "blue"; "Magenta"; "magenta"; "Cyan"; "cyan"; "Orange"; "orange"; "Light Blue"; "0xa0c0ff"; "Medium Blue"; "mdblue"; "Light Red"; "0xffc0a0"; "Medium Red"; "mdred"; "Light Green"; "0xa0ffc0"; "Medium Green"; "mdgreen"; "Dark Green"; "dkgreen"; "Medium Cyan"; "mdcyan"; "Medium Yellow"; "mdyellow"; "Medium Orange"; "mdorange"; "Light Grey"; "ltgrey"; "Medium Grey"; "mdgrey"; "Dark Grey"; "dkgrey"; "Black"; "black" }, _("Set the color for the fireteam sprites selected"))
+
+// Buttons //
+	VG_BUTTON("vgb_b0", VG_CR-110, VG_BUTTONS_Y-4, 110, 20, _("MSGID_MENU_EXTENDED"), .18, close options_customise_hud_2 ; open options_customise_hud_extended, VG_NOEXTRA)
+	VG_BUTTON("vgb_b1", VG_CR-226, VG_BUTTONS_Y-4, 110, 20, _("CHAT"), .18, close options_customise_hud_2 ; open options_customise_chat, VG_NOEXTRA)
+
+	VG_FOOTER(1)
+}

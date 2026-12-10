@@ -1,0 +1,37 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+
+/* VANGUARD: DELETE FAVS question in the hub popup look (menu redesign
+ * stage 2). Same texts and the same removeFavorites script as upstream. */
+
+// Defines //
+#define GROUP_NAME		"grpPlayOnlineDeleteFavs"
+#define W				__WINDOW_WIDTH
+#include "ui/vg_hubpage.h"
+
+#define MW				260
+#define MH				92
+#define MX				((W-MW)*.5)
+#define MY				((480-MH)*.5)
+
+// Delete Favourites Menu //
+menuDef {
+	name		"playonline_deletefavs"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(W) 480
+	style		WINDOW_STYLE_EMPTY
+	popup
+
+	onESC {
+		close playonline_deletefavs ;
+		open playonline
+	}
+
+	VGHP_MODAL(MX, MY, MW, MH, _("DELETE SERVER FAVOURITES"))
+	HUB_TEXT(MX+12, MY+32, MW-24, 10, _("Do you really want to"), UI_FONT_ARIBLK_16, .17, ITEM_ALIGN_LEFT, 0, COL_LABEL)
+	HUB_TEXT(MX+12, MY+44, MW-24, 10, _("delete YOUR favourites?"), UI_FONT_ARIBLK_16, .17, ITEM_ALIGN_LEFT, 0, COL_LABEL)
+
+	VGHP_BTN("no", MX+MW-12-2*80-6, MY+MH-26, 80, 17, _("MSGID_MENU_NO"), close playonline_deletefavs ; open playonline)
+	VGHP_BTN_RED("yes", MX+MW-12-80, MY+MH-26, 80, 17, _("MSGID_MENU_YES"), uiScript removeFavorites ; close playonline_deletefavs ; open playonline)
+}

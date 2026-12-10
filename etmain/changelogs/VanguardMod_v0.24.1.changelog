@@ -1,0 +1,41 @@
+^7VanguardMod v0.24.1^9 - Map veto and knife round texts (2026-12-09)
+
+^7The map veto and the knife round speak correctly about both teams.^9 A bugfix
+release for v0.24.0: in German the veto panel and several veto and knife round
+messages used the team name as a bare noun ("Wahl von Alliierte", "gebannt von
+Achse"); they now read "Wahl der Alliierten", "Bann der Achse", "von den
+Alliierten gewaehlt". In English ^8ref veto status^9 no longer prints "Allies's turn
+to ban". Nothing else changes: same cvars, same commands, same defaults.
+Supported clients: ET: Legacy 2.83.x to 2.86.2, 32- and 64-bit. ^7Server admins:^9
+the pk3 is ^8vanguard_v000.024.001.pk3^9; keep only one mod pk3 in ^8vanguard/^9. Update
+if your players use the map veto or the knife round in German. The bundled
+manual is v0.22.2 (English and German; same content as v0.22.1, built from the
+v0.24.1 source).
+
+^3Fixed
+
+* ^7Map veto and knife round texts read correctly for both teams.^9 The German veto
+  panel showed "Wahl von Alliierte" / "gebannt von Achse", and some German
+  announcements ("Wahl von Achse:", "fuer Alliierte") had the same bare team
+  noun. The team now goes into these texts as a whole phrase with article and
+  case, so German reads "Wahl der Alliierten", "Bann der Achse", "von den
+  Alliierten gewaehlt", "fuer die Achse gebannt". English got the same
+  treatment: ^8ref veto status^9 printed "Allies's turn to ban" and now prints
+  "Allies to ban"; the veto start says "first turn: Allies" instead of "Allies
+  begins", and a veto request says "Map veto requested by the Allies".
+
+^3Deutsch (Kurzfassung)
+
+^7Map-Veto und Messerrunde sprechen korrekt von beiden Teams.^9 Ein Bugfix-Release
+zu v0.24.0; sonst aendert sich nichts (gleiche Cvars, Befehle und
+Standardwerte). Server-Admins: Das pk3 heisst ^8vanguard_v000.024.001.pk3^9; lass
+nur ein Mod-pk3 in ^8vanguard/^9. Das mitgelieferte Handbuch ist v0.22.2 (Englisch
+und Deutsch, gleicher Inhalt wie v0.22.1). Unterstuetzte Clients: ET: Legacy
+2.83.x bis 2.86.2, 32- und 64-Bit.
+
+* ^7Behoben:^9 Map-Veto und Messerrunde sprechen von beiden Teams in korrektem
+  Deutsch: im Veto-Panel "Wahl der Alliierten" / "Bann der Achse" statt "Wahl
+  von Alliierte" / "gebannt von Achse", in den Meldungen "... wurde von den
+  Alliierten gewaehlt" und "... fuer die Achse gebannt". ^8ref veto status^9
+  schreibt auf Englisch "Allies to ban" statt "Allies's turn to ban" (auf
+  Deutsch weiter "am Zug: Alliierte (bannen)").

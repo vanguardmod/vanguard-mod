@@ -1,0 +1,206 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 VanguardMod Project Contributors
+#
+# fastdl — put the mod pk3 of a release on the FastDL web space.
+#
+# Game servers with sv_wwwDownload 1 send players who miss the mod pk3 to
+# <sv_wwwBaseURL>/vanguard/<mod pk3> (vanguard_v000.016.000.pk3 since
+# v0.16.0, vanguard_<tag>.pk3 before; scripts/ci/pk3-name.sh). This workflow puts that file
+# there (plus zzz_vanguard_modules_<tag>.pk3 after a macOS backfill) and
+# keeps the pk3s of the newest FASTDL_KEEP published releases (repository
+# variable, default 3): a server that has not restarted into the new
+# version yet (egg auto-update, reinstall) still sends its players to its
+# own, older pk3. Older mod pk3s are deleted. It also writes the landing
+# page index.html at the web space root (scripts/ci/fastdl-index.py: what
+# the host is, the kept pk3s with size + SHA-256, the server settings,
+# EN + DE), replacing the hosting panel's default page. Nothing else on
+# the web space is ever touched (scripts/ci/fastdl.sh, "safety rules").
+#
+# Triggers:
+#   release: published   the owner publishes the draft the release workflow
+#                        created. "published" and not "created": a draft
+#                        must not reach players. (Releases created with
+#                        GITHUB_TOKEN would not trigger workflows anyway;
+#                        the publish click is a user event and does.)
+#   workflow_call        from release.yml after the macOS backfill added
+#                        zzz_vanguard_modules_<tag>.pk3 to a release.
+#   workflow_dispatch    re-upload a tag by hand; dry_run = list and plan only.
+#
+# Secrets (owner-created, never in the repo; docs/FASTDL.md): FASTDL_HOST,
+# FASTDL_PORT, FASTDL_USER, FASTDL_SSH_KEY, FASTDL_PATH, FASTDL_KNOWN_HOSTS.
+# Without them the run ends with a notice, not a failure (forks, fresh
+# clones, before the owner set them up).
+#
+# Variable (optional): FASTDL_TRANSPORT = auto (default) | sftp | shell.
+#
+# Plain ssh/sftp from the runner, no third-party action: only OpenSSH ever
+# sees the key (scripts/ci/fastdl.sh header).
+
+name: fastdl
+
+on:
+  release:
+    types: [published]
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Release tag whose pk3s to upload'
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to upload (e.g. v0.14.0)'
+        required: true
+        type: string
+      dry_run:
+        description: 'Only list and print what would change'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# One upload at a time: two runs pruning the same folder could delete what
+# the other just uploaded. Queued, never cancelled.
+concurrency:
+  group: fastdl-mod
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  upload:
+    name: Upload mod pk3 to FastDL
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      # Scripts from the default branch, like the macOS backfill: a release
+      # event runs at the tag, which may predate scripts/ci/fastdl.sh.
+      - name: Checkout (scripts)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Resolve tag and release
+        id: rel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Inputs via env, never pasted into the script text.
+          IN_TAG: ${{ inputs.tag || github.event.release.tag_name }}
+          KEEP: ${{ vars.FASTDL_KEEP || '3' }}
+        run: |
+          set -euo pipefail
+          TAG="${IN_TAG}"
+          [[ "${TAG}" =~ ^v[0-9A-Za-z.+-]+$ ]] || { echo "::error::tag must look like v0.14.0 (got '${TAG}')"; exit 1; }
+          [[ "${KEEP}" =~ ^[1-9][0-9]?$ ]] || { echo "::error::FASTDL_KEEP must be 1-99"; exit 1; }
+          draft="$(gh release view "${TAG}" -R "${GITHUB_REPOSITORY}" --json isDraft -q .isDraft)" \
+            || { echo "::error::no GitHub Release ${TAG}"; exit 1; }
+          if [ "${draft}" = true ]; then
+            # The backfill call can run while the release is still a draft;
+            # publishing it later triggers this workflow again.
+            echo "::notice::${TAG} is still a draft - nothing uploaded; publishing it triggers the upload"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Newest KEEP published releases by publish date (pre-releases
+          # count: a release candidate on a test server needs its pk3 too).
+          keep="$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
+            --jq "[.[] | select(.draft | not)] | sort_by(.published_at) | reverse | .[0:${KEEP}] | map(.tag_name) | join(\" \")")"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "keep=${keep}" >> "$GITHUB_OUTPUT"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          # Summary without duplicates: TAG is usually among the newest
+          # releases already (the v0.18.0 run showed it twice).
+          case " ${keep} " in *" ${TAG} "*) kept="${keep}" ;; *) kept="${keep} ${TAG}" ;; esac
+          # The same list, newest first, is what the landing page shows:
+          # exactly the releases whose pk3s stay on the web space.
+          echo "kept=${kept}" >> "$GITHUB_OUTPUT"
+          { echo "Tag: ${TAG}"; echo "Kept on FastDL: ${kept}"; } >> "$GITHUB_STEP_SUMMARY"
+
+      # The client ZIP is the smallest asset that carries vanguard/*.pk3
+      # (the main pk3 and, after a backfill, the modules pk3).
+      - name: Fetch the pk3s from the release
+        if: steps.rel.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.rel.outputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/rel" "${RUNNER_TEMP}/pk3"
+          gh release download "${TAG}" -R "${GITHUB_REPOSITORY}" \
+            -p "vanguard-${TAG}-client.zip" -D "${RUNNER_TEMP}/rel"
+          unzip -q -j "${RUNNER_TEMP}/rel/vanguard-${TAG}-client.zip" 'vanguard/*.pk3' -d "${RUNNER_TEMP}/pk3"
+          # Main pk3 name: zero-padded since v0.16.0, plain before
+          # (scripts/ci/pk3-name.sh). Either is fine; this workflow also
+          # re-syncs older releases.
+          main="$(scripts/ci/pk3-name.sh main "${TAG}")"
+          legacy="$(scripts/ci/pk3-name.sh legacy "${TAG}")"
+          test -f "${RUNNER_TEMP}/pk3/${main}" || test -f "${RUNNER_TEMP}/pk3/${legacy}" \
+            || { echo "::error::neither ${main} nor ${legacy} in the client ZIP"; exit 1; }
+          ls -l "${RUNNER_TEMP}/pk3"
+
+      # Landing page (index.html at the web space root). Size + SHA-256 are
+      # computed from the real pk3s: the uploaded tag's from the step above,
+      # every other kept release's from its own client ZIP (about 25 MB
+      # each, FASTDL_KEEP of them). A ZIP that cannot be fetched only drops
+      # that release from the page with a warning; the pk3 upload never
+      # depends on the page.
+      - name: Build the landing page
+        if: steps.rel.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.rel.outputs.tag }}
+          KEPT: ${{ steps.rel.outputs.kept }}
+        run: |
+          set -euo pipefail
+          idx="${RUNNER_TEMP}/idx"
+          mkdir -p "${idx}/${TAG}"
+          cp "${RUNNER_TEMP}"/pk3/*.pk3 "${idx}/${TAG}/"
+          for t in ${KEPT}; do
+            [ "${t}" != "${TAG}" ] || continue
+            mkdir -p "${idx}/${t}" "${RUNNER_TEMP}/rel-${t}"
+            if gh release download "${t}" -R "${GITHUB_REPOSITORY}" \
+                -p "vanguard-${t}-client.zip" -D "${RUNNER_TEMP}/rel-${t}"; then
+              unzip -q -j "${RUNNER_TEMP}/rel-${t}/vanguard-${t}-client.zip" 'vanguard/*.pk3' -d "${idx}/${t}" \
+                || echo "::warning::no vanguard/*.pk3 in the client ZIP of ${t}"
+              # Only the pk3s are needed; free the runner's disk early.
+              rm -rf -- "${RUNNER_TEMP:?}/rel-${t}"
+            else
+              echo "::warning::client ZIP of ${t} not downloadable; ${t} is left off the landing page"
+            fi
+          done
+          # KEPT unquoted on purpose: one argument per tag.
+          # shellcheck disable=SC2086
+          python3 scripts/ci/fastdl-index.py --out "${RUNNER_TEMP}/index.html" \
+            --pk3-root "${idx}" --logo assets-source/branding/emblem-128.png \
+            --generated "$(date -u '+%Y-%m-%d %H:%M UTC')" ${KEPT}
+
+      - name: Upload to the web space
+        if: steps.rel.outputs.skip != 'true'
+        env:
+          FASTDL_HOST: ${{ secrets.FASTDL_HOST }}
+          FASTDL_PORT: ${{ secrets.FASTDL_PORT }}
+          FASTDL_USER: ${{ secrets.FASTDL_USER }}
+          FASTDL_SSH_KEY: ${{ secrets.FASTDL_SSH_KEY }}
+          FASTDL_PATH: ${{ secrets.FASTDL_PATH }}
+          FASTDL_KNOWN_HOSTS: ${{ secrets.FASTDL_KNOWN_HOSTS }}
+          # Repository variable, not a secret: auto (default) tries SFTP and
+          # falls back to plain ssh commands when the server's SFTP
+          # subsystem is broken (Plesk chroot with a stale sftp-server);
+          # sftp / shell force one (scripts/ci/fastdl.sh, "Transports").
+          FASTDL_TRANSPORT: ${{ vars.FASTDL_TRANSPORT || 'auto' }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+          TAG: ${{ steps.rel.outputs.tag }}
+          KEEP_TAGS: ${{ steps.rel.outputs.keep }}
+          # The landing page from the step above; fastdl.sh uploads it as
+          # <FASTDL_PATH>/index.html only when it really changed.
+          FASTDL_INDEX: ${{ runner.temp }}/index.html
+        run: |
+          set -euo pipefail
+          # KEEP_TAGS unquoted on purpose: one argument per tag.
+          # shellcheck disable=SC2086
+          scripts/ci/fastdl.sh mod "${RUNNER_TEMP}/pk3" "${TAG}" ${KEEP_TAGS}

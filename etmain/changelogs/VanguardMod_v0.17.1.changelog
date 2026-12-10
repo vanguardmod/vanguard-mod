@@ -1,0 +1,97 @@
+^7VanguardMod v0.17.1^9 - Hider cam, bot waypoints for adlernest_hns and German news
+umlauts (2026-12-06)
+
+Hide 'n Seek hiders get a ^7hider cam^9 (key ^7F5^9, ^8vg_hidecam^9): a third-person look
+around the own body to check the hiding spot, plus a small ^7visibility meter^9. The
+server decides every use (^8vg_fun_hns_hidecam^9, default 1 = hide phase only; 2 =
+the whole round with ^8vg_fun_hns_hidecam_time^9 and ^8vg_fun_hns_hidecam_cooldown^9);
+seekers never get it. The server ZIP now ships ^7Omni-Bot waypoints for
+^7adlernest_hns^9, so bots play the Hide & Seek map instead of standing around. The
+German news in the main menu keep their ^7umlauts^9. ^7Server admins:^9 nothing to
+change; the new cvars are optional, all fun features stay off by default and are
+ignored on cup servers. The pk3 is ^8vanguard_v000.017.001.pk3^9; keep only one mod
+pk3 in ^8vanguard/^9. The bundled manual is v0.13.0 (English and German).
+
+^3Deutsch (Kurzfassung)
+
+* ^7Verstecken: Versteck-Kamera und Sichtbarkeit (Fun-Modus).^9 Wunsch des Owners:
+  Versteckte pruefen mit einer Taste, standardmaessig ^7F5^9, wie gut sie versteckt
+  sind. Eine Kamera kreist um den eigenen Koerper (Maus dreht, Mausrad zoomt,
+  sie haelt an Waenden und schaut nie durch sie hindurch); der Koerper steht
+  dabei still, die Taste erneut oder Bewegen beendet sie. Der Server entscheidet
+  jede Nutzung: neuer Cvar ^8vg_fun_hns_hidecam^9 (Standard 1 = nur in der
+  Versteckphase, solange die Sucher blind sind; 2 = die ganze Runde mit
+  ^8vg_fun_hns_hidecam_time^9 Sekunden pro Blick, Standard 5, und
+  ^8vg_fun_hns_hidecam_cooldown^9 Sekunden Pause, Standard 30; 0 = aus), auch pro
+  Map. Sucher bekommen sie nie. Eine kleine ^7Sichtbarkeits-Anzeige^9 (niedrig /
+  mittel / hoch) schaetzt aus dem Licht der Map an der eigenen Position, der
+  Haltung und der Bewegung, wie sichtbar man ist; sie weiss nichts ueber die
+  Sucher und ist ein Hinweis, keine Garantie (^8cg_vgHideMeter^9). F5 wird nur
+  belegt, wenn die Taste noch frei ist; Optionen -> Steuerung -> VANGUARDMOD
+  kann sie aendern.
+
+* ^7Bot-Wegpunkte fuer adlernest_hns:^9 Das Server-Archiv bringt jetzt
+  Omni-Bot-Wegpunkte und Map-Skript fuer ^7adlernest_hns^9 mit (die
+  Hide-&-Seek-Ausgabe von Adlernest; Original von Dersaidin, HnS-Ausgabe von
+  sani; die Map selbst kommt per FastDL). Bisher fand Omni-Bot dort nur eine
+  unvollstaendige Datei ohne Ziele, die Bots standen herum; jetzt laufen sie die
+  Map ab und spielen. Die Dateien liegen unter ^8vanguard/omni-bot/et/nav/^9 und
+  kommen mit jeder Version neu. Quelle, Pruefsummen und Credits:
+  ^8assets/omni-bot/PROVENANCE.md^9, ^8ACKNOWLEDGEMENTS.md^9.
+
+* ^7Deutsche Neuigkeiten im Hauptmenue mit Umlauten:^9 statt "Hauptmenue" und
+  "Blindgaenger" steht jetzt "Hauptmenue" und "Blindgaenger" im
+  Neuigkeiten-Feld.
+
+* Das beiliegende Handbuch ist v0.13.0 (Englisch und Deutsch).
+
+^3Added: hider cam and visibility meter (Hide 'n Seek)
+
+* ^7Hide 'n Seek: hider cam and visibility meter (fun mode).^9 Owner request: hiders
+  get a key, ^7F5^9 by default, to check how well they are hidden. It shows a
+  third-person camera around the own body (mouse turns, wheel zooms, it stops at
+  walls and never looks through them); the body stands still meanwhile, the key
+  again or moving ends it. The server decides every use: new cvar
+  ^8vg_fun_hns_hidecam^9 (default 1 = hiders during the hide phase only, while the
+  seekers are blind; 2 = the whole round with ^8vg_fun_hns_hidecam_time^9 seconds
+  per look, default 5, and ^8vg_fun_hns_hidecam_cooldown^9 seconds between looks,
+  default 30; 0 = off), also per map (^8.vgfun^9). Seekers never get it. A small
+  ^7visibility meter^9 (low / medium / high) estimates how visible the hider is from
+  the map's light at his position, his posture and his movement; it knows
+  nothing about the seekers and is a hint, not a guarantee (^8cg_vgHideMeter^9: 0
+  off, 1 with the cam, 2 always). F5 is bound once, only where F5 and the
+  command are still free; Options -> Controls -> VANGUARDMOD can move it. The
+  manual's key suggestion for Active Fun Features moved from F5 to PAUSE.
+  Details: ^8docs/VG_FUN_MODE.md^9 "Hider cam and visibility meter".
+
+^3Added: bot waypoints for adlernest_hns
+
+* ^7Omni-Bot waypoints for adlernest_hns.^9 The server ZIP now ships waypoints and
+  map scripts for ^7adlernest_hns^9, the Hide & Seek edition of Adlernest (original
+  map by Dersaidin, HnS edition by sani; the map itself comes from FastDL), in
+  ^8vanguard/omni-bot/et/nav/^9. Until now Omni-Bot only found an incomplete,
+  script-less file for this map in the ETLegacy package ("0 Goals Loaded") and
+  the bots stood around; now they run the map and play (68 goals). The files
+  come from the owner's delivery of 2026-12-06 (2019 archive, waypoint author
+  not named); one line of the map script was updated for the current Omni-Bot.
+  Source, checksums and the review: ^8assets/omni-bot/PROVENANCE.md^9; credits in
+  ^8ACKNOWLEDGEMENTS.md^9. ^7Server admins:^9 nothing to do, the files come with the
+  archive and with the egg's install and auto-update. Bot waypoints of your own
+  for other maps must be put back into ^8et/nav/^9 after an update
+  (^8docs/INSTALL_SERVER.md^9, "Waypoints for extra maps").
+
+* ^7Build:^9 new in-repo overlay ^8assets/omni-bot/nav/^9, copied over the Omni-Bot
+  package into the server ZIP (^8build-all.yml^9), the local build
+  (^8scripts/bootstrap.sh^9) and the CMake install (^8cmake/ETLInstallOmniBot.cmake^9).
+  ^8scripts/ci/verify-omnibot-nav.sh^9 fails the release build if a file is missing
+  from the server ZIP or is not byte-identical; ^8tests/omnibot_nav/run_tests.sh^9
+  (CI) pins the checksums and scans the map scripts for file, OS, network and
+  exec calls.
+
+^3Fixed: German news keep their umlauts
+
+* ^7German news in the main menu keep their umlauts.^9 The NEWS panel showed "Neues
+  Hauptmenue" and "Blindgaenger" next to the menu's own "AENDERUNGEN": the
+  generator turned every non-ASCII letter of the news into ASCII. ^8news.txt^9 is
+  now UTF-8 with ae oe ue Ae Oe Ue ss kept (the panel draws them), other special
+  characters are still simplified.

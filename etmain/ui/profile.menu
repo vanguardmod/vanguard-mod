@@ -1,0 +1,120 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+
+/* VANGUARD: PROFILE in the server hub look (menu redesign stage 2,
+ * owner-approved mockup "profile.png", 2026-12-07). Replaces upstream's
+ * grey window; every upstream action stays: the profile list (double
+ * click / ENTER / SELECT PROFILE loads the selected profile: cached
+ * servers, wolfconfig, vid_restart), CREATE, DELETE (an error popup for
+ * the active profile), RENAME, SET AS DEFAULT. BACK is the ESC key and
+ * the rail.
+ *
+ * The default profile is marked by a red DEFAULT at the row's right end
+ * (FEEDER_PROFILES column 1, ui_main.c) instead of upstream's
+ * "(Default) " prefix; the active profile is white as before.
+ * Layout: vg_hubpage.h (frame), docs/MAIN_MENU.md ("Hub pages"). */
+
+// Defines //
+#define GROUP_NAME		"grpProfile"
+#define W				__WINDOW_WIDTH
+#include "ui/vg_hubpage.h"
+
+// action column 220 wide at 16:9 (mockup 496 px of 1500), list left of it
+#define DW				(.33*CWID)
+#define DX				(CR-DW)
+#define LX				CX
+#define LW				(DX-11-CX)
+#define PANEL_Y			101
+#define PANEL_H			276			// to 377
+#define SIDE_STEP		22
+#define BTNS_Y			388
+#define SEL_W			(.213*CWID)
+
+/* load the selected profile (upstream's script, unchanged): the cached
+ * servers are loaded before the vid_restart (which saves them), and
+ * ui_profile is set so they come from the profile's directory. Without
+ * a selection (ui_profile empty) the page is opened again. */
+#define PROFILE_SELECT															\
+	conditionalscript ui_profile 1												\
+		( "close profile ; uiScript clearPID ; uiScript applyProfile ; execwolfconfig 1 ; uiScript loadCachedServers ; exec vid_restart" )	\
+		( "open profile" )
+
+// Profile Menu //
+menuDef {
+	name		"profile"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onOpen {
+		uiScript loadProfiles ;
+		setfocus profileList
+	}
+
+	onESC {
+		close profile ;
+		open main
+	}
+
+
+	VGHP_BACKDROP
+	VGHP_TOPBAR(_("SERVER HUB ^1//^9 PROFILE"))
+
+	VGHP_RAIL_PLAY("profile")
+	VGHP_RAIL_HOST("profile")
+	VGHP_RAIL_REPLAYS("profile")
+	VGHP_RAIL_OPTIONS("profile")
+	VGHP_RAIL_ACTIVE_SMALL(0, _("MSGID_MENU_MAIN_PROFILE"))
+	VGHP_RAIL_MODS("profile")
+	VGHP_RAIL_CHANGELOG("profile")
+	VGHP_RAIL_CREDITS("profile")
+	VGHP_RAIL_EXIT("profile")
+
+	VGHP_HEADER(_("PROFILE"), _("PROFILE"))
+
+// List //
+	HUB_PANEL("listPanel", LX, PANEL_Y, LW, PANEL_H)
+	VGHP_FILL("hdrLine", LX, PANEL_Y+13.5, LW, .5, COL_BORDER)
+	HUB_TEXT(LX+5, PANEL_Y+2, LW-10, 9, _("PROFILE"), UI_FONT_COURBD_21, .13, ITEM_ALIGN_LEFT, 0, COL_DIM)
+	itemDef {
+		name			"profileList"
+		group			GROUP_NAME
+		rect			$evalfloat(LX) $evalfloat(PANEL_Y+14) $evalfloat(LW) $evalfloat(PANEL_H-15)
+		type			ITEM_TYPE_LISTBOX
+		textfont		UI_FONT_ARIBLK_16
+		textscale		.18
+		textalignx		1
+		textaligny		-5
+		forecolor		COL_LABEL
+		outlinecolor	.6 .11 .11 .45
+		feeder			FEEDER_PROFILES
+		elementtype		LISTBOX_TEXT
+		elementwidth	$evalfloat(LW)
+		elementheight	17
+		// column 0: profile name, column 1: DEFAULT mark at the right end
+		columns			2	0 $evalfloat(LW-70) 36
+							$evalfloat(LW-56) 50 12
+		visible			1
+
+		doubleClick {
+			PROFILE_SELECT
+		}
+
+		onEnter {
+			PROFILE_SELECT
+		}
+	}
+
+// Actions (upstream's, same order) //
+	VGHP_BTN("create", DX, PANEL_Y, DW, BTN_H, _("CREATE"), clearFocus ; open profile_create)
+	// the active profile cannot be deleted: error popup (upstream)
+	VGHP_BTN("delete", DX, PANEL_Y+SIDE_STEP, DW, BTN_H, _("DELETE"), clearFocus ; conditionalscript UIProfileIsActiveProfile 2 ( "open profile_delete_error" ) ( "open profile_delete" ))
+	VGHP_BTN("rename", DX, PANEL_Y+2*SIDE_STEP, DW, BTN_H, _("RENAME"), clearFocus ; open profile_rename)
+	VGHP_BTN("setdefault", DX, PANEL_Y+3*SIDE_STEP, DW, BTN_H, _("SET AS DEFAULT"), conditionalscript ui_profile 1 ( "uiScript setDefaultProfile" ) ( "open profile" ))
+
+// Button //
+	VGHP_BTN_RED("select", CR-SEL_W, BTNS_Y, SEL_W, BTN_H, _("MSGID_MENU_PROFILE_SELECT"), PROFILE_SELECT)
+
+	VGHP_FOOTER(0)
+}

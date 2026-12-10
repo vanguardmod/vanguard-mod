@@ -1,0 +1,203 @@
+^7VanguardMod v0.22.0^9 - One in the Chamber (2026-12-08)
+
+^7One in the Chamber is built in, and Hide 'n Seek plays without a map clock.^9 One
+in the Chamber (^8vg_mode oitc^9, ^8/callvote mode oitc^9, ESC -> VOTE -> MISC):
+free-for-all rounds with a knife and one pistol bullet, a hit kills, a kill
+gives the bullet back, three lives, the last one standing wins. Map time per
+game mode: Hide 'n Seek ends the map after its round limit (now 8 rounds)
+instead of the map clock (^8vg_fun_hns_maptime 0^9); the other modes can do the same
+with ^8vg_mode_<mode>_maptime^9. Fixes: kills between team mates in free-for-all
+modes are normal kills (no teamkill, no complaint), Omni-bot balancing and bot
+counts survive direct mode switches, bots come back after Trickjump, Gun Game
+bots hold their step weapon. dl.vanguardmod.com has its own start page.
+Supported clients: ET: Legacy 2.83.x to 2.86.2, 32- and 64-bit. ^7Server admins:^9
+the pk3 is ^8vanguard_v000.022.000.pk3^9; keep only one mod pk3 in ^8vanguard/^9. The
+Lua example ^8example_oitc.lua^9 now registers ^8oitc-teams^9; the built-in ^8oitc^9 needs
+no ^8lua_modules^9 line. Hide 'n Seek servers: the map now ends after 8 rounds; for
+the old behaviour set ^8vg_fun_hns_maxrounds 0^9 and ^8vg_fun_hns_maptime -1^9. The
+bundled manual is v0.20.0 (English and German).
+
+^3Added
+
+* ^7One in the Chamber is a built-in game mode^9 (^8vg_mode oitc^9, ^8!mode oitc^9,
+  ^8/callvote mode oitc^9, ESC -> VOTE -> MISC -> ONE IN THE CHAMBER, admin FUN
+  page). Free-for-all rounds: the knife and one pistol with one bullet, a pistol
+  hit kills, a kill gives the bullet back, three lives per round, the last one
+  standing wins (when the clock runs out: most lives left, then most kills).
+  Last Man Standing's hurry-up ends every round. Own HUD with your lives,
+  bullets and kills, round and map banners, XP, ^8VG_OITC:^9 log lines. 17
+  ^8vg_mode_oitc_*^9 cvars (lives, bullets, refund, knife on / off / one-hit,
+  headshot-only, team pistol / Luger / Colt, round times, XP), all map-settable.
+  Omni-bots play it: they hold the pistol while it has a bullet and the knife
+  when it is empty. Fun servers only.
+
+* ^7Lua example renamed.^9 Lua modes may not use a built-in name, so
+  ^8lua/modes/example_oitc.lua^9 (same file name) now registers the team edition as
+  ^8oitc-teams^9 (cvars ^8vg_lua_oitc_teams_*^9). A server that loads the script and
+  sets ^8vg_mode oitc^9 now gets the built-in free-for-all mode; for the old team
+  edition use ^8vg_mode oitc-teams^9. The built-in mode needs no ^8lua_modules^9 line.
+
+* ^7Map time per game mode.^9 With Hide 'n Seek on, the map's own timelimit no
+  longer cuts the rounds short: the map ends after the round limit and the HUD
+  clock counts the time played (^8vg_fun_hns_maptime 0^9, the owner's "unlimited,
+  because the rounds are decided by Hide 'n Seek"). Every other mode got the
+  same setting, off by default:
+  ^8vg_mode_<gungame|zombie|lms|duel|oitc|trickjump>_maptime^9 = ^8-1^9 keeps the map's
+  timelimit (as before), ^80^9 = no map clock (the mode's round limit ends the map),
+  ^8N^9 = N minutes from the moment the mode started. A mode switched off mid-map
+  gives the map its full timelimit again from that moment. ^80^9 without a round
+  limit would never end the map: the server keeps the timelimit and warns
+  admins. The ^8timelimit^9 cvar itself is never changed, so nothing is left behind
+  after a map change or a crash. Also: the scoreboard's MISSION TIME shows the
+  time played on a map without a clock (was 0:00), and a vote is no longer cut
+  short at once on such a map.
+
+^3Changed
+
+* ^7Hide 'n Seek ends the map after 8 rounds^9 (^8vg_fun_hns_maxrounds^9 default 8, was
+  0 = no own limit). Needed because the map clock is now off while Hide 'n Seek
+  runs. 8 rounds of at most ~6 minutes fill about one map slot and give both
+  teams four seek rounds. Servers that want the old behaviour set
+  ^8vg_fun_hns_maxrounds 0^9 and ^8vg_fun_hns_maptime -1^9.
+
+* ^7dl.vanguardmod.com has its own start page.^9 Instead of the hosting panel's
+  default page, the FastDL host now explains itself in English and German:
+  players' games download missing pk3s from it automatically, the mod pk3s kept
+  there are listed with version, size, SHA-256 and direct links, and server
+  admins find the settings (^8sv_wwwDownload^9, ^8sv_wwwBaseURL
+  ^8"https://dl.vanguardmod.com"^9, ^8sv_wwwDlDisconnected^9) and the custom maps note.
+  The release workflow refreshes the page with every FastDL upload. No scripts,
+  cookies or external requests.
+
+^3Fixed
+
+* ^7Free-for-all modes: a kill is a kill, not a teamkill.^9 In One in the Chamber
+  and Last Man Standing free-for-all (^8vg_mode_lms_teams 0^9) the players keep
+  their Axis / Allies team, and a kill of a same-team player was a stock
+  teamkill: "You killed teammate" in red, -3 score, no kill XP, a teamkill in
+  the stats and the complaint prompt for the victim (the workaround was
+  ^8g_complaintlimit 0^9). Such kills now count like any other kill (obituary,
+  score, XP, sprees, stats; no complaint, no penalty), and hits between team
+  mates always land in these modes, whatever ^8g_friendlyFire^9 says. Lua modes get
+  the same with the new ^8free_for_all = true^9 field. Team modes (Hide 'n Seek, Gun
+  Game, Zombie, LMS teams, Duel) are unchanged.
+
+* ^7Omni-bot team balancing survives a direct mode switch.^9 Switching straight from
+  Zombie to 1v1 Duel (or back) with ^8!mode^9 or a vote could leave Omni-bot's team
+  balancing switched off for good: the new mode saved the "off" the old one had
+  set, the old one turned balancing back on under the new mode, and the new mode
+  later "restored" off. Zombie, Duel and One in the Chamber now share one
+  bookkeeping that hands the saved value over; Hide 'n Seek and Trickjump take
+  part too (their own format also saves the bot counts), so any chain of direct
+  mode switches ends with the operator's values.
+
+* ^7Bots come back after Trickjump.^9 Trickjump (and Hide 'n Seek with
+  ^8vg_fun_hns_bots 0^9) switches the bots off with ^8minbots^9 / ^8maxbots^9 -1. The
+  restore set ^8minbots^9 before ^8maxbots^9, Omni-bot refused a ^8minbots^9 above the
+  still-off ^8maxbots^9, and ^8minbots^9 stayed at -1: after the mode no bots joined
+  until an admin set it again. The restore now sets ^8maxbots^9 first.
+
+* ^7Gun Game: bots hold their step weapon.^9 On the flamethrower step (also grenades
+  and mortar) Omni-bots walked around with the knife while the HUD said
+  "Flamethrower" and only switched when an enemy came close. Omni-bot's weapon
+  scripts give these weapons no "idle" value, so the knife won; the mod now
+  hands such bots the step weapon whenever it has fuel or ammo left. Human
+  players were not affected.
+
+^3Deutsch (Kurzfassung)
+
+^7One in the Chamber ist eingebaut, und Verstecken laeuft ohne Map-Uhr.^9 One in the
+Chamber (^8vg_mode oitc^9, ^8/callvote mode oitc^9, ESC -> ABSTIMMEN -> SONSTIGES):
+Runden jeder gegen jeden mit Messer und einer Pistolenkugel, ein Treffer toetet,
+ein Abschuss gibt die Kugel zurueck. Kartenzeit pro Spielmodus: Verstecken
+beendet die Map nach seinem Rundenlimit (jetzt 8 Runden) statt nach der Map-Uhr.
+Server-Admins: Das pk3 heisst ^8vanguard_v000.022.000.pk3^9; lass nur ein Mod-pk3 in
+^8vanguard/^9. Das Lua-Beispiel registriert jetzt ^8oitc-teams^9. Fuer das alte
+Verstecken-Verhalten ^8vg_fun_hns_maxrounds 0^9 und ^8vg_fun_hns_maptime -1^9 setzen.
+Das mitgelieferte Handbuch ist v0.20.0 (Englisch und Deutsch). Unterstuetzte
+Clients: ET: Legacy 2.83.x bis 2.86.2, 32- und 64-Bit.
+
+* ^7One in the Chamber ist ein eingebauter Spielmodus^9 (^8vg_mode oitc^9, ^8!mode oitc^9,
+  ^8/callvote mode oitc^9, ESC -> VOTE -> MISC -> ONE IN THE CHAMBER, Admin-Seite
+  FUN). Runden jeder gegen jeden: Messer und eine Pistole mit einer Kugel, ein
+  Pistolentreffer toetet, ein Abschuss gibt die Kugel zurueck, drei Leben pro
+  Runde, wer als Letzter steht, gewinnt (laeuft die Zeit ab: die meisten Leben,
+  dann die meisten Abschuesse). Das Hurry-up von Last Man Standing beendet jede
+  Runde. Eigenes HUD mit deinen Leben, Kugeln und Abschuessen, Runden- und
+  Map-Banner, XP, ^8VG_OITC:^9-Logzeilen. 17 Cvars ^8vg_mode_oitc_*^9 (Leben, Kugeln,
+  Rueckgabe, Messer aus / an / ein Treffer, nur Kopftreffer, Teampistole / Luger
+  / Colt, Rundenzeiten, XP), alle per Map setzbar. Omni-Bots spielen mit: Sie
+  halten die Pistole, solange sie eine Kugel hat, und das Messer, wenn sie leer
+  ist. Nur auf Fun-Servern.
+
+* ^7Lua-Beispiel umbenannt.^9 Lua-Modi duerfen keinen eingebauten Namen benutzen,
+  darum meldet ^8lua/modes/example_oitc.lua^9 (gleicher Dateiname) die Team-Ausgabe
+  jetzt als ^8oitc-teams^9 an (Cvars ^8vg_lua_oitc_teams_*^9). Ein Server, der das
+  Skript laedt und ^8vg_mode oitc^9 setzt, bekommt jetzt den eingebauten Modus; fuer
+  die alte Team-Ausgabe ^8vg_mode oitc-teams^9. Der eingebaute Modus braucht keine
+  ^8lua_modules^9-Zeile.
+
+* ^7Jeder-gegen-jeden-Modi: Ein Abschuss ist ein Abschuss, kein Teamkill.^9 In One
+  in the Chamber und Last Man Standing jeder gegen jeden (^8vg_mode_lms_teams 0^9)
+  behalten die Spieler ihr Team Achse / Alliierte, und der Abschuss eines
+  Spielers aus dem eigenen Team war ein normaler Teamkill: "Du hast Teamkamerad
+  ... getoetet" in Rot, -3 Punkte, keine Abschuss-XP, ein Teamkill in der
+  Statistik und die Beschwerde-Abfrage fuer das Opfer (Notloesung war
+  ^8g_complaintlimit 0^9). Solche Abschuesse zaehlen jetzt wie jeder andere
+  (Meldung, Punkte, XP, Serien, Statistik; keine Beschwerde, keine Strafe), und
+  Treffer unter Teamkameraden wirken in diesen Modi immer, egal was
+  ^8g_friendlyFire^9 sagt. Lua-Modi bekommen das mit dem neuen Feld ^8free_for_all =
+  ^8true^9. Team-Modi (Hide 'n Seek, Gun Game, Zombie, LMS mit Teams, Duell) bleiben
+  unveraendert.
+
+* ^7Omni-Bot-Teamausgleich uebersteht einen direkten Moduswechsel.^9 Wer mit ^8!mode^9
+  oder einer Abstimmung direkt von Zombie zu 1v1 Duell (oder zurueck) wechselte,
+  konnte den Teamausgleich von Omni-Bot dauerhaft abschalten: Der neue Modus
+  speicherte das "aus" des alten, der alte schaltete den Ausgleich unter dem
+  neuen wieder ein, und der neue "stellte" spaeter "aus" wieder her. Zombie,
+  Duell und One in the Chamber teilen sich jetzt eine Buchfuehrung, die den
+  gespeicherten Wert uebergibt; Hide 'n Seek und Trickjump machen auch mit (ihr
+  eigenes Format speichert auch die Bot-Anzahl), also endet jede Kette direkter
+  Moduswechsel mit den Werten des Betreibers.
+
+* ^7Bots kommen nach Trickjump zurueck.^9 Trickjump (und Hide 'n Seek mit
+  ^8vg_fun_hns_bots 0^9) schaltet die Bots mit ^8minbots^9 / ^8maxbots^9 -1 ab. Die
+  Wiederherstellung setzte ^8minbots^9 vor ^8maxbots^9, Omni-Bot lehnte ein ^8minbots^9
+  ueber dem noch abgeschalteten ^8maxbots^9 ab, und ^8minbots^9 blieb auf -1: Nach dem
+  Modus kamen keine Bots mehr, bis ein Admin den Wert wieder setzte. Jetzt wird
+  zuerst ^8maxbots^9 gesetzt.
+
+* ^7Gun Game: Bots halten ihre Stufenwaffe.^9 Auf der Flammenwerfer-Stufe (auch
+  Granaten und Moerser) liefen Omni-Bots mit dem Messer herum, obwohl das HUD
+  "Flammenwerfer" zeigte, und wechselten erst, wenn ein Gegner nah war. Die
+  Waffenskripte von Omni-Bot geben diesen Waffen keinen Wert fuer "ohne Ziel",
+  also gewann das Messer; die Mod gibt solchen Bots jetzt die Stufenwaffe,
+  solange sie Treibstoff oder Munition hat. Menschliche Spieler waren nicht
+  betroffen.
+
+* ^7Kartenzeit pro Spielmodus.^9 Laeuft Verstecken (Hide 'n Seek), bricht das
+  Zeitlimit der Karte die Runden nicht mehr ab: Die Karte endet nach dem
+  Rundenlimit, die HUD-Uhr zaehlt die gespielte Zeit (^8vg_fun_hns_maptime 0^9).
+  Alle anderen Modi haben dieselbe Einstellung, standardmaessig aus:
+  ^8vg_mode_<gungame|zombie|lms|duel|oitc|trickjump>_maptime^9 = ^8-1^9 behaelt das
+  Zeitlimit der Karte (wie bisher), ^80^9 = keine Kartenuhr (das Rundenlimit beendet
+  die Karte), ^8N^9 = N Minuten ab dem Start des Modus. Wird ein Modus mitten in der
+  Karte beendet, bekommt die Karte ab da wieder ihr volles Zeitlimit. ^80^9 ohne
+  Rundenlimit wuerde die Karte nie beenden: Der Server behaelt dann das
+  Zeitlimit und warnt die Admins. Die Cvar ^8timelimit^9 selbst wird nie geaendert.
+  Ausserdem: Die MISSION TIME der Punktetafel zeigt auf Karten ohne Uhr die
+  gespielte Zeit (statt 0:00), und Abstimmungen enden dort nicht mehr sofort.
+
+* ^7Geaendert: Verstecken endet nach 8 Runden^9 (^8vg_fun_hns_maxrounds^9 Standard 8
+  statt 0). Noetig, weil die Kartenuhr waehrend Verstecken aus ist; 8 Runden a
+  hoechstens ~6 Minuten fuellen etwa einen Kartenplatz, jedes Team sucht
+  viermal. Das alte Verhalten: ^8vg_fun_hns_maxrounds 0^9 und ^8vg_fun_hns_maptime -1^9.
+
+* ^7dl.vanguardmod.com hat eine eigene Startseite.^9 Statt der Standardseite des
+  Hosting-Panels erklaert sich der FastDL-Host jetzt auf Englisch und Deutsch:
+  Das Spiel laedt fehlende pk3s automatisch von dort, die dort liegenden
+  Mod-pk3s stehen mit Version, Groesse, SHA-256 und direkten Links in einer
+  Liste, und Server-Admins finden die Einstellungen (^8sv_wwwDownload^9,
+  ^8sv_wwwBaseURL "https://dl.vanguardmod.com"^9, ^8sv_wwwDlDisconnected^9) und den
+  Hinweis zu eigenen Maps. Der Release-Workflow aktualisiert die Seite bei jedem
+  FastDL-Upload. Keine Skripte, Cookies oder externen Anfragen.

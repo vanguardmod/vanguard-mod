@@ -1,0 +1,99 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+
+/* VANGUARD: SERVER INFO in the hub popup look (menu redesign stage 2,
+ * mockup "browser-serverinfo.png"). Same data as upstream: the status
+ * lines of the selected server (FEEDER_SERVERSTATUS, uiScript
+ * ServerStatus), all cvars and the player list. Buttons: BACK, REFRESH
+ * (upstream), ADD/REMOVE FAVORITE (mockup, same toggle as the browser's
+ * detail panel) and JOIN SERVER. */
+
+// Defines //
+#define GROUP_NAME		"grpPlayOnlineServerInfo"
+#define W				__WINDOW_WIDTH
+#include "ui/vg_hubpage.h"
+
+#define MW				360
+#define MH				272
+#define MX				((W-MW)*.5)
+#define MY				((480-MH)*.5)
+#define BW				((MW-24-3*6)/4)
+
+/* ADD / REMOVE FAVORITE by ui_vgbr_isfav (ui_vg_browser.c) */
+#define SI_FAVBTN(NAME, TEXT, ISFAV)											\
+	itemDef {																\
+		name		NAME													\
+		group		GROUP_NAME												\
+		rect		$evalfloat(MX+12+2*(BW+6)) $evalfloat(MY+MH-26) $evalfloat(BW) 17	\
+		type		ITEM_TYPE_BUTTON										\
+		text		TEXT													\
+		textfont	UI_FONT_ARIBLK_16										\
+		textscale	.18														\
+		textalign	ITEM_ALIGN_CENTER										\
+		textalignx	$evalfloat(.5*BW)										\
+		textaligny	12														\
+		style		WINDOW_STYLE_FILLED										\
+		backcolor	.055 .047 .04 .6										\
+		border		WINDOW_BORDER_FULL										\
+		bordercolor	COL_MID													\
+		forecolor	COL_TEXT												\
+		cvarTest	"ui_vgbr_isfav"											\
+		showCvar	{ ISFAV }												\
+		visible		1														\
+		mouseEnter { setitemcolor NAME backcolor COL_REDFILL ; setitemcolor NAME bordercolor COL_RED }	\
+		mouseExit { setitemcolor NAME backcolor .055 .047 .04 .6 ; setitemcolor NAME bordercolor COL_MID }	\
+		action {															\
+			play "sound/menu/select.wav" ;									\
+			uiScript vgBrowser togglefav									\
+		}																	\
+	}
+
+// Server Info Menu //
+menuDef {
+	name		"playonline_serverinfo"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(W) 480
+	style		WINDOW_STYLE_EMPTY
+	popup
+
+	onOpen {
+		setcvar ui_serverBrowser 1 ;
+		uiScript ServerStatus
+	}
+
+	onESC {
+		close playonline_serverinfo ;
+		open playonline
+	}
+
+	VGHP_MODAL(MX, MY, MW, MH, _("SERVER INFO"))
+
+	/* key | (score ping) | value; the player lines use all four */
+	itemDef {
+		name			"serverInfo"
+		group			GROUP_NAME
+		rect			$evalfloat(MX+10) $evalfloat(MY+28) $evalfloat(MW-20) $evalfloat(MH-28-34)
+		type			ITEM_TYPE_LISTBOX
+		textfont		UI_FONT_COURBD_21
+		textscale		.16
+		textaligny		-3
+		forecolor		COL_LABEL
+		feeder			FEEDER_SERVERSTATUS
+		elementtype		LISTBOX_TEXT
+		elementwidth	$evalfloat(MW-20)
+		elementheight	13
+		columns			4	0 $evalfloat(.36*(MW-20)) 22
+							$evalfloat(.36*(MW-20)) 40 8
+							$evalfloat(.36*(MW-20)+44) 40 8
+							$evalfloat(.36*(MW-20)+88) $evalfloat(.64*(MW-20)-104) 40
+		visible			1
+		notselectable
+	}
+
+	VGHP_BTN("back", MX+12, MY+MH-26, BW, 17, _("MSGID_MENU_BACK"), close playonline_serverinfo ; open playonline)
+	VGHP_BTN("refresh", MX+12+BW+6, MY+MH-26, BW, 17, _("MSGID_MENU_PLAY_SERVER_INFO_REFRESH"), uiScript ServerStatus)
+	SI_FAVBTN("hpb_favadd", _("ADD FAVORITE"), "0")
+	SI_FAVBTN("hpb_favdel", _("REMOVE FAVORITE"), "1")
+	VGHP_BTN_RED("join", MX+12+3*(BW+6), MY+MH-26, BW, 17, _("MSGID_MENU_PLAY_JOIN_SERVER"), uiScript JoinServer)
+}

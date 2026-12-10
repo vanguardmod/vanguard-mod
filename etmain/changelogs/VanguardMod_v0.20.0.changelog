@@ -1,0 +1,55 @@
+^7VanguardMod v0.20.0^9 - Zombie mode (2026-12-08)
+
+^7Zombie, the third game mode.^9 ^8vg_mode zombie^9 (or ^8!mode zombie^9, ^8/callvote mode
+^8zombie^9) plays infection rounds on any map: one patient zero hunts the humans
+with claws, every human who dies rises as a zombie, the humans win when the
+round clock runs out with one of them alive. Green zombie glow, a HUD line with
+humans : zombies, a LAST HUMAN alert, a winner banner, XP and ^8VG_Zombie^9 lines in
+^8games.log^9; Omni-bots play. 19 ^8vg_mode_zombie_*^9 cvars, all with sensible
+defaults; fun servers only (^8vg_fun 1^9). Supported clients: ET: Legacy 2.83.x to
+2.86.2, 32- and 64-bit. ^7Server admins:^9 the pk3 is ^8vanguard_v000.020.000.pk3^9;
+keep only one mod pk3 in ^8vanguard/^9. The bundled manual is v0.18.0 (English and
+German).
+
+^3Deutsch (Kurzfassung)
+
+^7Zombie, der dritte Spielmodus.^9 ^8vg_mode zombie^9 (oder ^8!mode zombie^9, ^8/callvote mode
+^8zombie^9) spielt Infektionsrunden auf jeder Map. Server-Admins: Das pk3 heisst
+^8vanguard_v000.020.000.pk3^9; lass nur ein Mod-pk3 in ^8vanguard/^9. Das mitgelieferte
+Handbuch ist v0.18.0 (Englisch und Deutsch). Unterstuetzte Clients: ET: Legacy
+2.83.x bis 2.86.2, 32- und 64-Bit.
+
+* ^7Zombie, der dritte Spielmodus (^8vg_mode zombie^7, ^8!mode zombie^7, ^8/callvote mode
+  ^8zombie^7).^9 Infektionsrunden: Alle starten als Menschen; nach einem Countdown
+  wird Patient Null (^8vg_mode_zombie_first^9 / ^8_firstpct^9) zum Zombie. Zombies haben
+  nur Klauen (das Messer; ein Treffer kostet mindestens 35 HP, ^8_damage^9), 250
+  Lebenspunkte, 125 % Tempo und 130 % Sprunghoehe, leuchten gruen (^8_tint^9) und
+  stehen 3 s nach dem Tod wieder auf (^8_respawn^9). Menschen behalten ihre
+  Klassenwaffen (^8_humanweapon^9), spawnen aber nie neu: Ein toter Mensch steht als
+  Zombie wieder auf. Die Zombies gewinnen, wenn alle Menschen infiziert sind,
+  die Menschen, wenn die Rundenzeit ablaeuft (^8_roundtime^9, 3 Minuten). HUD-Zeile
+  mit Menschen : Zombies und deiner Rolle, Hinweis LETZTER MENSCH,
+  Sieger-Banner, Rundenstand in der Pause; XP fuer Ueberlebende, Infektionen und
+  Zombie-Siege (^8_xp_*^9); ^8_rounds^9 Runden pro Map. Omni-Bots spielen mit. Neue
+  ^8VG_Zombie:^9-Zeilen in ^8games.log^9, 19 Cvars ^8vg_mode_zombie_*^9. Auch im
+  Abstimmungsmenue und auf der FUN-Seite des Admin-Menues. ^8docs/GAME_MODES.md^9,
+  "Zombie".
+
+^3Added
+
+* ^7Zombie, the third game mode (^8vg_mode zombie^7, ^8!mode zombie^7, ^8/callvote mode
+  ^8zombie^7).^9 Infection rounds: everybody starts as a human; after a countdown one
+  patient zero (^8vg_mode_zombie_first^9 / ^8_firstpct^9) turns into a zombie. Zombies
+  only have claws (the knife; a hit takes at least 35 HP, ^8_damage^9), 250 health,
+  125 % speed and a 130 % jump, glow green (^8_tint^9, a shader over the stock
+  models) and rise again 3 s after death (^8_respawn^9). Humans keep their class
+  weapons (^8_humanweapon^9) but never respawn: a dead human rises as a zombie
+  (^8_infectdelay^9, a medic can still revive him first). The zombies win a round
+  when every human is infected, the humans when the round time runs out
+  (^8_roundtime^9, 3 minutes). HUD line with humans : zombies and your role, a LAST
+  HUMAN alert, a winner banner, the round score on the intermission screen; XP
+  for survivors, infections and a zombie win (^8_xp_*^9); ^8_rounds^9 rounds per map;
+  joiners during a round are zombies. Omni-bots play (Omni-bot's team balancing
+  is paused while the mode runs). New ^8VG_Zombie:^9 lines in ^8games.log^9. 19
+  ^8vg_mode_zombie_*^9 cvars, all map-settings keys. Also in the vote menu (VOTE,
+  MISC, GAME MODE) and the admin FUN page. ^8docs/GAME_MODES.md^9, "Zombie".

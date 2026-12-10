@@ -1,0 +1,40 @@
+# Auto-detect text and normalise to LF in the repo
+* text=auto eol=lf
+
+# Source files: explicit LF
+*.c       text eol=lf
+*.h       text eol=lf
+*.cmake   text eol=lf
+*.md      text eol=lf
+*.sh      text eol=lf
+CMakeLists.txt text eol=lf
+
+# Windows-only batch files: keep CRLF
+*.bat     text eol=crlf
+*.cmd     text eol=crlf
+
+# Binaries
+*.qvm     binary
+*.pk3     binary
+*.so      binary
+*.dll     binary
+*.dylib   binary
+*.png     binary
+*.jpg     binary
+*.tga     binary
+*.wav     binary
+*.ogg     binary
+*.md3     binary
+*.mdc     binary
+
+
+# Omni-Bot navigation overlay (assets/omni-bot/nav/, shipped into the
+# server ZIP's vanguard/omni-bot/et/nav/). These are third-party files we
+# ship as delivered (any fix is listed in PROVENANCE.md): their sha256 in
+# assets/omni-bot/nav.sha256 and assets/omni-bot/PROVENANCE.md must keep
+# identifying them. The .gm scripts come with CRLF line endings; without
+# -text the "* text=auto eol=lf" rule above would rewrite them to LF and
+# the checksums would no longer match the source. The .way files are
+# binary anyway. -whitespace: CRLF is not "trailing whitespace" here
+# (git diff --check would flag every line of the .gm files otherwise).
+assets/omni-bot/nav/*  -text -whitespace

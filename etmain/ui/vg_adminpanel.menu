@@ -1,0 +1,241 @@
+// VanguardMod admin panel (v0.12.0; the INFO PANEL tab of the admin
+// pages since the menu/UI redesign stage 3, mockups adm-panel-results,
+// adm-panel-bans, adm-panel-chat): everything an admin used to read in
+// the console, in one page with three sub-tabs.
+//
+//   RESULTS     the answers to this admin's own commands (menu buttons
+//               and typed ones): !finger, !seen, !help, !levinfo ...
+//   BANS        one page of local bans as a table, UNBAN per row
+//   ADMIN CHAT  incoming admin chat (/ac) and player reports, and a
+//               field to answer with /ac
+//
+// Above the lists: a search field with FINGER and SEEN, and the
+// information commands (PLAYER LIST - not "LIST PLAYERS" like the
+// admin menu: its German "SPIELER AUFLISTEN" is too wide for these
+// narrower buttons -, LEVELS, LEVEL INFO, HELP, ADMIN TEST, TIME).
+// The mockup keeps them only on RESULTS; here they stay on all three
+// sub-tabs as before (no feature may be lost, and FINGER/SEEN answers
+// land in RESULTS from any tab). Opened from the admin pages' INFO
+// PANEL tab, with /vg_adminpanel [results|bans|chat] or the ESC menu.
+//
+// Each sub-tab is its own menuDef: a permission button already uses the
+// item's one cvarTest for its gate, so a tab cannot be one more
+// cvarTest on the same item. The sub-tab buttons close the current
+// menu and open the next one; the shared top part is PANELTOP, so all
+// three look identical.
+//
+// Data: the server sends vgadm_out / vgadm_chat / vgadm_bans /
+// vgadm_ban (src/game/bg_vg_admin_proto.h) in addition to the normal
+// console and chat output; cgame validates and translates them
+// (src/cgame/cg_vg_admin.c), src/ui/ui_vg_admin.c stores them for the
+// feeders FEEDER_VG_ADMINOUT / FEEDER_VG_ADMINCHAT / FEEDER_VG_ADMINBANS.
+// Every button sends a normal command (!finger, !unban 3, ac ...), so
+// the server checks permission, rate limit and logs as for typed ones.
+//
+// Labels: English here, German from assets/locale/de.po (cl_lang); see
+// the top of vg_admin.menu for the upstream-msgid rule.
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#include "ui/vg_shell.h"
+#include "ui/vg_adminpage.h"
+
+// Sub-tabs (mockup: small framed buttons, the active one red)
+#define ST_Y			137
+#define ST_H			15
+#define ST_W			(VG_CW*.13)
+#define ST_X(N)			(VG_CX+(N)*(ST_W+5))
+// search row and info row
+#define ROW1_Y			158
+#define ROW2_Y			178
+#define FIELD_W			(VG_CW*.44)
+#define FIND_W			(VG_CW*.13)
+#define INFO_W			((VG_CW-5*5)/6)
+#define INFO_X(N)		(VG_CX+(N)*(INFO_W+5))
+// body
+#define BODY_Y			201
+
+// The active sub-tab: a red face under the (still clickable) button's
+// text, drawn after the buttons. Mockup: the active one red, the
+// others framed.
+#define SUBTABON(N, TEXT) \
+	VG_FILL(ST_X(N), ST_Y, ST_W, ST_H, VG_COL_BTNRED) \
+	VG_TEXT(ST_X(N), ST_Y, ST_W, ST_H-2, TEXT, UI_FONT_ARIBLK_16, .13, ITEM_ALIGN_CENTER, (ST_W)*.5, VG_COL_WHITE)
+
+// The part every sub-tab shares: shell, head, tab row, sub-tabs, search
+// row and the information commands. THIS_MENU is the sub-tab menu's own
+// name, closed by the sub-tab buttons before they open the next one.
+#define PANELTOP(THIS_MENU) \
+	VGA_PAGE(THIS_MENU, _("ADMIN ^1//^9 INFO PANEL"), _("INFO PANEL"), 5) \
+	VGA_TABS(THIS_MENU) \
+	VGA_TABON_PANEL \
+	VG_BUTTON("vgp_results", ST_X(0), ST_Y, ST_W, ST_H, _("RESULTS"), .13, close THIS_MENU ; open vg_adminpanel_results, tooltip _("Answers to your admin commands")) \
+	VG_BUTTON("vgp_bans", ST_X(1), ST_Y, ST_W, ST_H, _("BANS"), .13, close THIS_MENU ; open vg_adminpanel_bans, tooltip _("Local bans of this server, with UNBAN")) \
+	VG_BUTTON("vgp_chat", ST_X(2), ST_Y, ST_W, ST_H, _("ADMIN CHAT"), .13, close THIS_MENU ; open vg_adminpanel_chat, tooltip _("Admin chat and player reports")) \
+	itemDef { \
+		name		"vgChatNew" \
+		rect		$evalfloat(ST_X(3)) ST_Y 40 ST_H \
+		type		ITEM_TYPE_TEXT \
+		text		_("new:") \
+		textfont	UI_FONT_COURBD_21 \
+		textscale	.13 \
+		textalignx	2 \
+		textaligny	11 \
+		forecolor	.91 .765 .353 1 \
+		visible		1 \
+		decoration \
+		cvarTest	"ui_vg_admchatnew" \
+		hideCvar	{ "0" } \
+	} \
+	itemDef { \
+		name		"vgChatNewCount" \
+		rect		$evalfloat(ST_X(3)+30) ST_Y 30 ST_H \
+		type		ITEM_TYPE_TEXT \
+		textfont	UI_FONT_COURBD_21 \
+		textscale	.13 \
+		textalignx	2 \
+		textaligny	11 \
+		forecolor	.91 .765 .353 1 \
+		cvar		"ui_vg_admchatnew" \
+		visible		1 \
+		decoration \
+		cvarTest	"ui_vg_admchatnew" \
+		hideCvar	{ "0" } \
+	} \
+	VGA_LABEL(VG_CX, ROW1_Y+1, 50, _("Player:")) \
+	VGA_EDIT("vgin_search", VG_CX+50, ROW1_Y+1, FIELD_W-50, "ui_vg_adm_search", 40, 40, _("Name, slot or #id; FINGER with an empty field: the selected player")) \
+	VGA_BTN("vgp_finger", VG_CX+FIELD_W+6, ROW1_Y, FIND_W, _("FINGER"), uiScript vgAdmin find finger, "ui_vg_admp_finger", _("Level, id, first and last seen, aliases, warnings, mute and ban")) \
+	VGA_BTN("vgp_seen", VG_CX+FIELD_W+6+FIND_W+5, ROW1_Y, FIND_W, _("SEEN"), uiScript vgAdmin find seen, "ui_vg_admp_seen", _("When a player was last here; searches all known names")) \
+	VGA_BTN("vgp_listplayers", INFO_X(0), ROW2_Y, INFO_W, _("PLAYER LIST"), uiScript vgAdmin listplayers, "ui_vg_admp_listplayers", _("!listplayers: slots, levels and short ids")) \
+	VGA_BTN("vgp_levlist", INFO_X(1), ROW2_Y, INFO_W, _("LEVELS"), uiScript vgAdmin levlist, "ui_vg_admp_levlist", _("!levlist: the admin levels of this server")) \
+	VGA_BTN("vgp_levinfo", INFO_X(2), ROW2_Y, INFO_W, _("LEVEL INFO"), uiScript vgAdmin levinfo, "ui_vg_admp_levlist", _("!levinfo: the commands of the level in the search field, or of your own level")) \
+	VGA_BTN("vgp_help", INFO_X(3), ROW2_Y, INFO_W, _("HELP"), uiScript vgAdmin help, "ui_vg_admp_help", _("!help: the commands you can use, with a short help")) \
+	VGA_BTN("vgp_admintest", INFO_X(4), ROW2_Y, INFO_W, _("ADMIN TEST"), uiScript vgAdmin admintest, "ui_vg_admp_admintest", _("!admintest: your level as the server sees it")) \
+	VGA_BTN("vgp_time", INFO_X(5), ROW2_Y, INFO_W, _("TIME"), uiScript vgAdmin time, "ui_vg_admp_time", _("!time: the server's date and time"))
+
+// ------------------------------------------------------------------ //
+// RESULTS tab                                                         //
+// ------------------------------------------------------------------ //
+menuDef {
+	name		"vg_adminpanel_results"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onOpen {
+		uiScript vgAdmin resultsseen
+	}
+	// ESC closes the menus, as it always did for the panel (it can be
+	// opened on its own with /vg_adminpanel, without the admin menu);
+	// the old CLOSE button did the same.
+	onEsc {
+		uiScript closeingame
+	}
+
+	PANELTOP( vg_adminpanel_results )
+	SUBTABON(0, _("RESULTS"))
+
+	// Newest at the bottom; the UI scrolls to the end when rows arrive.
+	VGA_OUTLIST("vgPanelResults", VG_CX, BODY_Y, VG_CW, 223, FEEDER_VG_ADMINOUT, 108)
+	VGA_PLAIN("vgp_clearout", VG_CX, 428, VG_CW*.2, _("CLEAR"), uiScript vgAdmin clearout, _("Empty the results list"))
+	VGA_NOTE(VG_CX+VG_CW*.2+8, 432, VG_CW*.8-8, 12, _("Answers to your commands, newest at the bottom. The console shows them as well."))
+}
+
+// ------------------------------------------------------------------ //
+// BANS tab                                                            //
+// ------------------------------------------------------------------ //
+#define BAN_X(F)		(VG_CX+VG_CW*(F))
+menuDef {
+	name		"vg_adminpanel_bans"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	// Ask for the page shown last (or page 1) every time the tab opens.
+	onOpen {
+		uiScript vgAdmin bans
+	}
+	onEsc {
+		uiScript closeingame
+	}
+
+	PANELTOP( vg_adminpanel_bans )
+	SUBTABON(1, _("BANS"))
+
+	// Column heads over the table (x = column + the listbox's 4 unit
+	// text inset); the columns are fractions of the width: ban number,
+	// short id, time left, name, banned by, reason.
+	VG_PANEL(VG_CX, BODY_Y, VG_CW, 170)
+	VGA_HEAD(BAN_X(0)+6, BODY_Y+4, VG_CW*.07, _("Ban"))
+	VGA_HEAD(BAN_X(.07)+6, BODY_Y+4, VG_CW*.12, _("Id"))
+	VGA_HEAD(BAN_X(.19)+6, BODY_Y+4, VG_CW*.14, _("Time left"))
+	VGA_HEAD(BAN_X(.33)+6, BODY_Y+4, VG_CW*.22, _("Name"))
+	VGA_HEAD(BAN_X(.55)+6, BODY_Y+4, VG_CW*.18, _("Banned by"))
+	VGA_HEAD(BAN_X(.73)+6, BODY_Y+4, VG_CW*.27, _("Reason"))
+	VG_FILL(VG_CX, BODY_Y+15, VG_CW, .6, VG_COL_BORDER)
+	VGA_TABLE("vgPanelBans", VG_CX+1, BODY_Y+16, VG_CW-2, 153, FEEDER_VG_ADMINBANS, 17, .15,
+		6	2 $evalfloat(VG_CW*.07) 6	$evalfloat(VG_CW*.07) $evalfloat(VG_CW*.12) 8	$evalfloat(VG_CW*.19) $evalfloat(VG_CW*.14) 10	$evalfloat(VG_CW*.33) $evalfloat(VG_CW*.22) 20	$evalfloat(VG_CW*.55) $evalfloat(VG_CW*.18) 14	$evalfloat(VG_CW*.73) $evalfloat(VG_CW*.26) 30,
+		border WINDOW_BORDER_NONE textaligny -5)
+	// Shown instead of the table data for a level without showbans:
+	// the server would refuse the request anyway.
+	itemDef {
+		name		"vgBansDenied"
+		rect		$evalfloat(VG_CX+10) $evalfloat(BODY_Y+24) $evalfloat(VG_CW-20) 20
+		type		ITEM_TYPE_TEXT
+		text		_("Viewing the bans is not allowed at your admin level.")
+		textfont	UI_FONT_COURBD_21
+		textscale	.15
+		textalignx	2
+		textaligny	12
+		forecolor	VG_COL_MUTED
+		visible		1
+		decoration
+		cvarTest	"ui_vg_admp_showbans"
+		hideCvar	{ "1" }
+	}
+
+	// Page line left, page buttons right (mockup), UNBAN red-framed as
+	// the last one.
+	VGA_LABEL(VG_CX, 377, 36, _("Page:"))
+	VG_CVARTEXT(VG_CX+38, 377, 40, VGA_IN_H, "ui_vg_admbanpage", UI_FONT_COURBD_21, .15, VG_COL_TEXT)
+	VGA_LABEL(VG_CX+84, 377, 70, _("Local bans:"))
+	VG_CVARTEXT(VG_CX+156, 377, 40, VGA_IN_H, "ui_vg_admbantotal", UI_FONT_COURBD_21, .15, VG_COL_TEXT)
+	VGA_BTN("vgp_bansprev", VG_CR-4*(VG_CW*.14)-15, 376, VG_CW*.14, _("PREVIOUS PAGE"), uiScript vgAdmin bansprev, "ui_vg_admp_showbans", _("Show the previous page of bans"))
+	VGA_BTN("vgp_bansnext", VG_CR-3*(VG_CW*.14)-10, 376, VG_CW*.14, _("NEXT PAGE"), uiScript vgAdmin bansnext, "ui_vg_admp_showbans", _("Show the next page of bans"))
+	VGA_BTN("vgp_bansreload", VG_CR-2*(VG_CW*.14)-5, 376, VG_CW*.14, _("RELOAD"), uiScript vgAdmin bans, "ui_vg_admp_showbans", _("Load this page again from the server"))
+	VGA_PBTN("vgp_unban", VG_CR-VG_CW*.14, 376, VG_CW*.14, VGA_BTN_H, _("UNBAN"), VGA_SC, uiScript vgAdmin unban, "ui_vg_admp_unban", _("Remove the selected ban (!unban with its number)"), _("Not allowed at your admin level"), uiScript vgAdmin denied)
+	VGA_NOTE(VG_CX, 400, VG_CW, 30, _("Only this server's own bans (!ban). Global bans are not listed here and cannot be lifted by an admin."))
+}
+
+// ------------------------------------------------------------------ //
+// ADMIN CHAT tab                                                      //
+// ------------------------------------------------------------------ //
+menuDef {
+	name		"vg_adminpanel_chat"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	// Opening the tab marks the messages as read.
+	onOpen {
+		uiScript vgAdmin chatseen
+	}
+	onEsc {
+		uiScript closeingame
+	}
+
+	PANELTOP( vg_adminpanel_chat )
+	SUBTABON(2, _("ADMIN CHAT"))
+
+	VGA_OUTLIST("vgPanelChat", VG_CX, BODY_Y, VG_CW, 198, FEEDER_VG_ADMINCHAT, 108)
+	// Message field + SEND TO ADMINS (mockup: wide field, red button).
+	// "SEND TO ADMINS", not "SEND" / "SEND MESSAGE": those are upstream
+	// msgids with upstream's German "SENDE" / "SENDE NACHRICHT".
+	VGA_EDIT("vgin_chatmsg", VG_CX, 405, VG_CW*.76, "ui_vg_adm_chatmsg", 150, 80, _("Text for the admin chat; only admins with the adminchat permission read it"))
+	VGA_TWIN("vgp_chatsend", VG_CX+VG_CW*.76+6, 403, VG_CW*.24-6, VGA_BTN_H, _("SEND TO ADMINS"), VGA_SC, "ui_vg_admp_ac", _("Not allowed at your admin level"), uiScript vgAdmin denied)
+	VG_BUTTONRED("vgp_chatsend", VG_CX+VG_CW*.76+6, 403, VG_CW*.24-6, VGA_BTN_H, _("SEND TO ADMINS"), VGA_SC, uiScript vgAdmin chatsend, tooltip _("Send the message to the online admins (/ac)") cvarTest "ui_vg_admp_ac" showCvar { "1" })
+	VGA_PLAIN("vgp_clearchat", VG_CX, 428, VG_CW*.2, _("CLEAR"), uiScript vgAdmin clearchat, _("Empty the chat list"))
+	VGA_NOTE(VG_CX+VG_CW*.2+8, 432, VG_CW*.8-8, 12, _("Admin chat (/ac) and player reports (!report) while you are on the server."))
+}

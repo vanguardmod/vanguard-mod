@@ -1,0 +1,221 @@
+^7VanguardMod v0.21.0^9 - Trickjump, Last Man Standing, Duel and Lua modes
+(2026-12-08)
+
+^7Four new game modes and game modes written in Lua.^9 Trickjump (^8vg_mode
+^8trickjump^9): timed jump courses with start, checkpoints and finish that admins
+place in game, millisecond timer, splits against your best and the server
+record, ^8/save^9, ^8/load^9, ^8/tjreset^9. Last Man Standing (^8vg_mode lms^9): rounds without
+respawn, the last player (or team) standing wins, a hurry-up ends every round.
+1v1 Duel (^8vg_mode duel^9): two players fight, everybody else queues with ^8/duel^9.
+Lua game modes: server operators write their own mode as a Lua script (^8vg.*^9 API,
+new manual chapter 11); two examples ship, One in the Chamber and a template.
+Plus: zombies and hiders cannot man mounted guns, a tie is shown as a tie,
+Omni-bot team balance comes back after a killed server, German option values.
+All modes: fun servers only (^8vg_fun 1^9), vote with ^8/callvote mode <name>^9 or ESC
+-> VOTE -> MISC. Supported clients: ET: Legacy 2.83.x to 2.86.2, 32- and 64-bit.
+^7Server admins:^9 the pk3 is ^8vanguard_v000.021.000.pk3^9; keep only one mod pk3 in
+^8vanguard/^9. The server ZIP also has the two example Lua modes as plain files in
+^8vanguard/lua/modes/^9 (copy before you edit one). The bundled manual is v0.19.0
+(English and German).
+
+^3Deutsch (Kurzfassung)
+
+^7Vier neue Spielmodi und Spielmodi in Lua.^9 Trickjump, Last Man Standing, 1v1
+Duell und eigene Modi als Lua-Skript (^8vg.*^9-API, neues Handbuch-Kapitel 11;
+mitgeliefert: One in the Chamber und eine Vorlage). Server-Admins: Das pk3
+heisst ^8vanguard_v000.021.000.pk3^9; lass nur ein Mod-pk3 in ^8vanguard/^9. Das
+Server-ZIP enthaelt die beiden Lua-Beispiele zusaetzlich als einfache Dateien in
+^8vanguard/lua/modes/^9 (vor dem Aendern kopieren). Das mitgelieferte Handbuch ist
+v0.19.0 (Englisch und Deutsch). Unterstuetzte Clients: ET: Legacy 2.83.x bis
+2.86.2, 32- und 64-Bit.
+
+* ^7Trickjump, der vierte Spielmodus (^8vg_mode trickjump^7, ^8!mode trickjump^7,
+  ^8/callvote mode trickjump^7).^9 Niemand kann jemandem schaden (Fall- und
+  Eigenschaden nur per Cvar), keine Ziele, keine Runden: Die Map laeuft bis zum
+  Zeitlimit. Ein Parcours aus Startzone, Ziel und bis zu 16 Checkpoints, den
+  Admins im Spiel setzen (^8/vg_tj_zone^9, gespeichert in ^8trickjump/<map>.vgtj^9);
+  Verlassen der Startzone startet die Zeit, das Ziel stoppt sie, auf die
+  Millisekunde genau unabhaengig von den FPS. HUD mit Zeit, Geschwindigkeit
+  (UPS) und Zwischenzeiten gegen die persoenliche Bestzeit und den Serverrekord,
+  farbige Zonenumrisse, Rekorde pro Parcours in ^8fs_homepath^9, ^8/tjtop^9. Ueben mit
+  ^8/save^9 und ^8/load^9 (Plaetze, Wartezeiten) und ^8/tjreset^9; die drei Tasten in
+  Optionen -> Steuerung -> VANGUARDMOD. Zuschauer sehen den Lauf des verfolgten
+  Spielers. Omni-Bots sind standardmaessig aus. 16 Cvars ^8vg_mode_trickjump_*^9,
+  Client-Cvar ^8cg_vgTjHud^9, neue ^8VG_Trickjump:^9-Zeilen in ^8games.log^9; Knoepfe in
+  ABSTIMMUNG -> SONSTIGES und im FUN-Admin-Menue. ^8docs/GAME_MODES.md^9,
+  "Trickjump".
+
+* ^7Last Man Standing, ein neuer Spielmodus^9 (^8vg_mode lms^9, ^8!mode lms^9, ^8/callvote
+  ^8mode lms^9, ESC -> ABSTIMMEN -> SONSTIGES -> SPIELMODUS, Admin-Seite FUN).
+  Runden ohne Respawn: jeder hat ^8_lives^9 Leben pro Runde (Standard 1), wer raus
+  ist, schaut bis zum naechsten Countdown zu. Standard ist jeder gegen jeden
+  (wer als Letzter steht, gewinnt die Runde), mit ^8vg_mode_lms_teams 1^9 gewinnt
+  das letzte Team mit einem Spieler auf den Beinen (Sanitaeter koennen
+  ^8_revivetime^9 s lang wiederbeleben). Nach ^8_hurryup^9 s (90) verliert jeder jede
+  Sekunde Gesundheit, alle 10 s eine mehr, damit jede Runde endet. Runden-HUD,
+  Siegerbanner, XP, Ausruestung waehlbar, ^8VG_LMS:^9-Logzeilen, Omni-Bots spielen
+  mit.
+
+* ^71v1 Duell, ein neuer Spielmodus^9 (^8vg_mode duel^9, ^8!mode duel^9, ^8/callvote mode
+  ^8duel^9). Zwei Spieler kaempfen, alle anderen schauen zu; ^8/duel^9 reiht dich in die
+  Warteschlange ein, ^8/leave^9 verlaesst sie. Jede Runde: volle Gesundheit, gleiche
+  Ausruestung, zwei weit auseinanderliegende Spawnpunkte, kurzer Countdown; wer
+  zuerst ^8_wins^9 (5) Runden gewinnt, gewinnt das Duell. Der Sieger bleibt
+  (Standard) oder beide stellen sich hinten an. HUD mit Spielstand und Platz in
+  der Warteschlange, Banner, XP, ^8VG_Duel:^9-Logzeilen; Omni-Bots reihen sich ein
+  und duellieren.
+
+* ^7Spielmodi in Lua (^8vg.*^7-API).^9 Server-Betreiber koennen jetzt einen Spielmodus
+  als Lua-Skript schreiben, ohne C-Compiler: ^8vg.mode.register{ name =
+  ^8"meinmodus", ... }^9. Ein Lua-Modus wird wie die eingebauten gewaehlt (^8vg_mode
+  ^8<name>^9, ^8!mode <name>^9, ^8/callvote mode <name>^9; nicht im Abstimmungsmenue) und
+  bekommt Rundenablauf (Warten auf Spieler, Countdown, Rundenzeit,
+  Sieger-Banner, Rundenlimit), die Modus-HUD-Zeile plus drei eigene HUD-Zeilen,
+  die Ergebnisleiste in der Pause und ^8VG_Mode^9-Zeilen im games.log geschenkt. Die
+  API deckt Runden, Meldungen auf Englisch und Deutsch (^8vg.tr^9, ^8vg.i18n^9),
+  HUD-Zeilen, Ausruestung, Gesundheit, Tempo, Teams, Timer, Spielerdaten,
+  Battle-Sense-XP, ^8vg_lua_*^9-Cvars (auch als Map-Einstellung in ^8.vgfun^9-Dateien)
+  und Log-Zeilen ab; die ^8et.*^9-API von ETLegacy bleibt unveraendert. Ein
+  Skriptfehler, eine Endlosschleife oder ein zu langsames ^8on_think^9 schaltet nur
+  diesen Modus ab (eine Zeile fuer die Spieler, eine ^8VG_Mode: lua
+  ^8error^9-Log-Zeile, der Server spielt das normale Spiel). Im pk3 und als einfache
+  Dateien im Server-ZIP (^8vanguard/lua/modes/^9, zum Lesen und Kopieren) liegen
+  zwei Skripte: ^8lua/modes/hello_mode.lua^9 (Vorlage) und
+  ^8lua/modes/example_oitc.lua^9 ("Eine im Lauf": eine Kugel, ein Treffer toetet,
+  ein Abschuss laedt nach, drei Leben pro Runde). Laden mit ^8set lua_modules
+  ^8"lua/modes/example_oitc.lua"^9. Referenz: ^8docs/LUA.md^9 und das neue
+  Handbuch-Kapitel "Lua-Skripting".
+
+* ^7Zombies und Verstecker bemannen keine MGs mehr.^9 Ein Zombie (nur Klauen) und
+  ein Verstecker bei Hide 'n Seek (feste Ausruestung) koennen weder ein
+  MG42-/Flak-Nest noch das MG eines Panzers benutzen; in v0.20.0 schoss ein
+  Zombie-Bot auf Goldrush mit dem MG des Jagdpanthers. Dieselbe Regel wie beim
+  Aufheben von Waffen; Bots sind eingeschlossen, der Hinweis-Cursor erscheint
+  gar nicht erst.
+
+* ^7Unentschieden heisst Unentschieden.^9 Endet eine Map bei Hide 'n Seek, Zombie
+  oder Gun Game (Team-Wertung) mit gleich vielen Rundensiegen, zeigt die
+  Auswertung oben "UNENTSCHIEDEN!" statt des Teams, das die Map selbst nennt
+  (bisher z. B. "ACHSE GEWINNT!" ueber der Zeile "Rundensiege gleich"). Der
+  Server laesst den Sieger der Map bewusst stehen, sonst bliebe das Map-Ende
+  haengen.
+
+* ^7Omni-Bot-Teamausgleich nach einem Server-Absturz.^9 Wurde der Server mitten in
+  Hide 'n Seek oder Zombie beendet (Absturz, ^8kill -9^9), blieb der Teamausgleich
+  der Bots fuer immer aus. Die gesicherten Werte liegen jetzt zusaetzlich in
+  ^8vanguard/vgstate/^9 und werden beim naechsten Start zurueckgeholt.
+
+* ^7Deutsche Einstellungen.^9 Der Hinweis "Der HUD-Editor ist nur im Spiel
+  verfuegbar.", fast alle Auswahlwerte der Einstellungsseiten (z. B. "Nur
+  Koordinaten", "Alle ausser Wechseln", "Benutzerdefiniert") und die Tooltips
+  der linken Leiste im Spiel sind jetzt deutsch. Anisotrope Filterung zeigt
+  "Hoch (8)" statt eines Makronamens.
+
+* ^7Mod-pk3:^9 ^8ui/version_generated.h^9 lag doppelt im Archiv; der Build bricht jetzt
+  bei jedem doppelten Eintrag ab. Die Release-Pruefung verlangt fuer jede
+  Server-Plattform die passende Omni-Bot-Bibliothek (v0.20.0 und v0.20.1 waren
+  vollstaendig).
+
+^3Added
+
+* ^7Trickjump, the fourth game mode (^8vg_mode trickjump^7, ^8!mode trickjump^7, ^8/callvote
+  ^8mode trickjump^7).^9 Nobody can hurt anybody (fall and self damage only by cvar),
+  no objectives, no rounds: the map runs until its timelimit. A course of a
+  start zone, a finish and up to 16 checkpoints that admins place in game
+  (^8/vg_tj_zone^9, stored in ^8trickjump/<map>.vgtj^9); leaving the start starts the
+  timer, the finish stops it, exact to the millisecond whatever the frame rate.
+  HUD with the timer, the speed (UPS) and splits against the personal best and
+  the server record, coloured zone outlines, records per course in ^8fs_homepath^9,
+  ^8/tjtop^9. Practice with ^8/save^9 and ^8/load^9 (slots, cooldowns) and ^8/tjreset^9; the
+  three keys are on Options -> Controls -> VANGUARDMOD. Spectators see the run
+  of whom they follow. Omni-bots are off by default. 16 ^8vg_mode_trickjump_*^9
+  cvars, the client cvar ^8cg_vgTjHud^9, new ^8VG_Trickjump:^9 lines in ^8games.log^9;
+  buttons in VOTE -> MISC and the admin FUN menu. ^8docs/GAME_MODES.md^9,
+  "Trickjump".
+
+* ^7Last Man Standing, a new game mode^9 (^8vg_mode lms^9, ^8!mode lms^9, ^8/callvote mode
+  ^8lms^9, ESC -> VOTE -> MISC -> GAME MODE, admin FUN page LAST MAN). Rounds
+  without respawn: every player has ^8_lives^9 lives per round (default 1); who is
+  out spectates until the next countdown. Free-for-all by default (the last
+  player standing wins the round) or the team variant (^8vg_mode_lms_teams 1^9: the
+  last team with a player standing wins, medics can revive for ^8_revivetime^9 s).
+  After ^8_hurryup^9 s (90) everybody loses health every second, one more every 10
+  s, so every round ends; in free-for-all it starts at once when only one team's
+  players are left. Round HUD (who is left, round x of y, clock), winner banner,
+  intermission result, XP for kills, survival and the win, loadout ^8class^9 or a
+  weapon-war word, rounds per map, minimum players, map settings, ^8VG_LMS:^9 log
+  lines, Omni-bots play. 16 ^8vg_mode_lms_*^9 cvars. See ^8docs/GAME_MODES.md^9 "Last
+  Man Standing".
+
+* ^71v1 Duel, a new game mode^9 (^8vg_mode duel^9, ^8!mode duel^9, ^8/callvote mode duel^9, vote
+  menu and admin FUN page 1V1 DUEL). Two players fight, everybody else
+  spectates; ^8/duel^9 joins the queue, ^8/leave^9 leaves it. Each round both get full
+  health and the same loadout (^8_weapon^9, default ^8smg^9) at two spawn points far
+  apart (automatic, or fixed with ^8_spawn1^9 / ^8_spawn2^9), a short countdown, then
+  the one left standing wins; first to ^8_wins^9 (5) takes the match. Rotation: the
+  winner stays (default) or both go to the back of the queue. HUD with names,
+  score and the own queue place, round and match banners, XP, ^8VG_Duel:^9 log
+  lines; Omni-bots queue and duel. 13 ^8vg_mode_duel_*^9 cvars. See
+  ^8docs/GAME_MODES.md^9 "1v1 Duel".
+
+* ^7Game modes written in Lua (^8vg.*^7 API).^9 A server operator can now write a game
+  mode as a Lua script, without a C compiler: ^8vg.mode.register{ name = "mymode",
+  ^8title = ..., on_round_start = ..., on_damage = ..., on_death = ... }^9. A Lua
+  mode is chosen like the built-in ones (^8vg_mode <name>^9, ^8!mode <name>^9, ^8/callvote
+  ^8mode <name>^9; not listed in the vote menu) and gets the round flow (waiting for
+  players, countdown, round clock, winner banner, round limit), the mode HUD
+  line plus three script HUD lines, the intermission result bar and ^8VG_Mode^9
+  games.log lines for free. The API covers rounds, messages in English and
+  German (^8vg.tr^9, ^8vg.i18n^9), HUD lines, loadouts, health, speed, teams, timers,
+  per-player storage, battle-sense XP, ^8vg_lua_*^9 cvars (also as map settings in
+  ^8.vgfun^9 files) and log lines; ETLegacy's ^8et.*^9 API is unchanged. A script error,
+  an endless loop or a too slow ^8on_think^9 disables only that mode (one line for
+  the players, a ^8VG_Mode: lua error^9 log line, the server plays the normal game).
+  Two scripts ship in the pk3 and as plain files in the server ZIP
+  (^8vanguard/lua/modes/^9, to read and copy): ^8lua/modes/hello_mode.lua^9 (template)
+  and ^8lua/modes/example_oitc.lua^9 (One in the Chamber: one bullet, a hit kills, a
+  kill refills it, three lives per round). Load them with ^8set lua_modules
+  ^8"lua/modes/example_oitc.lua"^9. Reference: ^8docs/LUA.md^9 and the new manual
+  chapter "Lua scripting"; editor definitions in
+  ^8misc/luals-definitions/vanguard.lua^9.
+
+^3Fixed
+
+* ^7Zombies and hiders cannot man mounted guns.^9 A zombie (claws only) and a Hide
+  'n Seek hider (fixed loadout) can no longer use an MG42 or AA gun emplacement
+  or a tank's mounted MG; in v0.20.0 a zombie bot on goldrush fired the
+  Jagdpanther's MG. The same rule as the weapon pickup (^8vg_Mode_CanPickupWeapon^9)
+  gates ^8G_EmplacedGunIsMountable^9 and ^8G_TankIsMountable^9, so bots are covered and
+  the cursor hint does not appear.
+
+* ^7A tie is shown as a tie.^9 When a map ends with equal round wins in Hide 'n
+  Seek, Zombie or team-scored Gun Game, the debriefing headline says "IT'S A
+  TIE!" instead of the team the map itself names (it said e.g. "AXIS WIN!" above
+  "round wins tied"). The server keeps the map's own winner on purpose (^8w^9 -1
+  would hang ETLegacy's map exit); the client reads the round wins from the mode
+  info.
+
+* ^7Omni-bot team balance after a killed server.^9 If the server was killed in the
+  middle of Hide 'n Seek or Zombie, Omni-bot's team balancing stayed off for
+  good (the saved value lived only in a ^8CVAR_TEMP^9, while Omni-bot had already
+  written ^8balanceteams 0^9 to its own config). The saved values are mirrored into
+  ^8vanguard/vgstate/botstate_<mode>_<port>.txt^9 and recovered at the next start;
+  the mode then restores the operator's settings as usual (^8VG_BotState:^9 line in
+  the server console).
+
+* ^7German options pages.^9 The "HUD editor is only available in-game." dialog,
+  almost every select box value of the options pages and the tooltips of the
+  in-game rail are translated. The anisotropic filtering list showed "High
+  (SUBWINDOW_OPTION_X1_START)" (an upstream search-and-replace slip) and now
+  says "High (8)".
+
+* ^7Mod pk3:^9 ^8ui/version_generated.h^9 was packed twice. The pk3 step now fails on
+  any duplicate entry (^8cmake/VanguardPk3Check.cmake^9).
+
+^3Changed
+
+* ^7Release check:^9 ^8scripts/ci/verify-release-layout.sh^9 requires the matching
+  Omni-bot library (right name, bitness and instruction set) for every server
+  platform in the server ZIP. The published v0.20.0 and v0.20.1 ZIPs are
+  complete (^8omnibot_et.x86_64.so^9 included); the check only guards future
+  packages.

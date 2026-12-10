@@ -1,0 +1,55 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#define VG_ROW_H		14.5
+#include "ui/vg_shell.h"
+
+/* VANGUARD: options_system_extended_2 - the extended SYSTEM options, redesigned (in-game menu redesign stage 1,
+ * mockups opt-*, hub-options). The rows are the old window's rows,
+ * converted one by one: same cvars, value lists, ranges, actions and
+ * tooltips (vg_shell.h VG_YESNO / VG_MULTI / VG_SLIDER / VG_BIND / ...).
+ * A combo box became a MULTI row with the same list and action; a check
+ * box a YES / NO row. The page has more rows than fit one screen in the
+ * new look, so it is split into 2 page(s): options_system_extended, options_system_extended_2.
+ * Same shell in the main menu and in game (VG_SHELL, by FUI). */
+
+menuDef {
+	name		"options_system_extended_2"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onESC {
+		close options_system_extended_2 ;
+		open options_system
+	}
+
+	VG_SHELL(options_system_extended_2, _("IN GAME ^1//^9 OPTIONS"), _("SERVER HUB ^1//^9 OPTIONS"), VG_MARK_OPTIONS)
+	VG_PAGEHEAD(_("OPTIONS ^1//^9 SYSTEM ^1//^9 EXTENDED"), _("SYSTEM"))
+	VG_TABLINE
+	VG_TAB("vgb_tabgame", 0, 52, _("MSGID_MENU_OPTION_GAME"), close options_system_extended_2 ; open options_customise_game)
+	VG_TAB("vgb_tabview", 56, 52, _("MSGID_MENU_OPTION_VIEW"), close options_system_extended_2 ; open options_customise_hud)
+	VG_TAB("vgb_tabhud", 112, 84, _("MSGID_MENU_OPTION_HUD_EDITOR"), VG_OPT_HUDEDITOR(options_system_extended_2))
+	VG_TAB("vgb_tabcontrols", 200, 80, _("MSGID_MENU_OPTION_CONTROLS"), close options_system_extended_2 ; open options_controls)
+	VG_TABON(284, 64, _("SYSTEM"))
+	VG_BUTTON("vgb_openhome", VG_CR-84, VG_TABS_Y+2, 84, 18, _("MSGID_MENU_OPTION_OPEN_HOME"), .15, uiScript open_homepath, VG_NOEXTRA)
+	VG_BUTTON("vgb_page0", VG_CX+VG_CW-84-8-2*22, VG_TABS_Y+2, 20, 18, "1", .17, close options_system_extended_2 ; open options_system_extended, VG_NOEXTRA)
+	VG_FILL(VG_CX+VG_CW-84-8-1*22, VG_TABS_Y+2, 20, 18, VG_COL_BTNRED)
+	VG_TEXT(VG_CX+VG_CW-84-8-1*22, VG_TABS_Y+2, 20, 16, "2", UI_FONT_ARIBLK_16, .17, ITEM_ALIGN_CENTER, 10, VG_COL_WHITE)
+
+// Rows //
+	VG_PANEL(VG_COL_X(0), 120.0, VG_COL_W, 306.0)
+	VG_SECTION(VG_ROWX(0), 120.0, VG_ROW_IN_W, _("EDV"))
+#ifdef FEATURE_MULTIVIEW
+#ifdef FEATURE_EDV
+#else
+#endif
+	VG_YESNO(0, 141.0, _("Show Help:"), "cg_specHelp", _("Toggle help windows in multiview mod"))
+	VG_SLIDER(0, 155.5, _("Sensitivity:"), "mv_sensitivity" 20 0 100, "mv_sensitivity", _("Set multiview mouse sensitivity"))
+#endif
+
+// Buttons //
+	VG_BUTTON("vgb_b0", VG_CR-110, VG_BUTTONS_Y-4, 110, 20, _("MSGID_MENU_BACK"), .18, close options_system_extended_2 ; open options_system, VG_NOEXTRA)
+
+	VG_FOOTER(1)
+}

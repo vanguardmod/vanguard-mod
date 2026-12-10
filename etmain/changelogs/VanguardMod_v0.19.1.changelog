@@ -1,0 +1,72 @@
+^7VanguardMod v0.19.1^9 - Hotfix: 32-bit clients crash on join (2026-12-07)
+
+^7Fixes a crash on join for 32-bit ET: Legacy clients (Windows x86 / Linux i386);
+^7everyone on v0.19.0 should update.^9 Since v0.19.0 a 32-bit client closed itself
+right after it downloaded the mod or joined a VanguardMod server ("UI_Alloc:
+Failure. UI out of memory!" in etconsole.log): the redesigned menus no longer
+fit into the smaller menu memory of 32-bit builds. The menu memory is now the
+same on every platform, and 64-bit clients are unaffected. Also fixed: ^7A^9 opens
+ABSTIMMEN in the German ESC menu again, and the XP popups ("+5 XP splash kill"
+...) are German in German. Supported clients: ET: Legacy 2.83.x to 2.86.2, 32-
+and 64-bit. ^7Server admins:^9 please update; nothing else to change. The pk3 is
+^8vanguard_v000.019.001.pk3^9; keep only one mod pk3 in ^8vanguard/^9. The bundled
+manual is v0.16.0 (English and German).
+
+^3Deutsch (Kurzfassung)
+
+^7Behebt einen Absturz beim Beitreten fuer 32-Bit-ET:-Legacy-Clients (Windows x86
+^7/ Linux i386); alle mit v0.19.0 sollten aktualisieren.^9 64-Bit-Clients waren
+nicht betroffen. Server-Admins: bitte aktualisieren, sonst ist nichts zu
+aendern; das pk3 heisst ^8vanguard_v000.019.001.pk3^9.
+
+* ^732-Bit-Clients koennen wieder beitreten (Windows win-x86, Linux i386).^9 Seit
+  v0.19.0 schloss sich ein 32-Bit-ET:-Legacy-Client direkt nach dem
+  Herunterladen der Mod bzw. beim Beitreten ohne Fehlermeldung ("UI_Alloc:
+  Failure. UI out of memory!" in der etconsole.log). Die Menues brauchten 4,5 MB
+  Menuespeicher, 32-Bit-Builds hatten aber nur 4 MB (64-Bit: 8 MB). Der
+  Menuespeicher ist jetzt auf allen Plattformen 16 MB gross (Textspeicher 2 MB);
+  der Dateiname des Mod-pk3 war nicht die Ursache. Laeuft der Menuespeicher je
+  wieder voll, zeigt das Spiel einen Fehler, statt sich zu schliessen, und jeder
+  Start protokolliert den Fuellstand ("VanguardMod: ui memory pool ...").
+  Unterstuetzt: ET: Legacy 2.83.x bis 2.86.2, 32- und 64-Bit.
+
+* ^7A oeffnet ABSTIMMEN im deutschen ESC-Menue wieder.^9 Der versteckte
+  ADMIN-Eintrag darunter (fuer Spieler ohne Admin-Level unsichtbar) hatte auf
+  Deutsch ebenfalls das A und nahm die Taste weg. ADMIN nutzt jetzt M (AD^7M^9IN),
+  und ein Knopf, den das Menue ausblendet, belegt gar keine Kuerzel-Taste mehr.
+  Im englischen Menue liegt VANGUARDMOD unter Options -> CONTROLS jetzt auf M
+  statt V, damit V dort wieder den Reiter VIEW oeffnet.
+
+* ^7XP-Meldungen sind deutsch.^9 "+5 XP splash kill" und alle anderen XP-Gruende
+  (Headshot-, Koerper-, Arm-, Bein-Kill, Kill-Assist, Wiederbelebung, Heilung,
+  Bauen, Entschaerfen, Ziele, Kampflage, Hundemarke, Verstecken, ...) waren auf
+  Deutsch englisch; jetzt steht dort z. B. "Splash-Kill", "Headshot-Kill",
+  "Kill-Assist", "Wiederbelebung", "Landmine entschaerft". Kill, Headshot und
+  Assist bleiben englisch wie auf der Anzeigetafel.
+
+^3Fixed
+
+* ^732-bit clients can join again (Windows win-x86, Linux i386).^9 Since v0.19.0 a
+  32-bit ET: Legacy client closed itself right after it downloaded the mod or
+  joined a VanguardMod server, without an error message ("UI_Alloc: Failure. UI
+  out of memory!" in etconsole.log). The menus needed 4.5 MB of the menu memory,
+  but 32-bit builds only had 4 MB (64-bit: 8 MB). The menu memory is now 16 MB
+  on every platform (string memory 2 MB), the file name of the mod pk3 had
+  nothing to do with it. If the menu memory ever runs out again, the game shows
+  an error instead of closing, and every start logs how full it is
+  ("VanguardMod: ui memory pool ..."). Supported clients: ET: Legacy 2.83.x to
+  2.86.2, 32- and 64-bit.
+
+* ^7A opens ABSTIMMEN in the German ESC menu again.^9 The hidden ADMIN entry below
+  it (players without an admin level do not see it) was "ADMIN" with the letter
+  A in German too and took the key. German ADMIN now uses M (AD^7M^9IN), and a
+  button the menu hides no longer takes a letter shortcut at all. In English,
+  VANGUARDMOD on Options -> CONTROLS moved from V to M, so V opens the VIEW tab
+  there again.
+
+* ^7XP popups are German.^9 "+5 XP splash kill" and every other XP reason (headshot
+  / body / arm / leg kill, kill assist, revive, healing, constructing, defusing,
+  objectives, combat state, dog tag, Hide 'n Seek, ...) showed English in
+  German; they now read e.g. "Splash-Kill", "Headshot-Kill", "Kill-Assist",
+  "Wiederbelebung", "Landmine entschaerft". Kill, Headshot and Assist stay
+  English like on the scoreboard.

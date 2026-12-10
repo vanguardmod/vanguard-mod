@@ -1,0 +1,38 @@
+^7VanguardMod v0.9.0^9 - Throwing knives (2026-12-04)
+
+Optional throwing knives for fun servers, plus a licensing pass. Cup mode
+plays exactly as before.
+
+^3For players
+
+* ^7Throwing knives (fun servers only):^9 on servers with ^8vg_fun 1^9 and
+  ^8vg_fun_throwknives 1^9, throw the held knife with the alt-fire key (^8weapalt^9,
+  MOUSE2 by default) or a bind to ^8vg_throwknife^9. It flies on an arc, counts as a
+  knife kill, then lies on the ground - walk over it to get it back. Default 3
+  knives per life. Cup servers cannot enable it; there ^8weapalt^9 with the knife
+  works as before. Bots do not throw.
+
+^3For server admins
+
+New cvars:
+
+* ^8vg_fun_throwknives^9 - Default: ^80^9; What it does: throwing knives on/off (needs
+  ^8vg_fun 1^9)
+* ^8vg_fun_throwknives_count^9 / ^8_damage^9 / ^8_speed^9 / ^8_classes^9 / ^8_lifetime^9 - Default:
+  ^83^9 / ^850^9 / ^81500^9 / ^80^9 (all) / ^830^9 s; What it does: knives per life, damage (hitbox
+  multipliers apply), launch speed, class bitmask, seconds until a thrown knife
+  disappears
+
+* ^7Licensing:^9 ^8NOTICE^9 now lists every third-party component in the repository and
+  in the release ZIPs (version, link, path, licence) with the full text of the
+  permissive licences compiled into the modules; ^8vendor/luasql/LICENSE^9 was
+  added. The Omni-bot runtime in the server ZIP carries no licence statement
+  upstream; it is redistributed unchanged as ETLegacy distributes it. The
+  shipped binaries are unaffected.
+
+^3Upgrade notes (v0.8.x -> v0.9.0)
+
+* Same ZIP layout as v0.8.x: replace the ^8vanguard/^9 contents as usual and delete
+  the old ^8vanguard_v0.8.*.pk3^9 (see ^8INSTALL.md^9 "Upgrading").
+
+* ^7No config change is needed.^9 Cup servers keep their cvar rules.

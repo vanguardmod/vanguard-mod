@@ -1,0 +1,136 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#include "ui/vg_shell.h"
+
+/* VANGUARD: options - the OPTIONS start page, redesigned (mockups
+ * opt-root / hub-options, in-game menu redesign stage 1): one card per
+ * part (GAME, VIEW, HUD EDITOR, CONTROLS, SYSTEM, OPEN HOME) with what it
+ * holds, same targets as the old window's buttons. Same page in the main
+ * menu and in game (VG_SHELL by FUI); ESC goes back to the main menu /
+ * the ESC overview, as before. */
+
+#define CARD_W			((VG_CW-18)/3)
+#define CARD_H			((VG_BODY_B-VG_BODY_Y_NOTAB-9)*.5)
+#define CARD_X(N)		(VG_CX+(N)*(CARD_W+9))
+#define CARD_Y(R)		(VG_BODY_Y_NOTAB+(R)*(CARD_H+9))
+
+#ifdef FUI
+#define VG_OPT_BACK		open main
+#else
+#define VG_OPT_BACK		open ingame_main
+#endif // FUI
+
+menuDef {
+	name		"options"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onESC {
+		close options ;
+		VG_OPT_BACK
+	}
+
+	VG_SHELL(options, _("IN GAME ^1//^9 OPTIONS"), _("SERVER HUB ^1//^9 OPTIONS"), VG_MARK_OPTIONS)
+	VG_PAGEHEAD(_("OPTIONS"), _("OPTIONS"))
+
+	VG_BUTTON("vgb_opt0", CARD_X(0), CARD_Y(0), CARD_W, CARD_H, "", .2, close options ; open options_customise_game, VG_NOEXTRA)
+	VG_TEXT(CARD_X(0)+12, CARD_Y(0)+9, 40, 9, "01", UI_FONT_COURBD_21, .13, ITEM_ALIGN_LEFT, 0, VG_COL_DIM)
+	VG_TEXT(CARD_X(0)+12, CARD_Y(0)+22, CARD_W-24, 18, _("GAME"), UI_FONT_ARIBLK_27, .27, ITEM_ALIGN_LEFT, 0, VG_COL_TEXT)
+	itemDef {
+		rect		$evalfloat(CARD_X(0)+12) $evalfloat(CARD_Y(0)+48) $evalfloat(CARD_W-24) $evalfloat(50)
+		type		ITEM_TYPE_TEXT
+		text		_("Player name, auto pickup, weapons, scope, chat, sounds and more.")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.155
+		textaligny	9
+		forecolor	VG_COL_MUTED
+		autowrapped
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_opt1", CARD_X(1), CARD_Y(0), CARD_W, CARD_H, "", .2, close options ; open options_customise_hud, VG_NOEXTRA)
+	VG_TEXT(CARD_X(1)+12, CARD_Y(0)+9, 40, 9, "02", UI_FONT_COURBD_21, .13, ITEM_ALIGN_LEFT, 0, VG_COL_DIM)
+	VG_TEXT(CARD_X(1)+12, CARD_Y(0)+22, CARD_W-24, 18, _("VIEW"), UI_FONT_ARIBLK_27, .27, ITEM_ALIGN_LEFT, 0, VG_COL_TEXT)
+	itemDef {
+		rect		$evalfloat(CARD_X(1)+12) $evalfloat(CARD_Y(0)+48) $evalfloat(CARD_W-24) $evalfloat(50)
+		type		ITEM_TYPE_TEXT
+		text		_("HUD, compass, crosshair, blood, field of view and what is shown in game.")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.155
+		textaligny	9
+		forecolor	VG_COL_MUTED
+		autowrapped
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_opt2", CARD_X(2), CARD_Y(0), CARD_W, CARD_H, "", .2, VG_OPT_HUDEDITOR(options), VG_NOEXTRA)
+	VG_TEXT(CARD_X(2)+12, CARD_Y(0)+9, 40, 9, "03", UI_FONT_COURBD_21, .13, ITEM_ALIGN_LEFT, 0, VG_COL_DIM)
+	VG_TEXT(CARD_X(2)+12, CARD_Y(0)+22, CARD_W-24, 18, _("HUD EDITOR"), UI_FONT_ARIBLK_27, .27, ITEM_ALIGN_LEFT, 0, VG_COL_TEXT)
+	itemDef {
+		rect		$evalfloat(CARD_X(2)+12) $evalfloat(CARD_Y(0)+48) $evalfloat(CARD_W-24) $evalfloat(50)
+		type		ITEM_TYPE_TEXT
+		text		_("Move and resize the HUD elements (in game only).")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.155
+		textaligny	9
+		forecolor	VG_COL_MUTED
+		autowrapped
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_opt3", CARD_X(0), CARD_Y(1), CARD_W, CARD_H, "", .2, close options ; open options_controls, VG_NOEXTRA)
+	VG_TEXT(CARD_X(0)+12, CARD_Y(1)+9, 40, 9, "04", UI_FONT_COURBD_21, .13, ITEM_ALIGN_LEFT, 0, VG_COL_DIM)
+	VG_TEXT(CARD_X(0)+12, CARD_Y(1)+22, CARD_W-24, 18, _("CONTROLS"), UI_FONT_ARIBLK_27, .27, ITEM_ALIGN_LEFT, 0, VG_COL_TEXT)
+	itemDef {
+		rect		$evalfloat(CARD_X(0)+12) $evalfloat(CARD_Y(1)+48) $evalfloat(CARD_W-24) $evalfloat(50)
+		type		ITEM_TYPE_TEXT
+		text		_("Key bindings, mouse and joystick, and the VanguardMod keys (fun mode, hider cam, admin).")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.155
+		textaligny	9
+		forecolor	VG_COL_MUTED
+		autowrapped
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_opt4", CARD_X(1), CARD_Y(1), CARD_W, CARD_H, "", .2, close options ; open options_system, VG_NOEXTRA)
+	VG_TEXT(CARD_X(1)+12, CARD_Y(1)+9, 40, 9, "05", UI_FONT_COURBD_21, .13, ITEM_ALIGN_LEFT, 0, VG_COL_DIM)
+	VG_TEXT(CARD_X(1)+12, CARD_Y(1)+22, CARD_W-24, 18, _("SYSTEM"), UI_FONT_ARIBLK_27, .27, ITEM_ALIGN_LEFT, 0, VG_COL_TEXT)
+	itemDef {
+		rect		$evalfloat(CARD_X(1)+12) $evalfloat(CARD_Y(1)+48) $evalfloat(CARD_W-24) $evalfloat(50)
+		type		ITEM_TYPE_TEXT
+		text		_("Graphics, audio, language, network and downloads.")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.155
+		textaligny	9
+		forecolor	VG_COL_MUTED
+		autowrapped
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_opt5", CARD_X(2), CARD_Y(1), CARD_W, CARD_H, "", .2, uiScript open_homepath, VG_NOEXTRA)
+	VG_TEXT(CARD_X(2)+12, CARD_Y(1)+9, 40, 9, "06", UI_FONT_COURBD_21, .13, ITEM_ALIGN_LEFT, 0, VG_COL_DIM)
+	VG_TEXT(CARD_X(2)+12, CARD_Y(1)+22, CARD_W-24, 18, _("OPEN HOME"), UI_FONT_ARIBLK_27, .27, ITEM_ALIGN_LEFT, 0, VG_COL_TEXT)
+	itemDef {
+		rect		$evalfloat(CARD_X(2)+12) $evalfloat(CARD_Y(1)+48) $evalfloat(CARD_W-24) $evalfloat(50)
+		type		ITEM_TYPE_TEXT
+		text		_("Open the folder with your config, screenshots and demos.")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.155
+		textaligny	9
+		forecolor	VG_COL_MUTED
+		autowrapped
+		
+		visible		1
+		decoration
+	}
+
+	VG_FOOTER(2)
+}

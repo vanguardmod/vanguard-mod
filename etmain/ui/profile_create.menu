@@ -1,0 +1,152 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+
+/* VANGUARD: CREATE PROFILE (from the PROFILE page) as a hub popup (menu
+ * redesign stage 2, owner-approved mockup "profile-create.png",
+ * 2026-12-07): the PROFILE page dimmed behind it, label left / value
+ * box right rows (vg_hubpage.h, vg_profileform.h). Every upstream
+ * setting and check stays: alias, language, quality preset, resolution,
+ * display mode, sensitivity, invert mouse, handedness, DEFAULT VIDEO
+ * SETTINGS (not in the mockup, kept: it is upstream's way back to the
+ * recommended video settings), BACK, CREATE with its three error checks
+ * (valid alias, connection type, name already used). The open / ESC
+ * scripts are upstream's (minus the old fade-in background). */
+
+// Defines //
+#define GROUP_NAME		"grpProfileCreate"
+#define W				__WINDOW_WIDTH
+#include "ui/vg_hubpage.h"
+#include "ui/vg_profileform.h"
+
+// the popup: 355 x 252 in the middle (mockup 800 x 570 px; DEFAULT
+// VIDEO SETTINGS sits left of BACK / CREATE, 150 wide for its long text)
+#define MW				355
+#define MH				252
+#define MX				(.5*(W-MW))
+#define MY				(.5*(480-MH))
+#define RX				(MX+12)
+#define RW				(MW-24)
+#define BOXW			(.36*MW)
+#define ROW_H			11
+#define ROW(N)			(MY+70+(N)*17.5)
+#define BTNS_Y			(MY+MH-28)
+
+// Create Profile Menu //
+#define DEFAULT_SETTINGS    setcvar ui_cl_lang en ;                 \
+	setcvar ui_glCustom 1 ;                 \
+	setcvar ui_glPreset 0 ;                 \
+	setcvar ui_rate 25000 ;                 \
+	setcvar ui_sensitivity 5 ;              \
+	setcvar ui_profile_mousePitch 0 ;       \
+	setcvar ui_handedness 0 ;               \
+	uiScript glCustom                       \
+	uiScript glPreset                       \
+
+    menuDef {
+	name        "profile_create"
+	visible     0
+	fullscreen  0
+	rect		0 0 $evalint(W) 480
+	style		WINDOW_STYLE_EMPTY
+	popup
+
+	onOpen {
+		conditionalscript ui_profile_create_error 1
+		("clearcvar ui_profile_create_error ; abort")
+		    ("clearfocus")
+
+		// upstream's (stale) field name, kept as is: focusing the alias
+		// field on open would change how ESC and the keys behave
+		setEditFocus "efleftProfile Name:" ;
+		uiScript  systemCvarsGet ;
+		setcvar   ui_rate "0" ;
+		clearcvar ui_profile ;
+		uiScript  profileCvarsGet ;
+		DEFAULT_SETTINGS
+
+		conditionalscript com_recommendedSet 0
+		("clearfocus")
+		    ("abort")
+
+		conditionalscript com_recommended 3
+		("setcvar ui_glPreset 0 ; uiScript update glPreset")
+		    ("copycvar com_recommended ui_glPreset ; uiScript update glPreset") "-1"
+	}
+
+	onESC {
+		close    profile_create ;
+		open     profile ;
+		uiScript systemCvarsReset ;
+		uiScript profileCvarsReset
+	}
+
+	VGHP_MODAL(MX, MY, MW, MH, _("CREATE PROFILE"))
+
+	/* VANGUARD: rebranded user-visible string (was "ET: Legacy"). Not in the upstream .po catalogues, so it shows in English for every language. */
+	itemDef {
+		name		"intro"
+		group		GROUP_NAME
+		rect		$evalfloat(RX) $evalfloat(MY+30) $evalfloat(RW) 34
+		type		ITEM_TYPE_TEXT
+		text		_("Please choose your initial settings below. You can change these at any time and access more advanced options by visiting the Options Menu. Should more than one person wish to play VanguardMod, you can create additional profiles by visiting the Profiles Menu.")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.14
+		textalign	ITEM_ALIGN_LEFT
+		textaligny	7
+		forecolor	COL_LABEL
+		visible		1
+		decoration
+		autowrapped
+	}
+
+	VGHP_ROW_EDIT(RX, ROW(0), RW, ROW_H, BOXW, _("Player Alias:"), "ui_profile", 36, 18)
+	// TODO (upstream): use FEEDER_LANGUAGES to automatically show available localizations
+#ifdef ETLEGACY
+	VGPF_ROW_COMBO(RX, ROW(1), RW, ROW_H, BOXW, _("Language:"), "ui_cl_lang", LEGACY_LANGUAGES, clearFocus)
+#endif
+	VGHP_ROW_MULTI(RX, ROW(2), RW, ROW_H, BOXW, _("Quality Preset:"), "ui_glPreset", cvarFloatList { "Very Low" 3 "Low" 2 "Normal" 1 "High" 0 }, uiScript update "ui_glPreset")
+#ifdef ETLEGACY
+	VGPF_ROW_COMBO(RX, ROW(3), RW, ROW_H, BOXW, _("Resolution:"), "ui_r_mode", LEGACY_RESOLUTIONS, uiScript glCustom)
+	VGPF_ROW_COMBO(RX, ROW(4), RW, ROW_H, BOXW, _("Display mode:"), "ui_r_windowmode", LEGACY_WINDOWMODES, uiScript glCustom)
+#else
+	VGHP_ROW_MULTI(RX, ROW(3), RW, ROW_H, BOXW, _("Resolution:"), "ui_r_mode", VANILLA_RESOLUTIONS, clearFocus)
+	VGHP_ROW_MULTI(RX, ROW(4), RW, ROW_H, BOXW, _("Display Mode:"), "ui_r_fullscreen", VANILLA_WINDOWMODES, clearFocus)
+#endif
+	VGPF_ROW_SLIDER(RX, ROW(5), RW, ROW_H, BOXW, _("Mouse Sensitivity:"), "ui_sensitivity", "ui_sensitivity" 5 1 30)
+	VGHP_ROW_MULTI(RX, ROW(6), RW, ROW_H, BOXW, _("Invert Mouse:"), "ui_profile_mousePitch", cvarFloatList { "No" 0 "Yes" 1 }, clearFocus)
+	VGHP_ROW_MULTI(RX, ROW(7), RW, ROW_H, BOXW, _("Handedness:"), "ui_handedness", cvarFloatList { "Right" 0 "Left" 1 }, clearFocus)
+
+	// upstream's way back to the recommended video settings
+	VGHP_BTN("defaults", RX, BTNS_Y, 150, BTN_H, _("DEFAULT VIDEO SETTINGS"), DEFAULT_SETTINGS ;
+	       conditionalscript com_recommendedSet 0
+	       ("clearfocus")
+	           ("abort")
+
+	       conditionalscript com_recommended 3
+	       ("setcvar ui_glPreset 0 ; uiScript update ui_glPreset")
+	           ("copycvar com_recommended ui_glPreset ; uiScript update ui_glPreset") "-1")
+
+	VGHP_BTN("back", RX+RW-2*80-6, BTNS_Y, 80, BTN_H, _("MSGID_MENU_BACK"), close profile_create ; open profile)
+	VGHP_BTN_RED("create", RX+RW-80, BTNS_Y, 80, BTN_H, _("CREATE"),
+	       conditionalscript UIProfileValidName 2
+	       ("clearFocus")
+	           ("setcvar ui_profile_create_error \\\"Can't create profile. Please enter a valid player alias.\\\" ; open profile_create_error ; abort")
+	       conditionalscript ui_rate 0
+	       ("clearFocus")
+	           ("setcvar ui_profile_create_error \\\"Can't create profile. Please select your connection type. If you are unsure what to select, choose Modem.\\\" ; open profile_create_error ; abort")
+	       conditionalscript UIProfileAlreadyExists 2
+	       ("setcvar ui_profile_create_error \\\"Can't create profile. A profile with the same name already exists.\\\" ; open profile_create_error ; abort")
+	           ("clearFocus")
+
+	       close profile_create ;
+	       uiScript createProfile ;
+	       uiScript vidSave ;
+	       uiScript clearPID ;
+	       uiScript applyProfile ;
+	       execwolfconfig 1 ;
+	       uiScript systemCvarsApply ;
+	       uiScript profileCvarsApply ;
+	       setcvar ui_showtooltips 1 ;
+	       uiScript loadCachedServers ;
+	       exec vid_restart ; )
+}

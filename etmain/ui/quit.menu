@@ -1,0 +1,46 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#include "ui/vg_shell.h"
+
+/* VANGUARD: the EXIT dialog of the main menu and of the ESC menu, redesigned
+ * (mockups hub-exit / esc-exit, in-game menu redesign stage 1). It opens
+ * over the page it was called from, which stays open: NO / ESC only close
+ * the dialog (the old window reopened main / ingame_main because it was
+ * opened in place of them). YES / ENTER quit as before; the FUI branch
+ * picks which menu YES closes (main or ingame_main), as before.
+ * DLG_H 104 (fix in v0.19.3, was 96): the second line reached into the
+ * button row; in German ("etwas Besseres zu tun hättest!") it touched the
+ * top of the NEIN button (VG_DLG_MIN_GAP in gen_dialogs.py). */
+
+#ifdef FUI
+#define VG_QUIT_CLOSE	close main
+#else
+#define VG_QUIT_CLOSE	close ingame_main
+#endif // FUI
+
+#define DLG_H	104
+
+menuDef {
+	name		"quit"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+	popup
+	alwaysontop
+
+	onEnter {
+		close quit ;
+		VG_QUIT_CLOSE ;
+		uiScript Quit
+	}
+
+	onESC {
+		close quit
+	}
+
+	VG_DIALOG(DLG_H, _("EXIT GAME"))
+	VG_TEXT(VG_DLG_X+12, VG_DLG_Y(DLG_H)+38, VG_DLG_W-24, 12, _("Yeah, right, like YOU have"), UI_FONT_ARIBLK_16, .18, ITEM_ALIGN_LEFT, 0, VG_COL_TEXT)
+	VG_TEXT(VG_DLG_X+12, VG_DLG_Y(DLG_H)+52, VG_DLG_W-24, 12, _("anything better to do!"), UI_FONT_ARIBLK_16, .18, ITEM_ALIGN_LEFT, 0, VG_COL_TEXT)
+	VG_DLG_BTNS(DLG_H, _("MSGID_MENU_NO"), close quit, _("MSGID_MENU_YES"), close quit ; VG_QUIT_CLOSE ; uiScript Quit)
+}

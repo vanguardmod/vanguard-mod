@@ -1,0 +1,186 @@
+^7VanguardMod v0.19.0^9 - Configurable in-game chat and fixes after v0.18.0
+(2026-12-07)
+
+^7The in-game chat is new and yours to set up.^9 Options -> VIEW -> ^7CHAT^9 picks its
+look while playing and while typing: A: Rows, B: Minimal (default while
+playing), C: Window with ALL / TEAM / FIRETEAM / ADMIN tabs (default while
+typing) or the classic ETLegacy lines (^8cg_vgChatStyle^9, ^8cg_vgChatStyleTyping^9,
+more ^8cg_vgChat*^9 options). T / Y / U open a new typing bar: ^7TAB^9 switches the
+channel, ^7@ + part of a name + TAB^9 completes a player name, ^7UP / DOWN^9 bring back
+what you sent. Plus the fixes after v0.18.0: the round clock of Hide 'n Seek and
+Gun Game no longer shows negative times, the loading screen names the real
+ETLegacy version, VanguardMod servers are listed for 64-bit clients again,
+German menus have letter shortcuts and about 190 more German option names, and
+the main menu shows no false UPDATE AVAILABLE badge any more. ^7Server admins:^9
+nothing to change; the server now announces its client platforms (^8g_oss^9) by
+itself. The pk3 is ^8vanguard_v000.019.000.pk3^9; keep only one mod pk3 in
+^8vanguard/^9. The bundled manual is v0.15.0 (English and German); the manual for
+this release follows as v0.16.0.
+
+^3Deutsch (Kurzfassung)
+
+* ^7Neuer Ingame-Chat mit waehlbarem Aussehen.^9 Unter Optionen -> Ansicht -> ^7CHAT^9
+  waehlst du den Stil beim Spielen (^8cg_vgChatStyle^9) und beim Schreiben
+  (^8cg_vgChatStyleTyping^9): ^7A: Zeilen^9 (jede Nachricht eine eigene dunkle Zeile mit
+  Uhrzeit, Kanal-Abzeichen, Klassenbuchstabe und Namen in Teamfarbe), ^7B: Minimal^9
+  (Standard beim Spielen: Text mit Schatten, duenner Farbbalken, kleines
+  Abzeichen), ^7C: Fenster^9 (ein Fenster mit den Reitern ALLE / TEAM / FIRETEAM /
+  ADMIN, Standard beim Schreiben) oder die ^7klassischen^9 ETLegacy-Zeilen. Jeder
+  Kanal hat seine Farbe: alle grau, Team blau, Fireteam gelb, Admin lila, Server
+  rot; Admin- und Servermeldungen stehen in eigenen Zeilen. Uhrzeit,
+  Klassenbuchstabe, Hintergrund, Zeilenzahl und Ausblendzeit sind ebenfalls
+  einstellbar; aeltere Zeilen blenden aus. ^7Neue Eingabe:^9 T / Y / U oeffnen eine
+  Eingabeleiste mit farbigem Kanal-Schild, Kanal-Reitern, Zaehler (x/142) und
+  Tastenhinweisen. ^7TAB^9 wechselt den Kanal, ^7@ + Namensteil + TAB^9 ergaenzt einen
+  Spielernamen, ^7PFEIL HOCH / RUNTER^9 holt gesendete Nachrichten zurueck, BILD AUF
+  / AB wechselt den Fenster-Reiter. ^7Der Chat folgt der Chat-Box des HUD-Editors^9
+  und verdeckt nie das HUD unten links (Gesundheit, Ausdauer, Kopf, Skills, XP);
+  Kill- und Ziel-Meldungen behalten ihren Platz darueber. Teamchat, Voice-Chats,
+  ^8cg_teamChatsOnly^9, Ignorieren / Stummschalten und das Chat-Log in der Konsole
+  funktionieren wie bisher.
+
+Korrekturen nach v0.18.0:
+
+* ^7Die Rundenuhr zeigt keine negativen Zeiten mehr^9 wie ^8-12:-3^9 in Hide 'n Seek und
+  Gun Game: ohne Zeitlimit (^8timelimit 0^9, ueblich fuer die Rundenmodi) zaehlt die
+  HUD-Uhr jetzt die gespielte Zeit hoch.
+
+* ^7Der Ladebildschirm nennt die echte ETLegacy-Version.^9 "Built on ETLegacy"
+  zeigte die Mod-Version (z. B. v0.18.0); jetzt steht dort die Version deiner
+  Engine (Cvar ^8etVersion^9; fehlt sie, entfaellt die Zeile).
+
+* ^7Der gewaehlte Server behaelt Name und Ping nach einem Sprachwechsel.^9 Nach
+  ^8ui_load^9, ^8vid_restart^9 oder Sprachwechsel wurde die oberste Zeile des Browsers
+  (der offizielle Server) zur blossen Adresse mit "..." und fiel aus der Liste:
+  der eigene Ping des Hauptmenues gab den Ping-Platz der Engine vor der Antwort
+  frei. Jetzt wartet er auf die Antwort.
+
+* ^7VanguardMod-Server erscheinen wieder fuer 64-Bit-Clients^9 (auch unter
+  FAVORITEN). Der Server meldete nie, welche Client-Plattformen er unterstuetzt
+  (^8oss^9); der Browser riet "nur 32 Bit" und versteckte ihn vor
+  64-Bit-Linux/-Windows und macOS. Jetzt meldet der Server die Plattformen
+  seines pk3, und aeltere VanguardMod-Server ohne Angabe bleiben sichtbar.
+
+* ^7Admin-Seite LEVELS: kein "darf bearbeiten" nach einer Herabstufung.^9 Die Seite
+  behielt die Bearbeiten-Knoepfe der letzten Antwort, wenn dein Admin-Level
+  gesenkt wurde. Jetzt verwirft sie die Rechte beim Oeffnen und bei jeder
+  Level-Aenderung und fragt den Server neu.
+
+* ^7Deutsche Menues haben jetzt auch Buchstaben-Kuerzel.^9 Die deutsche
+  Upstream-Uebersetzung hatte die unterstrichenen Tasten der englischen Menues
+  nicht; jetzt haben die deutschen Knoepfe eigene (S fuer SPIELEN, Z fuer
+  ZURUECK, J / N fuer JA / NEIN ...).
+
+* ^7Mehr deutsche Texte.^9 Der Zaehler "Gefiltert/Gesamt" im Browser, die Restzeit
+  beim Download ("2 Min. 56 Sek."), die Titel der Auszeichnungen, die Kopfzeilen
+  der Waffenstatistik und "Zuschauer" in der Auswertung, rund 190
+  Einstellungsnamen und Abschnittstitel der OPTIONEN und einige einzelne Woerter
+  (Admin-Seite BOTS, Abstimmungsseite, ESC-Menue) sind jetzt deutsch.
+  Gamer-Woerter bleiben englisch (Kills, Deaths, Headshots, Gibs).
+
+* ^7Admin-Seite BOTS bei 4:3.^9 Die drei Uebernehmen-Knoepfe heissen SETZEN (wie auf
+  der Seite BANNER), die Knoepfe fuer Menschen gegen Bots haben kurze Formen;
+  kein Text laeuft mehr ueber den Rand.
+
+* ^7FastDL-Liste ohne Doppelte.^9 Der FastDL-Abgleich nannte die Release-Version
+  mehrfach; Skript und Zusammenfassung zeigen jede behaltene Version jetzt
+  einmal. Welche Versionen bleiben, aendert sich nicht (die neuesten
+  FASTDL_KEEP, Standard 3).
+
+* ^7Kein "UPDATE VERFUEGBAR: v2.82.1" mehr im Hauptmenue.^9 Die Update-Anzeige des
+  Hubs nahm die Version jedes Servers der offiziellen Liste, auch wenn er eine
+  andere Mod faehrt - die ETLegacy-Mod meldet ihre eigene Version (v2.82.1).
+  Jetzt zaehlen nur VanguardMod-Server; eine Entwicklerversion nach dem neuesten
+  Release zeigt weiterhin keine Anzeige.
+
+* ^7Die NEUIGKEITEN im Hauptmenue sind nach einem Sprachwechsel deutsch.^9 Nach dem
+  Umstellen auf Deutsch im laufenden Spiel waren die Menues deutsch, die
+  NEUIGKEITEN (und der Neuigkeiten-Kasten des Verbindungsbildschirms) aber bis
+  zum naechsten Start englisch; jetzt folgen sie sofort der Menuesprache.
+
+* Das beiliegende Handbuch ist v0.15.0 (Englisch und Deutsch); das Handbuch zu
+  dieser Version folgt als v0.16.0.
+
+^3Added: configurable in-game chat
+
+* ^7New in-game chat, your choice of look.^9 Options -> VIEW -> ^7CHAT^9 picks the look
+  while playing (^8cg_vgChatStyle^9) and while typing (^8cg_vgChatStyleTyping^9): ^7A:
+  ^7Rows^9 (each message its own dark row with time, channel badge, class letter and
+  the name in team colour), ^7B: Minimal^9 (default while playing: text with shadow,
+  thin colour bar, small badge), ^7C: Window^9 (one window with ALL / TEAM /
+  FIRETEAM / ADMIN tabs, default while typing) or the ^7classic^9 ETLegacy lines.
+  Channels have their own colours: all grey, team blue, fireteam yellow, admin
+  purple, server red; admin and server messages are rows of their own. Time,
+  class letter, background, number of lines and fade time are options too. Older
+  lines fade out.
+
+* ^7New typing view.^9 T / Y / U open an input bar with a coloured channel pill,
+  channel tabs, a counter (x/142) and key hints. ^7TAB^9 switches the channel, ^7@ +
+  ^7part of a name + TAB^9 completes a player name, ^7UP / DOWN^9 bring back the
+  messages you sent, PGUP / PGDN switch the window tab.
+
+* ^7The chat follows the HUD editor's chat box^9 and never covers the bottom-left
+  HUD (health, stamina, head, skills, XP); kill and objective popups keep their
+  own space above it. Team chat, voice chats, ^8cg_teamChatsOnly^9, ignore / mute
+  and the console chat log work as before. Details: ^8docs/CHAT.md^9.
+
+^3Fixed (after v0.18.0)
+
+* ^7The round clock no longer shows negative times^9 like ^8-12:-3^9 in Hide 'n Seek and
+  Gun Game: without a timelimit (^8timelimit 0^9, the usual setting for the round
+  modes) the HUD clock now counts the time played up instead of printing "0
+  minus time played".
+
+* ^7The loading screen names the real ETLegacy version.^9 "Built on ETLegacy" showed
+  the mod's own version (e.g. v0.18.0); it now shows the version of the engine
+  you run, read from the engine's ^8etVersion^9 cvar (the line is left out if the
+  engine does not report one).
+
+* ^7The selected server keeps its name and ping after a language switch.^9 After
+  ^8ui_load^9, ^8vid_restart^9 or a language change the browser's top row (the official
+  server) could turn into a bare address with "..." and drop out of the list:
+  the main menu's own server ping freed the engine's ping slot before the answer
+  arrived. It now waits for the answer.
+
+* ^7VanguardMod servers are listed for 64-bit clients again^9 (also on the FAVORITES
+  tab). The server never announced which client platforms it supports (^8oss^9), so
+  the browser guessed "32-bit only" and hid it from 64-bit Linux / Windows and
+  macOS players. The server now announces the platforms its pk3 contains, and
+  the browser no longer hides older VanguardMod servers that send nothing.
+
+* ^7Admin LEVELS page: no "can edit" after a demotion.^9 The page kept the edit
+  buttons of the last answer when your admin level was lowered (the server no
+  longer answers a level that may not list levels). It now drops the edit rights
+  when it opens and whenever your level changes, and asks the server again.
+
+* ^7German menus have letter shortcuts too.^9 Upstream's German translation dropped
+  the underlined shortcut letters that the English menus have (A for PLAY, B for
+  BACK, Y for YES ...); the German buttons now have their own (S for SPIELEN, Z
+  for ZURUECK, J / N for JA / NEIN ...).
+
+* ^7More German texts.^9 The browser's "Filtered/Total" counter, the download time
+  left on the connect screen ("2 min 56 sec"), the debriefing's award titles,
+  the STATISTIK page's weapon stats headers and "Spectator", about 190 setting
+  names and section titles of the OPTIONS pages and a few single words (admin
+  BOTS page, vote page, ESC menu) are German now. Gamer words stay English
+  (Kills, Deaths, Headshots, Gibs).
+
+* ^7Admin BOTS page at 4:3.^9 The three apply buttons say SET (German SETZEN, as on
+  the BANNERS page) and the humans-vs-bots buttons use short German forms, so no
+  label runs over its button edge any more.
+
+* ^7FastDL keep list without duplicates.^9 The FastDL sync logged the release tag
+  several times ("v0.18.0 v0.18.0 v0.17.1 v0.17.0 v0.18.0"); script and run
+  summary now list each kept release once. Which releases stay is unchanged (the
+  newest FASTDL_KEEP, default 3).
+
+* ^7No "UPDATE AVAILABLE: v2.82.1" in the main menu.^9 The hub's update badge took
+  the version of any server in the official list, also one that runs another mod
+  - the ETLegacy mod reports its own release (v2.82.1). Only VanguardMod servers
+  count now; a development build newer than the latest release still shows no
+  badge.
+
+* ^7The main menu's NEWS are German after a language switch.^9 After switching to
+  German in the running game the menus were German but the NEWS panel (and the
+  NEWS box of the connect screen) stayed English until the next start; they now
+  follow the menu language at once.

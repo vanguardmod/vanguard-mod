@@ -1,0 +1,82 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#define VG_ROW_H		14.5
+#include "ui/vg_shell.h"
+
+/* VANGUARD: options_customise_game - the GAME options, redesigned (in-game menu redesign stage 1,
+ * mockups opt-*, hub-options). The rows are the old window's rows,
+ * converted one by one: same cvars, value lists, ranges, actions and
+ * tooltips (vg_shell.h VG_YESNO / VG_MULTI / VG_SLIDER / VG_BIND / ...).
+ * A combo box became a MULTI row with the same list and action; a check
+ * box a YES / NO row. The page has more rows than fit one screen in the
+ * new look, so it is split into 2 page(s): options_customise_game, options_customise_game_2.
+ * Same shell in the main menu and in game (VG_SHELL, by FUI). */
+
+menuDef {
+	name		"options_customise_game"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onESC {
+		close options_customise_game ;
+		open options
+	}
+
+	VG_SHELL(options_customise_game, _("IN GAME ^1//^9 OPTIONS"), _("SERVER HUB ^1//^9 OPTIONS"), VG_MARK_OPTIONS)
+	VG_PAGEHEAD(_("OPTIONS ^1//^9 GAME"), _("GAME"))
+	VG_TABLINE
+	VG_TAB("vgb_tabview", 56, 52, _("MSGID_MENU_OPTION_VIEW"), close options_customise_game ; open options_customise_hud)
+	VG_TAB("vgb_tabhud", 112, 84, _("MSGID_MENU_OPTION_HUD_EDITOR"), VG_OPT_HUDEDITOR(options_customise_game))
+	VG_TAB("vgb_tabcontrols", 200, 80, _("MSGID_MENU_OPTION_CONTROLS"), close options_customise_game ; open options_controls)
+	VG_TAB("vgb_tabsystem", 284, 64, _("MSGID_MENU_OPTION_SYSTEM"), close options_customise_game ; open options_system)
+	VG_TABON(0, 52, _("GAME"))
+	VG_BUTTON("vgb_openhome", VG_CR-84, VG_TABS_Y+2, 84, 18, _("MSGID_MENU_OPTION_OPEN_HOME"), .15, uiScript open_homepath, VG_NOEXTRA)
+	VG_FILL(VG_CX+VG_CW-84-8-2*22, VG_TABS_Y+2, 20, 18, VG_COL_BTNRED)
+	VG_TEXT(VG_CX+VG_CW-84-8-2*22, VG_TABS_Y+2, 20, 16, "1", UI_FONT_ARIBLK_16, .17, ITEM_ALIGN_CENTER, 10, VG_COL_WHITE)
+	VG_BUTTON("vgb_page1", VG_CX+VG_CW-84-8-1*22, VG_TABS_Y+2, 20, 18, "2", .17, close options_customise_game ; open options_customise_game_2, VG_NOEXTRA)
+
+// Rows //
+	VG_PANEL(VG_COL_X(0), 120.0, VG_COL_W, 306.0)
+	VG_SECTION(VG_ROWX(0), 120.0, VG_ROW_IN_W, _("PLAYER"))
+	VG_EDIT(0, 141.0, _("Player Alias:"), "name", 36, 18, _("Enter the name that you wish to be known by to others on servers"))
+	VG_YESNO(0, 155.5, _("Auto Pickup:"), "cg_autoactive", _("Toggle auto pickup for items and weapons"))
+	VG_YESNO(0, 170.0, _("Instant Tapout:"), "cg_instanttapout", _("Toggle instant tap out on respawn"))
+	VG_YESNO(0, 184.5, _("Optimize Prediction:"), "cg_optimizePrediction", _("Toggle prediction optimization for a smooth game experience"))
+	VG_SECTION(VG_ROWX(0), 201.0, VG_ROW_IN_W, _("PHYSICS"))
+	VG_YESNO(0, 222.0, _("Always Run:"), "cl_run", _("Toggle walk/run"))
+	VG_MULTI(0, 236.5, _("Double-Tap Prone:"), "cl_doubletapdelay", cvarFloatList { "Yes" 350 "No" 0 }, _("Set the delay time between keypresses required to be a double-tap"))
+	VG_SECTION(VG_ROWX(0), 253.0, VG_ROW_IN_W, _("MOVEMENT"))
+	VG_SLIDER(0, 274.0, _("View bobbing scale:"), "cg_bobbing" 0 0 5, "cg_bobbing", _("Scale of view bobbing effect"))
+	VG_SECTION(VG_ROWX(0), 290.5, VG_ROW_IN_W, _("WEAPONS"))
+	VG_YESNO(0, 311.5, _("Automatic Reload:"), "cg_autoReload", _("Automatically reload when ammo clip runs out"))
+	VG_YESNO(0, 326.0, _("No Ammo Auto Switch:"), "cg_noAmmoAutoSwitch", _("Automatically switch to a new weapon when out of ammo"))
+	VG_YESNO(0, 340.5, _("No Ammo Sounds Switch:"), "cg_weapSwitchNoAmmoSounds", _("Play a sound when trying to switch to a weapon with no ammo"))
+	VG_YESNO(0, 355.0, _("Alt Weapon Reloads:"), "cg_weapaltReloads", _("Provide an alternative way to reload a weapon\nthat doesn't have weapon an alternative fire"))
+	VG_YESNO(0, 369.5, _("Alt Weapon Switches:"), "cg_weapaltSwitches", _("Provide an alternative way to use an alt weapon\nby pressing the respective weaponbank bind"))
+	VG_MULTI(0, 384.0, _("Pickup Auto Switch:"), "cg_autoswitch", cvarFloatList { "Off" 0 "Always Switch" 1 "If New" 2 "If Better" 3 "New or Better" 4}, _("Automatically switch to a new weapon on pickup"))
+	VG_YESNO(0, 398.5, _("Weapon Bank Collision:"), "cg_weapBankCollisions", _("Handle weapon bank collisions when multiple weapons\nuse the same bank number (e.g. Soldier with PF and SMG)"))
+	VG_PANEL(VG_COL_X(1), 120.0, VG_COL_W, 306.0)
+	VG_SECTION(VG_ROWX(1), 120.0, VG_ROW_IN_W, _("WEAPONS"))
+	VG_SLIDER(1, 141.0, _("Weapon Cycle Delay:"), "cg_weaponCycleDelay" 150 0 500, "cg_weaponCycleDelay", _("Handle the minimum required time between banks selection to be issued"))
+	VG_YESNO(1, 155.5, _("Cycle All Weapons:"), "cg_cycleAllWeaps", _("Toggle the cycling to parse each weapons in bank before cycling another bank"))
+	VG_YESNO(1, 170.0, _("MG Auto Prone:"), "cg_weapaltMgAutoProne", _("Toggle automatic proning when deploying Soldier MG"))
+	VG_SECTION(VG_ROWX(1), 186.5, VG_ROW_IN_W, _("SCOPE"))
+	VG_MULTI(1, 207.5, _("Weapon Cycle for Zoom:"), "cg_useWeapsForZoom", cvarFloatList { "Off" 0 "On (normal)" 1 "On (reverse)" 2 }, _("Weapon switch will zoom in and out while scoped, rather than switch weapons"))
+	VG_MULTI(1, 222.0, _("Default Zoom Level:"), "cg_zoomdefaultsniper", cvarFloatList { "All the way Out" 32 "Far" 24 "Near" 10 "All the Way In" 4 }, _("Set the default zoom level for scopes"))
+	VG_MULTI(1, 236.5, _("Zoom Levels:"), "cg_zoomstepsniper", cvarFloatList { "7 Levels of Zoom" 4 "14 Levels of Zoom" 2 }, _("Specify the number of zoom levels"))
+	VG_SLIDER(1, 251.0, _("Sensitivity Scaler:"), "cg_scopedSensitivityScaler" .6 0 10, "cg_scopedSensitivityScaler", _("Set the scoped mouse sensitivity scaling"))
+	VG_SECTION(VG_ROWX(1), 267.5, VG_ROW_IN_W, _("CHAT"))
+	VG_MULTI(1, 288.5, _("Quick Chat:"), "cg_quickChat", cvarFloatList { "Disabled" 0 "Team" 1 "Fireteam" 2 }, _("Specify receiver of quick radio messages"))
+	VG_MULTI(1, 303.0, _("Quick Chat Mode:"), "cg_quickMessageAlt", cvarFloatList { "Alpha" 0 "Numeric" 1 }, _("Use alpha or numeric keys to send radio messages"))
+	VG_MULTI(1, 317.5, _("Chat Icon Time:"), "cg_voiceSpriteTime", cvarFloatList { "Short" 3000 "Normal" 6000 "Long" 12000 "Really Long" 24000 }, _("Specify how long the chat icon appears above other players' heads"))
+	VG_YESNO(1, 332.0, _("Team chat only:"), "cg_teamChatsOnly", _("Play only team chat in-game"))
+	VG_YESNO(1, 346.5, _("Voice text:"), "cg_voiceText", _("Show voice text in-game"))
+	VG_SLIDER(1, 361.0, _("Team Chat Time:"), "cg_teamChatTime" 8000 0 30000, "cg_teamChatTime", _("Set the display duration of chat message"))
+	VG_YESNO(1, 375.5, _("Team Chat Mention:"), "cg_teamChatMention", _("Toggle chat name hilighting when @NAME is issuing in chat"))
+
+// Buttons //
+
+	VG_FOOTER(1)
+}

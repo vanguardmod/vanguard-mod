@@ -1,0 +1,230 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#include "ui/vg_shell.h"
+
+/* VANGUARD: the ESC (in-game pause) menu, redesigned (owner-approved
+ * mockup esc-main, stage 1 of the in-game menu redesign, 2026-12-07).
+ *
+ *   top bar     emblem, VANGUARDMOD / IN GAME // MENU, match chip (server,
+ *               map, mission time, players per team), player block
+ *   left rail   LIMBO MENU / VOTE / SERVER INFO / OPTIONS / ADMIN +
+ *               FAVORITE / CHANGELOG / DISCONNECT / EXIT - the entries and
+ *               actions of the old window menu (vg_shell.h VG_SHELL_INGAME)
+ *   centre      NOW PLAYING card (levelshot, server, players / ping / mode
+ *               / mission time, team boxes) and the NEWS of the main menu
+ *   right       YOU (team, class, weapon, admin level), COMMUNITY
+ *               (Discord), SERVER (address, mod, game type)
+ *
+ * Everything that changes is drawn by src/ui/ui_vg_ingame.c (ownerdraws
+ * UI_VG_IG_*); the news are the main menu's cvars ui_vghub_news*
+ * (ui_vg_hub.c, loaded in game by UI_VgHub_EnsureLoaded). What the old
+ * menu had and where it is now:
+ *   - every button: on the rail, same action (VOTE opens the vote page,
+ *     which shows "voting is disabled" itself; REFEREE / RCON variants
+ *     by authLevel as before);
+ *   - ADMIN (v0.12.0, players with an admin level): on the rail, with
+ *     the "LVL n" chip; the v0.13.1 rect/border workarounds of the old
+ *     window are gone with the window;
+ *   - logo + version under the window: emblem in the top bar, version
+ *     bottom left (as in the main menu);
+ *   - DEVELOPMENT BUILD banner: top bar centre, under the match chip;
+ *   - OLD_CLIENT upgrade hint (never defined since v0.1.2, kept anyway):
+ *     under the rail.
+ * Design notes: docs/INGAME_MENU.md. */
+
+// Defines //
+#define GROUP_NAME		"grpIngameMain"
+
+// centre and right column of the overview (mockup: 448 + 12 + 206 of
+// the 667 units of content at 16:9)
+#define LEFT_W			(VG_CW*.672)
+#define SIDE_X			(VG_CX+LEFT_W+12)
+#define SIDE_W			(VG_CR-SIDE_X)
+#define CARD_Y			72
+#define CARD_H			146
+#define SHOT_W			(LEFT_W*.44)
+#define NEWS_Y			230
+#define NEWS_H			133
+#define COMM_H			60
+#define SRV_Y			(NEWS_Y+COMM_H+9.5)
+#define SRV_H			(NEWS_Y+NEWS_H-SRV_Y)
+
+/* One NEWS row (main.menu's HUB_NEWS, same cvars): version (red),
+ * title, text wrapped on two lines; shown only while
+ * ui_vghub_news_count says the row has an entry. The text item's name
+ * does not start with "vg" on purpose: wrapped texts are not fitted. */
+#define VG_NEWSROW(N, Y, COUNTS)														\
+	itemDef {																		\
+		name		"vgnewsver" ## #N												\
+		rect		$evalfloat(VG_CX+12) $evalfloat(Y) 60 11							\
+		type		ITEM_TYPE_TEXT													\
+		textfont	UI_FONT_COURBD_21												\
+		textscale	.16																\
+		textaligny	9																\
+		forecolor	VG_COL_RED														\
+		cvar		"ui_vghub_news" ## #N ## "_ver"										\
+		cvarTest	"ui_vghub_news_count"											\
+		showCvar	COUNTS															\
+		visible		1																\
+		decoration																	\
+	}																				\
+	itemDef {																		\
+		name		"vgnewstitle" ## #N												\
+		rect		$evalfloat(VG_CX+76) $evalfloat(Y) $evalfloat(LEFT_W-88) 12		\
+		type		ITEM_TYPE_TEXT													\
+		textfont	UI_FONT_ARIBLK_16												\
+		textscale	.2																\
+		textaligny	10																\
+		forecolor	VG_COL_TEXT														\
+		cvar		"ui_vghub_news" ## #N ## "_title"										\
+		cvarTest	"ui_vghub_news_count"											\
+		showCvar	COUNTS															\
+		visible		1																\
+		decoration																	\
+	}																				\
+	itemDef {																		\
+		name		"newstext" ## #N													\
+		rect		$evalfloat(VG_CX+76) $evalfloat(Y+15) $evalfloat(LEFT_W-88) 20	\
+		type		ITEM_TYPE_TEXT													\
+		textfont	UI_FONT_ARIBLK_16												\
+		textscale	.155															\
+		textaligny	8																\
+		forecolor	VG_COL_MUTED													\
+		cvar		"ui_vghub_news" ## #N ## "_text"										\
+		cvarTest	"ui_vghub_news_count"											\
+		showCvar	COUNTS															\
+		autowrapped																	\
+		visible		1																\
+		decoration																	\
+	}
+
+// In-game Main Menu //
+menuDef {
+	name		"ingame_main"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onOpen {
+		conditionalscript ROldModeCheck 2
+			( "clearFocus ; open vid_confirm" )
+			( "clearFocus" )
+	}
+
+	onEsc {
+		close ingame_main ;
+	}
+
+// Shell: backdrop, top bar, rail //
+	VG_SHELL_INGAME(ingame_main, _("IN GAME ^1//^9 MENU"), VG_NOMARK)
+
+#ifdef NON_RELEASE_BUILD
+	itemDef {
+		name "development_build_banner"
+		rect $evalint(VG_W/2-55) 32 110 7
+		text _("DEVELOPMENT BUILD")
+		textfont UI_FONT_ARIBLK_16
+		textscale   .12
+		textalign   ITEM_ALIGN_CENTER
+		textalignx  55
+		textaligny  6
+		style WINDOW_STYLE_FILLED
+		backcolor   1.00 0.34 0.00 .5
+		forecolor   0.90 0.90 0.90 1
+		visible     1
+		decoration
+	}
+#endif
+
+// Now playing //
+	VG_OWNERDRAW(VG_CX, VG_CRUMB_Y, LEFT_W, 10, UI_VG_IG_CRUMB, 0)
+	VG_PANEL(VG_CX, CARD_Y, LEFT_W, CARD_H)
+	VG_OWNERDRAW(VG_CX+.5, CARD_Y+.5, SHOT_W, CARD_H-1, UI_VG_IG_SHOT, 0)
+	VG_OWNERDRAW(VG_CX+SHOT_W+12, CARD_Y+12, LEFT_W-SHOT_W-24, CARD_H-24, UI_VG_IG_STATS, 0)
+
+// You //
+	VG_PANEL(SIDE_X, CARD_Y, SIDE_W, CARD_H)
+	VG_OWNERDRAW(SIDE_X+11, CARD_Y+4, SIDE_W-22, CARD_H-8, UI_VG_IG_YOU, 0)
+
+// News // changelog (changelogs/news.txt via ui_vg_hub.c, newest first) //
+	VG_PANEL(VG_CX, NEWS_Y, LEFT_W, NEWS_H)
+	VG_TEXT(VG_CX+12, NEWS_Y+8, LEFT_W-24, 10, _("NEWS ^1//^9 CHANGELOG"), UI_FONT_COURBD_21, .15, ITEM_ALIGN_LEFT, 0, VG_COL_MUTED)
+	VG_NEWSROW(0, NEWS_Y+26, { "1" ; "2" })
+	itemDef {
+		name		"vgnews_sep"
+		rect		$evalfloat(VG_CX+12) $evalfloat(NEWS_Y+69) $evalfloat(LEFT_W-24) .6
+		style		WINDOW_STYLE_FILLED
+		backcolor	.13 .12 .11 1
+		cvarTest	"ui_vghub_news_count"
+		showCvar	{ "2" }
+		visible		1
+		decoration
+	}
+	VG_NEWSROW(1, NEWS_Y+76, { "2" })
+	itemDef {
+		name		"vgnews_none"
+		rect		$evalfloat(VG_CX+12) $evalfloat(NEWS_Y+26) $evalfloat(LEFT_W-24) 12
+		type		ITEM_TYPE_TEXT
+		text		_("No news in this build.")
+		textfont	UI_FONT_COURBD_21
+		textscale	.16
+		textaligny	10
+		forecolor	VG_COL_DIM
+		cvarTest	"ui_vghub_news_count"
+		hideCvar	{ "1" ; "2" }
+		visible		1
+		decoration
+	}
+
+// Community (the main menu's Discord box) //
+#ifndef ANDROID
+	/* The whole box is the button. https://vanguardmod.com/discord is the
+	 * website route that redirects to the current invite (main.menu and
+	 * credits_vanguardmod.menu use the same link). */
+	itemDef {
+		name		"vgb_discord"
+		rect		$evalfloat(SIDE_X) NEWS_Y $evalfloat(SIDE_W) COMM_H
+		type		ITEM_TYPE_BUTTON
+		style		WINDOW_STYLE_SHADER
+		background	"ui/assets/vanguardmod/hub_card"
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		visible		1
+		mouseEnter { setitemcolor "vgb_discord" bordercolor VG_COL_RED }
+		mouseExit { setitemcolor "vgb_discord" bordercolor VG_COL_BORDER }
+		onFocus { setitemcolor "vgb_discord" bordercolor VG_COL_RED }
+		leaveFocus { setitemcolor "vgb_discord" bordercolor VG_COL_BORDER }
+		action {
+			setitemcolor "vgb_discord" bordercolor VG_COL_BORDER ;
+			clearFocus ;
+			uiScript validate_openURL "https://vanguardmod.com/discord"
+		}
+	}
+	VG_TEXT(SIDE_X+11, NEWS_Y+7, SIDE_W-22, 9, _("COMMUNITY"), UI_FONT_COURBD_21, .13, ITEM_ALIGN_LEFT, 0, VG_COL_MUTED)
+	VG_FILL(SIDE_X+11, NEWS_Y+22, 25, 25, .345 .396 .949 1)
+	itemDef {
+		rect		$evalfloat(SIDE_X+14) $evalfloat(NEWS_Y+25) 19 19
+		style		WINDOW_STYLE_SHADER
+		background	"ui/assets/logo_discord"
+		forecolor	.9 .9 .95 1
+		visible		1
+		decoration
+	}
+	VG_TEXT(SIDE_X+43, NEWS_Y+24, SIDE_W-50, 12, _("Join our Discord"), UI_FONT_ARIBLK_16, .18, ITEM_ALIGN_LEFT, 0, VG_COL_TEXT)
+	VG_TEXT(SIDE_X+43, NEWS_Y+37, SIDE_W-50, 9, "vanguardmod.com/discord", UI_FONT_COURBD_21, .14, ITEM_ALIGN_LEFT, 0, VG_COL_REDSOFT)
+#endif
+
+// Server //
+	VG_PANEL(SIDE_X, SRV_Y, SIDE_W, SRV_H)
+	VG_OWNERDRAW(SIDE_X+11, SRV_Y+4, SIDE_W-22, SRV_H-8, UI_VG_IG_SERVER, 0)
+
+// Old client hint (upstream; OLD_CLIENT is never defined, see ui_main.c) //
+#ifdef OLD_CLIENT
+	VG_TEXT(VG_RAIL_X, 300, VG_RAIL_W, 10, _("^1SECURITY INFORMATION"), UI_FONT_COURBD_21, .16, ITEM_ALIGN_LEFT, 0, VG_COL_TEXT)
+	VG_TEXT(VG_RAIL_X, 312, VG_RAIL_W, 9, _("You are running old software"), UI_FONT_COURBD_21, .14, ITEM_ALIGN_LEFT, 0, VG_COL_MUTED)
+	VG_BUTTON("vgb_upgrade", VG_RAIL_X, 326, VG_RAIL_W, 18, _("^1UPGRADE NOW"), .18, clearFocus ; uiScript validate_openURL "https://www.etlegacy.com", tooltip _("Upgrade!"))
+#endif
+
+	VG_FOOTER(0)
+}

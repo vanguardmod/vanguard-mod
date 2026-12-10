@@ -1,0 +1,31 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#include "ui/vg_shell.h"
+
+/* VANGUARD: options_customise_hudeditor_fui - "HUD editor is only
+ * available in-game" as a dialog of the redesign (main menu only, opened
+ * by the HUD EDITOR tab / card over the options page, which stays open).
+ * DLG_H 90 (fix in v0.19.3, was 84): the text line ended exactly where the
+ * BACK button began: no gap, descenders (y, g) touched the button
+ * (VG_DLG_MIN_GAP in gen_dialogs.py,
+ * tests/menugen/test_menu_dialogs.py). */
+
+#define DLG_H	90
+
+menuDef {
+	name		"options_customise_hudeditor_fui"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+	popup
+	alwaysontop	// over the page that stays open under it, see gen_dialogs.py
+
+	onESC {
+		close options_customise_hudeditor_fui
+	}
+
+	VG_DIALOG(DLG_H, _("HUD EDITOR"))
+	VG_TEXT(VG_DLG_X+12, VG_DLG_Y(DLG_H)+38, VG_DLG_W-24, 12, _("HUD editor is only available in-game."), UI_FONT_ARIBLK_16, .18, ITEM_ALIGN_LEFT, 0, VG_COL_TEXT)
+	VG_BUTTONRED("vgd_yes", VG_DLG_X+VG_DLG_W-12-VG_DLG_BTN_W, VG_DLG_Y(DLG_H)+DLG_H-34, VG_DLG_BTN_W, 22, _("MSGID_MENU_BACK"), .19, close options_customise_hudeditor_fui, VG_NOEXTRA)
+}

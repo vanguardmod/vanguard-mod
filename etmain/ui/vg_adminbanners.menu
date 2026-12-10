@@ -1,0 +1,222 @@
+// VanguardMod admin pages, BANNERS (v0.16.0; a tab of the admin pages
+// since the menu/UI redesign stage 3, mockup adm-banners): the rotating server
+// banners (src/game/g_vg_banner.c) - list, add, edit, delete, reorder,
+// test, the rotation switch, interval and order.
+//
+// Opened with the BANNERS tab of every admin page or "/vg_adminmenu
+// banners" (bindable: Options -> Controls -> VANGUARDMOD); ESC returns
+// to the admin menu. Code: src/ui/ui_vg_admin_pages.c ("uiScript vgAdmin
+// bnr...", feeder FEEDER_VG_ADMBANNERS); data: vgadm_bnrs / vgadm_bnr
+// from the server through cgame (bg_vg_admin_proto.h).
+//
+// Every button sends ONE admin command ("!banner set ...", "!banner del
+// 3", ...), so the server checks the banner permission, rate-limits and
+// logs it like a typed command, and writes vg_banners.cfg at once; the
+// answer ("banner 3 saved to vg_banners.cfg") appears under LAST
+// RESULTS. The buttons are greyed (twin items, VGA_PBTN in
+// ui/vg_adminpage.h) when the admin's level lacks the banner permission - cosmetic,
+// the server refuses anyway.
+//
+// Text input: ET menus have one-line edit fields only. The fields scroll
+// (up to 200 characters); the line under each field shows the text with
+// its colour codes as players will see it, and TEST shows the selected
+// banner for real, to you alone, in its position.
+//
+// Hotkeys ("^_" letter, English): N = NEW, T = TEST, S = SAVE BANNER;
+// German has its own (assets/locale/de.po). Not active while typing in
+// a field (ETL skips hotkeys then). Declared after the shell, so they
+// win over a rail entry with the same letter (S = SERVER INFO).
+//
+// Stage 3 layout: status + ROTATION ON/OFF, the banner table (5 rows
+// visible, it scrolls), the list actions, the edit form (left) and
+// WHERE IT APPEARS with the rotation settings (right), LAST RESULTS at
+// the bottom. The mockup leaves out Team / Players, interval and order
+// and the colour preview lines; they stay (nothing may be lost).
+//
+// Labels: English here, German from assets/locale/de.po (cl_lang).
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#include "ui/vg_shell.h"
+#include "ui/vg_adminpage.h"
+
+// table
+#define T_Y				164
+#define T_H				62
+// edit panel (left) and preview panel (right)
+#define E_X				VG_CX
+#define E_W				(VG_CW*.6)
+#define EX				(E_X+8)
+#define EW				(E_W-16)
+#define ELW				(EW*.2)
+#define EFX				(EX+ELW)
+#define EFW				(EW-ELW)
+#define R_X				(VG_CX+VG_CW*.6+8)
+#define R_W				(VG_CR-R_X)
+#define RX				(R_X+8)
+#define RW				(R_W-16)
+#define P_Y				252
+#define P_B				396
+// two label/selector pairs per row in the edit panel
+#define PL_W			(EW*.17)
+#define PS_W			(EW*.31)
+#define PA_X			EX
+#define PB_X			(EX+EW*.52)
+// the mock screen of WHERE IT APPEARS
+#define SCR_Y			(P_Y+19)
+#define SCR_H			46
+
+// A banner button with its greyed twin (VGA_PBTN), gated by the banner
+// permission (ui_vg_admp_banner); the twin's click prints why
+// (uiScript vgAdmin bnrdenied). Named explicitly (hover colours).
+#define VGBNRBTN(NAME, X, Y, WD, TEXT, ACTION, TIP) \
+	VGA_PBTN(NAME, X, Y, WD, VGA_BTN_H, TEXT, VGA_SC, ACTION, "ui_vg_admp_banner", TIP, _("Not allowed at your admin level (needs the banner permission)"), uiScript vgAdmin bnrdenied)
+
+// One marker of the "where it appears" preview: a filled bar on the
+// mock screen, shown only for its position. FX/FY/FW/FH are fractions
+// of the mock screen (placed where ETL 2.83's default HUD draws them,
+// measured on the rig at 1280x720: banner line at ~7 % of the height,
+// popups at ~70 % on the left, the centre print at ~80 %, chat at the
+// very bottom; the console covers the upper third).
+#define VGBNRMARK(FX, FY, FW, FH, POS) \
+	itemDef { \
+		name		"vgbmark" ## POS \
+		rect		$evalfloat(RX+RW*(FX)) $evalfloat(SCR_Y+SCR_H*(FY)) $evalfloat(RW*(FW)) $evalfloat(SCR_H*(FH)) \
+		style		WINDOW_STYLE_FILLED \
+		backcolor	.91 .765 .353 .9 \
+		visible		1 \
+		decoration \
+		cvarTest	"ui_vg_admban_pos" \
+		showCvar	{ POS } \
+	}
+
+// The caption under the mock screen for the chosen position.
+#define VGBNRDESC(POS, TEXT) \
+	itemDef { \
+		name		"vgbdesc" ## POS \
+		rect		$evalfloat(RX) $evalfloat(SCR_Y+SCR_H+3) $evalfloat(RW) 11 \
+		type		ITEM_TYPE_TEXT \
+		text		TEXT \
+		textfont	UI_FONT_COURBD_21 \
+		textscale	.13 \
+		textalignx	0 \
+		textaligny	9 \
+		forecolor	.91 .765 .353 1 \
+		visible		1 \
+		decoration \
+		cvarTest	"ui_vg_admban_pos" \
+		showCvar	{ POS } \
+	}
+
+// "-" = no limit: the two player selectors are narrow, a word would run
+// into their "< >" arrows (the tooltips say what "-" means).
+#define VGBNR_PLAYERS { "-"; "0"; "1"; "1"; "2"; "2"; "4"; "4"; "6"; "6"; "8"; "8"; "10"; "10"; "12"; "12"; "16"; "16"; "20"; "20"; "24"; "24"; "32"; "32" }
+
+menuDef {
+	name		"vg_adminbanners"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onEsc {
+		close vg_adminbanners ;
+		open vg_admin
+	}
+
+	VGA_PAGE(vg_adminbanners, _("ADMIN ^1//^9 BANNERS"), _("BANNERS"), 3)
+	VGA_TABS(vg_adminbanners)
+	VGA_TABON_BANNERS
+
+// Status + rotation switch //
+	VG_CVARTEXT(VG_CX, 137, VG_CW*.78, 12, "ui_vg_admban_st", UI_FONT_COURBD_21, .15, VG_COL_LABEL)
+	VGBNRBTN("vgBnrRot", VG_CR-VG_CW*.2, 134, VG_CW*.2, _("ROTATION ON/OFF"), uiScript vgAdmin bnrrotation, _("!banner on / !banner off: switch the whole rotation"))
+
+// List: number, shown, where, text (with colour codes) //
+	VG_PANEL(VG_CX, 154, VG_CW, T_Y+T_H-154)
+	VGA_HEAD(VG_CX+6, 156, 20, _("#"))
+	VGA_HEAD(VG_CX+6+VG_CW*.05, 156, VG_CW*.08, _("Shown"))
+	VGA_HEAD(VG_CX+6+VG_CW*.13, 156, VG_CW*.14, _("Where"))
+	VGA_HEAD(VG_CX+6+VG_CW*.27, 156, VG_CW*.7, _("Text"))
+	VG_FILL(VG_CX, T_Y-1, VG_CW, .6, VG_COL_BORDER)
+	VGA_TABLE("vgBnrList", VG_CX+1, T_Y, VG_CW-2, T_H, FEEDER_VG_ADMBANNERS, 12, .14,
+		4	2 $evalfloat(VG_CW*.05) 3	$evalfloat(VG_CW*.05) $evalfloat(VG_CW*.08) 4	$evalfloat(VG_CW*.13) $evalfloat(VG_CW*.14) 12	$evalfloat(VG_CW*.27) $evalfloat(VG_CW*.71) 68,
+		border WINDOW_BORDER_NONE)
+
+// List actions //
+#define LA_W		((VG_CW-4*5)/5)
+#define LA_X(N)		(VG_CX+(N)*(LA_W+5))
+	VGBNRBTN("vgBnrNew", LA_X(0), 230, LA_W, _("^_NEW"), uiScript vgAdmin bnrnew, _("Empty the fields for a new banner; SAVE adds it at the end (hotkey N)"))
+	VGBNRBTN("vgBnrUp", LA_X(1), 230, LA_W, _("MOVE UP"), uiScript vgAdmin bnrup, _("!banner move: one place earlier in the rotation"))
+	VGBNRBTN("vgBnrDown", LA_X(2), 230, LA_W, _("MOVE DOWN"), uiScript vgAdmin bnrdown, _("!banner move: one place later in the rotation"))
+	VGBNRBTN("vgBnrDel", LA_X(3), 230, LA_W, _("DELETE"), uiScript vgAdmin bnrdel, _("!banner del: remove the selected banner (saved at once)"))
+	VGBNRBTN("vgBnrTest", LA_X(4), 230, LA_W, _("^_TEST"), uiScript vgAdmin bnrtest, _("!banner test: show the selected banner now, to you only, in its position (hotkey T)"))
+
+// Edit (left panel) //
+	VG_PANEL(E_X, P_Y, E_W, P_B-P_Y)
+	VG_TEXT(EX, P_Y+3, 40, 10, _("EDIT"), UI_FONT_COURBD_21, .13, ITEM_ALIGN_LEFT, 0, VG_COL_MUTED)
+	VG_CVARTEXT(EFX, P_Y+3, EFW, 10, "ui_vg_admban_sel", UI_FONT_COURBD_21, .13, VG_COL_LABEL)
+	VGA_LABEL(EX, P_Y+16, ELW, _("English text:"))
+	VGA_EDIT("vgbinEn", EFX, P_Y+16, EFW, "ui_vg_admban_text", 200, 60, _("The banner text; colour codes (^ plus a digit or letter) and the placeholders on the right work"))
+	// colour preview: the text as players will see it (CVARTEXT renders
+	// the ^ codes)
+	VG_TEXT(EX, P_Y+31, ELW, 10, _("Preview:"), UI_FONT_COURBD_21, .12, ITEM_ALIGN_LEFT, 0, VG_COL_MUTED)
+	VG_CVARTEXT(EFX+4, P_Y+31, EFW-4, 10, "ui_vg_admban_text", UI_FONT_COURBD_21, .14, VG_COL_TEXT)
+	VGA_LABEL(EX, P_Y+44, ELW, _("German text:"))
+	VGA_EDIT("vgbinDe", EFX, P_Y+44, EFW, "ui_vg_admban_textde", 200, 60, _("Optional: shown instead to players with cl_lang de; empty = everybody gets the English text"))
+	VG_TEXT(EX, P_Y+59, ELW, 10, _("Preview:"), UI_FONT_COURBD_21, .12, ITEM_ALIGN_LEFT, 0, VG_COL_MUTED)
+	VG_CVARTEXT(EFX+4, P_Y+59, EFW-4, 10, "ui_vg_admban_textde", UI_FONT_COURBD_21, .14, VG_COL_TEXT)
+	VGA_LABEL(PA_X, P_Y+73, PL_W, _("Where:"))
+	VGA_SEL("vgBnrPos", PA_X+PL_W, P_Y+73, PS_W, "ui_vg_admban_pos", { _("Chat"); "chat"; _("Centre"); "center"; _("Top banner"); "top"; _("Popup"); "popup"; _("Console"); "console" }, _("Where the banner appears - see the preview on the right"))
+	VGA_LABEL(PB_X, P_Y+73, PL_W, _("Shown:"))
+	VGA_SEL("vgBnrEn", PB_X+PL_W, P_Y+73, PS_W, "ui_vg_admban_en", { _("Yes"); "1"; _("No"); "0" }, _("No = kept in the list but left out of the rotation"))
+	VGA_LABEL(PA_X, P_Y+90, PL_W, _("When:"))
+	VGA_SEL("vgBnrPhase", PA_X+PL_W, P_Y+90, PS_W, "ui_vg_admban_phase", { _("Any time"); "any"; _("Warmup"); "warmup"; _("Match"); "match"; _("Intermission"); "intermission" }, _("Only in this game phase"))
+	VGA_LABEL(PB_X, P_Y+90, PL_W, _("Mode:"))
+	VGA_SEL("vgBnrMode", PB_X+PL_W, P_Y+90, PS_W, "ui_vg_admban_mode", { _("Cup and fun"); "any"; _("Cup only"); "cup"; _("Fun only"); "fun" }, _("Only on a cup server (vg_fun 0) or only in fun mode (vg_fun 1)"))
+	VGA_LABEL(PA_X, P_Y+107, PL_W, _("Team:"))
+	VGA_SEL("vgBnrTeam", PA_X+PL_W, P_Y+107, PS_W, "ui_vg_admban_team", { _("Everybody"); "any"; _("Axis"); "axis"; _("Allies"); "allies"; _("Spectators"); "spectators" }, _("Only players of this team get the banner"))
+	VGA_LABEL(PB_X, P_Y+107, PL_W, _("Players:"))
+	VGA_SEL("vgBnrMin", PB_X+PL_W, P_Y+107, (PS_W-4)*.5, "ui_vg_admban_min", VGBNR_PLAYERS, _("At least this many players on Axis and Allies (- = no limit)"))
+	VGA_SEL("vgBnrMax", PB_X+PL_W+(PS_W-4)*.5+4, P_Y+107, (PS_W-4)*.5, "ui_vg_admban_max", VGBNR_PLAYERS, _("At most this many players on Axis and Allies (- = no limit)"))
+	// SAVE BANNER: the page's primary action (mockup: red).
+	VGA_TWIN("vgBnrSave", EX, P_Y+124, EW, VGA_BTN_H, _("^_SAVE BANNER"), VGA_SC, "ui_vg_admp_banner", _("Not allowed at your admin level (needs the banner permission)"), uiScript vgAdmin bnrdenied)
+	VG_BUTTONRED("vgBnrSave", EX, P_Y+124, EW, VGA_BTN_H, _("^_SAVE BANNER"), VGA_SC, uiScript vgAdmin bnrsave, tooltip _("!banner set: save the fields as the selected banner (or a new one) - written to vg_banners.cfg at once (hotkey S)") cvarTest "ui_vg_admp_banner" showCvar { "1" })
+
+// Where it appears (right panel): a mock screen with one marker per
+// position, the caption, the placeholders, and the rotation settings //
+	VG_PANEL(R_X, P_Y, R_W, P_B-P_Y)
+	VG_TEXT(RX, P_Y+3, RW, 10, _("WHERE IT APPEARS"), UI_FONT_COURBD_21, .13, ITEM_ALIGN_LEFT, 0, VG_COL_MUTED)
+	itemDef {
+		name		"vgBnrScreen"
+		rect		$evalfloat(RX) $evalfloat(SCR_Y) $evalfloat(RW) SCR_H
+		style		WINDOW_STYLE_FILLED
+		backcolor	.15 .17 .19 .7
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_MID
+		visible		1
+		decoration
+	}
+	VGBNRMARK(.24, .91, .52, .06, "chat")
+	VGBNRMARK(.26, .77, .48, .07, "center")
+	VGBNRMARK(.18, .05, .64, .07, "top")
+	VGBNRMARK(.03, .67, .36, .06, "popup")
+	VGBNRMARK(.01, .02, .98, .34, "console")
+	VGBNRDESC("chat", _("Chat line, bottom of the screen"))
+	VGBNRDESC("center", _("Centre print, lower middle of the screen"))
+	VGBNRDESC("top", _("Banner line at the top"))
+	VGBNRDESC("popup", _("Popup messages, left side"))
+	VGBNRDESC("console", _("Console only (open with ~)"))
+	VGA_NOTE(RX, SCR_Y+SCR_H+15, RW, 22, _("Placeholders: {hostname} {map} {nextmap} {players} {maxplayers} {version} {time}"))
+	// Rotation settings: each selector with its own SET (one !banner
+	// command each). The selectors take half the column: the German
+	// "Wie in der Liste" must not run into the "< >" arrows.
+	VGA_LABEL(RX, P_Y+105, RW*.24, _("Interval:"))
+	VGA_SEL("vgBnrInt", RX+RW*.24, P_Y+105, RW*.51, "ui_vg_admban_interval", { "30 s"; "30"; "60 s"; "60"; "90 s"; "90"; "2 min"; "120"; "3 min"; "180"; "5 min"; "300"; "10 min"; "600" }, _("Time between two banners (vg_banners_interval)"))
+	VGBNRBTN("vgBnrIntApply", RX+RW*.77, P_Y+104, RW*.23, _("SET"), uiScript vgAdmin bnrinterval, _("!banner interval with the chosen value"))
+	VGA_LABEL(RX, P_Y+123, RW*.24, _("Order:"))
+	VGA_SEL("vgBnrOrder", RX+RW*.24, P_Y+123, RW*.51, "ui_vg_admban_order", { _("File order"); "seq"; _("Random"); "random" }, _("In list order, or random without repeating the last one (vg_banners_order)"))
+	VGBNRBTN("vgBnrOrdApply", RX+RW*.77, P_Y+122, RW*.23, _("SET"), uiScript vgAdmin bnrorder, _("!banner order with the chosen value"))
+
+// Results //
+	VGA_RESULTS("vgBnrResults", VG_CX, 399, VG_CW, 446-399)
+}

@@ -1,0 +1,86 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#define VG_ROW_H		14.5
+#include "ui/vg_shell.h"
+
+/* VANGUARD: options_customise_hud - the VIEW options, redesigned (in-game menu redesign stage 1,
+ * mockups opt-*, hub-options). The rows are the old window's rows,
+ * converted one by one: same cvars, value lists, ranges, actions and
+ * tooltips (vg_shell.h VG_YESNO / VG_MULTI / VG_SLIDER / VG_BIND / ...).
+ * A combo box became a MULTI row with the same list and action; a check
+ * box a YES / NO row. The page has more rows than fit one screen in the
+ * new look, so it is split into 2 page(s): options_customise_hud, options_customise_hud_2.
+ * Same shell in the main menu and in game (VG_SHELL, by FUI). */
+
+menuDef {
+	name		"options_customise_hud"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onESC {
+		close options_customise_hud ;
+		open options
+	}
+
+	VG_SHELL(options_customise_hud, _("IN GAME ^1//^9 OPTIONS"), _("SERVER HUB ^1//^9 OPTIONS"), VG_MARK_OPTIONS)
+	VG_PAGEHEAD(_("OPTIONS ^1//^9 VIEW"), _("VIEW"))
+	VG_TABLINE
+	VG_TAB("vgb_tabgame", 0, 52, _("MSGID_MENU_OPTION_GAME"), close options_customise_hud ; open options_customise_game)
+	VG_TAB("vgb_tabhud", 112, 84, _("MSGID_MENU_OPTION_HUD_EDITOR"), VG_OPT_HUDEDITOR(options_customise_hud))
+	VG_TAB("vgb_tabcontrols", 200, 80, _("MSGID_MENU_OPTION_CONTROLS"), close options_customise_hud ; open options_controls)
+	VG_TAB("vgb_tabsystem", 284, 64, _("MSGID_MENU_OPTION_SYSTEM"), close options_customise_hud ; open options_system)
+	VG_TABON(56, 52, _("VIEW"))
+	VG_BUTTON("vgb_openhome", VG_CR-84, VG_TABS_Y+2, 84, 18, _("MSGID_MENU_OPTION_OPEN_HOME"), .15, uiScript open_homepath, VG_NOEXTRA)
+	VG_FILL(VG_CX+VG_CW-84-8-2*22, VG_TABS_Y+2, 20, 18, VG_COL_BTNRED)
+	VG_TEXT(VG_CX+VG_CW-84-8-2*22, VG_TABS_Y+2, 20, 16, "1", UI_FONT_ARIBLK_16, .17, ITEM_ALIGN_CENTER, 10, VG_COL_WHITE)
+	VG_BUTTON("vgb_page1", VG_CX+VG_CW-84-8-1*22, VG_TABS_Y+2, 20, 18, "2", .17, close options_customise_hud ; open options_customise_hud_2, VG_NOEXTRA)
+
+// Rows //
+	VG_PANEL(VG_COL_X(0), 120.0, VG_COL_W, 306.0)
+	VG_SECTION(VG_ROWX(0), 120.0, VG_ROW_IN_W, _("HUD DISPLAY"))
+	VG_YESNO(0, 141.0, _("Draw 2D:"), "cg_draw2D", _("Toggle display of all HUD elements"))
+	VG_MULTI(0, 155.5, _("Show Locations:"), "cg_locations", cvarFloatList { "Coordinates Only" 0 "Fireteam Overlay" 1 "Team and Fireteam Chat" 2 "Chat + FT Overlay" 3 }, _("Display locations in fireteam"))
+	VG_NUMERIC(0, 170.0, _("Locations Max Chars:"), "cg_locationMaxChars", 3, _("Set the maximum characters used to display location"))
+	VG_MULTI(0, 184.5, _("Unit System:"), "cg_drawUnit", cvarFloatList { "Unit" 0 "Metric" 1 "Imperial" 2 }, _("Set unit system"))
+	VG_MULTI(0, 199.0, _("Switch HUD:"), "cg_altHud", cvarFloatList { "Standard Hud" 0 "Alternate Hud 1" 1 "Alternate Hud 2" 2 }, _("Switch between different HUD"))
+	VG_EDIT(0, 213.5, _("Shoutcaster HUD:"), "cg_shoutcasterHud", 36, 18, _("Enter the HUD name used in shoutcaster mod"))
+	VG_MULTI(0, 228.0, _("Environment Awareness:"), "cg_drawEnvAwareness", cvarFloatList { "Off" 0 "Item objectives" 1 "Secondary objectives" 2 "Primary objectives" 4 "Item + Secondary obj" 3 "Item + Primary obj" 5 "Primary + Secondary obj" 6 "All" 7 }, _("Display objective icons on HUD"))
+	VG_SLIDER(0, 242.5, _("Env Awarn. Scale:"), "cg_drawEnvAwarenessScale" 0.15 0 0.5, "cg_drawEnvAwarenessScale", _("Set the scale distance from the screen border\nto draw environement awareness icons"))
+	VG_SLIDER(0, 257.0, _("Env Awarn. Icons Size:"), "cg_drawEnvAwarenessIconSize" 0.15 0 0.5, "cg_drawEnvAwarenessIconSize", _("Set the size of the draw environement awareness icons"))
+	VG_SLIDER(0, 271.5, _("Side Print:"), "cg_fontScaleSP" 0.15 0 0.5, "cg_fontScaleSP", _("Set font size for multiview/scorboard texts"))
+	VG_SLIDER(0, 286.0, _("Banner Time:"), "cg_bannerTime" 2500 0 10000, "cg_bannerTime", _("Set the time the banner stays visible"))
+	VG_SLIDER(0, 300.5, _("Center Print Time:"), "cg_centerTime" 5 0 30, "cg_centerTime", _("Set the time the center print stays visible"))
+	VG_MULTI(0, 315.0, _("Scoreboard Tab:"), "cg_scoreboard", cvarFloatList { "XP" 0 "SkillRating" 1 "Prestige" 2 }, _("Select the scoreboard to be displyed by default"))
+	VG_SLIDER(0, 329.5, _("Command Map Time:"), "cg_commandMapTime" 5 0 30, "cg_commandMapTime", _("Set the delay to fully fade in/out commad map"))
+	VG_SECTION(VG_ROWX(0), 346.0, VG_ROW_IN_W, _("COMPASS"))
+	VG_SLIDER(0, 367.0, _("Auto Map Zoom:"), "cg_automapZoom" 5.159 1 7.43, "cg_automapZoom", _("Set Zoom Level Automatically When Map Loads"))
+	VG_YESNO(0, 381.5, _("Dynamic Icons:"), "cg_dynamicIcons", _("Adjust dynamicly icons size on compass"))
+	VG_SLIDER(0, 396.0, _("Dynamic Icons Distance:"), "cg_dynamicIconsDistance" 400 0 1000, "cg_dynamicIconsDistance", _("Set the require distance between icon to start rescale"))
+	VG_PANEL(VG_COL_X(1), 120.0, VG_COL_W, 306.0)
+	VG_SECTION(VG_ROWX(1), 120.0, VG_ROW_IN_W, _("COMPASS"))
+	VG_SLIDER(1, 141.0, _("Dynamic Icons Size:"), "cg_dynamicIconsSize" 20 0 100, "cg_dynamicIconsSize", _("Set the default icon size"))
+	VG_SLIDER(1, 155.5, _("Dynamic Icons Max Scale:"), "cg_dynamicIconsMaxScale" 1 0 1, "cg_dynamicIconsMaxScale", _("Clamp the maximum icon rescale"))
+	VG_SLIDER(1, 170.0, _("Dynamic Icons Min Scale:"), "cg_dynamicIconsMinScale" 0.5 0 1, "cg_dynamicIconsMinScale", _("Clamp the minimum icon rescale"))
+	VG_SECTION(VG_ROWX(1), 186.5, VG_ROW_IN_W, _("ITEMS"))
+	VG_MULTI(1, 207.5, _("Simple Items:"), "cg_simpleItems", cvarFloatList { "No" 0 "Yes except objectives" 1 "Yes" 2 }, _("Draw simple items"))
+	VG_SLIDER(1, 222.0, _("Simple Items Scale:"), "cg_simpleItemsScale" 1.0 0.25 1.5, "cg_simpleItemsScale", _("Set scale of simple items"))
+	VG_MULTI(1, 236.5, _("Highlight Items:"), "cg_drawCrosshairPickups", cvarFloatList { "Off" 0 "Aimed only" 1 "On" 2 }, _("Toggle highlights for items pickable"))
+	VG_SECTION(VG_ROWX(1), 253.0, VG_ROW_IN_W, _("GEOLOCATION"))
+	VG_YESNO(1, 274.0, _("Country Flags:"), "cg_countryflags", _("Display players country flags in score board"))
+	VG_YESNO(1, 288.5, _("Share Location:"), "cg_allowGeoIP", _("Display your own location in score board"))
+	VG_SECTION(VG_ROWX(1), 305.0, VG_ROW_IN_W, _("IN-GAME DISPLAY"))
+	VG_YESNO(1, 326.0, _("Muzzle Flash:"), "cg_muzzleflash", _("Toggle display of weapon flash when firing"))
+	VG_MULTI(1, 340.5, _("Muzzle Dynamic Flash:"), "cg_muzzleFlashDlight", cvarFloatList { "Default" 0 "Force Off" 1 "Force On" 2 "Force On But Self" 3 }, _("Handle where muzzle flash dynamic light shall be applied"))
+	VG_YESNO(1, 355.0, _("Muzzle Flash Old Scale:"), "cg_muzzleFlashOld", _("Toggle to vanilla muzzle flash scalling (bigger scale)"))
+	VG_MULTIACTION(1, 369.5, _("Ejecting Brass:"), "cg_brasstime", cvarFloatList { "High" 15000 "Med" 2500 "Off" 0 }, uiScript glPreset, _("Set the duration ejected bullet shells last for"))
+	VG_MULTI(1, 384.0, _("Bullet Tracers:"), "cg_tracers", cvarFloatList { "Off" 0 "On" 1 "Only own tracers" 2 "Only others tracers" 3 }, _("Toggle display of bullet tracers"))
+	VG_SLIDER(1, 398.5, _("Rail Trail Time:"), "cg_railTrailTime" 750 0 3000, "cg_railTrailTime", _("Set the duration time before rail trail disappear"))
+
+// Buttons //
+	VG_BUTTON("vgb_b0", VG_CR-110, VG_BUTTONS_Y-4, 110, 20, _("MSGID_MENU_EXTENDED"), .18, close options_customise_hud ; open options_customise_hud_extended, VG_NOEXTRA)
+	VG_BUTTON("vgb_b1", VG_CR-226, VG_BUTTONS_Y-4, 110, 20, _("CHAT"), .18, close options_customise_hud ; open options_customise_chat, VG_NOEXTRA)
+
+	VG_FOOTER(1)
+}

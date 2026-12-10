@@ -1,0 +1,39 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#include "ui/vg_shell.h"
+
+/* VANGUARD: the DISCONNECT dialog, redesigned (mockup esc-disconnect, in-game
+ * menu redesign stage 1): server and map under the question
+ * (ui_vgig_where from ui_vg_ingame.c). It opens over the page it was
+ * called from, which stays open: NO / ESC only close the dialog. YES /
+ * ENTER leave the server as before (uiScript leave).
+ * DLG_H 120 (fix in v0.19.3, was 112): the server/map line reached 1 unit
+ * into the button row (VG_DLG_MIN_GAP in gen_dialogs.py). */
+
+#define DLG_H	120
+
+menuDef {
+	name		"ingame_disconnect"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+	popup
+	alwaysontop
+
+	onEnter {
+		close ingame_disconnect ;
+		close main ;
+		uiScript leave
+	}
+
+	onESC {
+		close ingame_disconnect
+	}
+
+	VG_DIALOG(DLG_H, _("DISCONNECT"))
+	VG_TEXT(VG_DLG_X+12, VG_DLG_Y(DLG_H)+38, VG_DLG_W-24, 12, _("Do you want to disconnect"), UI_FONT_ARIBLK_16, .18, ITEM_ALIGN_LEFT, 0, VG_COL_TEXT)
+	VG_TEXT(VG_DLG_X+12, VG_DLG_Y(DLG_H)+52, VG_DLG_W-24, 12, _("from the server?"), UI_FONT_ARIBLK_16, .18, ITEM_ALIGN_LEFT, 0, VG_COL_TEXT)
+	VG_CVARTEXT(VG_DLG_X+12, VG_DLG_Y(DLG_H)+68, VG_DLG_W-24, 11, "ui_vgig_where", UI_FONT_COURBD_21, .15, VG_COL_MUTED)
+	VG_DLG_BTNS(DLG_H, _("MSGID_MENU_NO"), close ingame_disconnect, _("MSGID_MENU_YES"), close ingame_disconnect ; close main ; uiScript leave)
+}

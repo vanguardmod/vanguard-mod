@@ -1,0 +1,55 @@
+^7VanguardMod v0.20.1^9 - Refreshed manual and screenshots (2026-12-08)
+
+^7The bundled manual and every screenshot now show the v0.20.0 look.^9 No gameplay
+change: the game is the same as v0.20.0. The server ZIP and the release now
+bundle manual v0.18.1 (English and German), whose 99 screenshots were re-shot
+with the v0.20.0 release build: every menu page, the new admin pages (the old
+popup look is gone), Gun Game, Hide 'n Seek and Zombie HUD shots, the chat
+looks, the scoreboard views, dog tags, the trip mine card, banners and console
+output. The start-up banner screenshot in chapter 2 shows again, and a few
+paragraphs there no longer print as raw text. The screenshots in the mod README,
+on the org profile and in the media repository were refreshed the same way.
+Supported clients: ET: Legacy 2.83.x to 2.86.2, 32- and 64-bit. ^7Server admins:^9
+updating is optional (same game, newer manual). The pk3 is
+^8vanguard_v000.020.001.pk3^9; keep only one mod pk3 in ^8vanguard/^9. The bundled
+manual is v0.18.1 (English and German).
+
+^3Deutsch (Kurzfassung)
+
+^7Das mitgelieferte Handbuch und alle Screenshots zeigen jetzt den Stand von
+^7v0.20.0.^9 Keine Aenderung am Spiel: Es ist dasselbe wie v0.20.0. Server-ZIP und
+Release enthalten jetzt Handbuch v0.18.1 (Englisch und Deutsch). Server-Admins:
+Das Update ist freiwillig. Das pk3 heisst ^8vanguard_v000.020.001.pk3^9; lass nur
+ein Mod-pk3 in ^8vanguard/^9. Unterstuetzte Clients: ET: Legacy 2.83.x bis 2.86.2,
+32- und 64-Bit.
+
+* ^7Handbuch v0.18.1 mit neuen Screenshots.^9 Die 99 Bilder des Handbuchs (beide
+  Ausgaben, gleiche Dateinamen) wurden mit dem Release-Build von v0.20.0 neu
+  aufgenommen: jede Menueseite (Hub, ESC-Menue, Optionen mit CHAT, Abstimmung
+  mit SPIELMODUS, Server-Info, Changelog), die Admin-Seiten (die alten
+  Popup-Fenster sind ersetzt), HUD-Bilder von Gun Game, Verstecken und Zombie,
+  die Chat-Looks, die Scoreboard-Ansichten Skill Rating und Prestige, die
+  Hundemarken, die Tretminen-Karte im Limbo, die Banner-Positionen und die
+  Konsole (^8/vg_funinfo^9, Start-Banner mit v0.20.0). In Kapitel 2
+  erscheint das Bild des Start-Banners wieder, und einige Absaetze dort und auf
+  der Seite ^8vanguard_netcode_profile^9 stehen nicht mehr als Rohtext da.
+
+* ^7Screenshots in README, Org-Profil und Media-Repository^9 wurden genauso
+  aufgefrischt.
+
+^3Changed
+
+* ^7Manual v0.18.1 with refreshed screenshots.^9 The 99 manual images (both
+  editions, same file names) were re-shot with the v0.20.0 release build: every
+  menu page (hub, ESC menu, options incl. CHAT, vote incl. GAME MODE, server
+  info, changelog), the admin pages (the old popup window shots are replaced),
+  Gun Game, Hide 'n Seek and Zombie HUD shots, the chat looks, the scoreboard
+  Skill Rating and Prestige views, dog tags, the trip mine limbo card, the
+  banner positions and the console (^8/vg_funinfo^9, the start-up banner
+  with v0.20.0). In chapter 2 the start-up banner screenshot shows again, and
+  some paragraphs there and on the ^8vanguard_netcode_profile^9 page no longer print
+  as raw text. ^8docs/MANUAL_VERSION^9 is v0.18.1.
+
+* ^7Screenshots in the mod README, the org profile and the media repository^9 were
+  refreshed the same way. No code, cvar, command or asset change in the game
+  itself.

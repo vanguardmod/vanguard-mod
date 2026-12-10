@@ -1,0 +1,60 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#define VG_ROW_H		14.5
+#include "ui/vg_shell.h"
+
+/* VANGUARD: options_customise_game_2 - the GAME options, redesigned (in-game menu redesign stage 1,
+ * mockups opt-*, hub-options). The rows are the old window's rows,
+ * converted one by one: same cvars, value lists, ranges, actions and
+ * tooltips (vg_shell.h VG_YESNO / VG_MULTI / VG_SLIDER / VG_BIND / ...).
+ * A combo box became a MULTI row with the same list and action; a check
+ * box a YES / NO row. The page has more rows than fit one screen in the
+ * new look, so it is split into 2 page(s): options_customise_game, options_customise_game_2.
+ * Same shell in the main menu and in game (VG_SHELL, by FUI). */
+
+menuDef {
+	name		"options_customise_game_2"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onESC {
+		close options_customise_game_2 ;
+		open options
+	}
+
+	VG_SHELL(options_customise_game_2, _("IN GAME ^1//^9 OPTIONS"), _("SERVER HUB ^1//^9 OPTIONS"), VG_MARK_OPTIONS)
+	VG_PAGEHEAD(_("OPTIONS ^1//^9 GAME"), _("GAME"))
+	VG_TABLINE
+	VG_TAB("vgb_tabview", 56, 52, _("MSGID_MENU_OPTION_VIEW"), close options_customise_game_2 ; open options_customise_hud)
+	VG_TAB("vgb_tabhud", 112, 84, _("MSGID_MENU_OPTION_HUD_EDITOR"), VG_OPT_HUDEDITOR(options_customise_game_2))
+	VG_TAB("vgb_tabcontrols", 200, 80, _("MSGID_MENU_OPTION_CONTROLS"), close options_customise_game_2 ; open options_controls)
+	VG_TAB("vgb_tabsystem", 284, 64, _("MSGID_MENU_OPTION_SYSTEM"), close options_customise_game_2 ; open options_system)
+	VG_TABON(0, 52, _("GAME"))
+	VG_BUTTON("vgb_openhome", VG_CR-84, VG_TABS_Y+2, 84, 18, _("MSGID_MENU_OPTION_OPEN_HOME"), .15, uiScript open_homepath, VG_NOEXTRA)
+	VG_BUTTON("vgb_page0", VG_CX+VG_CW-84-8-2*22, VG_TABS_Y+2, 20, 18, "1", .17, close options_customise_game_2 ; open options_customise_game, VG_NOEXTRA)
+	VG_FILL(VG_CX+VG_CW-84-8-1*22, VG_TABS_Y+2, 20, 18, VG_COL_BTNRED)
+	VG_TEXT(VG_CX+VG_CW-84-8-1*22, VG_TABS_Y+2, 20, 16, "2", UI_FONT_ARIBLK_16, .17, ITEM_ALIGN_CENTER, 10, VG_COL_WHITE)
+
+// Rows //
+	VG_PANEL(VG_COL_X(0), 120.0, VG_COL_W, 306.0)
+	VG_SECTION(VG_ROWX(0), 120.0, VG_ROW_IN_W, _("SOUND"))
+	VG_YESNO(0, 141.0, _("Announcer:"), "cg_announcer", _("Play startup announcer voice"))
+	VG_YESNO(0, 155.5, _("Voice chat:"), "cg_voiceChats", _("Play voice chat in-game"))
+	VG_YESNO(0, 170.0, _("Team Voice chat:"), "cg_teamVoiceChatsOnly", _("Play only voice team chat in-game"))
+	VG_MULTI(0, 184.5, _("Hitsounds:"), "cg_hitsounds", cvarFloatList { "None" 0 "All" 1 "No Body Hit Sound" 3 "No Head Hit Sound" 5 "No Team Hit Sound" 9 }, _("Set hit sounds"))
+	VG_YESNO(0, 199.0, _("Reinforcement TickTock:"), "cg_reinforceTickTock", _("Play alternate tick/tock sounds prior to reinforcement"))
+	VG_SECTION(VG_ROWX(0), 215.5, VG_ROW_IN_W, _("MISCELLANEOUS"))
+	VG_YESNO(0, 236.5, _("Log Important Messages:"), "cg_printObjectiveInfo", _("Print important game messages to the console"))
+	VG_YESNO(0, 251.0, _("Show Tool Tips:"), "ui_showtooltips", _("Display Tool Tips in the UI"))
+	VG_EDIT(0, 265.5, _("Chat Log:"), "cg_logFile", 15, 13, _("Set the name of the chat log file (if empty logging is disabled)"))
+	VG_EDIT(0, 280.0, _("Sharetimer Custom Text:"), "cg_sharetimerText", 64, 18, _("Specify a custom text to announce the next enemy spawn.\nUse ${nextspawn} and ${enemylimbotime} as variables."))
+	VG_YESNO(0, 294.5, _("Limbo Class Click:"), "cg_limboClassClickConfirm", _("Toggle to stop Class Limbo Selection take effect immediately after selection"))
+	VG_YESNO(0, 309.0, _("Draw Notify Text:"), "cg_drawNotifyText", _("Print message starting by [cgnotify] to client"))
+	VG_EDIT(0, 323.5, _("Auto Command:"), "cg_autoCmd", 15, 13, _("Set a command to be executed on map start / restart"))
+
+// Buttons //
+
+	VG_FOOTER(1)
+}

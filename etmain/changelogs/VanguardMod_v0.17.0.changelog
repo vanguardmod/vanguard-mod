@@ -1,0 +1,65 @@
+^7VanguardMod v0.17.0^9 - Server hub main menu and trip mines armed with the pliers
+(2026-12-06)
+
+The main menu is now a ^7server hub^9: the buttons sit on a rail on the left, three
+^7quick-join cards^9 show the official servers FUN, CUP and INSANITY live (map,
+players, ping, mode; JOIN or keys 1-3), the two newest ^7NEWS^9 from the changelog
+sit under them, and a Discord and a ^7STATUS^9 box are on the right. An ^7UPDATE
+^7AVAILABLE^9 badge appears when an official server runs a newer release. In the fun
+mode, ^7trip mines are armed with the pliers^9 like a stock landmine: a placed mine
+is a dud until an engineer of its team arms it (^8vg_fun_tripmines_pliers^9, default
+1; 0 = the old automatic arming). ^7Server admins:^9 nothing to change; the new cvar
+is optional and all fun features stay off by default and are ignored on cup
+servers. The pk3 is ^8vanguard_v000.017.000.pk3^9; keep only one mod pk3 in
+^8vanguard/^9. The bundled manual is v0.12.1 (English and German).
+
+^3Deutsch (Kurzfassung)
+
+* ^7Neues Hauptmenue, der "Server-Hub":^9 die Knoepfe stehen links (HOST heisst
+  jetzt SERVER ERSTELLEN, SPIELEN, AENDERUNGEN und BEENDEN sind endlich
+  deutsch); in der Mitte drei ^7Schnellstart-Karten^9 fuer die offiziellen Server
+  FUN, CUP und INSANITY mit Levelshot, Map, Spielern, Ping und Modus, alle 30 s
+  aktualisiert (OFFLINE / DEMNAECHST; ANSCHLIESSEN oder die Tasten 1-3
+  verbinden); darunter die zwei neuesten ^7Neuigkeiten^9 aus dem Changelog; rechts
+  Discord und ^7STATUS^9. Ein Hinweis ^7UPDATE VERFUEGBAR^9 erscheint, wenn ein
+  offizieller Server ein neueres Release hat. 4:3 und Breitbild.
+
+* ^7Stolperdraht-Minen werden mit der Zange scharf gemacht (Fun-Modus).^9 Wie eine
+  Landmine ist eine platzierte Stolperdraht-Mine ein Blindgaenger, bis ein
+  Pionier ihres Teams sie mit der Zange scharf macht (Zangen-Symbol und
+  Fortschrittsbalken, etwa eine Sekunde Feuer halten; jeder Mitspieler darf).
+  Erst danach piept sie ^8vg_fun_tripmines_arm^9 ms und der Draht ist aktiv. Wird
+  sie 15 s lang nicht scharf gemacht, verschwindet sie; unscharfe Minen zaehlen
+  zu den Limits. Neuer Cvar ^8vg_fun_tripmines_pliers^9 (Standard 1; 0 = wie bisher
+  automatisch scharf).
+
+* Das beiliegende Handbuch ist v0.12.1 (Englisch und Deutsch).
+
+^3Added: the server hub main menu
+
+* ^7New main menu, the "server hub":^9 the buttons moved to a rail on the left (HOST
+  is "SERVER ERSTELLEN" in German, and PLAY, CHANGELOG and EXIT are finally
+  German too); in the middle three ^7quick-join cards^9 for the official servers
+  FUN, CUP and INSANITY with levelshot, map, players, ping and mode, refreshed
+  every 30 s while the menu is open (offline servers show OFFLINE, servers not
+  running yet COMING SOON; JOIN or keys 1-3 connect); under them the two newest
+  ^7NEWS^9 from the changelog; on the right the Discord box and a ^7STATUS^9 box
+  (official servers up, players online, master server). An ^7UPDATE AVAILABLE^9
+  badge appears when an official server runs a newer release (or announces one
+  with ^8sets vg_latest vX.Y.Z^9). Works at 4:3 and widescreen, English and German.
+  The server list is ^8ui/vg_official_servers.txt^9 in the pk3. Details:
+  ^8docs/MAIN_MENU.md^9.
+
+^3Changed: trip mines are armed with the pliers
+
+* ^7Trip mines are armed with the pliers (fun mode).^9 Owner request: like a stock
+  landmine, a placed trip mine is a dud until an engineer of its team arms it
+  with the pliers (stock pliers cursor and progress bar, about one second of
+  holding fire, twice as fast with the explosives skill level 3; every teammate
+  may arm it). It has no wire and never triggers before; after the pliers the
+  usual ^8vg_fun_tripmines_arm^9 beep runs, then the wire is live. A mine nobody
+  arms is removed after 15 s (like a landmine nobody arms) and tells its owner;
+  unarmed mines count towards the per-player and per-team limits and the HUD
+  count. Enemies can still defuse it in every state until it is triggered. New
+  cvar ^8vg_fun_tripmines_pliers^9 (default 1; 0 = the old automatic arming), also
+  settable per map (^8.vgfun^9).

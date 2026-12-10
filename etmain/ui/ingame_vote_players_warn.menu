@@ -1,0 +1,48 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#include "ui/vg_shell.h"
+
+/* VANGUARD: ingame_vote_players_warn - the referee's WARN PLAYER dialog,
+ * redesigned (vg_shell.h VG_DIALOG, in-game menu redesign stage 1). Opens
+ * over the PLAYERS vote page, which stays open behind it: BACK / ESC only
+ * close the dialog. Edit field (ui_warnreason) and script (refWarning)
+ * are the old ones. */
+
+#define DLG_H	104
+
+menuDef {
+	name		"ingame_vote_players_warn"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+	popup
+
+	onOpen {
+		setEditFocus "efleftWarning:"
+	}
+
+	onESC {
+		close ingame_vote_players_warn
+	}
+
+	VG_DIALOG(DLG_H, _("WARN PLAYER"))
+	itemDef {
+		name		"efleftWarning:"
+		group		"grpIngameVotePlayersWarn"
+		rect		$evalfloat(VG_DLG_X+12) $evalfloat(VG_DLG_Y(DLG_H)+40) $evalfloat(VG_DLG_W-24) 14
+		type		ITEM_TYPE_EDITFIELD
+		text		_("Warning:")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.17
+		textaligny	11
+		vgValueX	64
+		forecolor	VG_COL_LABEL
+		cvar		"ui_warnreason"
+		maxChars	128
+		maxPaintChars	32
+		tooltip		_("Warning message to send to a player")
+		visible		1
+	}
+	VG_DLG_BTNS(DLG_H, _("MSGID_MENU_BACK"), close ingame_vote_players_warn, _("WARN"), uiScript refWarning ; uiScript closeingame)
+}

@@ -1,0 +1,48 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+
+/* VANGUARD: the "start a dedicated server?" warning as a hub popup
+ * (VGHP_MODAL, menu redesign stage 2) over the HOST page. Text and
+ * actions are upstream's: YES starts the server (the game window
+ * closes, the server console opens), NO / ESC go back to HOST. The six
+ * upstream lines stay six msgids (their translations exist). */
+
+// Defines //
+#define GROUP_NAME		"grpHostgameDedicatedWarning"
+#define W				__WINDOW_WIDTH
+#include "ui/vg_hubpage.h"
+
+#define MW				260
+#define MH				150
+#define MX				(.5*(W-MW))
+#define MY				(.5*(480-MH))
+#define BW				(.5*(MW-30))
+#define TXT(N, TEXT)	HUB_TEXT(MX+12, MY+30+(N)*11, MW-24, 10, TEXT, UI_FONT_ARIBLK_16, .16, ITEM_ALIGN_LEFT, 0, COL_LABEL)
+
+// Dedicated Server Starting Warning Menu //
+menuDef
+{
+	name		"hostgame_dedicated_warning"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(W) 480
+	style		WINDOW_STYLE_EMPTY
+	popup
+
+	onESC
+	{
+		close hostgame_dedicated_warning ;
+		open hostgame
+	}
+
+	VGHP_MODAL(MX, MY, MW, MH, _("START DEDICATED SERVER"))
+	TXT(0, _("Starting a Dedicated Server will"))
+	TXT(1, _("close the game window and open the"))
+	TXT(2, _("server console. You can then re-open"))
+	TXT(3, _("the game and connect to the server."))
+	TXT(5, _("Are you sure you want to start"))
+	TXT(6, _("a Dedicated Server?"))
+
+	VGHP_BTN_RED("yes", MX+12, MY+MH-28, BW, BTN_H, _("MSGID_MENU_YES"), uiScript startServer)
+	VGHP_BTN("no", MX+18+BW, MY+MH-28, BW, BTN_H, _("MSGID_MENU_NO"), close hostgame_dedicated_warning ; open hostgame)
+}

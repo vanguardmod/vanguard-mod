@@ -1,0 +1,27 @@
+VanguardMod
+SPDX-License-Identifier: GPL-3.0-or-later
+
+Copyright (c) 2026 wahke (https://vanguardmod.com)
+Copyright (c) 2026 VanguardMod Project Contributors
+
+VanguardMod is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+VanguardMod is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+
+The full text of the GNU General Public License version 3 is
+distributed alongside this file as COPYING.txt and is also
+available online at <https://www.gnu.org/licenses/gpl-3.0.html>.
+
+------------------------------------------------------------------
+
+VanguardMod is built on ETLegacy (https://www.etlegacy.com),
+copyright (c) 2012-2026 ET:Legacy team and contributors, which is
+itself licensed under GPL-3.0-or-later. See NOTICE for the full
+acknowledgment chain back to id Software's original Wolfenstein:
+Enemy Territory GPL Source Code release.

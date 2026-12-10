@@ -1,0 +1,154 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#include "ui/vg_shell.h"
+
+/* VANGUARD: ingame_vote - the vote section's landing page, redesigned
+ * (mockup esc-vote, in-game menu redesign stage 1): one card per vote
+ * page (MISC / MAPS / PLAYERS) with what it holds and an OPEN button,
+ * then the running vote. The buttons are the old window's buttons with
+ * the same auth-level and vote-flag rules (a page the server switched
+ * off shows a greyed OPEN). Referees also get OMNI-BOT (the old REFEREE
+ * BOTS button).
+ *
+ * "Voting is disabled": the old ESC menu checked it in its VOTE button;
+ * the rail's VOTE only opens this page (vg_shell.h), so the check runs
+ * here when the page opens and shows the dialog over it.
+ *
+ * Deviation from the mockup: its LAST VOTE box needs a vote history the
+ * client does not have; the box shows the CURRENT vote (CS_VOTE_*,
+ * ui_vgig_vote from ui_vg_ingame.c). */
+
+#define CARD_W			((VG_CW-18)/3)
+#define CARD_X(N)		(VG_CX+(N)*(CARD_W+9))
+#define CARD_Y			92
+#define CARD_H			146
+
+menuDef {
+	name		"ingame_vote"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onOpen {
+		uiScript voteInitToggles ;
+		uiScript clientCheckVote ;
+		conditionalScript cg_ui_novote 0
+			( "clearFocus ; open ingame_votedisabled" )
+			( "clearFocus" )
+	}
+
+	onEsc {
+		close ingame_vote ;
+		open ingame_main
+	}
+
+	VG_SHELL_INGAME(ingame_vote, _("IN GAME ^1//^9 VOTE"), VG_MARK_BIG(VG_IG_VOTE_Y))
+	VG_TEXT(VG_CX, VG_CRUMB_Y, VG_CW, 9, _("VOTE"), UI_FONT_COURBD_21, .145, ITEM_ALIGN_LEFT, 0, VG_COL_MUTED)
+	VG_VOTE_TITLE(_("VOTE"), { RL_NONE })
+	VG_VOTE_TITLE(_("REFEREE"), { RL_REFEREE })
+	VG_VOTE_TITLE(_("RCON"), { RL_RCON })
+	VG_OWNERDRAW(VG_CR-320, VG_TITLE_Y+8, 320, 10, UI_VG_IG_VOTESTATUS, 0)
+
+// Cards //
+	VG_PANEL(CARD_X(0), CARD_Y, CARD_W, CARD_H)
+	VG_TEXT(CARD_X(0)+12, CARD_Y+8, 40, 9, "01", UI_FONT_COURBD_21, .13, ITEM_ALIGN_LEFT, 0, VG_COL_DIM)
+	VG_TEXT(CARD_X(0)+12, CARD_Y+20, CARD_W-24, 20, _("MISC"), UI_FONT_ARIBLK_27, .3, ITEM_ALIGN_LEFT, 0, VG_COL_TEXT)
+	itemDef {
+		rect		$evalfloat(CARD_X(0)+12) $evalfloat(CARD_Y+46) $evalfloat(CARD_W-24) $evalfloat(60)
+		type		ITEM_TYPE_TEXT
+		text		_("Start, reset or restart the match, next map, shuffle or swap teams, mute spectators, anti-lag, friendly fire, balanced teams, surrender, coin toss, config, warm-up damage, time limit and game type.")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.155
+		textaligny	9
+		forecolor	VG_COL_MUTED
+		autowrapped
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTONRED("vgb_card0", CARD_X(0)+12, CARD_Y+CARD_H-30, CARD_W-24, 18, _("OPEN"), .18, close ingame_vote ; open ingame_vote_misc, cvarTest "authLevel" showCVar { RL_NONE })
+	VG_BUTTONRED("vgb_card0", CARD_X(0)+12, CARD_Y+CARD_H-30, CARD_W-24, 18, _("OPEN"), .18, close ingame_vote ; open ingame_vote_misc_refrcon, cvarTest "authLevel" showCVar { RL_REFEREE RL_RCON })
+	VG_PANEL(CARD_X(1), CARD_Y, CARD_W, CARD_H)
+	VG_TEXT(CARD_X(1)+12, CARD_Y+8, 40, 9, "02", UI_FONT_COURBD_21, .13, ITEM_ALIGN_LEFT, 0, VG_COL_DIM)
+	VG_TEXT(CARD_X(1)+12, CARD_Y+20, CARD_W-24, 20, _("MAPS"), UI_FONT_ARIBLK_27, .3, ITEM_ALIGN_LEFT, 0, VG_COL_TEXT)
+	itemDef {
+		rect		$evalfloat(CARD_X(1)+12) $evalfloat(CARD_Y+46) $evalfloat(CARD_W-24) $evalfloat(60)
+		type		ITEM_TYPE_TEXT
+		text		_("Vote for the next map or campaign from the map list of this server.")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.155
+		textaligny	9
+		forecolor	VG_COL_MUTED
+		autowrapped
+		
+		visible		1
+		decoration
+	}
+	itemDef {
+		rect		$evalfloat(CARD_X(1)+12) $evalfloat(CARD_Y+CARD_H-30) $evalfloat(CARD_W-24) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("OPEN")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.18
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((CARD_W-24)*.5)
+		textaligny	$evalfloat((18)*.5+.18*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_card1", CARD_X(1)+12, CARD_Y+CARD_H-30, CARD_W-24, 18, _("OPEN"), .18, close ingame_vote ; open ingame_vote_map, cvarTest "authLevel" showCVar { RL_NONE } voteflag CV_SVF_MAP)
+	VG_BUTTON("vgb_card1", CARD_X(1)+12, CARD_Y+CARD_H-30, CARD_W-24, 18, _("OPEN"), .18, close ingame_vote ; open ingame_vote_map, cvarTest "authLevel" showCVar { RL_REFEREE RL_RCON })
+	VG_PANEL(CARD_X(2), CARD_Y, CARD_W, CARD_H)
+	VG_TEXT(CARD_X(2)+12, CARD_Y+8, 40, 9, "03", UI_FONT_COURBD_21, .13, ITEM_ALIGN_LEFT, 0, VG_COL_DIM)
+	VG_TEXT(CARD_X(2)+12, CARD_Y+20, CARD_W-24, 20, _("PLAYERS"), UI_FONT_ARIBLK_27, .3, ITEM_ALIGN_LEFT, 0, VG_COL_TEXT)
+	itemDef {
+		rect		$evalfloat(CARD_X(2)+12) $evalfloat(CARD_Y+46) $evalfloat(CARD_W-24) $evalfloat(60)
+		type		ITEM_TYPE_TEXT
+		text		_("Kick or mute a player or make them referee; referees can also warn, ban and move players between the teams.")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.155
+		textaligny	9
+		forecolor	VG_COL_MUTED
+		autowrapped
+		
+		visible		1
+		decoration
+	}
+	itemDef {
+		rect		$evalfloat(CARD_X(2)+12) $evalfloat(CARD_Y+CARD_H-30) $evalfloat(CARD_W-24) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("OPEN")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.18
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((CARD_W-24)*.5)
+		textaligny	$evalfloat((18)*.5+.18*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_card2", CARD_X(2)+12, CARD_Y+CARD_H-30, CARD_W-24, 18, _("OPEN"), .18, close ingame_vote ; open ingame_vote_players, cvarTest "authLevel" showCVar { RL_NONE } voteFlag $evalint(CV_SVF_KICK + CV_SVF_REFEREE + CV_SVF_MUTING))
+	VG_BUTTON("vgb_card2", CARD_X(2)+12, CARD_Y+CARD_H-30, CARD_W-24, 18, _("OPEN"), .18, close ingame_vote ; open ingame_vote_players, cvarTest "authLevel" showCVar { RL_REFEREE RL_RCON })
+
+// Current vote //
+	VG_PANEL(VG_CX, CARD_Y+CARD_H+10, VG_CW, 38)
+	VG_TEXT(VG_CX+12, CARD_Y+CARD_H+17, 200, 9, _("CURRENT VOTE"), UI_FONT_COURBD_21, .13, ITEM_ALIGN_LEFT, 0, VG_COL_MUTED)
+	VG_CVARTEXT(VG_CX+12, CARD_Y+CARD_H+29, VG_CW-24, 12, "ui_vgig_vote", UI_FONT_ARIBLK_16, .17, VG_COL_TEXT)
+
+// Referees: the Omni-Bot page (old REFEREE BOTS button) //
+	VG_BUTTON("vgb_bots", VG_CX, CARD_Y+CARD_H+58, CARD_W, 18, _("OMNI-BOT"), .18, close ingame_vote ; open ingame_vote_bot, cvarTest "authLevel" showCVar { RL_REFEREE })
+
+	VG_FOOTER(2)
+}

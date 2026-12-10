@@ -1,0 +1,128 @@
+// menu defs
+{
+	loadMenu { "ui/global.menu" }
+	loadMenu { "ui/main.menu" }
+	loadMenu { "ui/main_quickconnect.menu" }
+	loadMenu { "ui/profile.menu" }
+	loadMenu { "ui/profile_create.menu" }
+	loadMenu { "ui/profile_create_initial.menu" }
+	loadMenu { "ui/profile_rename.menu" }
+	loadMenu { "ui/profile_delete.menu" }
+	loadMenu { "ui/profile_delete_error.menu" }
+	loadMenu { "ui/profile_create_error.menu" }
+	loadMenu { "ui/playonline.menu" }
+	loadMenu { "ui/playonline_connecttoip.menu" }
+	loadMenu { "ui/playonline_serverinfo.menu" }
+	loadMenu { "ui/playonline_deletefavs.menu" }
+	// VANGUARD (menu redesign stage 2): the FILTERS popup of the hub-style
+	// server browser (the tri-state filters of the old filter panel)
+	loadMenu { "ui/playonline_filters.menu" }
+	loadMenu { "ui/hostgame.menu" }
+	loadMenu { "ui/hostgame_advanced.menu" }
+	loadMenu { "ui/hostgame_extended.menu" }
+	loadMenu { "ui/hostgame_advanced_default.menu" }
+	loadMenu { "ui/hostgame_dedicated_warning.menu" }
+	loadMenu { "ui/mods.menu" }
+	loadMenu { "ui/viewreplay.menu" }
+	loadMenu { "ui/viewreplay_delete.menu" }
+	loadMenu { "ui/options.menu" }
+	loadMenu { "ui/options_customise_game.menu" }
+	loadMenu { "ui/options_customise_hud.menu" }
+	loadMenu { "ui/options_customise_hud_extended.menu" }
+	loadMenu { "ui/options_customise_chat.menu" }	// VANGUARD chat makeover: Options -> View -> CHAT
+	loadMenu { "ui/options_customise_hudeditor_fui.menu" }
+	loadMenu { "ui/options_controls.menu" }
+	loadMenu { "ui/options_controls_advanced.menu" }
+	loadMenu { "ui/options_controls_default.menu" }
+	// VANGUARD (v0.15.0): key bindings for VanguardMod's own commands,
+	// opened by the VANGUARDMOD button of options_controls.menu.
+	loadMenu { "ui/options_controls_vanguard.menu" }
+	loadMenu { "ui/options_system.menu" }
+	loadMenu { "ui/options_system_extended.menu" }
+	loadMenu { "ui/options_system_gamma.menu" }
+	// VANGUARD (in-game menu redesign, stage 1): the second pages of the
+	// option pages that have more rows than fit one screen in the new
+	// look (generated row by row from the old windows, see
+	// docs/INGAME_MENU.md).
+	loadMenu { "ui/options_customise_game_2.menu" }
+	loadMenu { "ui/options_customise_hud_2.menu" }
+	loadMenu { "ui/options_customise_hud_extended_2.menu" }
+	loadMenu { "ui/options_controls_2.menu" }
+	loadMenu { "ui/options_controls_advanced_2.menu" }
+	loadMenu { "ui/options_system_2.menu" }
+	loadMenu { "ui/options_system_extended_2.menu" }
+	// VANGUARD: load credits_vanguardmod.menu so the engine can
+	// open it from main.menu's CREDITS button (the upstream
+	// credits_etlegacy.menu remains loaded right after, reachable
+	// via the UPSTREAM CREDITS button on the VanguardMod screen).
+	loadMenu { "ui/credits_vanguardmod.menu" }
+	loadMenu { "ui/credits_attributions.menu" }
+	loadMenu { "ui/credits_etlegacy.menu" }
+	loadMenu { "ui/credits_splashdamage.menu" }
+	loadMenu { "ui/credits_idsoftware.menu" }
+	loadMenu { "ui/credits_activision.menu" }
+	loadMenu { "ui/credits_additional.menu" }
+	loadMenu { "ui/credits_et260.menu" }
+	loadMenu { "ui/etlegacy_halloffame.menu" }
+	loadMenu { "ui/etlegacy_website.menu" }
+	loadMenu { "ui/etlegacy_discord.menu" }
+	loadMenu { "ui/etlegacy_github.menu" }
+	loadMenu { "ui/credits_quit.menu" }
+	loadMenu { "ui/quit.menu" }
+
+	// popups
+	loadMenu { "ui/popup_errormessage.menu" }
+	loadMenu { "ui/popup_errormessage_pb.menu" }
+	loadMenu { "ui/popup_hostgameerrormessage.menu" }
+	loadMenu { "ui/popup_autoupdate.menu" }
+	loadMenu { "ui/popup_password.menu" }
+	loadMenu { "ui/popup_serverredirect.menu"}
+	loadMenu { "ui/popup_addfavorite.menu"}
+	loadMenu { "ui/popup_removefavorite.menu"}
+	loadMenu { "ui/changelog.menu" }
+
+	// video confirmation
+	loadMenu { "ui/vid_restart.menu" }
+	loadMenu { "ui/vid_confirm.menu" }
+	loadMenu { "ui/rec_restart.menu" }
+
+	// quickchats
+	loadMenu { "ui/wm_quickmessage.menu" }
+	loadMenu { "ui/wm_quickmessageAlt.menu" }
+	loadMenu { "ui/wm_ftquickmessage.menu" }
+	loadMenu { "ui/wm_ftquickmessageAlt.menu" }
+
+	// class menu
+	loadMenu { "ui/wm_class.menu" }
+	loadMenu { "ui/wm_classAlt.menu" }
+
+	// team menu
+	loadMenu { "ui/wm_team.menu" }
+	loadMenu { "ui/wm_teamAlt.menu" }
+
+	// ingame
+	loadMenu { "ui/ingame_main.menu" }
+	loadMenu { "ui/ingame_vote.menu" }
+	loadMenu { "ui/ingame_vote_disabled.menu" }
+	loadMenu { "ui/ingame_vote_misc.menu" }
+	loadMenu { "ui/ingame_vote_misc_refrcon.menu" }
+	loadMenu { "ui/ingame_vote_map.menu" }
+	loadMenu { "ui/ingame_vote_players.menu" }
+	loadMenu { "ui/ingame_vote_players_warn.menu" }
+	loadMenu { "ui/ingame_serverinfo.menu" }
+	// VANGUARD: in-game admin menu (admin phase 2), opened with
+	// /vg_adminmenu; see src/ui/ui_vg_admin.c and docs/ADMIN.md.
+	loadMenu { "ui/vg_admin.menu" }
+	loadMenu { "ui/vg_adminpanel.menu" }
+	loadMenu { "ui/vg_adminfun.menu" }
+	// v0.14.0: BOTS panel (Omni-bot control, !bot)
+	loadMenu { "ui/vg_adminbots.menu" }
+	// v0.16.0: BANNERS page (!banner) and LEVELS page (!level, !setlevel)
+	loadMenu { "ui/vg_adminbanners.menu" }
+	loadMenu { "ui/vg_adminlevels.menu" }
+	loadMenu { "ui/ingame_disconnect.menu" }
+	loadMenu { "ui/ingame_messagemode.menu" }
+	loadMenu { "ui/ingame_tapout.menu" }
+	loadMenu { "ui/ingame_tapoutlms.menu" }
+	loadMenu { "ui/ingame_vote_bot.menu" }
+}

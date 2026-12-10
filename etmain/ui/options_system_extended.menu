@@ -1,0 +1,84 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#define VG_ROW_H		14.5
+#include "ui/vg_shell.h"
+
+/* VANGUARD: options_system_extended - the extended SYSTEM options, redesigned (in-game menu redesign stage 1,
+ * mockups opt-*, hub-options). The rows are the old window's rows,
+ * converted one by one: same cvars, value lists, ranges, actions and
+ * tooltips (vg_shell.h VG_YESNO / VG_MULTI / VG_SLIDER / VG_BIND / ...).
+ * A combo box became a MULTI row with the same list and action; a check
+ * box a YES / NO row. The page has more rows than fit one screen in the
+ * new look, so it is split into 2 page(s): options_system_extended, options_system_extended_2.
+ * Same shell in the main menu and in game (VG_SHELL, by FUI). */
+
+menuDef {
+	name		"options_system_extended"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onESC {
+		close options_system_extended ;
+		open options_system
+	}
+
+	VG_SHELL(options_system_extended, _("IN GAME ^1//^9 OPTIONS"), _("SERVER HUB ^1//^9 OPTIONS"), VG_MARK_OPTIONS)
+	VG_PAGEHEAD(_("OPTIONS ^1//^9 SYSTEM ^1//^9 EXTENDED"), _("SYSTEM"))
+	VG_TABLINE
+	VG_TAB("vgb_tabgame", 0, 52, _("MSGID_MENU_OPTION_GAME"), close options_system_extended ; open options_customise_game)
+	VG_TAB("vgb_tabview", 56, 52, _("MSGID_MENU_OPTION_VIEW"), close options_system_extended ; open options_customise_hud)
+	VG_TAB("vgb_tabhud", 112, 84, _("MSGID_MENU_OPTION_HUD_EDITOR"), VG_OPT_HUDEDITOR(options_system_extended))
+	VG_TAB("vgb_tabcontrols", 200, 80, _("MSGID_MENU_OPTION_CONTROLS"), close options_system_extended ; open options_controls)
+	VG_TABON(284, 64, _("SYSTEM"))
+	VG_BUTTON("vgb_openhome", VG_CR-84, VG_TABS_Y+2, 84, 18, _("MSGID_MENU_OPTION_OPEN_HOME"), .15, uiScript open_homepath, VG_NOEXTRA)
+	VG_FILL(VG_CX+VG_CW-84-8-2*22, VG_TABS_Y+2, 20, 18, VG_COL_BTNRED)
+	VG_TEXT(VG_CX+VG_CW-84-8-2*22, VG_TABS_Y+2, 20, 16, "1", UI_FONT_ARIBLK_16, .17, ITEM_ALIGN_CENTER, 10, VG_COL_WHITE)
+	VG_BUTTON("vgb_page1", VG_CX+VG_CW-84-8-1*22, VG_TABS_Y+2, 20, 18, "2", .17, close options_system_extended ; open options_system_extended_2, VG_NOEXTRA)
+
+// Rows //
+	VG_PANEL(VG_COL_X(0), 120.0, VG_COL_W, 306.0)
+	VG_SECTION(VG_ROWX(0), 120.0, VG_ROW_IN_W, _("IRC CLIENT"))
+	VG_MULTI(0, 141.0, _("Mode:"), "irc_mode", cvarFloatList { "Disabled" 0 "Direct connect" 1 "Override nickname" 2 "Mute channel" 4 "Direct + Override" 3 "Direct + Mute" 5 "Override + Mute" 6 "Direct + Over. + Mute" 7 }, _("Specify IRC client behavior"))
+	VG_EDIT(0, 155.5, _("Server:"), "irc_server", 25, 18, _("Set IRC server name"))
+	VG_EDIT(0, 170.0, _("Channel #:"), "irc_channel", 25, 18, _("Set IRC channel name (no '#' required)"))
+	VG_NUMERIC(0, 184.5, _("Port:"), "irc_port", 5, _("Set IRC server port"))
+	VG_EDIT(0, 199.0, _("Nickname:"), "irc_nickname", 25, 18, _("Set IRC nickame"))
+	VG_NUMERIC(0, 213.5, _("Kick rejoin time ms:"), "irc_kick_rejoin", 5, _("Set auto rejoin time after kick in ms"))
+	VG_NUMERIC(0, 228.0, _("Reconnect time ms:"), "irc_reconnect_delay", 5, _("Set auto reconnect time in ms"))
+	VG_SECTION(VG_ROWX(0), 244.5, VG_ROW_IN_W, _("CONSOLE"))
+	VG_YESNO(0, 265.5, _("Auto Clear:"), "con_autoclear", _("Toggle persistent console input."))
+	VG_SLIDER(0, 280.0, _("Default Height:"), "con_defaultHeight" 0.5 0 1, "con_defaultHeight", _("Specify custom console height ratio (0.0 to 1.0)."))
+	VG_EDIT(0, 294.5, _("Font Name:"), "con_fontName", 25, 18, _("Set the font console. Use listfonts commands in console to check available fonts."))
+	VG_MULTI(0, 309.0, _("Open Speed:"), "con_openspeed", cvarFloatList { "Slow" 1 "Default" 3 "Fast" 6 "Instant" 200 }, _("Specify the console open speed."))
+	VG_EDIT(0, 323.5, _("Background Color:"), "con_background", 25, 18, _("Specify the console background color. Accepted Format RRGGBB[AA] as hex value (00 to FF)\nor R G B [A] as float value (0.0 to 1.0) or colorName as string."))
+	VG_SECTION(VG_ROWX(0), 340.0, VG_ROW_IN_W, _("DEMO"))
+	VG_MULTI(0, 361.0, _("Auto-Action:"), "cg_autoAction", cvarFloatList { "None" 0 "Demo" 1 "Screenshot" 2 "Stats Dump" 4 "Demo + SS" 3 "Demo + Stats" 5 "SS + Stats" 6 "Demo + SS + Stats" 7 }, _("Perform automatic actions at the start or end of a round"))
+	VG_NUMERIC(0, 375.5, _("AVI FPS F1:"), "demo_avifpsF1", 5, _("Set the demo AVI rate bind to F1 key in demo recording"))
+	VG_NUMERIC(0, 390.0, _("AVI FPS F2:"), "demo_avifpsF2", 5, _("Set the demo AVI rate bind to F2 key in demo recording"))
+	VG_PANEL(VG_COL_X(1), 120.0, VG_COL_W, 306.0)
+	VG_SECTION(VG_ROWX(1), 120.0, VG_ROW_IN_W, _("DEMO"))
+	VG_NUMERIC(1, 141.0, _("AVI FPS F3:"), "demo_avifpsF3", 5, _("Set the demo AVI rate bind to F3 key in demo recording"))
+	VG_NUMERIC(1, 155.5, _("AVI FPS F4:"), "demo_avifpsF4", 5, _("Set the demo AVI rate bind to F4 key in demo recording"))
+	VG_NUMERIC(1, 170.0, _("AVI FPS F5:"), "demo_avifpsF5", 5, _("Set the demo AVI rate bind to F5 key in demo recording"))
+	VG_YESNO(1, 184.5, _("Draw Time Scale:"), "demo_drawTimeScale", _("Toggle time Scale window draw."))
+	VG_YESNO(1, 199.0, _("Draw Help:"), "demo_infoWindow", _("Toggle help window draw."))
+	VG_SECTION(VG_ROWX(1), 215.5, VG_ROW_IN_W, _("EDV"))
+#ifdef FEATURE_EDV
+	VG_YESNO(1, 236.5, _("Weapon Camera:"), "demo_weaponcam", _("Toggle weapon camera window draw"))
+	VG_EDIT(1, 251.0, _("Follow Distance:"), "demo_followDistance", 25, 18, _("Set follow distance by X Y Z corrdinate. Format: X Y Z"))
+	VG_EDIT(1, 265.5, _("Axis Speed:"), "demo_yawPitchRollSpeed", 25, 18, _("Set yaw Pitch Roll Speed. Format: X Y Z"))
+	VG_SLIDER(1, 280.0, _("Free Cam Speed:"), "demo_freecamspeed" 800 0 5000, "demo_freecamspeed", _("Set the free camaera speed movement"))
+	VG_YESNO(1, 294.5, _("No Pitch:"), "demo_nopitch", _("Toggle no pitch for missile"))
+	VG_YESNO(1, 309.0, _("PVS Hint:"), "demo_pvshint", _("Toggle draws tracer from the demo-player to the camera"))
+	VG_YESNO(1, 323.5, _("Auto Time Scale Weapons:"), "demo_autotimescaleweapons", _("Toggle auto time scale when following missile weapon"))
+	VG_YESNO(1, 338.0, _("Auto Time Scale:"), "demo_autotimescale", _("Toggle auto time scale for missile"))
+	VG_YESNO(1, 352.5, _("Team Only Missile Cam:"), "demo_teamonlymissilecam", _("Toggle draw missile cam only for the followed team"))
+#endif
+
+// Buttons //
+	VG_BUTTON("vgb_b0", VG_CR-110, VG_BUTTONS_Y-4, 110, 20, _("MSGID_MENU_BACK"), .18, close options_system_extended ; open options_system, VG_NOEXTRA)
+
+	VG_FOOTER(1)
+}

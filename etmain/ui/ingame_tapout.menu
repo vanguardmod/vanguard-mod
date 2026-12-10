@@ -1,0 +1,44 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#include "ui/vg_shell.h"
+
+/* VANGUARD: the tap-out question on Max Lives servers, redesigned (mockup
+ * esc-tapout, in-game menu redesign stage 1). Opened by the cgame over
+ * the game; YES taps out as before (forcetapout) and has the focus. */
+
+#define DLG_H	104
+
+menuDef {
+	name		"tapoutmsg"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+	popup
+	alwaysontop
+
+	onOpen {
+		setfocus tapoutyesbtn
+	}
+
+	onESC {
+		close tapoutmsg
+	}
+
+	VG_DIALOG(DLG_H, _("RESPAWNING"))
+	itemDef {
+		rect		$evalfloat(VG_DLG_X+12) $evalfloat(VG_DLG_Y(DLG_H)+38) $evalfloat(VG_DLG_W-24) $evalfloat(28)
+		type		ITEM_TYPE_TEXT
+		text		_("This server has Max Lives enabled. Tapping out now will lose a life. Are you sure?")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.17
+		textaligny	9
+		forecolor	VG_COL_TEXT
+		autowrapped
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgd_no", VG_DLG_X+VG_DLG_W-12-2*VG_DLG_BTN_W-6, VG_DLG_Y(DLG_H)+DLG_H-34, VG_DLG_BTN_W, 22, _("MSGID_MENU_NO"), .19, close tapoutmsg, VG_NOEXTRA)
+	VG_BUTTONRED("tapoutyesbtn", VG_DLG_X+VG_DLG_W-12-VG_DLG_BTN_W, VG_DLG_Y(DLG_H)+DLG_H-34, VG_DLG_BTN_W, 22, _("MSGID_MENU_YES"), .19, exec forcetapout ; close tapoutmsg, VG_NOEXTRA)
+}

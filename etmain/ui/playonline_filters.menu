@@ -1,0 +1,55 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+
+/* VANGUARD: FILTERS popup of the hub-style server browser (menu redesign
+ * stage 2). The mockup's chip row has room for the main filters only
+ * (name, official first, game type, mod, humans); every other filter of
+ * upstream's old FILTERS panel lives here, with the same cvars, values
+ * and refresh script, so no filter is lost:
+ *   source, server name include/exclude, empty/full, password, friendly
+ *   fire, max lives, weapon restrictions, anti-lag, team balance.
+ * Every value 0 means "filter off" (show everything), like upstream. */
+
+// Defines //
+#define GROUP_NAME		"grpPlayOnlineFilters"
+#define W				__WINDOW_WIDTH
+#include "ui/vg_hubpage.h"
+
+#define MW				330
+#define MH				258
+#define MX				((W-MW)*.5)
+#define MY				((480-MH)*.5)
+#define RX				(MX+14)
+#define RW				(MW-28)
+#define BOXW			150
+#define RY(N)			(MY+32+(N)*20)
+
+// Filters Menu //
+menuDef {
+	name		"playonline_filters"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(W) 480
+	style		WINDOW_STYLE_EMPTY
+	popup
+
+	onESC {
+		close playonline_filters ;
+		open playonline
+	}
+
+	VGHP_MODAL(MX, MY, MW, MH, _("FILTERS"))
+
+	VGHP_ROW_MULTI(RX, RY(0), RW, 12, BOXW, _("Source:"), "ui_netSource", cvarFloatList { "Local" 0 "Internet" 1 "Favorites" 2 }, uiScript UpdateFilter)
+	VGHP_ROW_MULTI(RX, RY(1), RW, 12, BOXW, _("Server name filter:"), "ui_browserServerNameFilterCheckBox", cvarFloatList { "Filter Disabled" 0 "Include name..." 1 "Exclude name..." 2 }, uiScript RefreshFilter)
+	VGHP_ROW_MULTI(RX, RY(2), RW, 12, BOXW, _("Empty / full:"), "ui_browserShowEmptyOrFull", cvarFloatList { "Filter Disabled" 0 "Empty only..." 1 "Not empty..." 2 }, uiScript RefreshFilter)
+	VGHP_ROW_MULTI(RX, RY(3), RW, 12, BOXW, _("Password:"), "ui_browserShowPasswordProtected", cvarFloatList { "Filter Disabled" 0 "Requires password..." 1 "No password..." 2 }, uiScript RefreshFilter)
+	VGHP_ROW_MULTI(RX, RY(4), RW, 12, BOXW, _("Friendly fire:"), "ui_browserShowFriendlyFire", cvarFloatList { "Filter Disabled" 0 "Friendly fire..." 1 "No friendly fire..." 2 }, uiScript RefreshFilter)
+	VGHP_ROW_MULTI(RX, RY(5), RW, 12, BOXW, _("Max lives:"), "ui_browserShowMaxlives", cvarFloatList { "Filter Disabled" 0 "With max lives..." 1 "Without max lives..." 2 }, uiScript RefreshFilter)
+	VGHP_ROW_MULTI(RX, RY(6), RW, 12, BOXW, _("Weapon restrictions:"), "ui_browserShowWeaponsRestricted", cvarFloatList { "Filter Disabled" 0 "No weapon limits..." 1 "Weapon limits..." 2 }, uiScript RefreshFilter)
+	VGHP_ROW_MULTI(RX, RY(7), RW, 12, BOXW, _("Anti-lag:"), "ui_browserShowAntilag", cvarFloatList { "Filter Disabled" 0 "With antilag..." 1 "Without antilag..." 2 }, uiScript RefreshFilter)
+	VGHP_ROW_MULTI(RX, RY(8), RW, 12, BOXW, _("Team balance:"), "ui_browserShowTeamBalanced", cvarFloatList { "Filter Disabled" 0 "Balanced only..." 1 "Unbalanced only..." 2 }, uiScript RefreshFilter)
+
+	VGHP_BTN("reset", MX+MW-14-2*90-6, MY+MH-26, 90, 17, _("RESET"), uiScript ResetFilters ; uiScript RefreshFilter)
+	VGHP_BTN_RED("done", MX+MW-14-90, MY+MH-26, 90, 17, _("DONE"), close playonline_filters ; open playonline)
+}

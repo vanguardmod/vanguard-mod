@@ -1,0 +1,75 @@
+^7VanguardMod v0.19.3^9 - Seekers hunt with pistols (2026-12-07)
+
+^7Hide 'n Seek seekers now hunt with a pistol, and dialog texts no longer touch
+^7their buttons.^9 Player feedback: with machine guns and grenades seekers emptied a
+hiding spot from across the map. Seekers now get a Luger (Axis) or Colt (Allies)
+and the knife by default (^8vg_fun_hns_seeker_weapon pistol^9); ^8class^9 gives the old
+loadout back. In German the second line of the EXIT dialog touched the NEIN
+button; four dialogs are a little taller now. Supported clients: ET: Legacy
+2.83.x to 2.86.2, 32- and 64-bit. ^7Server admins:^9 please update. A server that
+already ran an older version keeps ^8class^9, because the game stored it in
+^8vanguard/etconfig_server.cfg^9: put ^8set vg_fun_hns_seeker_weapon pistol^9 in your
+^8server.cfg^9 to give the seekers the pistol. The pk3 is ^8vanguard_v000.019.003.pk3^9;
+keep only one mod pk3 in ^8vanguard/^9. The bundled manual is v0.17.1 (English and
+German).
+
+^3Deutsch (Kurzfassung)
+
+^7Beim Verstecken jagen Sucher jetzt mit der Pistole, und Dialogtexte beruehren
+^7ihre Knoepfe nicht mehr.^9 Server-Admins: bitte aktualisieren. Ein Server, der
+schon mit einer aelteren Version lief, behaelt ^8class^9, weil das Spiel es in
+^8vanguard/etconfig_server.cfg^9 gespeichert hat: Schreib ^8set
+^8vg_fun_hns_seeker_weapon pistol^9 in deine ^8server.cfg^9, damit die Sucher die
+Pistole bekommen. Das pk3 heisst ^8vanguard_v000.019.003.pk3^9. Unterstuetzte
+Clients: ET: Legacy 2.83.x bis 2.86.2, 32- und 64-Bit.
+
+* ^7Verstecken: Sucher jagen mit der Pistole.^9 Rueckmeldung von Spielern: Mit ihren
+  Klassenwaffen (Maschinenpistolen, Granaten) raeumten Sucher ein Versteck quer
+  ueber die Map leer. ^8vg_fun_hns_seeker_weapon^9 steht jetzt standardmaessig auf
+  ^8pistol^9 statt ^8class^9: eine Luger (Achsenmaechte) oder Colt (Alliierte) mit einem
+  Magazin plus drei in Reserve und dazu das Messer; keine Granaten. Sucher
+  behalten ihre Klassen-Werkzeuge (ein Field Ops verteilt weiter
+  Munitionspakete, ein Sanitaeter Medipacks) und spawnen mit voller Munition.
+  Ein vertipptes Wort bedeutet jetzt ebenfalls ^8pistol^9 (vorher die
+  Klassenwaffen). Mit ^8class^9 gibt es die alte Ausruestung zurueck. Versteckte
+  behalten das Messer (^8vg_fun_hns_hider_weapon knife^9). ^8docs/VG_FUN_MODE.md^9.
+  ^7Server, die schon mit einer aelteren Version liefen, behalten ^8class^7:^9 Die Cvar
+  wird gespeichert, und das Spiel schreibt gespeicherte Cvars mit ihrem Wert,
+  Standardwerte eingeschlossen, in ^8vanguard/etconfig_server.cfg^9, die beim
+  naechsten Start wieder ^8class^9 setzt. Schreib ^8set vg_fun_hns_seeker_weapon
+  ^8pistol^9 in deine ^8server.cfg^9 oder entferne die Zeile aus der
+  ^8etconfig_server.cfg^9, waehrend der Server gestoppt ist.
+
+* ^7Dialogtext beruehrt die Knoepfe nicht mehr.^9 Auf Deutsch beruehrte die zweite
+  Zeile des BEENDEN-Dialogs ("etwas Besseres zu tun haettest!") den oberen Rand
+  des NEIN-Knopfs. Die Dialoge BEENDEN, TRENNEN, "Abstimmungen sind
+  ausgeschaltet" und HUD-EDITOR sind etwas hoeher, sodass jede Zeile in beiden
+  Sprachen Abstand zu den Knoepfen haelt. Menue-Generator und ein Test lehnen
+  jetzt einen Dialog ab, dessen Text in die Knopfzeile reicht.
+
+^3Changed
+
+* ^7Hide 'n Seek: seekers hunt with a pistol.^9 Player feedback: with their class
+  weapons (machine guns, grenades) seekers emptied a hiding spot from across the
+  map. ^8vg_fun_hns_seeker_weapon^9 now defaults to ^8pistol^9 instead of ^8class^9: a Luger
+  (Axis) or Colt (Allies) with one clip plus three in reserve, and the knife; no
+  grenades. Seekers keep their class tools (a field ops seeker still hands out
+  ammo packs, a medic health packs) and respawn with full ammo. A mistyped word
+  now also means ^8pistol^9 (it meant the class weapons before). ^8class^9 gives the old
+  loadout back. Hiders keep the knife (^8vg_fun_hns_hider_weapon knife^9).
+  ^8docs/VG_FUN_MODE.md^9. ^7Servers that ran an older version keep ^8class^7:^9 the cvar is
+  archived, and the game writes archived cvars with their value, defaults
+  included, to ^8vanguard/etconfig_server.cfg^9, which sets ^8class^9 again on the next
+  start. Put ^8set vg_fun_hns_seeker_weapon pistol^9 in your ^8server.cfg^9, or remove
+  the line from ^8etconfig_server.cfg^9 while the server is stopped (checked on a
+  local server: ^8rcon vg_fun_hns_seeker_weapon^9 shows the value in use).
+
+^3Fixed
+
+* ^7Dialog text no longer touches the buttons.^9 In German the second line of the
+  EXIT dialog ("etwas Besseres zu tun haettest!") touched the top of the NO
+  button. The EXIT, DISCONNECT, "Voting is disabled" and HUD EDITOR dialogs are
+  a little taller now, so every line keeps a gap above the buttons in both
+  languages. The menu generator and a test now refuse a dialog whose text
+  reaches the button row (^8tools/menu-gen/gen_dialogs.py^9,
+  ^8tests/menugen/test_menu_dialogs.py^9).

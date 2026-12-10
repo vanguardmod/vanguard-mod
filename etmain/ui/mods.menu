@@ -1,0 +1,128 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+
+/* VANGUARD: MODS in the server hub look (menu redesign stage 2,
+ * owner-approved mockup "mods.png", 2026-12-07). Replaces upstream's
+ * grey window; the upstream feature stays: the list of installed mods
+ * (branded names, ui_vg_branding.c), double click or LOAD MOD runs the
+ * selected one (uiScript RunMod). BACK is the ESC key and the rail.
+ *
+ * New: a FOLDER column (FEEDER_MODS column 1, the mod's directory) and
+ * a side panel with the emblem, the selected mod's name and folder
+ * (ownerdraw UI_VG_MOD_DETAIL, src/ui/ui_vg_pages.c).
+ * Layout: vg_hubpage.h (frame), docs/MAIN_MENU.md ("Hub pages"). */
+
+// Defines //
+#define GROUP_NAME		"grpMods"
+#define W				__WINDOW_WIDTH
+#include "ui/vg_hubpage.h"
+
+// side panel 220 wide at 16:9 (mockup 496 px of 1500), list left of it
+#define DW				(.33*CWID)
+#define DX				(CR-DW)
+#define LX				CX
+#define LW				(DX-11-CX)
+#define PANEL_Y			101
+#define PANEL_H			276			// to 377
+#define C_MOD_W			(.58*LW)
+#define C_DIR_X			(.59*LW)
+#define C_DIR_W			(.38*LW)
+#define LOGO			67
+#define BTNS_Y			388
+#define LOAD_W			(.213*CWID)
+
+// View Mods Menu //
+menuDef {
+	name		"mods"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onOpen {
+		uiScript LoadMods ;
+		setfocus modList
+	}
+
+	onESC {
+		close mods ;
+		open main
+	}
+
+
+	VGHP_BACKDROP
+	VGHP_TOPBAR(_("SERVER HUB ^1//^9 MODS"))
+
+	VGHP_RAIL_PLAY("mods")
+	VGHP_RAIL_HOST("mods")
+	VGHP_RAIL_REPLAYS("mods")
+	VGHP_RAIL_OPTIONS("mods")
+	VGHP_RAIL_PROFILE("mods")
+	VGHP_RAIL_ACTIVE_SMALL(1, _("MSGID_MENU_MAIN_MODS"))
+	VGHP_RAIL_CHANGELOG("mods")
+	VGHP_RAIL_CREDITS("mods")
+	VGHP_RAIL_EXIT("mods")
+
+	VGHP_HEADER(_("MODS"), _("MODS"))
+
+// List //
+	HUB_PANEL("listPanel", LX, PANEL_Y, LW, PANEL_H)
+	VGHP_FILL("hdrLine", LX, PANEL_Y+13.5, LW, .5, COL_BORDER)
+	HUB_TEXT(LX+5, PANEL_Y+2, C_MOD_W, 9, _("MOD"), UI_FONT_COURBD_21, .13, ITEM_ALIGN_LEFT, 0, COL_DIM)
+	HUB_TEXT(LX+5+C_DIR_X, PANEL_Y+2, C_DIR_W, 9, _("FOLDER"), UI_FONT_COURBD_21, .13, ITEM_ALIGN_LEFT, 0, COL_DIM)
+	itemDef {
+		name			"modList"
+		group			GROUP_NAME
+		rect			$evalfloat(LX) $evalfloat(PANEL_Y+14) $evalfloat(LW) $evalfloat(PANEL_H-15)
+		type			ITEM_TYPE_LISTBOX
+		textfont		UI_FONT_ARIBLK_16
+		textscale		.18
+		textalignx		1
+		textaligny		-5
+		forecolor		COL_TEXT
+		outlinecolor	.6 .11 .11 .45
+		feeder			FEEDER_MODS
+		elementtype		LISTBOX_TEXT
+		elementwidth	$evalfloat(LW)
+		elementheight	17
+		// column 0: branded name (upstream), column 1: folder
+		columns			2	0 $evalfloat(C_MOD_W) 40
+							$evalfloat(C_DIR_X) $evalfloat(C_DIR_W) 24
+		visible			1
+
+		doubleClick {
+			uiScript RunMod
+		}
+
+		onEnter {
+			uiScript RunMod
+		}
+	}
+
+// Side panel //
+	HUB_PANEL("sidePanel", DX, PANEL_Y, DW, PANEL_H)
+	itemDef {
+		name		"modLogo"
+		rect		$evalfloat(DX+.5*(DW-LOGO)) $evalfloat(PANEL_Y+20) LOGO LOGO
+		style		WINDOW_STYLE_SHADER
+		background	"ui/assets/vanguardmod/logo_main"
+		forecolor	1 1 1 1
+		visible		1
+		decoration
+	}
+	itemDef {
+		name		"modDetail"
+		group		GROUP_NAME
+		rect		$evalfloat(DX) $evalfloat(PANEL_Y+LOGO+34) $evalfloat(DW) 40
+		ownerdraw	UI_VG_MOD_DETAIL
+		visible		1
+		decoration
+	}
+	// upstream's tooltip of the list, now a fixed hint under the name
+	HUB_TEXT(DX+8, PANEL_Y+LOGO+70, DW-16, 9, _("Select the modification to play"), UI_FONT_COURBD_21, .14, ITEM_ALIGN_CENTER, .5*(DW-16), COL_DIM)
+
+// Button //
+	VGHP_BTN_RED("load", CR-LOAD_W, BTNS_Y, LOAD_W, BTN_H, _("MSGID_MENU_MODS_LOAD"), uiScript RunMod)
+
+	VGHP_FOOTER(0)
+}

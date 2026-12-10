@@ -1,0 +1,736 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#include "ui/vg_shell.h"
+
+/* VANGUARD: ingame_vote_misc_refrcon - the referee / rcon variant of the MISC vote page, redesigned (mockup esc-vote-misc, in-game menu
+ * redesign stage 1). One page of the vote section: shell, VOTE / REFEREE /
+ * RCON title, tabs, then every button of the old window in a 4-column
+ * grid with the same command, vote flag and server setting as before.
+ * ETL does not paint a button whose vote is switched off on the server
+ * (voteFlag) - each slot has a dim twin underneath (ghost), so a
+ * switched-off vote looks greyed instead of leaving a hole. Twins that
+ * swap with the server setting (ANTI-LAG ON / OFF, ...) share one slot.
+ * MATCH SETTINGS keeps its own OK per row: each row is a separate vote
+ * (uiScript refWarmupDamage / refTimelimit / refGame). The mockup's POLL
+ * field is not here: ETL has no poll vote script (it is commented out in
+ * the old window as well). Generated layout notes: docs/INGAME_MENU.md. */
+
+// button grid: 4 columns, 18 high, 22 apart, under the tabs
+#define GRID_W			((VG_CW-13.5)*.25)
+#define GRID_X(C)		(VG_CX+(C)*(GRID_W+4.5))
+#define GRID_Y(R)		(124+(R)*22)
+
+menuDef {
+	name		"ingame_vote_misc_refrcon"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onOpen {
+		// stage 3: fill warm-up damage / time limit from the server here
+		// too - the page can be opened without the landing page (tabs of
+		// other vote pages, vg_menupage, binds), and the time limit field
+		// then stayed empty
+		uiScript voteInitToggles ;
+		// as the old window: campaign servers (g_gametype 4) get RESTART /
+		// NEXT CAMPAIGN instead of RESTART / NEXT MAP; the game type list
+		// starts at the running type (campaign is not in the list -> objective)
+		conditionalScript g_gametype 3	// 3: cvartest
+			( "hide bttn_nextmap ; show bttn_nextcampaign" )
+			( "show bttn_nextmap ; hide bttn_nextcampaign" ) "4" ;
+
+		conditionalScript g_gametype 3
+			( "hide bttn_restmap ; show bttn_restcampaign" )
+			( "show bttn_restmap ; hide bttn_restcampaign" ) "4" ;
+
+		copyCvar g_gametype ui_voteGameType ;
+
+		conditionalScript ui_voteGameType 3	// 3: cvartest
+			( "setcvar ui_voteGameType 2" )
+			( "clearFocus" ) "4" ;
+	}
+
+	onEsc {
+		close ingame_vote_misc_refrcon ;
+		open ingame_vote
+	}
+
+	VG_SHELL_INGAME(ingame_vote_misc_refrcon, _("IN GAME ^1//^9 VOTE ^1//^9 MISC"), VG_MARK_BIG(VG_IG_VOTE_Y))
+	VG_VOTE_HEAD(_("VOTE ^1//^9 MISC"))
+	VG_VOTE_TABS(ingame_vote_misc_refrcon)
+	VG_TABON(VG_VOTE_TAB_MISC_X, VG_VOTE_TAB_WM, _("MISC"))
+
+// Vote buttons //
+	itemDef {
+		rect		$evalfloat(GRID_X(0)) $evalfloat(GRID_Y(0)) $evalfloat(GRID_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("START MATCH")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.17
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((GRID_W)*.5)
+		textaligny	$evalfloat((18)*.5+.17*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_v0", GRID_X(0), GRID_Y(0), GRID_W, 18, _("START MATCH"), .17, exec "cmd ref startmatch" ; uiScript closeingame, VG_NOEXTRA)
+	itemDef {
+		rect		$evalfloat(GRID_X(1)) $evalfloat(GRID_Y(0)) $evalfloat(GRID_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("SHUFFLE")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.17
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((GRID_W)*.5)
+		textaligny	$evalfloat((18)*.5+.17*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_v1", GRID_X(1), GRID_Y(0), GRID_W, 18, _("SHUFFLE"), .17, exec "cmd ref shuffleteams" ; uiScript closeingame, voteFlag CV_SVF_SHUFFLETEAMS)
+	itemDef {
+		rect		$evalfloat(GRID_X(2)) $evalfloat(GRID_Y(0)) $evalfloat(GRID_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("RESET MATCH")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.17
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((GRID_W)*.5)
+		textaligny	$evalfloat((18)*.5+.17*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_v2", GRID_X(2), GRID_Y(0), GRID_W, 18, _("RESET MATCH"), .17, exec "cmd ref matchreset" ; uiScript closeingame, voteFlag CV_SVF_MATCHRESET)
+	itemDef {
+		rect		$evalfloat(GRID_X(3)) $evalfloat(GRID_Y(0)) $evalfloat(GRID_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("NO RESTART SHUFFLE")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.17
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((GRID_W)*.5)
+		textaligny	$evalfloat((18)*.5+.17*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_v3", GRID_X(3), GRID_Y(0), GRID_W, 18, _("NO RESTART SHUFFLE"), .17, exec "cmd ref shuffleteams_norestart" ; uiScript closeingame, voteFlag CV_SVF_SHUFFLETEAMS_NORESTART)
+	itemDef {
+		rect		$evalfloat(GRID_X(0)) $evalfloat(GRID_Y(1)) $evalfloat(GRID_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("RESTART MAP")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.17
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((GRID_W)*.5)
+		textaligny	$evalfloat((18)*.5+.17*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("bttn_restmap", GRID_X(0), GRID_Y(1), GRID_W, 18, _("RESTART MAP"), .17, exec "cmd ref maprestart" ; uiScript closeingame, voteFlag CV_SVF_MAPRESTART)
+	VG_BUTTON("bttn_restcampaign", GRID_X(0), GRID_Y(1), GRID_W, 18, _("RESTART CAMPAIGN"), .17, exec "cmd ref restartcampaign" ; uiScript closeingame, voteFlag CV_SVF_RESTARTCAMPAIGN)
+	itemDef {
+		rect		$evalfloat(GRID_X(1)) $evalfloat(GRID_Y(1)) $evalfloat(GRID_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("SWAP TEAMS")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.17
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((GRID_W)*.5)
+		textaligny	$evalfloat((18)*.5+.17*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_v5", GRID_X(1), GRID_Y(1), GRID_W, 18, _("SWAP TEAMS"), .17, exec "cmd ref swapteams" ; uiScript closeingame, voteFlag CV_SVF_SWAPTEAMS)
+	itemDef {
+		rect		$evalfloat(GRID_X(2)) $evalfloat(GRID_Y(1)) $evalfloat(GRID_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("NEXT MAP")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.17
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((GRID_W)*.5)
+		textaligny	$evalfloat((18)*.5+.17*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("bttn_nextmap", GRID_X(2), GRID_Y(1), GRID_W, 18, _("NEXT MAP"), .17, exec "cmd ref nextmap" ; uiScript closeingame, settingEnabled CV_SVS_NEXTMAP voteFlag CV_SVF_NEXTMAP)
+	VG_BUTTON("bttn_nextcampaign", GRID_X(2), GRID_Y(1), GRID_W, 18, _("NEXT CAMPAIGN"), .17, exec "cmd ref nextmap" ; uiScript closeingame, settingEnabled CV_SVS_NEXTMAP voteFlag CV_SVF_NEXTMAP)
+	itemDef {
+		rect		$evalfloat(GRID_X(3)) $evalfloat(GRID_Y(1)) $evalfloat(GRID_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("MUTE SPECS")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.17
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((GRID_W)*.5)
+		textaligny	$evalfloat((18)*.5+.17*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_v7", GRID_X(3), GRID_Y(1), GRID_W, 18, _("MUTE SPECS"), .17, exec "cmd ref mutespecs 1" ; uiScript closeingame, settingDisabled CV_SVS_MUTESPECS voteFlag CV_SVF_MUTESPECS)
+	VG_BUTTON("vgb_v7", GRID_X(3), GRID_Y(1), GRID_W, 18, _("UNMUTE SPECS"), .17, exec "cmd ref mutespecs 0" ; uiScript closeingame, settingEnabled CV_SVS_MUTESPECS voteFlag CV_SVF_MUTESPECS)
+	itemDef {
+		rect		$evalfloat(GRID_X(0)) $evalfloat(GRID_Y(2)) $evalfloat(GRID_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("ANTI-LAG ON")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.17
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((GRID_W)*.5)
+		textaligny	$evalfloat((18)*.5+.17*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_v8", GRID_X(0), GRID_Y(2), GRID_W, 18, _("ANTI-LAG ON"), .17, exec "cmd ref antilag 1" ; uiScript closeingame, settingDisabled CV_SVS_ANTILAG voteFlag CV_SVF_ANTILAG)
+	VG_BUTTON("vgb_v8", GRID_X(0), GRID_Y(2), GRID_W, 18, _("ANTI-LAG OFF"), .17, exec "cmd ref antilag 0" ; uiScript closeingame, settingEnabled CV_SVS_ANTILAG voteFlag CV_SVF_ANTILAG)
+	itemDef {
+		rect		$evalfloat(GRID_X(1)) $evalfloat(GRID_Y(2)) $evalfloat(GRID_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("FRIENDLY FIRE ON")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.17
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((GRID_W)*.5)
+		textaligny	$evalfloat((18)*.5+.17*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_v9", GRID_X(1), GRID_Y(2), GRID_W, 18, _("FRIENDLY FIRE ON"), .17, exec "cmd ref friendlyfire 1" ; uiScript closeingame, settingDisabled CV_SVS_FRIENDLYFIRE voteFlag CV_SVF_FRIENDLYFIRE)
+	VG_BUTTON("vgb_v9", GRID_X(1), GRID_Y(2), GRID_W, 18, _("FRIENDLY FIRE OFF"), .17, exec "cmd ref friendlyfire 0" ; uiScript closeingame, settingEnabled CV_SVS_FRIENDLYFIRE voteFlag CV_SVF_FRIENDLYFIRE)
+	itemDef {
+		rect		$evalfloat(GRID_X(2)) $evalfloat(GRID_Y(2)) $evalfloat(GRID_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("SURRENDER")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.17
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((GRID_W)*.5)
+		textaligny	$evalfloat((18)*.5+.17*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_v10", GRID_X(2), GRID_Y(2), GRID_W, 18, _("SURRENDER"), .17, exec "cmd ref surrender" ; uiScript closeingame, voteFlag CV_SVF_SURRENDER)
+	itemDef {
+		rect		$evalfloat(GRID_X(3)) $evalfloat(GRID_Y(2)) $evalfloat(GRID_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("BALANCED TEAMS ON")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.17
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((GRID_W)*.5)
+		textaligny	$evalfloat((18)*.5+.17*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_v11", GRID_X(3), GRID_Y(2), GRID_W, 18, _("BALANCED TEAMS ON"), .17, exec "cmd ref balancedteams 1" ; uiScript closeingame, settingDisabled CV_SVS_BALANCEDTEAMS voteFlag CV_SVF_BALANCEDTEAMS)
+	VG_BUTTON("vgb_v11", GRID_X(3), GRID_Y(2), GRID_W, 18, _("BALANCED TEAMS OFF"), .17, exec "cmd ref balancedteams 0" ; uiScript closeingame, settingEnabled CV_SVS_BALANCEDTEAMS voteFlag CV_SVF_BALANCEDTEAMS)
+	itemDef {
+		rect		$evalfloat(GRID_X(0)) $evalfloat(GRID_Y(3)) $evalfloat(GRID_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("COINTOSS")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.17
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((GRID_W)*.5)
+		textaligny	$evalfloat((18)*.5+.17*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_v12", GRID_X(0), GRID_Y(3), GRID_W, 18, _("COINTOSS"), .17, exec "cmd ref cointoss" ; uiScript closeingame, voteFlag CV_SVF_COINTOSS)
+	VG_BUTTON("vgb_v13", GRID_X(1), GRID_Y(3), GRID_W, 18, _("PAUSE"), .17, exec "cmd ref pause" ; uiScript closeingame, settingDisabled CV_SVS_PAUSE cvarTest "authLevel" showCVar { RL_REFEREE RL_RCON })
+	VG_BUTTON("vgb_v13", GRID_X(1), GRID_Y(3), GRID_W, 18, _("UNPAUSE"), .17, exec "cmd ref unpause" ; uiScript closeingame, settingEnabled CV_SVS_PAUSE cvarTest "authLevel" showCVar { RL_REFEREE RL_RCON })
+	VG_BUTTON("vgb_v14", GRID_X(2), GRID_Y(3), GRID_W, 18, _("LOCK TEAMS"), .17, exec "cmd ref lock" ; uiScript closeingame, settingDisabled CV_SVS_LOCKTEAMS cvarTest "authLevel" showCVar { RL_REFEREE RL_RCON })
+	VG_BUTTON("vgb_v14", GRID_X(2), GRID_Y(3), GRID_W, 18, _("UNLOCK TEAMS"), .17, exec "cmd ref unlock" ; uiScript closeingame, settingEnabled CV_SVS_LOCKTEAMS cvarTest "authLevel" showCVar { RL_REFEREE RL_RCON })
+	VG_BUTTON("vgb_v15", GRID_X(3), GRID_Y(3), GRID_W, 18, _("LOCK SPECS"), .17, exec "cmd ref speclock" ; uiScript closeingame, settingDisabled CV_SVS_LOCKSPECS cvarTest "authLevel" showCVar { RL_REFEREE RL_RCON })
+	VG_BUTTON("vgb_v15", GRID_X(3), GRID_Y(3), GRID_W, 18, _("UNLOCK SPECS"), .17, exec "cmd ref specunlock" ; uiScript closeingame, settingEnabled CV_SVS_LOCKSPECS cvarTest "authLevel" showCVar { RL_REFEREE RL_RCON })
+
+// Match settings: config, team size, warm-up damage, time limit, game type //
+	VG_PANEL(VG_COL_X(0), 216, VG_COL_W, 123)
+	VG_SECTION(VG_ROWX(0), 218, VG_ROW_IN_W, _("MATCH SETTINGS"))
+	VG_TEXT(VG_ROWX(0), 238+3, VG_VALUE_X, 12, _("Config:"), UI_FONT_ARIBLK_16, .165, ITEM_ALIGN_LEFT, 0, VG_COL_LABEL)
+	itemDef {
+		rect		$evalfloat((VG_ROWX(0)+VG_VALUE_X-46)) $evalfloat(239) $evalfloat((VG_ROW_IN_W-VG_VALUE_X+46)) $evalfloat(15)
+		type		ITEM_TYPE_TEXT
+		text		_("PUBLIC")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.15
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat(((VG_ROW_IN_W-VG_VALUE_X+46))*.5)
+		textaligny	$evalfloat((15)*.5+.15*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_cfgpub", (VG_ROWX(0)+VG_VALUE_X-46), 239, (VG_ROW_IN_W-VG_VALUE_X+46), 15, _("PUBLIC"), .15, exec "cmd ref config defaultpublic" ; uiScript closeingame, voteFlag CV_SVF_CONFIG)
+	VG_ROWLINE(0, 238)
+	VG_TEXT(VG_ROWX(0), 257+3, VG_VALUE_X, 12, _("Team size:"), UI_FONT_ARIBLK_16, .165, ITEM_ALIGN_LEFT, 0, VG_COL_LABEL)
+	itemDef {
+		rect		$evalfloat(((VG_ROWX(0)+VG_VALUE_X-46)+0*(((VG_ROW_IN_W-VG_VALUE_X+46)-9)*.25+3))) $evalfloat(258) $evalfloat((((VG_ROW_IN_W-VG_VALUE_X+46)-9)*.25)) $evalfloat(15)
+		type		ITEM_TYPE_TEXT
+		text		_("1ON1")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.15
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat(((((VG_ROW_IN_W-VG_VALUE_X+46)-9)*.25))*.5)
+		textaligny	$evalfloat((15)*.5+.15*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_cfg0", ((VG_ROWX(0)+VG_VALUE_X-46)+0*(((VG_ROW_IN_W-VG_VALUE_X+46)-9)*.25+3)), 258, (((VG_ROW_IN_W-VG_VALUE_X+46)-9)*.25), 15, _("1ON1"), .15, exec "cmd ref config legacy1" ; uiScript closeingame, voteFlag CV_SVF_CONFIG)
+	itemDef {
+		rect		$evalfloat(((VG_ROWX(0)+VG_VALUE_X-46)+1*(((VG_ROW_IN_W-VG_VALUE_X+46)-9)*.25+3))) $evalfloat(258) $evalfloat((((VG_ROW_IN_W-VG_VALUE_X+46)-9)*.25)) $evalfloat(15)
+		type		ITEM_TYPE_TEXT
+		text		_("3ON3")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.15
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat(((((VG_ROW_IN_W-VG_VALUE_X+46)-9)*.25))*.5)
+		textaligny	$evalfloat((15)*.5+.15*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_cfg1", ((VG_ROWX(0)+VG_VALUE_X-46)+1*(((VG_ROW_IN_W-VG_VALUE_X+46)-9)*.25+3)), 258, (((VG_ROW_IN_W-VG_VALUE_X+46)-9)*.25), 15, _("3ON3"), .15, exec "cmd ref config legacy3" ; uiScript closeingame, voteFlag CV_SVF_CONFIG)
+	itemDef {
+		rect		$evalfloat(((VG_ROWX(0)+VG_VALUE_X-46)+2*(((VG_ROW_IN_W-VG_VALUE_X+46)-9)*.25+3))) $evalfloat(258) $evalfloat((((VG_ROW_IN_W-VG_VALUE_X+46)-9)*.25)) $evalfloat(15)
+		type		ITEM_TYPE_TEXT
+		text		_("5ON5")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.15
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat(((((VG_ROW_IN_W-VG_VALUE_X+46)-9)*.25))*.5)
+		textaligny	$evalfloat((15)*.5+.15*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_cfg2", ((VG_ROWX(0)+VG_VALUE_X-46)+2*(((VG_ROW_IN_W-VG_VALUE_X+46)-9)*.25+3)), 258, (((VG_ROW_IN_W-VG_VALUE_X+46)-9)*.25), 15, _("5ON5"), .15, exec "cmd ref config legacy5" ; uiScript closeingame, voteFlag CV_SVF_CONFIG)
+	itemDef {
+		rect		$evalfloat(((VG_ROWX(0)+VG_VALUE_X-46)+3*(((VG_ROW_IN_W-VG_VALUE_X+46)-9)*.25+3))) $evalfloat(258) $evalfloat((((VG_ROW_IN_W-VG_VALUE_X+46)-9)*.25)) $evalfloat(15)
+		type		ITEM_TYPE_TEXT
+		text		_("6ON6")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.15
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat(((((VG_ROW_IN_W-VG_VALUE_X+46)-9)*.25))*.5)
+		textaligny	$evalfloat((15)*.5+.15*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_cfg3", ((VG_ROWX(0)+VG_VALUE_X-46)+3*(((VG_ROW_IN_W-VG_VALUE_X+46)-9)*.25+3)), 258, (((VG_ROW_IN_W-VG_VALUE_X+46)-9)*.25), 15, _("6ON6"), .15, exec "cmd ref config legacy6" ; uiScript closeingame, voteFlag CV_SVF_CONFIG)
+	VG_ROWLINE(0, 257)
+	VG_TEXT(VG_ROWX(0), 276+3, VG_VALUE_X, 12, _("Warmup Damage:"), UI_FONT_ARIBLK_16, .165, ITEM_ALIGN_LEFT, 0, VG_COL_LABEL)
+	// stage 3: value ghost - the box stays visible (dim) when the server
+	// switched this vote off; see VG_VALUEGHOST in vg_shell.h
+	VG_VALUEGHOST(VG_ROWX(0), 276+2, VG_ROW_IN_W-40, VG_ROW_H-4, VG_VALUE_X-46)
+	itemDef {
+		name		"vgfWarmup"
+		group		"grpIngameVote"	// tooltip without the cvar name, as before
+		rect		$evalfloat(VG_ROWX(0)) $evalfloat(276+2) $evalfloat(VG_ROW_IN_W-40) $evalfloat(VG_ROW_H-4)
+		type		ITEM_TYPE_MULTI
+		text		""
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.165
+		textalignx	0
+		textaligny	10
+		vgValueX	$evalfloat(VG_VALUE_X-46)
+		forecolor	VG_COL_LABEL
+		cvar "ui_voteWarmupDamage" cvarFloatList { "None" 0 "Enemies" 1 "Everyone" 2 }
+		voteFlag	CV_SVF_WARMUPDAMAGE
+		tooltip		_("Enable or disable warmup damage")
+		visible		1
+		mouseEnter { setitemcolor "vgfWarmup" forecolor VG_COL_WHITE }
+		mouseExit { setitemcolor "vgfWarmup" forecolor VG_COL_LABEL }
+		action { play "sound/menu/filter.wav" }
+	}
+	itemDef {
+		rect		$evalfloat((VG_ROWX(0)+VG_ROW_IN_W-34)) $evalfloat(277) $evalfloat(34) $evalfloat(15)
+		type		ITEM_TYPE_TEXT
+		text		_("OK")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.15
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((34)*.5)
+		textaligny	$evalfloat((15)*.5+.15*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("bttnextWarmupDamage", (VG_ROWX(0)+VG_ROW_IN_W-34), 277, 34, 15, _("OK"), .15, uiScript refWarmupDamage ; uiScript closeingame, voteFlag CV_SVF_WARMUPDAMAGE)
+	VG_ROWLINE(0, 276)
+	VG_TEXT(VG_ROWX(0), 295+3, VG_VALUE_X, 12, _("Time Limit:"), UI_FONT_ARIBLK_16, .165, ITEM_ALIGN_LEFT, 0, VG_COL_LABEL)
+	// stage 3: value ghost - the box stays visible (dim) when the server
+	// switched this vote off; see VG_VALUEGHOST in vg_shell.h
+	VG_VALUEGHOST(VG_ROWX(0), 295+2, VG_ROW_IN_W-40, VG_ROW_H-4, VG_VALUE_X-46)
+	itemDef {
+		name		"vgfTimelimit"
+		group		"grpIngameVote"	// tooltip without the cvar name, as before
+		rect		$evalfloat(VG_ROWX(0)) $evalfloat(295+2) $evalfloat(VG_ROW_IN_W-40) $evalfloat(VG_ROW_H-4)
+		type		ITEM_TYPE_NUMERICFIELD
+		text		""
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.165
+		textalignx	0
+		textaligny	10
+		vgValueX	$evalfloat(VG_VALUE_X-46)
+		forecolor	VG_COL_LABEL
+		cvar "ui_voteTimelimit" maxChars 6
+		voteFlag	CV_SVF_TIMELIMIT
+		tooltip		_("Set the time limit for the server")
+		visible		1
+		mouseEnter { setitemcolor "vgfTimelimit" forecolor VG_COL_WHITE }
+		mouseExit { setitemcolor "vgfTimelimit" forecolor VG_COL_LABEL }
+		action { play "sound/menu/filter.wav" }
+	}
+	itemDef {
+		rect		$evalfloat((VG_ROWX(0)+VG_ROW_IN_W-34)) $evalfloat(296) $evalfloat(34) $evalfloat(15)
+		type		ITEM_TYPE_TEXT
+		text		_("OK")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.15
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((34)*.5)
+		textaligny	$evalfloat((15)*.5+.15*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("bttnextTimelimit", (VG_ROWX(0)+VG_ROW_IN_W-34), 296, 34, 15, _("OK"), .15, uiScript refTimelimit ; uiScript closeingame, voteFlag CV_SVF_TIMELIMIT)
+	VG_ROWLINE(0, 295)
+	VG_TEXT(VG_ROWX(0), 314+3, VG_VALUE_X, 12, _("Game Type:"), UI_FONT_ARIBLK_16, .165, ITEM_ALIGN_LEFT, 0, VG_COL_LABEL)
+	// stage 3: value ghost - the box stays visible (dim) when the server
+	// switched this vote off; see VG_VALUEGHOST in vg_shell.h
+	VG_VALUEGHOST(VG_ROWX(0), 314+2, VG_ROW_IN_W-40, VG_ROW_H-4, VG_VALUE_X-46)
+	itemDef {
+		name		"vgfGametype"
+		group		"grpIngameVote"	// tooltip without the cvar name, as before
+		rect		$evalfloat(VG_ROWX(0)) $evalfloat(314+2) $evalfloat(VG_ROW_IN_W-40) $evalfloat(VG_ROW_H-4)
+		type		ITEM_TYPE_MULTI
+		text		""
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.165
+		textalignx	0
+		textaligny	10
+		vgValueX	$evalfloat(VG_VALUE_X-46)
+		forecolor	VG_COL_LABEL
+		cvar "ui_voteGameType" cvarFloatList { _("Single-Map Objective") 2 _("Stopwatch") 3 _("Last Man Standing") 5 _("Map Voting") 6 }	// _(): the extractor sees the names (stage 3 German overrides)
+		voteFlag	CV_SVF_GAMETYPE
+		tooltip		_("Set the game type")
+		visible		1
+		mouseEnter { setitemcolor "vgfGametype" forecolor VG_COL_WHITE }
+		mouseExit { setitemcolor "vgfGametype" forecolor VG_COL_LABEL }
+		action { play "sound/menu/filter.wav" }
+	}
+	itemDef {
+		rect		$evalfloat((VG_ROWX(0)+VG_ROW_IN_W-34)) $evalfloat(315) $evalfloat(34) $evalfloat(15)
+		type		ITEM_TYPE_TEXT
+		text		_("OK")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.15
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((34)*.5)
+		textaligny	$evalfloat((15)*.5+.15*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("bttnextGameType", (VG_ROWX(0)+VG_ROW_IN_W-34), 315, 34, 15, _("OK"), .15, uiScript refGame ; uiScript closeingame, voteFlag CV_SVF_GAMETYPE)
+	VG_ROWLINE(0, 314)
+
+// How voting works + the running vote (instead of the mockup's poll) //
+	VG_PANEL(VG_COL_X(1), 216, VG_COL_W, 123)
+	VG_SECTION(VG_ROWX(1), 218, VG_ROW_IN_W, _("CURRENT VOTE"))
+	VG_CVARTEXT(VG_ROWX(1), 240, VG_ROW_IN_W, 12, "ui_vgig_vote", UI_FONT_ARIBLK_16, .17, VG_COL_TEXT)
+	itemDef {
+		rect		$evalfloat(VG_ROWX(1)) $evalfloat(260) $evalfloat(VG_ROW_IN_W) $evalfloat(50)
+		type		ITEM_TYPE_TEXT
+		text		_("Every vote is shown to all players; F1 votes yes, F2 no. Greyed-out votes are switched off on this server.")
+		textfont	UI_FONT_COURBD_21
+		textscale	.15
+		textaligny	9
+		forecolor	VG_COL_MUTED
+		autowrapped
+		
+		visible		1
+		decoration
+	}
+
+// Game mode: "callvote mode <name|none>" (docs/GAME_MODES.md). Greyed
+// (ghost) when the server refuses mode votes: vg_vote_allow_mode 0 or a
+// cup server (CV_SVF_MODE, src/game/g_vote.c G_voteFlags). //
+	VG_SECTION(VG_CX, 347, VG_CW, _("GAME MODE"))
+	itemDef {
+		rect		$evalfloat(GRID_X(0)) $evalfloat(367+0*22) $evalfloat(GRID_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("NORMAL GAME")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.17
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((GRID_W)*.5)
+		textaligny	$evalfloat((18)*.5+.17*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_mode0", GRID_X(0), 367+0*22, GRID_W, 18, _("NORMAL GAME"), .17, exec "cmd ref mode none" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote to end the game mode and play the normal game"))
+	itemDef {
+		rect		$evalfloat(GRID_X(1)) $evalfloat(367+0*22) $evalfloat(GRID_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("HIDE 'N SEEK")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.17
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((GRID_W)*.5)
+		textaligny	$evalfloat((18)*.5+.17*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_mode1", GRID_X(1), 367+0*22, GRID_W, 18, _("HIDE 'N SEEK"), .17, exec "cmd ref mode hns" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for the Hide 'n Seek game mode"))
+	itemDef {
+		rect		$evalfloat(GRID_X(2)) $evalfloat(367+0*22) $evalfloat(GRID_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("GUN GAME")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.17
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((GRID_W)*.5)
+		textaligny	$evalfloat((18)*.5+.17*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_mode2", GRID_X(2), 367+0*22, GRID_W, 18, _("GUN GAME"), .17, exec "cmd ref mode gungame" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for the Gun Game mode: every kill gives the next weapon of the ladder"))
+	itemDef {
+		rect		$evalfloat(GRID_X(3)) $evalfloat(367+0*22) $evalfloat(GRID_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("ZOMBIE")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.17
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((GRID_W)*.5)
+		textaligny	$evalfloat((18)*.5+.17*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_mode3", GRID_X(3), 367+0*22, GRID_W, 18, _("ZOMBIE"), .17, exec "cmd ref mode zombie" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for the Zombie mode: patient zero infects the humans, the dead rise as zombies"))
+	itemDef {
+		rect		$evalfloat(GRID_X(0)) $evalfloat(367+1*22) $evalfloat(GRID_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("TRICKJUMP")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.17
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((GRID_W)*.5)
+		textaligny	$evalfloat((18)*.5+.17*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_mode4", GRID_X(0), 367+1*22, GRID_W, 18, _("TRICKJUMP"), .17, exec "cmd ref mode trickjump" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for the Trickjump mode: no damage, timed runs over the course, /save and /load"))
+	itemDef {
+		rect		$evalfloat(GRID_X(1)) $evalfloat(367+1*22) $evalfloat(GRID_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("LAST MAN STANDING")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.17
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((GRID_W)*.5)
+		textaligny	$evalfloat((18)*.5+.17*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_mode5", GRID_X(1), 367+1*22, GRID_W, 18, _("LAST MAN STANDING"), .17, exec "cmd ref mode lms" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for Last Man Standing: no respawn, the last one standing wins the round"))
+	itemDef {
+		rect		$evalfloat(GRID_X(2)) $evalfloat(367+1*22) $evalfloat(GRID_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("1V1 DUEL")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.17
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((GRID_W)*.5)
+		textaligny	$evalfloat((18)*.5+.17*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_mode6", GRID_X(2), 367+1*22, GRID_W, 18, _("1V1 DUEL"), .17, exec "cmd ref mode duel" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for the 1v1 Duel mode: two players fight, the others queue with /duel"))
+	itemDef {
+		rect		$evalfloat(GRID_X(3)) $evalfloat(367+1*22) $evalfloat(GRID_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("ONE IN THE CHAMBER")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.17
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((GRID_W)*.5)
+		textaligny	$evalfloat((18)*.5+.17*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_mode7", GRID_X(3), 367+1*22, GRID_W, 18, _("ONE IN THE CHAMBER"), .17, exec "cmd ref mode oitc" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for One in the Chamber: knife and one bullet, a pistol hit kills, a kill gives the bullet back"))
+
+	VG_FOOTER(2)
+}

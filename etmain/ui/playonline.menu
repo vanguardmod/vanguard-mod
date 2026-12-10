@@ -1,0 +1,468 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+
+/* VANGUARD: the server browser in the server hub look (menu redesign
+ * stage 2, owner-approved mockup "browser.png", 2026-12-07). Replaces
+ * upstream's grey window; every upstream feature stays:
+ *   INTERNET / FAVORITES / LOCAL tabs, refresh, sortable columns,
+ *   server name search (include / exclude), game type, mod, humans and
+ *   the seven tri-state filters (FILTERS popup), RESET, message of the
+ *   day, Filtered/Total count, favourite star (click) and
+ *   REFRESH LIST / CONNECT TO IP / SERVER INFO / DELETE FAVS / JOIN.
+ * New: a MOD column, OFFICIAL / VG badges, "official first" sorting, a
+ * detail panel with the selected server's players.
+ *
+ * OWNER RULE (critical): the browser lists the servers of EVERY mod
+ * (etpro, etmain, nitmod, jaymod, legacy, silent, noquarter, ...). The
+ * MOD filter defaults to "All" and has no VanguardMod-only default;
+ * VanguardMod servers are only highlighted. The old default "With
+ * humans..." filter, which hid other mods, is off by default and reset
+ * once for existing players (src/ui/ui_vg_browser.c, UI_VgBrowser_Init).
+ *
+ * Rows, detail panel and the count are drawn in C (ui_vg_browser.c):
+ * the stock listbox draws one text per column in one font. The column
+ * rects are still defined here (listbox "columns"), so the C painter
+ * follows this layout and upstream's favourite-star click keeps working.
+ * Layout: vg_hubpage.h (frame), docs/MAIN_MENU.md ("Server browser"). */
+
+// Defines //
+#define GROUP_NAME		"grpPlayOnline"
+#define W				__WINDOW_WIDTH
+#include "ui/vg_hubpage.h"
+
+// detail panel: 150 wide at 4:3, 193 at 16:9 (mockup 436 px)
+#define DW				(150+(W-640)*.2)
+#define DX				(CR-DW)
+// list panel
+#define LX				CX
+#define LW				(DX-10-CX)
+#define PANEL_Y			154
+#define PANEL_H			267			// to 421
+#define LIST_Y			(PANEL_Y+14)
+#define ROW_H			25
+#define LIST_H			(9*ROW_H)
+// tabs and filter chips
+#define TAB_Y			92
+#define TAB_H			21
+#define CHIP_Y			121
+#define CHIP_H			16
+// bottom buttons
+#define BTNS_Y			428
+#define BTN4_W			((LW-3*6)/4)
+
+// list columns, fractions of the list width (mockup proportions); the
+// order of the "columns" line is upstream's SORT_* order + MOD (7)
+#define C_FAV_X			0
+#define C_FAV_W			(.045*LW)
+#define C_HOST_X		(.045*LW)
+#define C_HOST_W		(.40*LW)
+#define C_MOD_X			(.445*LW)
+#define C_MOD_W			(.11*LW)
+#define C_MAP_X			(.555*LW)
+#define C_MAP_W			(.13*LW)
+#define C_PLAY_X		(.685*LW)
+#define C_PLAY_W		(.13*LW)
+#define C_TYPE_X		(.815*LW)
+#define C_TYPE_W		(.065*LW)
+#define C_PING_X		(.88*LW)
+#define C_PING_W		(.085*LW)
+
+// filter chips: fractions of the content width minus the six gaps
+#define CHIPF			(CWID-30)
+#define CH_SEARCH_W		(.24*CHIPF)
+#define CH_OFF_W		(.135*CHIPF)
+#define CH_GT_W			(.155*CHIPF)
+#define CH_MOD_W		(.14*CHIPF)
+#define CH_HUM_W		(.15*CHIPF)
+#define CH_FIL_W		(.11*CHIPF)
+#define CH_RST_W		(.07*CHIPF)
+// chip x: CX + the fractions of the chips before it + 5 per gap (the
+// precompiler's $evalfloat runs out of value space when each x sums
+// the previous chips' macros, so the starts are written out)
+#define CH_OFF_X		(CX+.24*CHIPF+5)
+#define CH_GT_X			(CX+.375*CHIPF+10)
+#define CH_MOD_X		(CX+.53*CHIPF+15)
+#define CH_HUM_X		(CX+.67*CHIPF+20)
+#define CH_FIL_X		(CX+.82*CHIPF+25)
+#define CH_RST_X		(CX+.93*CHIPF+30)
+
+/* A sortable column header: mono caps, the sorted one in text colour.
+ * SORT = uiScript ServerSort column (upstream ids, 7 = MOD). */
+#define BR_HEADER(NAME, X, WD, TEXT, SORT)										\
+	itemDef {																\
+		name		NAME													\
+		group		"grpTabs"												\
+		rect		$evalfloat(LX+X) $evalfloat(PANEL_Y+1) $evalfloat(WD) 12	\
+		type		ITEM_TYPE_BUTTON										\
+		text		TEXT													\
+		textfont	UI_FONT_COURBD_21										\
+		textscale	.13														\
+		textalignx	4														\
+		textaligny	9														\
+		forecolor	COL_DIM													\
+		visible		1														\
+		action {															\
+			setitemcolor "grpTabs" forecolor COL_DIM ;						\
+			setitemcolor NAME forecolor COL_TEXT ;							\
+			uiScript ServerSort SORT										\
+		}																	\
+	}
+
+/* A tab (INTERNET / FAVORITES / LOCAL): lit while ui_netSource = SRC
+ * (warm fill + red underline, mockup .tab.on). */
+#define BR_TAB(NAME, X, WD, TEXT, SRC, ACTION)									\
+	itemDef {																\
+		name		NAME ## "_on"											\
+		group		GROUP_NAME												\
+		rect		$evalfloat(X) TAB_Y $evalfloat(WD) TAB_H					\
+		style		WINDOW_STYLE_FILLED										\
+		backcolor	.6 .11 .11 .16											\
+		cvarTest	"ui_netSource"											\
+		showCvar	{ SRC }													\
+		visible		1														\
+		decoration															\
+	}																		\
+	itemDef {																\
+		name		NAME ## "_line"											\
+		group		GROUP_NAME												\
+		rect		$evalfloat(X) $evalfloat(TAB_Y+TAB_H-1.3) $evalfloat(WD) 1.3	\
+		style		WINDOW_STYLE_FILLED										\
+		backcolor	COL_RED													\
+		cvarTest	"ui_netSource"											\
+		showCvar	{ SRC }													\
+		visible		1														\
+		decoration															\
+	}																		\
+	itemDef {																\
+		name		NAME													\
+		group		GROUP_NAME												\
+		rect		$evalfloat(X) TAB_Y $evalfloat(WD) TAB_H					\
+		type		ITEM_TYPE_BUTTON										\
+		text		TEXT													\
+		textfont	UI_FONT_ARIBLK_16										\
+		textscale	.19														\
+		textalign	ITEM_ALIGN_CENTER										\
+		textalignx	$evalfloat(.5*(WD))										\
+		textaligny	15														\
+		forecolor	COL_TEXT												\
+		visible		1														\
+		action {															\
+			play "sound/menu/select.wav" ;									\
+			ACTION															\
+		}																	\
+	}
+
+/* A filter chip that cycles a value (Game Type / Mod / humans): an
+ * ETLegacy multi item shows "Label: value" and steps on click. */
+#define BR_CHIP_MULTI(NAME, X, WD, TEXT, CVAR, LIST, TIP)						\
+	itemDef {																\
+		name		NAME													\
+		group		GROUP_NAME												\
+		rect		$evalfloat(X) CHIP_Y $evalfloat(WD) CHIP_H				\
+		type		ITEM_TYPE_MULTI											\
+		text		TEXT													\
+		textfont	UI_FONT_COURBD_21										\
+		textscale	.145													\
+		textalignx	6														\
+		textaligny	11														\
+		style		WINDOW_STYLE_FILLED										\
+		backcolor	COL_FIELD												\
+		border		WINDOW_BORDER_FULL										\
+		bordercolor	COL_BORDER												\
+		forecolor	COL_LABEL												\
+		cvar		CVAR													\
+		LIST																\
+		visible		1														\
+		tooltip		TIP														\
+		mouseEnter { setitemcolor NAME bordercolor COL_RED }				\
+		mouseExit { setitemcolor NAME bordercolor COL_BORDER }				\
+		action {															\
+			play "sound/menu/filter.wav" ;									\
+			uiScript RefreshFilter											\
+		}																	\
+	}
+
+/* A plain chip button (OFFICIAL FIRST, FILTERS, RESET). */
+#define BR_CHIP_BTN(NAME, X, WD, TEXT, COLOR, ACTION)							\
+	itemDef {																\
+		name		NAME													\
+		group		GROUP_NAME												\
+		rect		$evalfloat(X) CHIP_Y $evalfloat(WD) CHIP_H				\
+		type		ITEM_TYPE_BUTTON										\
+		text		TEXT													\
+		textfont	UI_FONT_COURBD_21										\
+		textscale	.145													\
+		textalign	ITEM_ALIGN_CENTER										\
+		textalignx	$evalfloat(.5*(WD))										\
+		textaligny	11														\
+		style		WINDOW_STYLE_EMPTY										\
+		border		WINDOW_BORDER_FULL										\
+		bordercolor	COL_BORDER												\
+		forecolor	COLOR													\
+		visible		1														\
+		mouseEnter { setitemcolor NAME bordercolor COL_RED }				\
+		mouseExit { setitemcolor NAME bordercolor COL_BORDER }				\
+		action {															\
+			play "sound/menu/select.wav" ;									\
+			ACTION															\
+		}																	\
+	}
+
+/* ADD / REMOVE FAVORITE: the same button twice, one shown by
+ * ui_vgbr_isfav (written every frame for the selected server by
+ * ui_vg_browser.c). */
+#define BR_FAVBTN(NAME, TEXT, ISFAV)											\
+	itemDef {																\
+		name		NAME													\
+		group		GROUP_NAME												\
+		rect		$evalfloat(DX+9) $evalfloat(PANEL_Y+PANEL_H-27) $evalfloat(DW-18) 17	\
+		type		ITEM_TYPE_BUTTON										\
+		text		TEXT													\
+		textfont	UI_FONT_ARIBLK_16										\
+		textscale	.18														\
+		textalign	ITEM_ALIGN_CENTER										\
+		textalignx	$evalfloat(.5*(DW-18))									\
+		textaligny	12														\
+		style		WINDOW_STYLE_FILLED										\
+		backcolor	.055 .047 .04 .6										\
+		border		WINDOW_BORDER_FULL										\
+		bordercolor	COL_MID													\
+		forecolor	COL_TEXT												\
+		cvarTest	"ui_vgbr_isfav"											\
+		showCvar	{ ISFAV }												\
+		visible		1														\
+		mouseEnter { setitemcolor NAME backcolor COL_REDFILL ; setitemcolor NAME bordercolor COL_RED }	\
+		mouseExit { setitemcolor NAME backcolor .055 .047 .04 .6 ; setitemcolor NAME bordercolor COL_MID }	\
+		action {															\
+			play "sound/menu/select.wav" ;									\
+			uiScript vgBrowser togglefav									\
+		}																	\
+	}
+
+// Server browser //
+menuDef {
+	name		"playonline"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onOpen {
+		// light the header of the column the list is sorted by
+		// (upstream's serversort_N test, ui_script.c)
+		setitemcolor "grpTabs" forecolor COL_DIM ;
+		conditionalScript serversort_0 2 ( "setitemcolor hdrHost forecolor .91 .89 .86 1" ) ( "clearFocus" )
+		conditionalScript serversort_1 2 ( "setitemcolor hdrMap forecolor .91 .89 .86 1" ) ( "clearFocus" )
+		conditionalScript serversort_2 2 ( "setitemcolor hdrPlayers forecolor .91 .89 .86 1" ) ( "clearFocus" )
+		conditionalScript serversort_3 2 ( "setitemcolor hdrType forecolor .91 .89 .86 1" ) ( "clearFocus" )
+		conditionalScript serversort_4 2 ( "setitemcolor hdrPing forecolor .91 .89 .86 1" ) ( "clearFocus" )
+		conditionalScript serversort_7 2 ( "setitemcolor hdrMod forecolor .91 .89 .86 1" ) ( "clearFocus" )
+		clearCvar ui_filterdescription
+	}
+
+	/* Leaving the page by ESC or by the rail: upstream's cleanup (sort
+	 * back to players, stop a running refresh) is in onClose so both
+	 * ways run it. */
+	onClose {
+		uiScript ServerSort 2 ;
+		uiScript closeJoin
+	}
+
+	onESC {
+		close playonline ;
+		open main
+	}
+
+	/* Keyboard: the underlined letters ("^_" in the labels) are bound by
+	 * the engine's menu code itself (Menus_Activate: accelerator ->
+	 * item action), so no execKey is needed. On this page REFRESH LIST
+	 * and DELETE FAVS take R and D (they come after the rail's REPLAYS
+	 * and CREDITS in this file, the later item wins). */
+
+	VGHP_BACKDROP
+	VGHP_TOPBAR(_("SERVER HUB ^1//^9 PLAY"))
+
+	VGHP_RAIL_ACTIVE_BIG(0, _("MSGID_MENU_MAIN_PLAY"))
+	VGHP_RAIL_HOST("playonline")
+	VGHP_RAIL_REPLAYS("playonline")
+	VGHP_RAIL_OPTIONS("playonline")
+	VGHP_RAIL_PROFILE("playonline")
+	VGHP_RAIL_MODS("playonline")
+	VGHP_RAIL_CHANGELOG("playonline")
+	VGHP_RAIL_CREDITS("playonline")
+	VGHP_RAIL_EXIT("playonline")
+
+	VGHP_HEADER(_("PLAY ^1//^9 SERVER BROWSER"), _("SERVER BROWSER"))
+
+// Message of the day (upstream ownerdraw, scrolls when too long) //
+	itemDef {
+		name			"messageOfTheDay"
+		group			GROUP_NAME
+		rect			$evalfloat(CX+CWID*.45) 74 $evalfloat(CWID*.55) 10
+		ownerDraw		UI_SERVERMOTD
+		textfont		UI_FONT_COURBD_21
+		textscale		.15
+		textalignx		4
+		textaligny		8
+		forecolor		COL_MUTED
+		visible			1
+		decoration
+	}
+
+// Tabs, count, refresh //
+	BR_TAB("tabInternet", CX, 76, _("INTERNET"), "1", uiScript ResetInternet ; uiScript RefreshServers)
+	BR_TAB("tabFavorites", CX+80, 84, _("FAVORITES"), "2", uiScript ResetFavorites ; uiScript RefreshFilter)
+	BR_TAB("tabLocal", CX+168, 62, _("LOCAL"), "0", uiScript ResetLocal ; uiScript RefreshFilter)
+	VGHP_FILL("tabsLine", CX, TAB_Y+TAB_H, CWID, .5, COL_BORDER)
+
+	itemDef {
+		name		"serverCount"
+		group		GROUP_NAME
+		rect		$evalfloat(CR-62-8-260) 95 260 13
+		ownerdraw	UI_VG_BR_COUNT
+		visible		1
+		decoration
+	}
+	VGHP_BTN("refresh", CR-62, 95, 62, 14, _("REFRESH"), uiScript RefreshFilter)
+
+// Filter chips //
+	/* server name search: typing switches the name filter on (include);
+	 * "exclude" stays available in the FILTERS popup */
+	itemDef {
+		name		"searchBox"
+		group		GROUP_NAME
+		rect		$evalfloat(CX) CHIP_Y $evalfloat(CH_SEARCH_W) CHIP_H
+		style		WINDOW_STYLE_FILLED
+		backcolor	.043 .039 .035 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	COL_BORDER
+		visible		1
+		decoration
+	}
+	/* placeholder while the field is empty: an ownerdraw, because
+	 * showCvar { "" } never matches (the parser drops empty strings) */
+	itemDef {
+		name		"searchHint"
+		group		GROUP_NAME
+		rect		$evalfloat(CX) CHIP_Y $evalfloat(CH_SEARCH_W) CHIP_H
+		type		ITEM_TYPE_OWNERDRAW
+		ownerdraw	UI_VG_BR_HINT
+		visible		1
+		decoration
+	}
+	itemDef {
+		name		"searchField"
+		group		GROUP_NAME
+		rect		$evalfloat(CX) CHIP_Y $evalfloat(CH_SEARCH_W) CHIP_H
+		type		ITEM_TYPE_EDITFIELD
+		textfont	UI_FONT_COURBD_21
+		textscale	.15
+		textalignx	6
+		textaligny	11
+		forecolor	COL_TEXT
+		cvar		"ui_browserMapFilter"
+		maxChars	25
+		maxPaintChars	25
+		visible		1
+		tooltip		_("Show only servers whose name contains this text")
+		mouseEnter { setitemcolor searchBox bordercolor COL_RED }
+		mouseExit { setitemcolor searchBox bordercolor COL_BORDER }
+		action {
+			uiScript vgBrowser search ;
+			uiScript RefreshFilter
+		}
+	}
+
+	/* OFFICIAL FIRST: lit (red border, warm fill) while on */
+	itemDef {
+		name		"offOn"
+		group		GROUP_NAME
+		rect		$evalfloat(CH_OFF_X) CHIP_Y $evalfloat(CH_OFF_W) CHIP_H
+		style		WINDOW_STYLE_FILLED
+		backcolor	.3 .06 .06 .55
+		border		WINDOW_BORDER_FULL
+		bordercolor	COL_RED
+		cvarTest	"ui_vgBrowserOfficialFirst"
+		showCvar	{ "1" }
+		visible		1
+		decoration
+	}
+	BR_CHIP_BTN("chipOfficial", CH_OFF_X, CH_OFF_W, _("OFFICIAL FIRST"), COL_TEXT, uiScript vgBrowser officialfirst)
+
+	BR_CHIP_MULTI("chipGametype", CH_GT_X, CH_GT_W, _("Game Type:"), "ui_joinGameType", cvarFloatList { "All" -1 "Objective" 2 "Stopwatch" 3 "Campaign" 4 "LMS" 5 "Map Voting" 6 }, _("Display only game servers offering this Game Type"))
+	/* "All" first and the default (ui_browserModFilter 0): every mod is
+	 * listed; "VanguardMod" is just one more choice */
+	BR_CHIP_MULTI("chipMod", CH_MOD_X, CH_MOD_W, _("Mod:"), "ui_browserModFilter", cvarFloatList { "All" 0 "VanguardMod" 13 "Legacy" 1 "ETPub" 2 "Jaymod" 3 "NoQuarter" 4 "N!tmod" 5 "silEnT" 6 "True Combat" 7 "ETNam" 8 "ETrun" 9 "ETJump" 10 "TJMod" 11 "Original" 12 "Other" -1 }, _("Display only game servers offering this Mod"))
+	BR_CHIP_MULTI("chipHumans", CH_HUM_X, CH_HUM_W, "", "ui_browserShowHumans", cvarFloatList { _("Humans: any") 0 _("With humans...") 1 _("Without humans...") 2 }, _("Include or exclude servers with human players"))
+	BR_CHIP_BTN("chipFilters", CH_FIL_X, CH_FIL_W, _("FILTERS ..."), COL_LABEL, clearFocus ; open playonline_filters)
+	BR_CHIP_BTN("chipReset", CH_RST_X, CH_RST_W, _("RESET"), COL_REDSOFT, uiScript ResetFilters ; uiScript RefreshFilter)
+
+// List panel //
+	HUB_PANEL("listPanel", LX, PANEL_Y, LW, PANEL_H)
+	VGHP_FILL("hdrLine", LX, PANEL_Y+13.5, LW, .5, COL_BORDER)
+	BR_HEADER("hdrHost", C_HOST_X, C_HOST_W, _("SERVER NAME"), 0)
+	BR_HEADER("hdrMod", C_MOD_X, C_MOD_W, _("MOD"), 7)
+	BR_HEADER("hdrMap", C_MAP_X, C_MAP_W, _("MAP NAME"), 1)
+	BR_HEADER("hdrPlayers", C_PLAY_X, C_PLAY_W, _("#PLAYERS"), 2)
+	BR_HEADER("hdrType", C_TYPE_X, C_TYPE_W, _("TYPE"), 3)
+	BR_HEADER("hdrPing", C_PING_X, C_PING_W, _("PING"), 4)
+
+	itemDef {
+		name			"vgServerList"
+		group			GROUP_NAME
+		rect			$evalfloat(LX) $evalfloat(LIST_Y) $evalfloat(LW) $evalfloat(LIST_H)
+		type			ITEM_TYPE_LISTBOX
+		textfont		UI_FONT_COURBD_21
+		textscale		.17
+		textaligny		-8
+		forecolor		COL_LABEL
+		outlinecolor	.6 .11 .11 .38
+		feeder			FEEDER_SERVERS
+		elementtype		LISTBOX_TEXT
+		elementwidth	$evalfloat(LW)
+		elementheight	ROW_H
+		// upstream SORT_* order: host, map, clients, game, ping, filters
+		// (shown in the detail panel now, 1 unit wide), favourite; + MOD
+		columns			8	$evalfloat(C_HOST_X) $evalfloat(C_HOST_W) 40
+							$evalfloat(C_MAP_X) $evalfloat(C_MAP_W) 14
+							$evalfloat(C_PLAY_X) $evalfloat(C_PLAY_W) 14
+							$evalfloat(C_TYPE_X) $evalfloat(C_TYPE_W) 6
+							$evalfloat(C_PING_X) $evalfloat(C_PING_W) 5
+							$evalfloat(LW-1) 1 1
+							$evalfloat(C_FAV_X) $evalfloat(C_FAV_W) 1
+							$evalfloat(C_MOD_X) $evalfloat(C_MOD_W) 12
+		visible			1
+
+		doubleClick {
+			uiScript JoinServer
+		}
+
+		onEnter {
+			uiScript JoinServer
+		}
+	}
+
+	HUB_TEXT(LX+10, PANEL_Y+PANEL_H-14, LW-20, 9, _("All servers are listed  ·  other mods download on join  ·  VG = VanguardMod"), UI_FONT_COURBD_21, .13, ITEM_ALIGN_LEFT, 0, COL_DIM)
+
+// Detail panel //
+	HUB_PANEL("detailPanel", DX, PANEL_Y, DW, PANEL_H)
+	itemDef {
+		name		"serverDetail"
+		group		GROUP_NAME
+		rect		$evalfloat(DX) PANEL_Y $evalfloat(DW) $evalfloat(PANEL_H-32)
+		ownerdraw	UI_VG_BR_DETAIL
+		visible		1
+		decoration
+	}
+	BR_FAVBTN("hpb_favadd", _("ADD FAVORITE"), "0")
+	BR_FAVBTN("hpb_favdel", _("REMOVE FAVORITE"), "1")
+
+// Bottom buttons (upstream's actions) //
+	VGHP_BTN("refreshlist", LX, BTNS_Y, BTN4_W, BTN_H, _("MSGID_MENU_PLAY_REFRESH_LIST"), uiScript RefreshServers)
+	VGHP_BTN("connectip", LX+BTN4_W+6, BTNS_Y, BTN4_W, BTN_H, _("MSGID_MENU_PLAY_CONNECT_TO_IP"), clearFocus ; open playonline_connecttoip)
+	VGHP_BTN("serverinfo", LX+2*(BTN4_W+6), BTNS_Y, BTN4_W, BTN_H, _("MSGID_MENU_PLAY_SERVER_INFO"), clearFocus ; open playonline_serverinfo)
+	VGHP_BTN("deletefavs", LX+3*(BTN4_W+6), BTNS_Y, BTN4_W, BTN_H, _("MSGID_MENU_PLAY_DELETE_FAVS"), clearFocus ; open playonline_deletefavs)
+	VGHP_BTN_RED("join", DX, BTNS_Y, DW, BTN_H, _("MSGID_MENU_PLAY_JOIN_SERVER"), uiScript JoinServer)
+
+	VGHP_FOOTER(0)
+}

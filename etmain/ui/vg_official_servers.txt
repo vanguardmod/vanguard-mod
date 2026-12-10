@@ -1,0 +1,52 @@
+// VanguardMod official servers: the three QUICK JOIN cards of the main
+// menu ("server hub", etmain/ui/main.menu). Read by src/ui/ui_vg_hub.c
+// when the main menu opens; ships inside the mod pk3, so a change here
+// reaches players with the next release. Documented in docs/MAIN_MENU.md.
+//
+// One "server { ... }" block per card, left to right; at most 3 are used.
+//
+//   tag      badge text on the card ("FUN", "CUP", ...)
+//   color    badge and fill bar colour, red green blue from 0 to 1
+//   address  "host:port" the card queries and JOIN connects to. A DNS
+//            name is resolved once per refresh (every 30 s while the menu
+//            is open), never per frame. Leave it "" for a card whose
+//            server does not exist yet: the card shows COMING SOON.
+//   title    server name on the card (shown as written, not translated)
+//   desc     one short line under the title. Wrapped in _( ) so
+//            tools/vg_i18n_extract.py puts it into assets/locale/vanguard.pot:
+//            every desc needs a German msgstr in assets/locale/de.po.
+//   soon     1 = an unreachable server shows COMING SOON instead of
+//            OFFLINE (for servers that are announced but not running yet)
+//
+// The ports of CUP and INSANITY are provisional (owner, 2026-12-06):
+// change them here once the servers run. The card shows the server's
+// live map, players, ping and game type; nothing else is configured here.
+
+#define _(x) x
+
+server {
+	tag      "FUN"
+	color    0.718 0.475 0.122                    // #b7791f amber
+	address  "fun.vanguardmod.com:27961"
+	title    "VanguardMod | FUN"
+	desc     _("double jump · knives · dog tags")
+	soon     0
+}
+
+server {
+	tag      "CUP"
+	color    0.184 0.435 0.561                    // #2f6f8f blue
+	address  "cup.vanguardmod.com:27960"          // provisional port
+	title    "VanguardMod | CUP"
+	desc     _("clean competition config, stopwatch")
+	soon     1
+}
+
+server {
+	tag      "INSANITY"
+	color    0.718 0.110 0.110                    // #b71c1c red
+	address  "insanity.vanguardmod.com:27962"     // provisional port
+	title    "VanguardMod | INSANITY"
+	desc     _("maximum fun settings")
+	soon     1
+}

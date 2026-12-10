@@ -1,0 +1,81 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+
+// VANGUARD chat makeover (docs/CHAT.md): the chat input.
+//
+// Why the menu shows nothing: the new typing view (channel tabs above the
+// input, input bar with the coloured channel pill, counter, key hints and
+// the chat history in the typing look) is drawn by the cgame
+// (src/cgame/cg_vg_chat.c, CG_VgChat_DrawTyping), because it must sit
+// where the HUD editor put the chat and use the chat's channel colours -
+// both only the cgame knows. A ui menu is still needed: only a ui edit
+// field receives the typed characters, cursor keys, clipboard paste and
+// overstrike. So this menu keeps ONE edit field, "vgChatInput", that
+// paints nothing (src/ui/ui_vg_chat.c publishes its cursor in
+// ui_vgchat_cursor; the text is the edit buffer ui_textfield_temp) and
+// adds the keys of the new view: TAB channel (or "@part" + TAB = name
+// completion), UP / DOWN sent-message history, PGUP / PGDN the C window's
+// filter tab.
+//
+// Kept from the stock menu: the cvars cg_messageText / cg_messageType
+// (set by the cgame's messagemode / messagemode2 / messagemode3), the
+// limit of 142 characters, ENTER = "exec messageSend" (the cgame's
+// CG_MessageSend_f picks say / say_team / say_buddy), ESC = cancel.
+//
+// "uiScript vgChat sent" before the close remembers the line for UP
+// (the menu's onEnter runs before the field sees ENTER); "vgChat open"
+// starts every input at a fresh line.
+//
+// ui_vgchat_open tells the cgame that the typing view is up (with the
+// ui key catcher: the cvar alone could outlive an unusual close).
+//
+// The edit field covers the whole screen on purpose: a mouse click
+// anywhere lands in it and does not take the focus away from the input.
+
+menuDef {
+	name		"ingame_messagemode"
+	visible		0
+	fullscreen	0
+	rect		0 0 __WINDOW_WIDTH 480
+	style		WINDOW_STYLE_EMPTY
+
+	onOpen
+	{
+		closeAllOtherMenus ;
+		setcvar ui_vgchat_open 1 ;
+		uiScript vgChat open ;
+		setEditFocus "vgChatInput"
+	}
+
+	onClose
+	{
+		setcvar ui_vgchat_open 0
+	}
+
+	onESC
+	{
+		close ingame_messagemode ;
+	}
+
+	onEnter
+	{
+		uiScript vgChat sent ;
+		close ingame_messagemode ;
+		exec messageSend ;
+	}
+
+	itemDef {
+		name		"vgChatInput"
+		rect		0 0 __WINDOW_WIDTH 480
+		type		ITEM_TYPE_EDITFIELD
+		textfont	UI_FONT_COURBD_21
+		textscale	.2
+		forecolor	1 1 1 0
+		cvar		"cg_messageText"
+		maxChars	142
+		maxPaintChars	142
+		visible		1
+		onEsc { close ingame_messagemode ; }
+		onEnter { uiScript vgChat sent ; close ingame_messagemode ; exec messageSend ; }
+	}
+}

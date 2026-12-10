@@ -1,0 +1,135 @@
+^7VanguardMod v0.24.0^9 - Knife round, map veto and fun movement (2026-12-09)
+
+^7Cup servers get a knife round and a map veto, fun servers get air control and a
+^7crouch slide.^9 With ^8vg_kniferound 1^9 a knife-only round is played when everybody
+is ready in warmup; the winners pick their side with ^8/side^9 (^8ref kniferound^9 for
+referees). ^8ref veto start [bo1|bo3|...]^9 (or ^8/veto start^9 with ^8vg_veto 1^9) runs a
+ban/pick map veto over ^8vg_veto_pool^9; the server then plays the picked maps in
+order. Air control (^8vg_fun_aircontrol^9) and the crouch slide (^8vg_fun_slide^9) are
+new fun options, off by default, switchable with ^8!insanity^9 and the FUN panel.
+^8/vg_link^9 now tells the website your in-game name. In free-for-all modes (One in
+the Chamber, LMS free-for-all) Omni-bots now fight every other player, their own
+ET team included. Supported clients: ET: Legacy 2.83.x to 2.86.2, 32- and
+64-bit. ^7Server admins:^9 the pk3 is ^8vanguard_v000.024.000.pk3^9; keep only one mod
+pk3 in ^8vanguard/^9. Knife round, map veto and the fun movement options are off
+until you switch them on; ^8vanguard6^9 keeps both cup features off (^8ref veto
+start^9 still works there). The bundled manual is v0.22.1 (English and German).
+
+^3Added
+
+* ^7Fun movement options: air control and crouch slide.^9 Two new fun features, off
+  by default and only with ^8vg_fun 1^9. Air control (^8vg_fun_aircontrol^9, strength
+  ^8_accel^9 and ^8_turn^9) lets players steer in the air. Crouch slide (^8vg_fun_slide^9,
+  ^8_boost^9, ^8_time^9, ^8_friction^9, ^8_cooldown^9, ^8_minspeed^9): crouch while sprinting
+  forward to slide a short way with a speed boost that fades; a cooldown and
+  "stand up first" stop chaining. Both are predicted by the client (no
+  prediction errors), switchable with ^8!insanity aircontrol^9 / ^8!insanity slide^9 and
+  the FUN panel (third insanity row), settable per map, and always off in the
+  Trickjump mode so records stay fair. Cup servers are unchanged. Docs:
+  ^8docs/VG_FUN_MODE.md^9.
+
+* ^7Knife round^9 (^8vg_kniferound^9, default ^80^9 = off): when everybody is ready in
+  warmup, a knife-only round is played first; the team that wins it chooses its
+  side with ^8/side stay|swap|axis|allies|attack|defence^9
+  (^8vg_kniferound_choosetime^9, then ^8vg_kniferound_default^9). Time limit
+  ^8vg_kniferound_time^9 (more players standing, then more health wins). Runs inside
+  warmup: no timeouts spent, one knife round per match (not again for stopwatch
+  round 2), works with ready-up, ^8ref allready^9 and pauses. Referees: ^8ref
+  ^8kniferound start|skip|cancel|winner|side^9. HUD line, messages in English and
+  German. Details: ^8docs/CUP_VS_PUBLIC.md^9.
+
+* ^7Map veto^9 (^8vg_veto_pool^9, ^8vg_veto_format^9 ^8bo1^9/^8bo3^9/^8bo5^9/... or a ^8b^9/^8p^9 sequence,
+  ^8vg_veto_time^9 per step with a random map on timeout, ^8vg_veto_first^9): in warmup
+  the teams ban and pick maps with ^8/veto <map>^9 (any team member); the server
+  changes to the first map and plays the series in order through ^8nextmap^9, then
+  returns to its rotation. A referee starts it with ^8ref veto start [format]^9;
+  with ^8vg_veto 1^9 both teams can start it with ^8/veto start^9. Referees: ^8ref veto
+  ^8stop|skip|clear|status|<map>^9. The veto and the series survive map changes. HUD
+  panel with bans, picks, decider and step timer, English and German. Details:
+  ^8docs/CUP_VS_PUBLIC.md^9.
+
+* ^8vanguard6^7 config:^9 knife round off (set explicitly), the usual 6on6 map pool
+  and ^8bo1^9 for ^8ref veto start^9; players cannot start a veto (^8vg_veto 0^9).
+
+* ^8/vg_link^7 tells the website your name.^9 After linking, your player profile on
+  vanguardmod.com shows your in-game name right away instead of "Unnamed player"
+  (until now it waited for your first recorded match). The server publishes a
+  short hash of the name next to the link request in the new read-only
+  serverinfo key ^8vg_ln^9; the website finds the matching player in the server's
+  player list, so stay on the server until the link shows up (about a minute). A
+  name the website already knows from match data is never replaced. When the
+  serverinfo is too full for the extra key, the link still works and the profile
+  starts as "Unnamed player" as before. Websites and mods of older versions keep
+  working with each other.
+
+^3Changed
+
+* ^7Bundled manual (maintainers):^9 a final release only bundles a manual whose
+  Appendix B (generated cvar/command reference) was built for this release from
+  the same mod sources: the packaging job reads the docs release's
+  ^8vanguardmod-manual-<tag>-reference.json^9 and fails otherwise
+  (^8scripts/ci/fetch-manual.sh^9, tests in ^8tests/fetchmanual/^9). The docs repository
+  pins the upcoming mod source in its ^8MOD_SOURCE^9 file and no longer rebuilds
+  released PDFs, so the PDFs in the server ZIP and on the docs release are the
+  same files.
+
+^3Fixed
+
+* ^7Bots no longer say "Hold your fire!" in free-for-all modes.^9 In One in the
+  Chamber and Last Man Standing free-for-all, Omni-bot bots answered a hit from
+  a same-team rival with "Hold your fire!" (and a same-team kill with
+  "Sorry"/"Oops"), because the bots' voice scripts go by the ET team. The mod no
+  longer sends those two bot events for such hits while a free-for-all mode
+  runs; normal games keep the stock reactions.
+
+* ^7Bots fight everyone in free-for-all modes.^9 In One in the Chamber and Last Man
+  Standing with ^8vg_mode_lms_teams 0^9, Omni-bot bots only attacked players of the
+  other ET team: an Allies bot never shot an Allies player or bot, so each bot
+  fought only half the server. The mod now tells the bots that every other
+  player is a rival while a free-for-all mode runs (bots aim at, react to being
+  hit by, and no longer try to revive same-team players there). Team games, Gun
+  Game, Duel, Hide 'n Seek, Zombie and LMS with teams are unchanged.
+
+^3Deutsch (Kurzfassung)
+
+^7Cup-Server bekommen Messerrunde und Map-Veto, Fun-Server Luftsteuerung und
+^7Rutschen.^9 Server-Admins: Das pk3 heisst ^8vanguard_v000.024.000.pk3^9; lass nur ein
+Mod-pk3 in ^8vanguard/^9. Messerrunde, Map-Veto und die neuen Bewegungsoptionen sind
+aus, bis du sie einschaltest. Das mitgelieferte Handbuch ist v0.22.1 (Englisch
+und Deutsch). Unterstuetzte Clients: ET: Legacy 2.83.x bis 2.86.2, 32- und
+64-Bit.
+
+* ^7Bots kaempfen in Jeder-gegen-jeden-Modi gegen alle:^9 In One in the Chamber und
+  Last Man Standing mit ^8vg_mode_lms_teams 0^9 griffen Omni-Bots nur Spieler des
+  anderen ET-Teams an. Jetzt gilt dort jeder andere Spieler als Gegner (zielen,
+  auf Treffer reagieren, keine Wiederbelebung). Team-Spiele und die uebrigen
+  Modi bleiben unveraendert.
+
+* ^7Mitgeliefertes Handbuch (Maintainer):^9 Ein finales Release packt nur noch ein
+  Handbuch ein, dessen Anhang B (erzeugte Cvar-/Befehls- Referenz) fuer genau
+  dieses Release aus denselben Mod-Quellen gebaut wurde; sonst bricht der
+  Packaging-Job ab. Die PDFs im Server-ZIP und im Docs-Release sind damit
+  dieselben Dateien.
+
+* ^8/vg_link^7 uebermittelt deinen Namen:^9 Nach dem Verknuepfen zeigt dein
+  Spielerprofil auf vanguardmod.com sofort deinen Namen im Spiel statt "Unnamed
+  player". Der Server veroeffentlicht dazu einen kurzen Hash des Namens im neuen
+  schreibgeschuetzten Serverinfo-Schluessel ^8vg_ln^9; bleib auf dem Server, bis die
+  Verknuepfung erscheint (etwa eine Minute). Ist die Serverinfo zu voll, klappt
+  die Verknuepfung trotzdem, nur ohne Namen.
+
+* ^7Messerrunde und Map-Veto (Cup):^9 ^8vg_kniferound 1^9 spielt vor dem Match eine
+  Messerrunde, das Siegerteam waehlt mit ^8/side^9 seine Seite. ^8ref veto start^9 (oder
+  mit ^8vg_veto 1^9 beide Teams per ^8/veto start^9) startet ein Map-Veto mit Bans und
+  Picks ueber ^8vg_veto_pool^9 (^8bo1^9, ^8bo3^9, ...); der Server spielt die Maps danach
+  der Reihe nach. Beides ist standardmaessig aus; Texte auf Englisch und
+  Deutsch.
+
+* ^7Neu: Luftsteuerung und Rutschen^9 im Spass-Modus (^8vg_fun_aircontrol^9,
+  ^8vg_fun_slide^9, standardmaessig aus): in der Luft lenken bzw. im Sprint ducken
+  und rutschen, mit Abklingzeit gegen Ketten. Vom Client vorhergesagt, per
+  ^8!insanity^9 und FUN-Panel schaltbar, im Trickjump-Modus immer aus. Cup-Server
+  unveraendert.
+
+* ^7Behoben:^9 Bots rufen in Jeder-gegen-jeden-Modi (One in the Chamber, LMS) bei
+  Treffern von Spielern des eigenen ET-Teams nicht mehr "Hold your fire!".

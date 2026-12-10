@@ -1,0 +1,30 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#include "ui/vg_shell.h"
+
+/* VANGUARD: ADD FAVORITE, redesigned (mockup esc-favorite, in-game menu
+ * redesign stage 1): server name and address under the question
+ * (ui_vgig_fav from ui_vg_ingame.c). Opens over the ESC page, which stays
+ * open: both buttons and ESC only close the dialog. The favourite itself
+ * is written as before (uiScript createFavoriteIngame, cl_currentServerIP). */
+
+#define DLG_H	104
+
+menuDef {
+	name		"popupAddFavorite"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+	popup
+	alwaysontop
+
+	onESC {
+		close popupAddFavorite
+	}
+
+	VG_DIALOG(DLG_H, _("ADD FAVORITE"))
+	VG_TEXT(VG_DLG_X+12, VG_DLG_Y(DLG_H)+38, VG_DLG_W-24, 12, _("Add this server to your favorites?"), UI_FONT_ARIBLK_16, .18, ITEM_ALIGN_LEFT, 0, VG_COL_TEXT)
+	VG_CVARTEXT(VG_DLG_X+12, VG_DLG_Y(DLG_H)+54, VG_DLG_W-24, 11, "ui_vgig_fav", UI_FONT_COURBD_21, .15, VG_COL_MUTED)
+	VG_DLG_BTNS(DLG_H, _("MSGID_MENU_NO"), close popupAddFavorite, _("MSGID_MENU_YES"), uiScript createFavoriteIngame ; close popupAddFavorite)
+}

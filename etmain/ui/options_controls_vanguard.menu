@@ -1,0 +1,112 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#define VG_ROW_H		14.5
+#include "ui/vg_shell.h"
+
+/* VANGUARD: options_controls_vanguard - VanguardMod's own key bindings (fun mode, info and cameras incl. the Hide 'n Seek hider cam vg_hidecam on F5, admin, Trickjump save/load), redesigned (in-game menu redesign stage 1,
+ * mockups opt-*, hub-options). The rows are the old window's rows,
+ * converted one by one: same cvars, value lists, ranges, actions and
+ * tooltips (vg_shell.h VG_YESNO / VG_MULTI / VG_SLIDER / VG_BIND / ...).
+ * A combo box became a MULTI row with the same list and action; a check
+ * box a YES / NO row. The page has more rows than fit one screen in the
+ * new look, so it is split into 1 page(s): options_controls_vanguard.
+ * Same shell in the main menu and in game (VG_SHELL, by FUI). */
+
+menuDef {
+	name		"options_controls_vanguard"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onESC {
+		close options_controls_vanguard ;
+		open options_controls
+	}
+
+	VG_SHELL(options_controls_vanguard, _("IN GAME ^1//^9 OPTIONS"), _("SERVER HUB ^1//^9 OPTIONS"), VG_MARK_OPTIONS)
+	VG_PAGEHEAD(_("OPTIONS ^1//^9 CONTROLS ^1//^9 VANGUARDMOD"), _("CONTROLS"))
+	VG_TABLINE
+	VG_TAB("vgb_tabgame", 0, 52, _("MSGID_MENU_OPTION_GAME"), close options_controls_vanguard ; open options_customise_game)
+	VG_TAB("vgb_tabview", 56, 52, _("MSGID_MENU_OPTION_VIEW"), close options_controls_vanguard ; open options_customise_hud)
+	VG_TAB("vgb_tabhud", 112, 84, _("MSGID_MENU_OPTION_HUD_EDITOR"), VG_OPT_HUDEDITOR(options_controls_vanguard))
+	VG_TAB("vgb_tabsystem", 284, 64, _("MSGID_MENU_OPTION_SYSTEM"), close options_controls_vanguard ; open options_system)
+	VG_TABON(200, 80, _("CONTROLS"))
+	VG_BUTTON("vgb_openhome", VG_CR-84, VG_TABS_Y+2, 84, 18, _("MSGID_MENU_OPTION_OPEN_HOME"), .15, uiScript open_homepath, VG_NOEXTRA)
+
+// Rows //
+	VG_PANEL(VG_COL_X(0), 120.0, VG_COL_W, 306.0)
+	VG_SECTION(VG_ROWX(0), 120.0, VG_ROW_IN_W, _("FUN MODE: ITEMS"))
+	VG_BIND(0, 141.0, _("Drop Ammo (Magazine):"), "vg_drop clip", _("Drops spare magazines of your weapon for teammates\n(only where the server enables vg_fun_drop)"))
+	VG_BIND(0, 155.5, _("Drop Weapon:"), "vg_drop weapon", _("Drops the weapon in your hand for a teammate\n(only where the server enables vg_fun_drop)"))
+	VG_BIND(0, 170.0, _("Drop Grenade:"), "vg_drop nade", _("Drops grenades as a pickup - nothing explodes\n(only where the server enables vg_fun_drop)"))
+	VG_BIND(0, 184.5, _("Give Adrenaline:"), "vg_adrenother", _("Medic: gives your adrenaline to the teammate you aim at\n(only where the server enables vg_fun_adrenshare)"))
+	VG_SECTION(VG_ROWX(0), 201.0, VG_ROW_IN_W, _("FUN MODE: ACTIONS"))
+	VG_BIND(0, 222.0, _("Throw Knife:"), "vg_throwknife", _("Throws your knife\n(only where the server enables vg_fun_throwknives)"))
+	VG_BIND(0, 236.5, _("Play Dead:"), "vg_playdead", _("Lie down and play dead; press again, jump or fire to get up\n(only where the server enables vg_fun_playdead)"))
+	VG_BIND(0, 251.0, _("Trip Mine:"), "vg_tripmine", _("Engineer: selects the trip mine, again switches back.\nThe landmine key (7) also cycles to it\n(only where the server enables vg_fun_tripmines)"))
+	VG_BIND(0, 265.5, _("Hider Cam (Hide 'n Seek):"), "vg_hidecam", _("Hiders: look at your own hiding spot in third person.\nMouse turns, wheel zooms, the key again or moving ends it\n(only where the server enables vg_fun_hns_hidecam)"))
+	VG_BIND(0, 280.0, _("Use (Activate):"), "+activate", _("The stock Use key. Fun mode also uses it to shove, kick grenades,\ndrag bodies and steal uniforms (where the server enables them)"))
+	VG_SECTION(VG_ROWX(0), 296.5, VG_ROW_IN_W, _("NOTES"))
+	itemDef {
+		rect		$evalfloat(VG_ROWX(0)) $evalfloat(317.5) $evalfloat(VG_ROW_IN_W) $evalfloat(36.5)
+		type		ITEM_TYPE_TEXT
+		text		_("Fun-mode keys work only on servers that switch the feature on. Elsewhere the server tells you that it is off.")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.15
+		textaligny	9
+		forecolor	VG_COL_MUTED
+		autowrapped
+		
+		visible		1
+		decoration
+	}
+	itemDef {
+		rect		$evalfloat(VG_ROWX(0)) $evalfloat(354.0) $evalfloat(VG_ROW_IN_W) $evalfloat(36.5)
+		type		ITEM_TYPE_TEXT
+		text		_("Only the Hider Cam has a default key (F5, if it was free). Click a line or select it and press ENTER, then press a key. BACKSPACE clears, ESC cancels.")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.15
+		textaligny	9
+		forecolor	VG_COL_MUTED
+		autowrapped
+		
+		visible		1
+		decoration
+	}
+	itemDef {
+		rect		$evalfloat(VG_ROWX(0)) $evalfloat(390.5) $evalfloat(VG_ROW_IN_W) $evalfloat(25.0)
+		type		ITEM_TYPE_TEXT
+		text		_("Suggested free keys are listed in the manual, chapter Key bindings.")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.15
+		textaligny	9
+		forecolor	VG_COL_MUTED
+		autowrapped
+		
+		visible		1
+		decoration
+	}
+	VG_PANEL(VG_COL_X(1), 120.0, VG_COL_W, 306.0)
+	VG_SECTION(VG_ROWX(1), 120.0, VG_ROW_IN_W, _("INFO AND CAMERAS"))
+	VG_BIND(1, 141.0, _("Active Fun Features:"), "vg_funinfo", _("Lists the fun-mode features this server has switched on"))
+	VG_BIND(1, 155.5, _("Dog Tags:"), "vg_dogtags", _("Shows the dog tags collected this map\n(only where the server enables vg_fun_dogtags)"))
+	VG_BIND(1, 170.0, _("Killer Cam On/Off:"), "vg_killercam", _("Switches your own killer cam on or off (cg_vgKillerCam)"))
+	VG_BIND(1, 184.5, _("Missile Cam On/Off:"), "vg_missilecam", _("Switches your own rocket and mortar cam on or off (cg_vgMissileCam)"))
+	VG_SECTION(VG_ROWX(1), 201.0, VG_ROW_IN_W, _("ADMIN (SERVER ADMINS ONLY)"))
+	VG_BIND(1, 222.0, _("Admin Menu:"), "vg_adminmenu", _("Opens the admin menu (player list and actions)"))
+	VG_BIND(1, 236.5, _("Admin Fun Panel:"), "vg_adminmenu fun", _("Opens the FUN panel: fun actions, weapon wars, insanity"))
+	VG_BIND(1, 251.0, _("Admin Results:"), "vg_adminpanel", _("Opens the admin panel with the latest command results"))
+	VG_BIND(1, 265.5, _("Admin Chat:"), "vg_adminpanel chat", _("Opens the admin panel on the admin chat"))
+	VG_BIND(1, 280.0, _("Admin Banners:"), "vg_adminmenu banners", _("Opens the BANNERS page: rotating server messages"))
+	VG_BIND(1, 294.5, _("Admin Levels:"), "vg_adminmenu levels", _("Opens the LEVELS page: admin levels and permissions"))
+	VG_SECTION(VG_ROWX(1), 311.0, VG_ROW_IN_W, _("TRICKJUMP"))
+	VG_BIND(1, 332.0, _("Save Position:"), "save", _("Trickjump: saves your position and view (slot 1; /save 2 for slot 2)\n(only where the server runs the Trickjump mode)"))
+	VG_BIND(1, 346.5, _("Load Position:"), "load", _("Trickjump: back to your saved position; a running timer stops\n(only where the server runs the Trickjump mode)"))
+	VG_BIND(1, 361.0, _("Back to the Start:"), "tjreset", _("Trickjump: back to the start zone of the course; the timer stops\n(only where the server runs the Trickjump mode)"))
+
+// Buttons //
+	VG_BUTTON("vgb_b0", VG_CR-110, VG_BUTTONS_Y-4, 110, 20, _("MSGID_MENU_BACK"), .18, close options_controls_vanguard ; open options_controls, VG_NOEXTRA)
+
+	VG_FOOTER(1)
+}

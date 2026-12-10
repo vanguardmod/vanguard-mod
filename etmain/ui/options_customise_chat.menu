@@ -1,0 +1,105 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#define VG_ROW_H		14.5
+#include "ui/vg_shell.h"
+
+/* VANGUARD: options_customise_chat - the CHAT options (chat makeover: looks A / B / C, typing look, time, lines, fading), redesigned (in-game menu redesign stage 1,
+ * mockups opt-*, hub-options). The rows are the old window's rows,
+ * converted one by one: same cvars, value lists, ranges, actions and
+ * tooltips (vg_shell.h VG_YESNO / VG_MULTI / VG_SLIDER / VG_BIND / ...).
+ * A combo box became a MULTI row with the same list and action; a check
+ * box a YES / NO row. The page has more rows than fit one screen in the
+ * new look, so it is split into 1 page(s): options_customise_chat.
+ * Same shell in the main menu and in game (VG_SHELL, by FUI). */
+
+menuDef {
+	name		"options_customise_chat"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onESC {
+		close options_customise_chat ;
+		open options_customise_hud
+	}
+
+	VG_SHELL(options_customise_chat, _("IN GAME ^1//^9 OPTIONS"), _("SERVER HUB ^1//^9 OPTIONS"), VG_MARK_OPTIONS)
+	VG_PAGEHEAD(_("OPTIONS ^1//^9 VIEW ^1//^9 CHAT"), _("VIEW"))
+	VG_TABLINE
+	VG_TAB("vgb_tabgame", 0, 52, _("MSGID_MENU_OPTION_GAME"), close options_customise_chat ; open options_customise_game)
+	VG_TAB("vgb_tabhud", 112, 84, _("MSGID_MENU_OPTION_HUD_EDITOR"), VG_OPT_HUDEDITOR(options_customise_chat))
+	VG_TAB("vgb_tabcontrols", 200, 80, _("MSGID_MENU_OPTION_CONTROLS"), close options_customise_chat ; open options_controls)
+	VG_TAB("vgb_tabsystem", 284, 64, _("MSGID_MENU_OPTION_SYSTEM"), close options_customise_chat ; open options_system)
+	VG_TABON(56, 52, _("VIEW"))
+	VG_BUTTON("vgb_openhome", VG_CR-84, VG_TABS_Y+2, 84, 18, _("MSGID_MENU_OPTION_OPEN_HOME"), .15, uiScript open_homepath, VG_NOEXTRA)
+
+// Rows //
+	VG_PANEL(VG_COL_X(0), 120.0, VG_COL_W, 306.0)
+	VG_SECTION(VG_ROWX(0), 120.0, VG_ROW_IN_W, _("CHAT LOOK"))
+	VG_MULTI(0, 141.0, _("Chat Style:"), "cg_vgChatStyle", cvarFloatList { _("Classic (ETLegacy)") 0 _("A: Rows") 1 _("B: Minimal") 2 _("C: Window") 3 }, _("Look of the chat while you play (cg_vgChatStyle)"))
+	VG_MULTI(0, 155.5, _("Chat Style While Typing:"), "cg_vgChatStyleTyping", cvarFloatList { _("Classic (ETLegacy)") 0 _("A: Rows") 1 _("B: Minimal") 2 _("C: Window") 3 }, _("Look of the chat history while you type a message (cg_vgChatStyleTyping)"))
+	VG_YESNO(0, 170.0, _("Chat Time:"), "cg_vgChatTimestamps", _("Show the time (HH:MM) of every message, styles A and C (cg_vgChatTimestamps)"))
+	VG_YESNO(0, 184.5, _("Chat Class Letter:"), "cg_vgChatClass", _("Show the class letter (S M E F C) of the sender, styles A and C (cg_vgChatClass)"))
+	VG_YESNO(0, 199.0, _("Chat Background:"), "cg_vgChatBackground", _("Dark rows (style A) and window background (style C) (cg_vgChatBackground)"))
+	VG_SECTION(VG_ROWX(0), 215.5, VG_ROW_IN_W, _("CHAT TEXT SIZE"))
+	VG_SLIDER(0, 236.5, _("Text Size:"), "cg_vgChatFontScale" 1.25 0.75 2, "cg_vgChatFontScale", _("Size of the chat text and of everything around it, 0.75 to 2.0, default 1.25 (cg_vgChatFontScale)"))
+	itemDef {
+		name		"vgChatPreview"
+		rect		$evalfloat(VG_ROWX(0)) 254.0 $evalfloat(VG_ROW_IN_W) 56.0
+		ownerdraw	UI_VG_IG_CHATPREVIEW
+		visible		1
+		decoration
+	}
+	VG_SECTION(VG_ROWX(0), 315.0, VG_ROW_IN_W, _("CHAT LINES"))
+	VG_MULTI(0, 336.0, _("Chat Lines:"), "cg_vgChatLines", cvarFloatList { "3" 3 "4" 4 "5" 5 "6" 6 "8" 8 "10" 10 "12" 12 "16" 16 }, _("How many messages the chat shows at most (cg_vgChatLines)"))
+	VG_SLIDER(0, 350.5, _("Message Time:"), "cg_teamChatTime" 8000 0 30000, "cg_teamChatTime", _("How long a message stays, in milliseconds (cg_teamChatTime)"))
+	VG_MULTI(0, 365.0, _("Chat Fade Time:"), "cg_vgChatFadeTime", cvarFloatList { _("No fading") 0 "0.5 s" 500 "1.5 s" 1500 "3 s" 3000 "5 s" 5000 }, _("How long a message fades out at the end of its time (cg_vgChatFadeTime)"))
+	VG_MULTI(0, 379.5, _("Chat Window Tab:"), "cg_vgChatTab", cvarFloatList { _("ALL") 0 _("TEAM") 1 _("FIRETEAM") 2 _("ADMIN") 3 }, _("Which messages the chat window (style C) shows; PGUP / PGDN while typing (cg_vgChatTab)"))
+	VG_PANEL(VG_COL_X(1), 120.0, VG_COL_W, 306.0)
+	VG_SECTION(VG_ROWX(1), 120.0, VG_ROW_IN_W, _("CHAT NOTES"))
+	itemDef {
+		rect		$evalfloat(VG_ROWX(1)) $evalfloat(141.0) $evalfloat(VG_ROW_IN_W) $evalfloat(36.5)
+		type		ITEM_TYPE_TEXT
+		text		_("Move or resize the chat in the HUD editor (component chat). It never covers health, stamina, head, skills or XP.")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.15
+		textaligny	9
+		forecolor	VG_COL_MUTED
+		autowrapped
+		
+		visible		1
+		decoration
+	}
+	itemDef {
+		rect		$evalfloat(VG_ROWX(1)) $evalfloat(177.5) $evalfloat(VG_ROW_IN_W) $evalfloat(36.5)
+		type		ITEM_TYPE_TEXT
+		text		_("While typing: TAB switches the channel, @ + part of a name + TAB completes a player, UP / DOWN bring back sent messages.")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.15
+		textaligny	9
+		forecolor	VG_COL_MUTED
+		autowrapped
+		
+		visible		1
+		decoration
+	}
+	itemDef {
+		rect		$evalfloat(VG_ROWX(1)) $evalfloat(214.0) $evalfloat(VG_ROW_IN_W) $evalfloat(36.5)
+		type		ITEM_TYPE_TEXT
+		text		_("Text Size multiplies the chat scale of the HUD editor. A bigger text shows fewer lines instead of covering the HUD.")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.15
+		textaligny	9
+		forecolor	VG_COL_MUTED
+		autowrapped
+		
+		visible		1
+		decoration
+	}
+
+// Buttons //
+	VG_BUTTON("vgb_b0", VG_CR-110, VG_BUTTONS_Y-4, 110, 20, _("MSGID_MENU_BACK"), .18, close options_customise_chat ; open options_customise_hud, VG_NOEXTRA)
+
+	VG_FOOTER(1)
+}

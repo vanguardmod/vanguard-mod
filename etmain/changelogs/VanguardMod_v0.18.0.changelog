@@ -1,0 +1,254 @@
+^7VanguardMod v0.18.0^9 - New menus, game modes with Gun Game and map previews
+(2026-12-07)
+
+^7Every menu is new.^9 The ESC menu, vote pages, options, server info and changelog
+(stage 1), the server browser, HOST, REPLAYS, MODS, PROFILE, CREDITS and the
+connect and loading screens (stage 2), and the scoreboard, debriefing, ^8+stats^9,
+limbo, fireteam, quick chat and admin pages (stage 3) share the look of the
+v0.17.0 server hub; every old option, cvar and command is still there. The
+browser lists ^7every mod^9 and joins over IPv4. Servers get a ^7game-mode framework^9
+(^8vg_mode^9, ^8!mode^9, ^8/callvote mode^9) with Hide 'n Seek as its first mode and the new
+^7Gun Game^9 (^8vg_mode gungame^9, a weapon ladder from SMG to knife). ^7Every map picture^9
+shows the map's own levelshot or a NO PREVIEW placeholder, and maps downloaded
+on join keep their picture. With ^8cl_lang de^9 the rest of the game is German too.
+^7Server admins:^9 nothing to change; ^8vg_mode^9 stays ^8none^9, the old ^8vg_fun_hns^9 setup
+works as before, and cup servers (^8vg_fun 0^9) never run a mode. The pk3 is
+^8vanguard_v000.018.000.pk3^9; keep only one mod pk3 in ^8vanguard/^9. The bundled
+manual is v0.14.0 (English and German); the manual for this release follows as
+v0.15.0.
+
+^3Deutsch (Kurzfassung)
+
+* ^7In-Game-Menues neu gestaltet.^9 ESC-Menue, Abstimmungen, SERVER-INFO,
+  EINSTELLUNGEN, AENDERUNGEN und ihre Dialoge sehen jetzt aus wie der Server-Hub
+  aus v0.17.0: oben das laufende Match, links alle bisherigen Eintraege (auch
+  ADMIN). Die ESC-Uebersicht zeigt Match, dein Team / Klasse / Waffe, die
+  Neuigkeiten und den Server. Abgeschaltete Abstimmungen bleiben grau sichtbar;
+  die Kartenwahl zeigt ein Vorschaubild. Alle Einstellungen, Cvars und Befehle
+  sind erhalten; lange Einstellungsseiten sind auf zwei Seiten verteilt. Die
+  deutschen Menues sind vollstaendig (die Aenderungen-Knoepfe hiessen NEWER /
+  OLDER). Neuer Konsolenbefehl ^8vg_menupage <menue>^9 oeffnet eine Seite direkt.
+  Unter ABSTIMMEN -> SONSTIGES gibt es eine Zeile SPIELMODUS (NORMALES SPIEL,
+  VERSTECKEN) fuer ^8callvote mode^9; sie ist ausgegraut, wenn der Server
+  Modus-Abstimmungen abschaltet.
+
+* ^7Neue Serverliste im Hub-Look.^9 Sie zeigt ^7alle Mods^9 mit einer MOD-Spalte, der
+  Filter steht auf "Alle", VanguardMod-Server tragen ein VG-Abzeichen, und die
+  offiziellen Server stehen oben. Weitere Filter liegen im FILTER-Fenster.
+  Beitreten ueber IPv6 scheitert nicht mehr: es wird ueber IPv4 verbunden.
+  SERVER ERSTELLEN, WIEDERHOLUNGEN, MODS, PROFIL und DANKSAGUNGEN haben den
+  Hub-Rahmen bekommen. Verbindungs- und Ladebildschirm sind neu (Download-Box,
+  Schritte, Kartenbild, Server-Box).
+
+* ^7Neue Punktetafel^9 (TAB) mit Kopfzeile (Einsatzzeit, Map, Konfiguration,
+  Spielmodus, Timer) und je einer Karte pro Team; alle Spalten und Symbole
+  bleiben. ^7Neue Auswertung^9 am Map-Ende: Sieger gross oben, Leiste ANSICHTEN
+  (PUNKTETAFEL, AUSZEICHNUNGEN, STATISTIK, MAP-ABSTIMMUNG), Auszeichnungen als
+  Karten, eine Zeile fuer Chat, SCHNELLCHAT, BEREIT und WEITER; neuer Befehl
+  ^8vg_dbpanel^9. ^8+stats^9 / ^8+topshots^9 als Karten. ^7Neues Limbo-Menue^9 (Kommandokarte
+  links, Team-, Klassen- und Waffenkarten rechts, Kampfziele darunter);
+  Fireteam-, Schnellchat-Menue und Verstecken-Anzeigen im neuen Look.
+  ^7Admin-Seiten^9 im In-Game-Look mit Reitern. Abgeschaltete Abstimmungen unter
+  ABSTIMMEN -> SONSTIGES behalten ein graues Wertfeld (das Zeitlimit-Feld fehlte
+  vorher); klarere deutsche Begriffe auf den Abstimmungsseiten.
+
+* ^7Spielmodus-Rahmen (^8vg_mode^7), Verstecken ist der erste Modus.^9 Admins waehlen
+  pro Server oder Map einen Spielmodus: ^8set vg_mode hns^9 (oder ^8none^9 fuer das
+  normale Spiel), ^8vg_mode hns^9 in der ^8.vgfun^9 einer Map, ^8!mode [Name|none|restart]^9
+  (neues Recht ^8mode^9, Buchstabe ^8g^9, in ^8*^9 enthalten) oder die Abstimmung ^8/callvote
+  ^8mode hns^9 (^8vg_vote_allow_mode^9, ^8vg_vote_modes^9). Bestehende Server aendern sich
+  nicht: ^8vg_fun_hns 1^9, ^8!hns^9, alle ^8vg_fun_hns_*^9-Cvars und ^8adlernest_hns.vgfun^9
+  funktionieren wie bisher. Cup-Server spielen nie einen Modus. Neu: in der
+  Pause nach der Map zeigt ein Balken das Ergebnis des Modus (^8cg_vgModeHud 0^9
+  blendet ihn aus), und ^8games.log^9 bekommt eine ^8VG_Mode:^9-Zeile.
+
+* ^7Neuer Spielmodus Gun Game (^8vg_mode gungame^7).^9 Jeder Spieler arbeitet sich durch
+  eine Waffenleiter (16 Stufen: MPs, Gewehre, Scharfschuetzengewehre, MG,
+  Panzerfaust, Flammenwerfer, Gewehrgranate, Pistolen, Granate, Messer). Jeder
+  Kill mit der Waffe der eigenen Stufe bringt sofort die naechste Waffe; wer
+  zuerst die letzte Stufe schafft (ein Messer-Kill), gewinnt, und sein Team
+  bekommt den Rundensieg. Ein Messer-Kill nimmt dem Opfer eine Stufe ab,
+  Selbstmord oder Teamkill kosten eine. Man traegt nur die Waffe der Stufe und
+  das Messer; Waffen am Boden lassen sich nicht aufheben. Eine zweite HUD-Zeile
+  zeigt Stufe, Waffe, naechste Waffe und den Fuehrenden. Einschalten mit ^8set
+  ^8vg_mode gungame^9, ^8!mode gungame^9 oder ^8/callvote mode gungame^9 (Abstimmungsseite
+  ESC -> ABSTIMMEN -> SONSTIGES -> SPIELMODUS: Knopf GUN GAME); 15 Cvars
+  ^8vg_mode_gungame_*^9 (Leiter, Kills pro Stufe, Messer-Klau, Rueckstufung,
+  Spawnschutz, Munition, Klassen-Items, Team- oder Spielerwertung, Runden). Bots
+  spielen mit, Cup-Server nie.
+
+* ^7Jedes Map-Bild zeigt das eigene Levelshot der Map^9 - in Serverliste,
+  Schnellstart-Karten, ESC-Uebersicht, Abstimmungs-, Host- und Replay-Vorschau
+  sowie Verbindungs- und Ladebildschirm. Fehlt der Map ein Bild (z. B. eine noch
+  nicht installierte Custom-Map), steht dort ein neuer dunkler
+  VanguardMod-Platzhalter mit ^7KEINE VORSCHAU^9 und "Map nicht installiert - wird
+  beim Beitreten geladen" statt einer leeren schwarzen Flaeche. Eine beim
+  Beitreten heruntergeladene Map zeigt ihr Bild im Menue direkt nach dem
+  Verlassen des Servers und nach einem Neustart: VanguardMod liest es einmal aus
+  dem heruntergeladenen pk3 in ^8etmain/dlcache/^9 und legt eine Kopie in
+  ^8vanguard/vgcache/^9 ab. ^7Serverliste:^9 Das Suchfeld zeigt seinen Text nicht mehr
+  doppelt ("KOLEDZYKOLEDZY"), wenn der Filter ueber Konsole oder Config gesetzt
+  wurde, und im Detailbereich laeuft die Spielerzahl ("0(+20)/20+4") nicht mehr
+  in den Ping hinein.
+
+* ^7Der Rest des Spiels spricht jetzt auch Deutsch.^9 Mit ^8cl_lang de^9 waren das
+  ^8+stats^9-Fenster, "Killed by" / "You killed", Einsatz- und Aufwaermtexte,
+  Spawnpunkt-Meldungen, Ziel-, Minen- und Faehigkeits-Popups, Fireteam-Fragen
+  und -Antworten, Abstimmungsergebnisse, Pausen- und Inaktivitaets-Countdowns
+  und der Download-Bildschirm noch englisch; jetzt sind sie deutsch. Ein Wort
+  fuer Fireteams ueberall: ^7Fireteam^9 statt "Feuerteam". Spielerbegriffe bleiben
+  wie gewohnt: Kills, Deaths, Headshots, Gibs, Assists.
+
+* Das beiliegende Handbuch ist v0.14.0 (Englisch und Deutsch); das Handbuch zu
+  dieser Version folgt als v0.15.0.
+
+^3Changed: in-game menus redesigned (stage 1)
+
+* ^7In-game menus redesigned (stage 1).^9 The ESC menu, the vote pages, SERVER INFO,
+  OPTIONS, CHANGELOG and their dialogs now share the look of the v0.17.0 server
+  hub: a top bar with the match (server, map, mission time, players per team), a
+  rail with every old entry (incl. ADMIN) and full-screen pages. The ESC
+  overview shows the running match, your team / class / weapon, the news and the
+  server. Votes the server switched off stay visible in grey; the map vote has a
+  levelshot preview. Every option, cvar and command of the old menus is still
+  there; long option pages are split into two pages, combo boxes became ^8< >^9
+  rows. The German menus are complete (the changelog buttons said NEWER /
+  OLDER). New console command ^8vg_menupage <menu>^9 opens one page directly (tests,
+  screenshots, binds). Details: ^8docs/INGAME_MENU.md^9.
+
+* ^7Vote for a game mode from the menu.^9 VOTE -> MISC has a GAME MODE row (NORMAL
+  GAME, HIDE 'N SEEK) that runs ^8callvote mode^9. It is greyed when the server sets
+  ^8vg_vote_allow_mode 0^9 or is a cup server; ^8vg_vote_allow_mode^9 and ^8vg_vote_modes^9
+  now also take effect when changed while the map runs.
+
+^3Changed: main-menu pages, server browser, connect and loading screens (stage 2)
+
+* ^7New server browser in the hub look.^9 PLAY opens a browser with INTERNET /
+  FAVORITES / LOCAL tabs, a name search, filter chips and a detail panel with
+  the map picture, players and settings. ^7Every mod is listed^9 (legacy, nitmod,
+  etjump, jaymod, ...) with a new ^7MOD^9 column, and the mod filter starts at
+  "All". VanguardMod servers get a ^7VG^9 badge. The official servers get an
+  ^7OFFICIAL^9 badge and are listed first (chip ^7OFFICIAL FIRST^9). The old default
+  filter "With humans..." hid almost every other mod; it is off now, and an old
+  setting is reset once. All other filters moved into a ^7FILTERS^9 popup. CONNECT
+  TO IP, SERVER INFO and DELETE FAVS use the new popup look, and SERVER INFO can
+  add a favourite.
+
+* ^7Joining from the browser no longer fails over IPv6.^9 The game server dropped
+  IPv6 clients ("Malformed IP"). JOIN now uses a server's IPv4 entry when it has
+  one, and CONNECT TO IP connects over IPv4. The typed address is checked, so a
+  ^8;^9 cannot start a second console command.
+
+* ^7HOST, REPLAYS, MODS, PROFILE and CREDITS^9 use the hub frame: the rail stays on
+  the left, with a title over each page and key hints at the bottom. CREATE
+  PROFILE and the delete / rename questions use the new popup look.
+
+* ^7New connect and loading screens.^9
+  * Connecting shows the server, a download box (file, rate, time left), the
+    connection steps, the newest news and the Discord link.
+  * Loading a map shows its picture full screen, the briefing, a SERVER box and
+    a progress bar.
+
+* ^7German:^9 long labels shrink to fit their buttons, and the browser is fully
+  translated.
+
+^3Changed: scoreboard, debriefing, limbo and admin pages (stage 3)
+
+* ^7New scoreboard.^9 TAB shows a header card (mission time, map, config and server,
+  the game mode with rounds and score, warm-up and reinforcement timers) and one
+  card per team in the team colour, with every column, icon and the dog-tag
+  column as before, plus a spectator footer.
+
+* ^7New debriefing.^9 The end of a map shows the winner big at the top, the mission
+  time and the time to the next map, a PANELS rail (SCOREBOARD, AWARDS, STATS,
+  MAP VOTE), the awards as cards (all at once, no scrolling) and one row for
+  chat, QUICK CHAT, READY and NEXT. The panel names are translated now. New
+  console command ^8vg_dbpanel <scoreboard|awards|stats|mapvote>^9 switches the
+  panel.
+
+* ^8+stats^7 and ^8+topshots^9 are cards in the new look.
+
+* ^7New limbo menu.^9 Command map on the left, team / class / weapon cards on the
+  right (with the player counts, the trip-mine tag on the engineer and the
+  weapon stats), the objectives with the camera below the map, and OK / CANCEL.
+  Team, class and weapon keys work as before.
+
+* ^7Fireteam and quick chat^9 menus are cards with key caps; the Hide 'n Seek status
+  bar and the round-end panel use the new look too.
+
+* ^7Admin pages in the in-game look.^9 The admin menu, INFO PANEL, FUN, BOTS,
+  BANNERS and LEVELS are full pages with tabs between them and your admin level
+  at the top; every button, list, hotkey and ^8/vg_adminmenu^9 argument stays.
+
+* ^7Vote page fix:^9 the "Time limit" row of VOTE -> MISC lost its value field on
+  servers that switched that vote off (the default); switched off rows now keep
+  a grey "-" box. The game type list is translated.
+
+* ^7German:^9 the vote pages use clearer words (SONSTIGES instead of DIVERSE,
+  EIGENBESCHUSS, TEAMAUSGLEICH, SPIEL STARTEN, ...).
+
+^3Added: game-mode framework (vg_mode)
+
+* ^7Game-mode framework (^8vg_mode^7), Hide 'n Seek is its first mode.^9 Server admins
+  choose one game mode per server or map: ^8set vg_mode hns^9 (or ^8none^9 for the
+  normal game), ^8vg_mode hns^9 in a map's ^8.vgfun^9, the admin command ^8!mode
+  ^8[name|none|restart]^9 (new permission ^8mode^9, letter ^8g^9, part of ^8*^9) or a player
+  vote ^8/callvote mode hns^9 (^8vg_vote_allow_mode^9, default 1; ^8vg_vote_modes^9 limits
+  which modes may be voted, default all). Gun Game, Last Man Standing, Zombie,
+  Trickjump and Lua modes will plug into the same framework. ^7Nothing changes for
+  ^7existing servers:^9 ^8vg_fun_hns 1^9, ^8!hns^9, ^8!insanity hns^9, every ^8vg_fun_hns_*^9 cvar,
+  the hider cam and ^8adlernest_hns.vgfun^9 work exactly as before (they now select
+  the mode ^8hns^9). Cup servers (^8vg_fun 0^9) never run a mode. New for players: at
+  the intermission a slim bar shows the mode's map result (round wins; client
+  cvar ^8cg_vgModeHud 0^9 hides it). New for stats: one ^8VG_Mode: mode=hns rounds=...
+  ^8axiswins=... allieswins=... winner=...^9 line per map in ^8games.log^9 (the ^8VG_Match^9
+  line is unchanged). Details: GAME_MODES.md.
+
+^3Added: Gun Game
+
+* ^7New game mode: Gun Game (^8vg_mode gungame^7).^9 Every player walks a weapon ladder
+  (16 steps by default: SMGs, rifles, sniper rifles, MG, panzer, flamethrower,
+  rifle grenade, pistols, grenade, knife). Each kill with the weapon of your
+  step gives you the next weapon at once; the first to finish the last step (a
+  knife kill) wins, and his team gets the round win. A knife kill steals a step
+  from the victim, a suicide or teamkill costs one. You only hold your step
+  weapon and the knife; weapons on the ground cannot be picked up. A second HUD
+  line shows your step, your weapon, the next one and the leader; everybody is
+  told when someone reaches the last step. Switch it on with ^8set vg_mode
+  ^8gungame^9, ^8!mode gungame^9 or ^8/callvote mode gungame^9; the vote page (ESC -> VOTE
+  -> MISC -> GAME MODE) has a GUN GAME button. Fifteen ^8vg_mode_gungame_*^9 cvars
+  set the ladder (^8vg_mode_gungame_ladder^9, weapon words like ^8smg^9, ^8mp40^9, ^8panzer^9,
+  ^8knife^9), kills per step, knife steal, demotion, spawn protection, ammo refill,
+  class tools (off by default), team or player scoring and the number of rounds
+  (default 1: the first win ends the map). Maps can set all of them in their
+  ^8.vgfun^9 (ladder with ^8+^9: ^8mp40+thompson+knife^9). Omni-Bot bots play along. Cup
+  servers never run it. New ^8VG_GunGame:^9 lines in ^8games.log^9; the ^8VG_Mode:^9 line
+  adds ^8winnerclient^9, ^8steps^9, ^8steals^9 and ^8demotions^9. Details: GAME_MODES.md.
+
+^3Added: map previews for every map
+
+* ^7Every map picture shows the map's own levelshot.^9 Server browser, quick-join
+  cards, ESC overview, vote / host / replay previews and the connect and loading
+  screens use one lookup: the levelshot the map brings along in its pk3, else
+  its command map. A map without a picture (for example a custom map you have
+  not installed yet) gets a new dark VanguardMod placeholder with ^7NO PREVIEW^9 and
+  "map not installed - downloads on join" instead of an empty black box. A map
+  downloaded while joining shows its own levelshot in the menu right after you
+  leave the server and after a restart: VanguardMod reads it once out of the
+  downloaded pk3 in ^8etmain/dlcache/^9 and keeps a copy in ^8vanguard/vgcache/^9.
+
+* ^7Server browser fixes.^9 The search field no longer shows its text twice
+  ("KOLEDZYKOLEDZY") when the filter was set from the console or a config, and
+  the detail panel's PLAYERS value ("0(+20)/20+4") no longer runs into the PING
+  value.
+
+^3Fixed: German texts across the game
+
+* ^7German: the rest of the game speaks German too.^9 With ^8cl_lang de^9 the ^8+stats^9
+  window (damage, kills, accuracy, playtime), the "Killed by" / "You killed"
+  messages, respawn and warm-up texts, spawn point messages, objective /
+  landmine / skill popups, fireteam questions and replies, vote results, pause
+  and inactivity countdowns and the download screen were still English; they are
+  German now. One word for fireteams everywhere: ^7Fireteam^9 (the HUD box and the
+  prompts said "Feuerteam", the menus "Fireteam"). Gamer words stay as players
+  say them: Kills, Deaths, Headshots, Gibs, Assists.

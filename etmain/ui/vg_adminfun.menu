@@ -1,0 +1,253 @@
+// VanguardMod admin pages, FUN (v0.13.0; a tab of the admin pages since
+// the menu/UI redesign stage 3, mockup adm-fun): buttons for the admin
+// fun commands of the fun mode (group C, src/game/g_vg_fun_admin.c):
+// !slap !fling !throw !launch !pip !pop !burn !lol.
+//
+// Opened with the FUN tab of every admin page (or /vg_adminmenu fun),
+// which first runs "uiScript vgAdmin funopen": that writes the "Target:"
+// line (the player selected in the admin menu's list) and asks the
+// server for the permissions and fun flags again. ESC returns to the
+// admin menu (the selection there is kept).
+//
+// Button state, two gates (src/ui/ui_vg_admin.c, UI_VgAdmin_FunCvars):
+// cvar "ui_vg_admf_<command>" is 1 only if
+//   * the admin's level holds the command (server's vgadm_perms), AND
+//   * the server reports the fun commands as usable (vgadm_fun: vg_fun 1
+//     and vg_fun_tyranny 1; always off on a cup server).
+// Otherwise the greyed twin is shown; clicking it (or Enter on it)
+// prints which gate is closed. Purely cosmetic like every admin button:
+// the server checks permission, switch, cooldown, protection rule and
+// "all" again on every use.
+//
+// "All players" sends "!<command> all" instead of the selected slot.
+// The box is shown only while the server allows it
+// (vg_fun_tyranny_all 1, cvar ui_vg_admfunall); when the server turns
+// it off, the UI also clears the box (ui_vg_adm_funall).
+//
+// v0.14.0: WEAPON WAR and INSANITY rows below the eight commands, one
+// button per war mode (!war <mode>) and per !insanity switch (a click
+// toggles it: !insanity <name> 1 or 0). Their state comes from the
+// server's vgadm_war line (sent with vgadm_fun, src/game/g_vg_admin.c),
+// which cgame range-checks and hands over as vgadm_ui_war:
+//   ui_vg_admw_live     1 = !war usable (vg_fun 1 + permission "war")
+//   ui_vg_admi_live     1 = !insanity usable (vg_fun 1 + "insanity")
+//   ui_vg_admw_cur      the running war mode (word, "off" = none)
+//   ui_vg_admi_<name>   1 = that switch is on
+// The running mode and every switch that is on are drawn green (the
+// "vgsbon" overlay of VGSTATEBTN, mockup: green frame and text). These
+// commands need no vg_fun_tyranny and no target: they change server
+// settings like rcon. After a click the page asks for the state again,
+// so the marks follow.
+//
+// Labels: English here, German from assets/locale/de.po (cl_lang); see
+// the top of ui/vg_admin.menu for the upstream-msgid rule.
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#include "ui/vg_shell.h"
+#include "ui/vg_adminpage.h"
+
+// Rows: 8 fun commands, 9 war modes, 7 insanity switches per row, all
+// fractions of the content width (4:3 included; UI_VgIg_FitMenu shrinks
+// a German label that would not fit its cell).
+#define FUN_W			((VG_CW-7*5)/8)
+#define FUN_COL(n)		(VG_CX+(n)*(FUN_W+5))
+#define FUN_Y			153
+#define WAR_W			((VG_CW-8*5)/9)
+#define WAR_COL(n)		(VG_CX+(n)*(WAR_W+5))
+// The note above the rows needs two lines at 4:3 (one at 16:9).
+#define WAR_Y			212
+#define INS_W			((VG_CW-6*5)/7)
+#define INS_COL(n)		(VG_CX+(n)*(INS_W+5))
+#define INS_Y			271
+#define ROW_STEP		20
+// stage 3: GAME MODE row under the insanity rows, results below it.
+// Fun movement options: a third insanity row (air control, crouch slide)
+// moved it down by one ROW_STEP (332 -> 352); the results box below
+// shrinks by the same 20 px and still shows its lines.
+#define MODE_Y			352
+#define SB_SC			.13
+
+// A fun command button with its greyed twin (VGA_PBTN). The twin says
+// both possible reasons in its tooltip; its action prints the one that
+// applies (uiScript vgAdmin fundenied).
+#define VGFUNBTN(NAME, X, Y, TEXT, ACTION, CVAR, TIP) \
+	VGA_PBTN(NAME, X, Y, FUN_W, VGA_BTN_H, TEXT, VGA_SC, ACTION, CVAR, TIP, _("Not available: fun commands are off on this server, or not allowed at your admin level"), uiScript vgAdmin fundenied)
+
+// A war/insanity button: live button while LIVE is 1, else a grey twin
+// whose click says why (uiScript vgAdmin wardenied). STATE / VALUE: the
+// cvar and value that mean "this one is running / on" - then the
+// "vgsbon" overlay marks it green (mockup). The overlay is a decoration
+// drawn after the button, so it never takes the mouse; its fill is
+// translucent so the label stays readable, and its text is drawn green
+// on top.
+#define VGSTATEBTN(NAME, X, Y, WD, TEXT, ACTION, LIVE, STATE, VALUE, TIP) \
+	VGA_PBTN(NAME, X, Y, WD, VGA_BTN_H, TEXT, SB_SC, ACTION, LIVE, TIP, _("Not available: needs vg_fun 1 on this server and the permission at your admin level"), uiScript vgAdmin wardenied) \
+	itemDef { \
+		name		"vgsbon" ## NAME \
+		rect		$evalfloat(X) $evalfloat(Y) $evalfloat(WD) VGA_BTN_H \
+		type		ITEM_TYPE_TEXT \
+		text		TEXT \
+		textfont	UI_FONT_ARIBLK_16 \
+		textscale	SB_SC \
+		textalign	ITEM_ALIGN_CENTER \
+		textalignx	$evalfloat((WD)*.5) \
+		textaligny	$evalfloat(VGA_BTN_H*.5+SB_SC*21) \
+		style		WINDOW_STYLE_FILLED \
+		backcolor	.10 .30 .08 .55 \
+		border		WINDOW_BORDER_FULL \
+		bordercolor	.40 .84 .35 1 \
+		forecolor	.72 .94 .69 1 \
+		visible		1 \
+		cvarTest	STATE \
+		showCvar	{ VALUE } \
+		decoration \
+	}
+
+menuDef {
+	name		"vg_adminfun"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	// ESC goes back to the admin menu (the selection there is kept);
+	// the admin menu's own ESC closes everything.
+	onEsc {
+		close vg_adminfun ;
+		open vg_admin
+	}
+
+	VGA_PAGE(vg_adminfun, _("ADMIN ^1//^9 FUN"), _("FUN"), 3)
+	VGA_TABS(vg_adminfun)
+	VGA_TABON_FUN
+
+// Target: the player selected in the admin menu (set by funopen) //
+	VG_TEXT(VG_CX, 136, 50, 12, _("Target:"), UI_FONT_COURBD_21, .16, ITEM_ALIGN_LEFT, 0, VG_COL_TEXT)
+	VG_CVARTEXT(VG_CX+50, 136, VG_CW*.45-50, 12, "ui_vg_adm_funtarget", UI_FONT_COURBD_21, .16, VG_COL_TEXT)
+
+// "All players": only while the server allows "all" //
+	itemDef {
+		name		"vgFunAll"
+		rect		$evalfloat(VG_CX+VG_CW*.47) 135 $evalfloat(VG_CW*.3) 13
+		type		ITEM_TYPE_CHECKBOX
+		text		_("All players:")
+		textfont	UI_FONT_COURBD_21
+		textscale	.16
+		textalign	ITEM_ALIGN_LEFT
+		textalignx	0
+		textaligny	10
+		forecolor	VG_COL_TEXT
+		cvar		"ui_vg_adm_funall"
+		visible		1
+		cvarTest	"ui_vg_admfunall"
+		showCvar	{ "1" }
+		tooltip		_("Send the next command to every player you may target instead of the selected one")
+		mouseEnter	{ setitemcolor "vgFunAll" forecolor VG_COL_WHITE }
+		mouseExit	{ setitemcolor "vgFunAll" forecolor VG_COL_TEXT }
+		action		{ play "sound/menu/filter.wav" }
+	}
+	itemDef {
+		name		"vgFunAllOff"
+		rect		$evalfloat(VG_CX+VG_CW*.47) 135 $evalfloat(VG_CW*.53) 13
+		type		ITEM_TYPE_TEXT
+		text		_("Sending to all players is off on this server.")
+		textfont	UI_FONT_COURBD_21
+		textscale	.13
+		textalign	ITEM_ALIGN_LEFT
+		textaligny	10
+		forecolor	VG_COL_MUTED
+		visible		1
+		cvarTest	"ui_vg_admfunall"
+		hideCvar	{ "1" }
+		decoration
+	}
+
+// The eight commands in one row, in the order of !help //
+	VGFUNBTN("vgf_slap", FUN_COL(0), FUN_Y, _("SLAP"), uiScript vgAdmin fun slap, "ui_vg_admf_slap", _("!slap: a little damage and a push"))
+	VGFUNBTN("vgf_fling", FUN_COL(1), FUN_Y, _("FLING"), uiScript vgAdmin fun fling, "ui_vg_admf_fling", _("!fling: fling the player in a random direction"))
+	VGFUNBTN("vgf_throw", FUN_COL(2), FUN_Y, _("THROW"), uiScript vgAdmin fun throw, "ui_vg_admf_throw", _("!throw: throw the player forward"))
+	VGFUNBTN("vgf_launch", FUN_COL(3), FUN_Y, _("LAUNCH"), uiScript vgAdmin fun launch, "ui_vg_admf_launch", _("!launch: launch the player into the air"))
+	VGFUNBTN("vgf_pip", FUN_COL(4), FUN_Y, _("PIP"), uiScript vgAdmin fun pip, "ui_vg_admf_pip", _("!pip: sparks at the player's feet (harmless)"))
+	VGFUNBTN("vgf_pop", FUN_COL(5), FUN_Y, _("POP"), uiScript vgAdmin fun pop, "ui_vg_admf_pop", _("!pop: knock the player's helmet off"))
+	VGFUNBTN("vgf_burn", FUN_COL(6), FUN_Y, _("BURN"), uiScript vgAdmin fun burn, "ui_vg_admf_burn", _("!burn: set the player on fire"))
+	VGFUNBTN("vgf_lol", FUN_COL(7), FUN_Y, _("LOL"), uiScript vgAdmin fun lol, "ui_vg_admf_lol", _("!lol: the player drops a ring of live grenades"))
+
+// Hint //
+	VGA_NOTE(VG_CX, FUN_Y+20, VG_CW, 20, _("Every use is announced to all players and written to the admin log. Players with a level as high as yours or higher are never affected."))
+
+// Weapon war (v0.14.0): one button per mode, the running one green //
+	VG_SECTION(VG_CX, WAR_Y-19, VG_CW, _("WEAPON WAR (from the next spawn)"))
+	VGSTATEBTN("vgw_panzer", WAR_COL(0), WAR_Y, WAR_W, _("PANZER"), uiScript vgAdmin war panzer, "ui_vg_admw_live", "ui_vg_admw_cur", "panzer", _("!war panzer"))
+	VGSTATEBTN("vgw_sniper", WAR_COL(1), WAR_Y, WAR_W, _("SNIPER"), uiScript vgAdmin war sniper, "ui_vg_admw_live", "ui_vg_admw_cur", "sniper", _("!war sniper"))
+	VGSTATEBTN("vgw_rifle", WAR_COL(2), WAR_Y, WAR_W, _("RIFLE"), uiScript vgAdmin war rifle, "ui_vg_admw_live", "ui_vg_admw_cur", "rifle", _("!war rifle"))
+	VGSTATEBTN("vgw_knife", WAR_COL(3), WAR_Y, WAR_W, _("KNIFE"), uiScript vgAdmin war knife, "ui_vg_admw_live", "ui_vg_admw_cur", "knife", _("!war knife"))
+	VGSTATEBTN("vgw_grenade", WAR_COL(4), WAR_Y, WAR_W, _("GRENADE"), uiScript vgAdmin war grenade, "ui_vg_admw_live", "ui_vg_admw_cur", "grenade", _("!war grenade"))
+	VGSTATEBTN("vgw_riflenade", WAR_COL(5), WAR_Y, WAR_W, _("R-NADE"), uiScript vgAdmin war riflenade, "ui_vg_admw_live", "ui_vg_admw_cur", "riflenade", _("!war riflenade"))
+	VGSTATEBTN("vgw_flamer", WAR_COL(6), WAR_Y, WAR_W, _("FLAMER"), uiScript vgAdmin war flamethrower, "ui_vg_admw_live", "ui_vg_admw_cur", "flamethrower", _("!war flamethrower"))
+	VGSTATEBTN("vgw_poison", WAR_COL(7), WAR_Y, WAR_W, _("POISON"), uiScript vgAdmin war poison, "ui_vg_admw_live", "ui_vg_admw_cur", "poison", _("!war poison"))
+	VGSTATEBTN("vgw_smoke", WAR_COL(8), WAR_Y, WAR_W, _("SMOKE"), uiScript vgAdmin war smoke, "ui_vg_admw_live", "ui_vg_admw_cur", "smoke", _("!war smoke"))
+	VGSTATEBTN("vgw_binocs", WAR_COL(0), WAR_Y+ROW_STEP, WAR_W, _("BINOCS"), uiScript vgAdmin war binoculars, "ui_vg_admw_live", "ui_vg_admw_cur", "binoculars", _("!war binoculars"))
+	VGSTATEBTN("vgw_pliers", WAR_COL(1), WAR_Y+ROW_STEP, WAR_W, _("PLIERS"), uiScript vgAdmin war pliers, "ui_vg_admw_live", "ui_vg_admw_cur", "pliers", _("!war pliers"))
+	VGSTATEBTN("vgw_mortar", WAR_COL(2), WAR_Y+ROW_STEP, WAR_W, _("MORTAR"), uiScript vgAdmin war mortar, "ui_vg_admw_live", "ui_vg_admw_cur", "mortar", _("!war mortar"))
+	VGSTATEBTN("vgw_smg", WAR_COL(3), WAR_Y+ROW_STEP, WAR_W, _("SMG"), uiScript vgAdmin war smg, "ui_vg_admw_live", "ui_vg_admw_cur", "smg", _("!war smg"))
+	VGSTATEBTN("vgw_mg", WAR_COL(4), WAR_Y+ROW_STEP, WAR_W, _("MG"), uiScript vgAdmin war mg, "ui_vg_admw_live", "ui_vg_admw_cur", "mg", _("!war mg"))
+	VGSTATEBTN("vgw_pistol", WAR_COL(5), WAR_Y+ROW_STEP, WAR_W, _("PISTOL"), uiScript vgAdmin war pistol, "ui_vg_admw_live", "ui_vg_admw_cur", "pistol", _("!war pistol"))
+	VGSTATEBTN("vgw_venom", WAR_COL(6), WAR_Y+ROW_STEP, WAR_W, _("VENOM"), uiScript vgAdmin war venom, "ui_vg_admw_live", "ui_vg_admw_cur", "venom", _("!war venom: the Venom rotary gun (only with its assets installed)"))
+	VGSTATEBTN("vgw_off", WAR_COL(7), WAR_Y+ROW_STEP, WAR_W, _("OFF"), uiScript vgAdmin war off, "ui_vg_admw_live", "ui_vg_admw_cur", "off", _("!war off: end the weapon war"))
+	// v0.16.0: Hide 'n Seek in the free last slot of the war row. It is a
+	// game mode like a weapon war, so it sits here, but technically it is
+	// the !insanity switch "hns" (vg_fun_hns, run by the game-mode
+	// framework as vg_mode hns since v0.18.0): the click toggles it and
+	// the green mark comes from the insanity state bits
+	// (ui_vg_admi_hns), greyed without the "insanity" permission
+	// (ui_vg_admi_live).
+	VGSTATEBTN("vgw_hns", WAR_COL(8), WAR_Y+ROW_STEP, WAR_W, _("HIDE+SEEK"), uiScript vgAdmin ins hns, "ui_vg_admi_live", "ui_vg_admi_hns", "1", _("!hns on/off: Hide 'n Seek rounds (seekers frozen and blind while the hiders hide)"))
+
+// Insanity switches (v0.14.0): a click toggles, the ones that are on are green //
+	VG_SECTION(VG_CX, INS_Y-19, VG_CW, _("INSANITY (click to switch on/off)"))
+	VGSTATEBTN("vgi_instantspawn", INS_COL(0), INS_Y, INS_W, _("INSTANT SPAWN"), uiScript vgAdmin ins instantspawn, "ui_vg_admi_live", "ui_vg_admi_instantspawn", "1", _("!insanity instantspawn: respawn at once"))
+	VGSTATEBTN("vgi_ammo", INS_COL(1), INS_Y, INS_W, _("AMMO"), uiScript vgAdmin ins ammo, "ui_vg_admi_live", "ui_vg_admi_ammo", "1", _("!insanity ammo: unlimited ammo"))
+	VGSTATEBTN("vgi_nocharge", INS_COL(2), INS_Y, INS_W, _("NO CHARGE"), uiScript vgAdmin ins nocharge, "ui_vg_admi_live", "ui_vg_admi_nocharge", "1", _("!insanity nocharge: no waiting for the charge bar"))
+	VGSTATEBTN("vgi_mortarcam", INS_COL(3), INS_Y, INS_W, _("MORTAR CAM"), uiScript vgAdmin ins mortarcam, "ui_vg_admi_live", "ui_vg_admi_mortarcam", "1", _("!insanity mortarcam: camera follows your mortar shell"))
+	VGSTATEBTN("vgi_rocketcam", INS_COL(4), INS_Y, INS_W, _("ROCKET CAM"), uiScript vgAdmin ins rocketcam, "ui_vg_admi_live", "ui_vg_admi_rocketcam", "1", _("!insanity rocketcam: camera follows your rocket"))
+	VGSTATEBTN("vgi_guided", INS_COL(5), INS_Y, INS_W, _("GUIDED"), uiScript vgAdmin ins guided, "ui_vg_admi_live", "ui_vg_admi_guided", "1", _("!insanity guided: rockets follow the crosshair"))
+	VGSTATEBTN("vgi_homing", INS_COL(6), INS_Y, INS_W, _("HOMING"), uiScript vgAdmin ins homing, "ui_vg_admi_live", "ui_vg_admi_homing", "1", _("!insanity homing: rockets seek enemies"))
+	VGSTATEBTN("vgi_dogtags", INS_COL(0), INS_Y+ROW_STEP, INS_W, _("DOG TAGS"), uiScript vgAdmin ins dogtags, "ui_vg_admi_live", "ui_vg_admi_dogtags", "1", _("!insanity dogtags: dead players drop dog tags"))
+	VGSTATEBTN("vgi_poison", INS_COL(1), INS_Y+ROW_STEP, INS_W, _("POISON NEEDLE"), uiScript vgAdmin ins poison, "ui_vg_admi_live", "ui_vg_admi_poison", "1", _("!insanity poison: syringes poison enemies"))
+	VGSTATEBTN("vgi_killerhp", INS_COL(2), INS_Y+ROW_STEP, INS_W, _("KILLER HP"), uiScript vgAdmin ins killerhp, "ui_vg_admi_live", "ui_vg_admi_killerhp", "1", _("!insanity killerhp: you see your killer's health"))
+	// v0.15.0: the switch sets only the dynamite bits 16|64 of
+	// vg_fun_kick (bg_vg_funwar.c, "kickable dynamite"); grenade bits
+	// stay as the operator set them. The tooltip says exactly that.
+	VGSTATEBTN("vgi_kick", INS_COL(3), INS_Y+ROW_STEP, INS_W, _("KICK"), uiScript vgAdmin ins kick, "ui_vg_admi_live", "ui_vg_admi_kick", "1", _("!insanity kick: kick dynamite away (armed too)"))
+	VGSTATEBTN("vgi_killercam", INS_COL(4), INS_Y+ROW_STEP, INS_W, _("KILLER CAM"), uiScript vgAdmin ins killercam, "ui_vg_admi_live", "ui_vg_admi_killercam", "1", _("!insanity killercam: the view follows your killer after death"))
+	VGSTATEBTN("vgi_venom", INS_COL(5), INS_Y+ROW_STEP, INS_W, _("VENOM"), uiScript vgAdmin ins venom, "ui_vg_admi_live", "ui_vg_admi_venom", "1", _("!insanity venom: the soldier's mobile MG becomes the Venom (only with its assets installed)"))
+	// v0.15.0: trip mines, the 7th slot of the second insanity row.
+	VGSTATEBTN("vgi_tripmines", INS_COL(6), INS_Y+ROW_STEP, INS_W, _("TRIP MINES"), uiScript vgAdmin ins tripmines, "ui_vg_admi_live", "ui_vg_admi_tripmines", "1", _("!insanity tripmines: engineers place trip mines on walls"))
+	// Fun movement options (g_vg_funmove.c): the third insanity row. They
+	// are the !insanity switches "aircontrol" and "slide" (bits 15 and 16
+	// of the state line, appended so the earlier bits keep their place);
+	// strengths stay as configured (vg_fun_aircontrol_*, vg_fun_slide_*).
+	// Both are off while the Trickjump mode runs (fair records).
+	VGSTATEBTN("vgi_aircontrol", INS_COL(0), INS_Y+2*ROW_STEP, INS_W, _("AIR CONTROL"), uiScript vgAdmin ins aircontrol, "ui_vg_admi_live", "ui_vg_admi_aircontrol", "1", _("!insanity aircontrol: steer while in the air (not in Trickjump)"))
+	VGSTATEBTN("vgi_slide", INS_COL(1), INS_Y+2*ROW_STEP, INS_W, _("CROUCH SLIDE"), uiScript vgAdmin ins slide, "ui_vg_admi_live", "ui_vg_admi_slide", "1", _("!insanity slide: crouch while sprinting to slide (not in Trickjump)"))
+
+// Game mode (menu redesign stage 3): !mode <name> switches the game mode
+// from the next round / map (docs/GAME_MODES.md); the same "mode"
+// permission (letter g) as the chat command, greyed without it
+// (ui_vg_admm_live). HIDE+SEEK above stays the !insanity hns toggle.
+	VG_SECTION(VG_CX, MODE_Y-19, VG_CW, _("GAME MODE"))
+	VGA_PBTN("vgm_gungame", WAR_COL(0), MODE_Y, WAR_W, VGA_BTN_H, _("GUN GAME"), SB_SC, uiScript vgAdmin mode gungame, "ui_vg_admm_live", _("!mode gungame: Gun Game - every kill moves you to the next weapon, the first through the list wins"), _("Not available: not allowed at your admin level"), uiScript vgAdmin modedenied)
+	// Zombie (g_vg_mode_zombie.c): infection rounds, same permission
+	VGA_PBTN("vgm_zombie", WAR_COL(1), MODE_Y, WAR_W, VGA_BTN_H, _("ZOMBIE"), SB_SC, uiScript vgAdmin mode zombie, "ui_vg_admm_live", _("!mode zombie: Zombie - patient zero infects the humans, every human who dies turns into a zombie"), _("Not available: not allowed at your admin level"), uiScript vgAdmin modedenied)
+	// Trickjump (g_vg_mode_trickjump.c): timed jump courses, same permission
+	VGA_PBTN("vgm_trickjump", WAR_COL(2), MODE_Y, WAR_W, VGA_BTN_H, _("TRICKJUMP"), SB_SC, uiScript vgAdmin mode trickjump, "ui_vg_admm_live", _("!mode trickjump: Trickjump - no damage, timed runs over the map's course, /save and /load"), _("Not available: not allowed at your admin level"), uiScript vgAdmin modedenied)
+	// Last Man Standing (g_vg_mode_lms.c) and 1v1 Duel (g_vg_mode_duel.c), same permission
+	VGA_PBTN("vgm_lms", WAR_COL(3), MODE_Y, WAR_W, VGA_BTN_H, _("LAST MAN"), SB_SC, uiScript vgAdmin mode lms, "ui_vg_admm_live", _("!mode lms: Last Man Standing - no respawn, the last one standing wins the round"), _("Not available: not allowed at your admin level"), uiScript vgAdmin modedenied)
+	VGA_PBTN("vgm_duel", WAR_COL(4), MODE_Y, WAR_W, VGA_BTN_H, _("1V1 DUEL"), SB_SC, uiScript vgAdmin mode duel, "ui_vg_admm_live", _("!mode duel: 1v1 Duel - two players fight, the others wait in the queue (/duel)"), _("Not available: not allowed at your admin level"), uiScript vgAdmin modedenied)
+	// One in the Chamber (g_vg_mode_oitc.c, v0.22.0), same permission; NORMAL GAME moved one column right
+	VGA_PBTN("vgm_oitc", WAR_COL(5), MODE_Y, WAR_W, VGA_BTN_H, _("ONE IN CHAMBER"), SB_SC, uiScript vgAdmin mode oitc, "ui_vg_admm_live", _("!mode oitc: One in the Chamber - knife and one bullet, a pistol hit kills, a kill gives the bullet back"), _("Not available: not allowed at your admin level"), uiScript vgAdmin modedenied)
+	VGA_PBTN("vgm_none", WAR_COL(6), MODE_Y, WAR_W, VGA_BTN_H, _("NORMAL GAME"), SB_SC, uiScript vgAdmin mode none, "ui_vg_admm_live", _("!mode none: back to the normal game"), _("Not available: not allowed at your admin level"), uiScript vgAdmin modedenied)
+
+// Results: the same rows as LAST RESULTS of the other pages //
+	VGA_RESULTS("vgFunResults", VG_CX, MODE_Y+26, VG_CW, 446-(MODE_Y+26))
+}

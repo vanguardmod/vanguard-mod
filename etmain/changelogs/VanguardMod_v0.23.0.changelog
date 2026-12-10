@@ -1,0 +1,82 @@
+^7VanguardMod v0.23.0^9 - IPv6 players, pause cooldown and 6on6 config (2026-12-09)
+
+^7IPv6 players can join, and cup servers get a pause cooldown and a 6on6 config.^9
+VanguardMod servers no longer drop clients that connect over IPv6 ("Malformed IP
+in userinfo"); ^8addip^9 / ^8g_banIPs^9 / ^8removeip^9 and ^8ref ban^9 understand IPv6 (an
+address bans its /64). ^8vg_pause_cooldown^9 (seconds, default ^80^9 = off) stops a team
+from pausing again right after its own pause; the other team and referee / rcon
+pauses are never blocked, a refused pause costs no timeout. The new 6on6
+competition config ^8vanguard6^9 (^8ref config vanguard6^9) is ETLegacy's ^8legacy6^9 plus
+the VanguardMod cup netcode and client cvar rules, ^8team_maxplayers 6^9 and a 60
+second pause cooldown. The cup client cvar rules now require ^8cl_packetdup^9 1 or
+more. Supported clients: ET: Legacy 2.83.x to 2.86.2, 32- and 64-bit. ^7Server
+^7admins:^9 the pk3 is ^8vanguard_v000.023.000.pk3^9; keep only one mod pk3 in
+^8vanguard/^9. To accept IPv6 players the server needs ^8net_enabled 3^9 (IPv4 + IPv6).
+On cup servers a player's ^8cl_packetdup 0^9 is set back to 1 (no kick, no message).
+The bundled manual is v0.21.0 (English and German).
+
+^3Added
+
+* ^7IPv6 players can join.^9 The game server used to drop every client that
+  connected over IPv6 with "Malformed IP in userinfo" (an IPv4-only check
+  inherited from ETLegacy). VanguardMod servers now accept IPv6 clients in
+  qagame and in the ETTV module (tvgame), with a strict parser
+  (^8src/game/g_vg_ipaddr.c^9). ^7Server admins:^9 ^8addip^9 / ^8g_banIPs^9 / ^8removeip^9 take IPv6
+  too: ^8addip 2001:db8::1^9 bans the /64 network the address is in (IPv6 privacy
+  addresses change inside it), ^8addip 2001:db8::/48^9 any prefix from /1 to /128; a
+  referee ban (^8ref ban^9) of an IPv6 player bans his /64. IPv4 bans never match an
+  IPv6 player and the other way round, except IPv4-mapped addresses
+  (^8::ffff:a.b.c.d^9). IPv6 players get the "unknown" country flag (the ET GeoIP
+  file is IPv4 only). To listen on IPv6 the server needs ^8net_enabled 3^9 (IPv4 +
+  IPv6). IPv4 behaviour is unchanged. The main menu and the server browser still
+  connect with ^8-4^9, because other servers may still drop IPv6 clients.
+
+* ^7Pause cooldown^9 (^8vg_pause_cooldown^9, seconds, default ^80^9 = off): after a pause
+  called by a team has ended, the same team cannot pause again for that long;
+  the player gets "Your team paused recently. It can pause again in N seconds."
+  (English and German). A refused pause costs no timeout. The other team and
+  referee / rcon pauses are never blocked. Builds on ETLegacy's
+  ^8match_timeoutcount^9 / ^8match_timeoutlength^9, which are unchanged. Details:
+  ^8docs/CUP_VS_PUBLIC.md^9.
+
+* ^76on6 competition config ^8vanguard6^9 (^8ref config vanguard6^9, ^8g_customConfig
+  ^8vanguard6^9, ^8callvote config vanguard6^9): ETLegacy's ^8legacy6^9 stopwatch rules and
+  map settings plus the VanguardMod cup netcode, the cup client cvar rules (37
+  rules, 788 bytes together with the 6 legacy6 rules the cup set lacks), ^8vg_fun
+  ^80^9, no game mode, ^8team_maxplayers 6^9 and ^8vg_pause_cooldown 60^9. What differs from
+  ^8legacy6^9: the header of ^8etmain/configs/vanguard6.config^9 and
+  ^8docs/CUP_VS_PUBLIC.md^9.
+
+^3Changed
+
+* ^7Cup client cvar rules: ^8cl_packetdup GE 1^7.^9 ^8cl_packetdup 0^9 sends each movement
+  command only once, so on a lossy line the player warps and is harder to hit.
+  Cup servers now set it back to at least 1 (the engine default; the engine caps
+  it at 5). The cup set has 31 rules and uses 654 of the 1024 bytes
+  (^8docs/CVAR_RULES.md^9).
+
+^3Deutsch (Kurzfassung)
+
+^7IPv6-Spieler koennen beitreten, und Cup-Server bekommen eine Pausen-Wartezeit
+^7und eine 6on6-Config.^9 Server-Admins: Das pk3 heisst ^8vanguard_v000.023.000.pk3^9;
+lass nur ein Mod-pk3 in ^8vanguard/^9. Fuer IPv6-Spieler braucht der Server
+^8net_enabled 3^9. Cup-Server setzen ^8cl_packetdup 0^9 jetzt still auf 1 zurueck. Das
+mitgelieferte Handbuch ist v0.21.0 (Englisch und Deutsch). Unterstuetzte
+Clients: ET: Legacy 2.83.x bis 2.86.2, 32- und 64-Bit.
+
+* ^7IPv6-Spieler koennen beitreten.^9 Bisher warf der Server jeden IPv6-Client mit
+  "Malformed IP in userinfo" hinaus. Jetzt nehmen qagame und das ETTV-Modul IPv6
+  an. ^8addip^9 / ^8g_banIPs^9 / ^8removeip^9 verstehen IPv6: ^8addip 2001:db8::1^9 sperrt das
+  /64-Netz der Adresse, ^8addip 2001:db8::/48^9 ein beliebiges Praefix (/1 bis
+  /128). IPv4 verhaelt sich wie bisher. Der Server braucht ^8net_enabled 3^9.
+
+* ^7Pausen-Wartezeit^9 (^8vg_pause_cooldown^9, Sekunden, Standard ^80^9 = aus): Nach dem
+  Ende einer Pause kann dasselbe Team erst nach dieser Zeit wieder pausieren.
+  Die Meldung kommt auf Deutsch und Englisch, eine abgelehnte Pause kostet
+  keinen Timeout, Schiedsrichter-Pausen sind ausgenommen.
+
+* ^76on6-Wettkampf-Config ^8vanguard6^9: die ^8legacy6^9-Regeln von ETLegacy plus
+  Cup-Netcode, Cup-Cvar-Regeln, ^8vg_fun 0^9, ^8team_maxplayers 6^9 und
+  ^8vg_pause_cooldown 60^9.
+
+* ^7Cup-Cvar-Regeln: ^8cl_packetdup GE 1^9 (31 Regeln, 654 Byte).

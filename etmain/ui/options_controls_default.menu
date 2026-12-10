@@ -1,0 +1,27 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#include "ui/vg_shell.h"
+
+/* VANGUARD: options_controls_default - "Reset controls to default?" as a
+ * dialog of the redesign, over the CONTROLS page (which stays open). YES
+ * resets as before (uiScript defaultControls). */
+
+#define DLG_H	90
+
+menuDef {
+	name		"options_controls_default"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+	popup
+	alwaysontop	// over the page that stays open under it, see gen_dialogs.py
+
+	onESC {
+		close options_controls_default
+	}
+
+	VG_DIALOG(DLG_H, _("DEFAULT CONTROLS"))
+	VG_TEXT(VG_DLG_X+12, VG_DLG_Y(DLG_H)+38, VG_DLG_W-24, 12, _("Reset controls to default?"), UI_FONT_ARIBLK_16, .18, ITEM_ALIGN_LEFT, 0, VG_COL_TEXT)
+	VG_DLG_BTNS(DLG_H, _("MSGID_MENU_NO"), close options_controls_default, _("MSGID_MENU_YES"), close options_controls_default ; uiScript defaultControls)
+}

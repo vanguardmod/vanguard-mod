@@ -1,0 +1,262 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+
+/* VANGUARD: HOST in the server hub look (menu redesign stage 2,
+ * owner-approved mockup "host.png", 2026-12-07). Replaces upstream's
+ * grey window; every upstream setting and action stays:
+ *   server name, game type (switches the details text to the game type
+ *   description), max players, auto-configure, dedicated, password;
+ *   friendly fire, anti-lag, max lives (hidden for Last Man Standing),
+ *   weapon restrictions, balanced teams (copied to the LMS cvar);
+ *   map / campaign list (switches the details text to the campaign
+ *   description), preview, ADVANCED (hostgame_advanced) and START SERVER
+ *   (the dedicated warning popup first when ui_dedicated is set).
+ * BACK is the ESC key and the rail, as on every hub page.
+ * Preview: ownerdraw UI_VG_HOST_PREVIEW (src/ui/ui_vg_pages.c) - the
+ * stock UI_MAPPREVIEW stretched the square levelshot to the wide panel.
+ * Tooltips of the old items are gone: the hub pages have no tooltip
+ * line (the labels say what the rows do). Layout: vg_hubpage.h (frame),
+ * docs/MAIN_MENU.md ("Hub pages"). */
+
+// Defines //
+#define GROUP_NAME		"grpHostGame"
+#define W				__WINDOW_WIDTH
+#include "ui/vg_hubpage.h"
+
+// three columns, fractions of the content width (mockup 600 / 330 / 522
+// px of 1500): settings + features | map list | preview + details
+#define SW				(.395*CWID)
+#define MLX				(CX+SW+10)
+#define MLW				(.218*CWID)
+#define PX				(MLX+MLW+10)
+#define PW				(CR-PX)
+#define PANEL_Y			101
+#define PANEL_B			372			// bottom of the panels
+// settings panel and its rows (label left, value box right)
+#define SET_H			147
+#define FEAT_Y			(PANEL_Y+SET_H+9)
+#define RX				(CX+11)
+#define RW				(SW-22)
+#define BOXW			(.52*SW)		// "Single-Map Objective" + "< >" fit
+#define ROW_H			11
+#define ROW_STEP		18
+#define SET_ROW(N)		(PANEL_Y+26+(N)*ROW_STEP)
+#define FEAT_ROW(N)		(FEAT_Y+26+(N)*ROW_STEP)
+// preview: 147 high like the settings panel, details under it
+#define PREV_H			147
+// bottom buttons
+#define BTNS_Y			384
+#define START_W			(.197*CWID)
+#define ADV_W			(.16*CWID)
+
+/* Max Lives: a VGHP_ROW_CHECK that disappears for Last Man Standing
+ * (upstream hides it there: every LMS player has one life). The row
+ * macro cannot take a second cvarTest (its red box already tests the
+ * row's own cvar), so this row is written out: label, check item and
+ * outline hide by game type; the red box keeps its own test and a cover
+ * in the panel colour is laid over it for LMS. */
+#define HOST_ROW_MAXLIVES(X, Y, WD, HT)											\
+	itemDef {																\
+		name		"lblMaxLives"											\
+		group		GROUP_NAME												\
+		rect		$evalfloat(X) $evalfloat(Y) $evalfloat(WD) $evalfloat(HT)	\
+		type		ITEM_TYPE_TEXT											\
+		text		_("Max Lives")											\
+		textfont	UI_FONT_ARIBLK_16										\
+		textscale	.17														\
+		textalign	ITEM_ALIGN_LEFT											\
+		textaligny	$evalfloat(HT-2)										\
+		forecolor	COL_LABEL												\
+		cvarTest	"ui_netGameType"										\
+		hideCvar	{ 5 }													\
+		visible		1														\
+		decoration															\
+	}																		\
+	VGHP_FILL("rowsepMaxLives", X, Y+HT+3, WD, .5, COL_SEP)					\
+	itemDef {																\
+		name		"cbMaxLives"											\
+		group		GROUP_NAME												\
+		rect		$evalfloat(X+WD-HT) $evalfloat(Y) $evalfloat(HT) $evalfloat(HT)	\
+		type		ITEM_TYPE_CHECKBOX										\
+		cvar		"ui_maxlives"											\
+		cvarTest	"ui_netGameType"										\
+		hideCvar	{ 5 }													\
+		visible		1														\
+		mouseEnter { setitemcolor "cboMaxLives" bordercolor COL_RED }		\
+		mouseExit { setitemcolor "cboMaxLives" bordercolor COL_MID }		\
+		action {															\
+			play "sound/menu/filter.wav" ;									\
+			uiScript toggleMaxLives											\
+		}																	\
+	}																		\
+	itemDef {																\
+		name		"cboMaxLives"											\
+		group		GROUP_NAME												\
+		rect		$evalfloat(X+WD-HT) $evalfloat(Y) $evalfloat(HT) $evalfloat(HT)	\
+		style		WINDOW_STYLE_FILLED										\
+		backcolor	.043 .039 .035 1										\
+		border		WINDOW_BORDER_FULL										\
+		bordercolor	COL_MID													\
+		cvarTest	"ui_netGameType"										\
+		hideCvar	{ 5 }													\
+		visible		1														\
+		decoration															\
+	}																		\
+	itemDef {																\
+		name		"cbxMaxLives"											\
+		group		GROUP_NAME												\
+		rect		$evalfloat(X+WD-HT+.5) $evalfloat(Y+.5) $evalfloat(HT-1) $evalfloat(HT-1)	\
+		style		WINDOW_STYLE_FILLED										\
+		backcolor	.72 .14 .14 1											\
+		cvarTest	"ui_maxlives"											\
+		hideCvar	{ "0" }													\
+		visible		1														\
+		decoration															\
+	}																		\
+	itemDef {																\
+		name		"cbcoverMaxLives"										\
+		group		GROUP_NAME												\
+		rect		$evalfloat(X+WD-HT-1) $evalfloat(Y-1) $evalfloat(HT+2) $evalfloat(HT+2)	\
+		style		WINDOW_STYLE_FILLED										\
+		backcolor	.118 .102 .09 1											\
+		cvarTest	"ui_netGameType"										\
+		showCvar	{ 5 }													\
+		visible		1														\
+		decoration															\
+	}
+
+// Host Game Menu //
+menuDef {
+	name		"hostgame"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	// upstream: the details text starts with the game type description
+	onOpen {
+		uiScript updateNetMap ;
+		show labelDetailsGametype ;
+		hide labelDetailsCampaign
+	}
+
+	onESC {
+		close hostgame ;
+		open main
+	}
+
+
+	VGHP_BACKDROP
+	VGHP_TOPBAR(_("SERVER HUB ^1//^9 HOST"))
+
+	VGHP_RAIL_PLAY("hostgame")
+	VGHP_RAIL_ACTIVE_BIG(1, _("MSGID_MENU_MAIN_HOST"))
+	VGHP_RAIL_REPLAYS("hostgame")
+	VGHP_RAIL_OPTIONS("hostgame")
+	VGHP_RAIL_PROFILE("hostgame")
+	VGHP_RAIL_MODS("hostgame")
+	VGHP_RAIL_CHANGELOG("hostgame")
+	VGHP_RAIL_CREDITS("hostgame")
+	VGHP_RAIL_EXIT("hostgame")
+
+	VGHP_HEADER(_("HOST ^1//^9 START A LOCAL SERVER"), _("HOST"))
+
+// Settings //
+	HUB_PANEL("setPanel", CX, PANEL_Y, SW, SET_H)
+	VGHP_SECTION(RX, PANEL_Y+11, RW, _("SETTINGS"))
+	VGHP_ROW_EDIT(RX, SET_ROW(0), RW, ROW_H, BOXW, _("Server Name:"), "sv_hostname", 32, 18)
+	// the game type switches the details text to its description (upstream)
+	VGHP_ROW_MULTI(RX, SET_ROW(1), RW, ROW_H, BOXW, _("Game Type:"), "ui_netGameType", cvarFloatList { "Campaign" 4 "Last Man Standing" 5 "Map Voting" 6 "Single-Map Objective" 2 "Stopwatch" 3 }, show labelDetailsGametype ; hide labelDetailsCampaign ; uiScript updateGameType)
+	// upstream used a NUMERICFIELD (3 digits); an edit row with 3 chars
+	// is the same cvar with the row look
+	VGHP_ROW_EDIT(RX, SET_ROW(2), RW, ROW_H, BOXW, _("Maximum Players:"), "sv_maxclients", 3, 3)
+	VGHP_ROW_MULTI(RX, SET_ROW(3), RW, ROW_H, BOXW, _("Auto-Configure Server:"), "g_customConfig", cvarStrList { "No" 0 "Public Settings" defaultpublic "Competition 1on1" legacy1 "Competition 3on3" legacy3 "Competition 5on5" legacy5 "Competition 6on6" legacy6 }, clearFocus)
+	VGHP_ROW_MULTI(RX, SET_ROW(4), RW, ROW_H, BOXW, _("Dedicated Server:"), "ui_dedicated", cvarFloatList { "No" 0 "Yes - LAN" 1 "Yes - Internet" 2 }, clearFocus)
+	VGHP_ROW_EDIT(RX, SET_ROW(5), RW, ROW_H, BOXW, _("Password:"), "g_password", 25, 18)
+
+// Features //
+	HUB_PANEL("featPanel", CX, FEAT_Y, SW, PANEL_B-FEAT_Y)
+	VGHP_SECTION(RX, FEAT_Y+11, RW, _("FEATURES"))
+	VGHP_ROW_CHECK(RX, FEAT_ROW(0), RW, ROW_H, _("Friendly Fire"), "g_friendlyFire", clearFocus)
+	VGHP_ROW_CHECK(RX, FEAT_ROW(1), RW, ROW_H, _("Anti-Lag"), "g_antilag", clearFocus)
+	HOST_ROW_MAXLIVES(RX, FEAT_ROW(2), RW, ROW_H)
+	VGHP_ROW_CHECK(RX, FEAT_ROW(3), RW, ROW_H, _("Weapon Restrictions"), "ui_heavyWeaponRestriction", uiScript toggleWeaponRestriction)
+	// LMS has its own balance cvar; upstream keeps both in step
+	VGHP_ROW_CHECK(RX, FEAT_ROW(4), RW, ROW_H, _("Balanced Teams"), "g_teamforcebalance", copycvar g_teamforcebalance g_lms_teamforcebalance)
+
+// Map / campaign list //
+	HUB_PANEL("mapPanel", MLX, PANEL_Y, MLW, PANEL_B-PANEL_Y)
+	VGHP_SECTION(MLX+11, PANEL_Y+11, MLW-22, _("NAME"))
+	itemDef {
+		name			"mapList"
+		group			GROUP_NAME
+		rect			$evalfloat(MLX+1) $evalfloat(PANEL_Y+27) $evalfloat(MLW-2) $evalfloat(PANEL_B-PANEL_Y-28)
+		type			ITEM_TYPE_LISTBOX
+		textfont		UI_FONT_COURBD_21
+		textscale		.17
+		textalignx		1
+		textaligny		-5
+		forecolor		COL_TEXT
+		outlinecolor	.6 .11 .11 .45
+		feeder			FEEDER_ALLMAPS
+		elementtype		LISTBOX_TEXT
+		elementwidth	$evalfloat(MLW-2)
+		elementheight	17
+		columns			1 0 $evalfloat(MLW-14) 22
+		visible			1
+
+		// a map / campaign was picked: details show its description (upstream)
+		action {
+			hide labelDetailsGametype ;
+			show labelDetailsCampaign
+		}
+	}
+
+// Preview + details //
+	HUB_PANEL("prevPanel", PX, PANEL_Y, PW, PANEL_B-PANEL_Y)
+	itemDef {
+		name		"campaignPreview"
+		group		GROUP_NAME
+		rect		$evalfloat(PX+.5) $evalfloat(PANEL_Y+.5) $evalfloat(PW-1) PREV_H
+		ownerdraw	UI_VG_HOST_PREVIEW
+		visible		1
+		decoration
+	}
+	VGHP_SECTION(PX+11, PANEL_Y+PREV_H+11, PW-22, _("DETAILS"))
+	// upstream's two description ownerdraws, one shown at a time
+	itemDef {
+		name			"labelDetailsGametype"
+		group			GROUP_NAME
+		rect			$evalfloat(PX+11) $evalfloat(PANEL_Y+PREV_H+28) $evalfloat(PW-22) $evalfloat(PANEL_B-PANEL_Y-PREV_H-34)
+		type			ITEM_TYPE_OWNERDRAW
+		ownerdraw		UI_GAMETYPEDESCRIPTION
+		textfont		UI_FONT_ARIBLK_16
+		textscale		.17
+		textaligny		8
+		forecolor		COL_LABEL
+		visible			0
+		decoration
+		autowrapped
+	}
+	itemDef {
+		name			"labelDetailsCampaign"
+		group			GROUP_NAME
+		rect			$evalfloat(PX+11) $evalfloat(PANEL_Y+PREV_H+28) $evalfloat(PW-22) $evalfloat(PANEL_B-PANEL_Y-PREV_H-34)
+		type			ITEM_TYPE_OWNERDRAW
+		ownerdraw		UI_CAMPAIGNDESCRIPTION
+		textfont		UI_FONT_ARIBLK_16
+		textscale		.17
+		textaligny		8
+		forecolor		COL_LABEL
+		visible			1
+		decoration
+		autowrapped
+	}
+
+// Buttons //
+	VGHP_BTN("advanced", CR-START_W-6-ADV_W, BTNS_Y, ADV_W, BTN_H, _("MSGID_MENU_ADVANCED"), close hostgame ; open hostgame_advanced)
+	// dedicated: the warning popup first (the game window closes), as upstream
+	VGHP_BTN_RED("start", CR-START_W, BTNS_Y, START_W, BTN_H, _("MSGID_MENU_HOST_START_SERVER"), conditionalScript ui_dedicated 0 ( "open hostgame_dedicated_warning" ) ( "uiScript StartServer" ))
+
+	VGHP_FOOTER(0)
+}

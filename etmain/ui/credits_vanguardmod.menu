@@ -1,0 +1,175 @@
+/* VANGUARD: VanguardMod credits screen. New file (no upstream
+ * counterpart). The Credits entry of the main menu's rail opens this
+ * menu; its "UPSTREAM CREDITS" button leads into the unmodified
+ * credits_etlegacy.menu, which keeps its full set of Splash Damage /
+ * id Software / Activision / contributor links. See
+ * docs/RELEASE_NOTES.md v0.3.0 for the integration.
+ *
+ * Menu redesign stage 2 (owner-approved mockup "credits.png",
+ * 2026-12-07): the page now uses the server hub frame (vg_hubpage.h):
+ * one panel, the emblem with VANGUARD^1MOD and the tag line on the left,
+ * the credit blocks in two columns on the right:
+ *
+ *   LEAD DEVELOPER | COMMUNITY
+ *   PROJECT        | BUILT ON
+ *   ARTWORK        | UPSTREAM (the hint that points at UPSTREAM CREDITS)
+ *
+ * Content is unchanged (the lists of v0.15.0/v0.16.0): keep it in sync
+ * with ACKNOWLEDGEMENTS.md ("Artwork") and NOTICE. The Discord line is
+ * the website's stable /discord redirect (same target as the main
+ * menu's JOIN OUR DISCORD; no raw invite in the pk3). The owner handle
+ * is lowercase "wahke" everywhere.
+ *
+ * i18n: every translatable label is wrapped in _() (menumacros.h:
+ * identity macro). The ui translates each label anyway when it parses
+ * the menu; _() only marks it for tools/vg_i18n_extract.py, which puts
+ * it into assets/locale/vanguard.pot (docs/I18N.md). Names, URLs and
+ * the logo title stay unmarked. */
+
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+
+// Defines //
+#define GROUP_NAME		"grpCreditsVanguardmod"
+#define W				__WINDOW_WIDTH
+#include "ui/vg_hubpage.h"
+
+// one panel over the content width; the logo part takes 204 of 675 at
+// 16:9 (mockup 460 px of 1500), the two credit columns share the rest
+#define PANEL_Y			101
+#define PANEL_H			276			// to 377
+#define LP_W			(.306*CWID)
+#define C1X				(CX+LP_W+22)
+#define C2X				(CX+LP_W+22+.326*CWID)
+#define COLW			(.3*CWID)
+#define LOGO			82
+// block rows: header (red spaced caps) and its lines 11.5 apart
+#define ROW1_Y			(PANEL_Y+19)
+#define ROW2_Y			(PANEL_Y+84)
+#define ROW3_Y			(PANEL_Y+171)
+#define CR_LN(N)			(10+(N)*11.5)		// mockup: header to first line 11.5
+#define BTNS_Y			388
+#define UP_W			(.197*CWID)
+#define GH_W			(.133*CWID)
+
+/* a block header: small spaced red caps (mockup .credit-h) */
+#define CR_HEAD(X, Y, TEXT)														\
+	HUB_TEXT(X, Y, COLW, 9, TEXT, UI_FONT_COURBD_21, .14, ITEM_ALIGN_LEFT, 0, COL_REDSOFT)
+/* a credit line: mono, text colour */
+#define CR_LINE(X, Y, TEXT)														\
+	HUB_TEXT(X, Y, COLW, 10, TEXT, UI_FONT_COURBD_21, .16, ITEM_ALIGN_LEFT, 0, COL_TEXT)
+
+// VanguardMod Credits Menu //
+menuDef {
+	name		"credits_vanguardmod"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onESC {
+		close credits_vanguardmod ;
+#ifdef FUI
+		open main
+#else
+		open ingame_main
+#endif
+	}
+
+
+	VGHP_BACKDROP
+	VGHP_TOPBAR(_("SERVER HUB ^1//^9 CREDITS"))
+
+	VGHP_RAIL_PLAY("credits_vanguardmod")
+	VGHP_RAIL_HOST("credits_vanguardmod")
+	VGHP_RAIL_REPLAYS("credits_vanguardmod")
+	VGHP_RAIL_OPTIONS("credits_vanguardmod")
+	VGHP_RAIL_PROFILE("credits_vanguardmod")
+	VGHP_RAIL_MODS("credits_vanguardmod")
+	VGHP_RAIL_CHANGELOG("credits_vanguardmod")
+	VGHP_RAIL_ACTIVE_SMALL(3, _("MSGID_MENU_MAIN_CREDITS"))
+	VGHP_RAIL_EXIT("credits_vanguardmod")
+
+	VGHP_HEADER(_("CREDITS"), _("CREDITS"))
+
+// Panel: logo part | credit columns //
+	HUB_PANEL("creditsPanel", CX, PANEL_Y, CWID, PANEL_H)
+	VGHP_FILL("creditsSplit", CX+LP_W, PANEL_Y, .5, PANEL_H, COL_BORDER)
+
+	itemDef {
+		name		"logo"
+		rect		$evalfloat(CX+.5*(LP_W-LOGO)) $evalfloat(PANEL_Y+76) LOGO LOGO
+		style		WINDOW_STYLE_SHADER
+		background	"ui/assets/vanguardmod/logo_main"
+		forecolor	1 1 1 1
+		visible		1
+		decoration
+	}
+	HUB_TEXT(CX, PANEL_Y+176, LP_W, 18, "VANGUARD^1MOD", UI_FONT_ARIBLK_27, .3, ITEM_ALIGN_CENTER, .5*LP_W, COL_TEXT)
+	HUB_TEXT(CX+3, PANEL_Y+199, LP_W-6, 9, _("Competitive Wolfenstein: Enemy Territory mod for ETLegacy"), UI_FONT_COURBD_21, .12, ITEM_ALIGN_CENTER, .5*(LP_W-6), COL_MUTED)
+
+// LEAD DEVELOPER | COMMUNITY //
+	CR_HEAD(C1X, ROW1_Y, _("LEAD DEVELOPER"))
+	CR_LINE(C1X, ROW1_Y+CR_LN(0), "wahke")
+	CR_HEAD(C2X, ROW1_Y, _("COMMUNITY"))
+	CR_LINE(C2X, ROW1_Y+CR_LN(0), "wolffiles.eu")
+
+// PROJECT | BUILT ON //
+	CR_HEAD(C1X, ROW2_Y, _("PROJECT"))
+	CR_LINE(C1X, ROW2_Y+CR_LN(0), _("vanguardmod.com (coming soon)"))
+	CR_LINE(C1X, ROW2_Y+CR_LN(1), "github.com/vanguardmod/vanguard-mod")
+	CR_LINE(C1X, ROW2_Y+CR_LN(2), "Discord: vanguardmod.com/discord")
+	CR_HEAD(C2X, ROW2_Y, _("BUILT ON"))
+	CR_LINE(C2X, ROW2_Y+CR_LN(0), "ETLegacy (etlegacy.com)")
+	CR_LINE(C2X, ROW2_Y+CR_LN(1), "Wolfenstein: Enemy Territory")
+	CR_LINE(C2X, ROW2_Y+CR_LN(2), "id Tech 3 Engine")
+
+// ARTWORK | UPSTREAM //
+// VanguardMod's own art: who made the models, textures and sounds that
+// ship in the mod pk3. Third-party assets with a licence that asks for
+// attribution go to ATTRIBUTIONS (credits_attributions) instead.
+	CR_HEAD(C1X, ROW3_Y, _("ARTWORK"))
+	CR_LINE(C1X, ROW3_Y+CR_LN(0), _("Dog tag models: wahke"))
+	CR_LINE(C1X, ROW3_Y+CR_LN(1), _("Clip models: wahke"))
+	CR_LINE(C1X, ROW3_Y+CR_LN(2), _("Poison vignette: wahke"))
+	CR_HEAD(C2X, ROW3_Y, _("UPSTREAM"))
+	/* the hint is prose and longer than a column: wrapped text items
+	 * (two lines each at most, also in German), the second starts two
+	 * lines below the first */
+	itemDef {
+		name		"upstreamHint1"
+		group		GROUP_NAME
+		rect		$evalfloat(C2X) $evalfloat(ROW3_Y+CR_LN(0)) $evalfloat(COLW) 23
+		type		ITEM_TYPE_TEXT
+		text		_("For ETLegacy, Splash Damage, id Software, and Activision credits")
+		textfont	UI_FONT_COURBD_21
+		textscale	.16
+		textalign	ITEM_ALIGN_LEFT
+		textaligny	8
+		forecolor	COL_TEXT
+		visible		1
+		decoration
+		autowrapped
+	}
+	itemDef {
+		name		"upstreamHint2"
+		group		GROUP_NAME
+		rect		$evalfloat(C2X) $evalfloat(ROW3_Y+CR_LN(2)) $evalfloat(COLW) 11
+		type		ITEM_TYPE_TEXT
+		text		_("see ^3UPSTREAM CREDITS^7 below.")
+		textfont	UI_FONT_COURBD_21
+		textscale	.16
+		textalign	ITEM_ALIGN_LEFT
+		textaligny	8
+		forecolor	COL_TEXT
+		visible		1
+		decoration
+		autowrapped
+	}
+
+// Buttons //
+	VGHP_BTN("upstream", CR-GH_W-6-UP_W, BTNS_Y, UP_W, BTN_H, _("UPSTREAM CREDITS"), close credits_vanguardmod ; open credits_etlegacy)
+	VGHP_BTN("github", CR-GH_W, BTNS_Y, GH_W, BTN_H, "GITHUB", clearFocus ; uiScript validate_openURL "https://github.com/vanguardmod/vanguard-mod")
+
+	VGHP_FOOTER(0)
+}

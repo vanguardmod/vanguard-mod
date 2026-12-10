@@ -1,0 +1,263 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#include "ui/vg_shell.h"
+
+/* VANGUARD: ingame_vote_players - the PLAYERS vote page, redesigned
+ * (mockup esc-vote-players, in-game menu redesign stage 1): player list
+ * on the left, the selected player and the actions on the right. Every
+ * action is the old window's button with its script, auth level, vote
+ * flag and player flag (ownerdrawFlag: MUTE or UN-MUTE, ...); KICK /
+ * MUTE / REFEREE have a greyed twin for a vote the server switched off,
+ * the referee-only actions have it for referees. WARN opens the warn
+ * dialog over this page. */
+
+#define ACT_W			((VG_COL_W-24-6)*.5)
+#define ACT_X(C)		(VG_COL_X(1)+12+(C)*(ACT_W+6))
+#define ACT_Y(R)		(176+(R)*23)
+
+menuDef {
+	name		"ingame_vote_players"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onEsc {
+		close ingame_vote_players ;
+		open ingame_vote
+	}
+
+	VG_SHELL_INGAME(ingame_vote_players, _("IN GAME ^1//^9 VOTE ^1//^9 PLAYERS"), VG_MARK_BIG(VG_IG_VOTE_Y))
+	VG_VOTE_HEAD(_("VOTE ^1//^9 PLAYERS"))
+	VG_VOTE_TABS(ingame_vote_players)
+	VG_TABON(VG_VOTE_TAB_PLAYERS_X, VG_VOTE_TAB_WP, _("PLAYERS"))
+
+// Players //
+	itemDef {
+		name			"playerList"
+		rect			$evalfloat(VG_COL_X(0)) $evalfloat(124) $evalfloat(VG_COL_W) $evalfloat(VG_BODY_B-124)
+		type			ITEM_TYPE_LISTBOX
+		textfont		UI_FONT_ARIBLK_16
+		textscale		.18
+		textaligny		-3
+		forecolor		VG_COL_LABEL
+		outlinecolor	.55 .10 .10 .55
+		style			WINDOW_STYLE_FILLED
+		backcolor		.035 .03 .025 .85
+		border			WINDOW_BORDER_FULL
+		bordercolor		VG_COL_BORDER
+		feeder			FEEDER_PLAYER_LIST
+		elementtype		LISTBOX_TEXT
+		elementwidth	200
+		elementheight	14
+		columns			1 4 $evalfloat(VG_COL_W-24) 40
+		
+		visible			1
+	}
+
+// Selected player and actions //
+	VG_PANEL(VG_COL_X(1), 124, VG_COL_W, VG_BODY_B-124)
+	VG_OWNERDRAW(VG_COL_X(1)+12, 132, VG_COL_W-24, 32, UI_VG_IG_SELPLAYER, 0)
+	VG_FILL(VG_COL_X(1)+12, 168, VG_COL_W-24, .6, VG_COL_BORDER)
+	itemDef {
+		rect		$evalfloat(ACT_X(0)) $evalfloat(ACT_Y(0)) $evalfloat(ACT_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("KICK")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.16
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((ACT_W)*.5)
+		textaligny	$evalfloat((18)*.5+.16*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_kick", ACT_X(0), ACT_Y(0), ACT_W, 18, _("KICK"), .16, uiScript voteKick ; uiScript closeingame, cvarTest "authLevel" showCVar { RL_NONE } voteFlag CV_SVF_KICK)
+	VG_BUTTON("vgb_kick", ACT_X(0), ACT_Y(0), ACT_W, 18, _("KICK"), .16, uiScript refKick ; uiScript closeingame, cvarTest "authLevel" showCVar { RL_REFEREE })
+	VG_BUTTON("vgb_kick", ACT_X(0), ACT_Y(0), ACT_W, 18, _("KICK"), .16, uiScript rconKick ; uiScript closeingame, cvarTest "authLevel" showCVar { RL_RCON })
+	itemDef {
+		rect		$evalfloat(ACT_X(1)) $evalfloat(ACT_Y(0)) $evalfloat(ACT_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("MUTE")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.16
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((ACT_W)*.5)
+		textaligny	$evalfloat((18)*.5+.16*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_mute", ACT_X(1), ACT_Y(0), ACT_W, 18, _("MUTE"), .16, uiScript voteMute ; uiScript closeingame, ownerdrawFlag UI_SHOW_PLAYERNOTMUTED cvarTest "authLevel" showCVar { RL_NONE } voteFlag CV_SVF_MUTING)
+	VG_BUTTON("vgb_mute", ACT_X(1), ACT_Y(0), ACT_W, 18, _("MUTE"), .16, uiScript refMute ; uiScript closeingame, ownerdrawFlag UI_SHOW_PLAYERNOTMUTED cvarTest "authLevel" showCVar { RL_REFEREE })
+	VG_BUTTON("vgb_mute", ACT_X(1), ACT_Y(0), ACT_W, 18, _("MUTE"), .16, uiScript rconMute ; uiScript closeingame, ownerdrawFlag UI_SHOW_PLAYERNOTMUTED cvarTest "authLevel" showCVar { RL_RCON } voteFlag CV_SVF_MUTING)
+	VG_BUTTON("vgb_mute", ACT_X(1), ACT_Y(0), ACT_W, 18, _("UN-MUTE"), .16, uiScript voteUnMute ; uiScript closeingame, ownerdrawFlag UI_SHOW_PLAYERMUTED cvarTest "authLevel" showCVar { RL_NONE })
+	VG_BUTTON("vgb_mute", ACT_X(1), ACT_Y(0), ACT_W, 18, _("UN-MUTE"), .16, uiScript refUnMute ; uiScript closeingame, ownerdrawFlag UI_SHOW_PLAYERMUTED cvarTest "authLevel" showCVar { RL_REFEREE })
+	VG_BUTTON("vgb_mute", ACT_X(1), ACT_Y(0), ACT_W, 18, _("UN-MUTE"), .16, uiScript rconUnMute ; uiScript closeingame, ownerdrawFlag UI_SHOW_PLAYERMUTED cvarTest "authLevel" showCVar { RL_RCON })
+	itemDef {
+		rect		$evalfloat(ACT_X(0)) $evalfloat(ACT_Y(1)) $evalfloat(ACT_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("MAKE REFEREE")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.16
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((ACT_W)*.5)
+		textaligny	$evalfloat((18)*.5+.16*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_ref", ACT_X(0), ACT_Y(1), ACT_W, 18, _("MAKE REFEREE"), .16, uiScript voteReferee ; uiScript closeingame, ownerdrawFlag UI_SHOW_PLAYERNOREFEREE cvarTest "authLevel" showCVar { RL_NONE } voteFlag CV_SVF_REFEREE)
+	VG_BUTTON("vgb_ref", ACT_X(0), ACT_Y(1), ACT_W, 18, _("MAKE REFEREE"), .16, uiScript refMakeReferee ; uiScript closeingame, ownerdrawFlag UI_SHOW_PLAYERNOREFEREE cvarTest "authLevel" showCVar { RL_REFEREE })
+	VG_BUTTON("vgb_ref", ACT_X(0), ACT_Y(1), ACT_W, 18, _("MAKE REFEREE"), .16, uiScript rconMakeReferee ; uiScript closeingame, ownerdrawFlag UI_SHOW_PLAYERNOREFEREE cvarTest "authLevel" showCVar { RL_RCON })
+	VG_BUTTON("vgb_ref", ACT_X(0), ACT_Y(1), ACT_W, 18, _("UN-REFEREE"), .16, uiScript voteUnReferee ; uiScript closeingame, ownerdrawFlag UI_SHOW_PLAYERREFEREE cvarTest "authLevel" showCVar { RL_NONE } voteFlag CV_SVF_REFEREE)
+	VG_BUTTON("vgb_ref", ACT_X(0), ACT_Y(1), ACT_W, 18, _("UN-REFEREE"), .16, uiScript refUnReferee ; uiScript closeingame, ownerdrawFlag UI_SHOW_PLAYERREFEREE cvarTest "authLevel" showCVar { RL_REFEREE })
+	VG_BUTTON("vgb_ref", ACT_X(0), ACT_Y(1), ACT_W, 18, _("UN-REFEREE"), .16, uiScript rconRemoveReferee ; uiScript closeingame, ownerdrawFlag UI_SHOW_PLAYERREFEREE cvarTest "authLevel" showCVar { RL_RCON })
+	itemDef {
+		rect		$evalfloat(ACT_X(1)) $evalfloat(ACT_Y(1)) $evalfloat(ACT_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("MAKE AXIS")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.16
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((ACT_W)*.5)
+		textaligny	$evalfloat((18)*.5+.16*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		cvarTest "authLevel" showCVar { RL_REFEREE RL_RCON }
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_axis", ACT_X(1), ACT_Y(1), ACT_W, 18, _("MAKE AXIS"), .16, uiScript refMakeAxis ; uiScript closeingame, cvarTest "authLevel" showCVar { RL_REFEREE RL_RCON })
+	itemDef {
+		rect		$evalfloat(ACT_X(0)) $evalfloat(ACT_Y(2)) $evalfloat(ACT_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("MAKE ALLIED")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.16
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((ACT_W)*.5)
+		textaligny	$evalfloat((18)*.5+.16*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		cvarTest "authLevel" showCVar { RL_REFEREE RL_RCON }
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_allied", ACT_X(0), ACT_Y(2), ACT_W, 18, _("MAKE ALLIED"), .16, uiScript refMakeAllied ; uiScript closeingame, cvarTest "authLevel" showCVar { RL_REFEREE RL_RCON })
+	itemDef {
+		rect		$evalfloat(ACT_X(1)) $evalfloat(ACT_Y(2)) $evalfloat(ACT_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("MAKE SPEC")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.16
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((ACT_W)*.5)
+		textaligny	$evalfloat((18)*.5+.16*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		cvarTest "authLevel" showCVar { RL_REFEREE RL_RCON }
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_spec", ACT_X(1), ACT_Y(2), ACT_W, 18, _("MAKE SPEC"), .16, uiScript refMakeSpec ; uiScript closeingame, cvarTest "authLevel" showCVar { RL_REFEREE RL_RCON })
+	itemDef {
+		rect		$evalfloat(ACT_X(0)) $evalfloat(ACT_Y(3)) $evalfloat(ACT_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("MAKE SHOUTCASTER")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.16
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((ACT_W)*.5)
+		textaligny	$evalfloat((18)*.5+.16*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		cvarTest "authLevel" showCVar { RL_REFEREE RL_RCON }
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_sc", ACT_X(0), ACT_Y(3), ACT_W, 18, _("MAKE SHOUTCASTER"), .16, uiScript refMakeShoutcaster ; uiScript closeingame, ownerdrawFlag UI_SHOW_PLAYERNOSHOUTCASTER cvarTest "authLevel" showCVar { RL_REFEREE })
+	VG_BUTTON("vgb_sc", ACT_X(0), ACT_Y(3), ACT_W, 18, _("MAKE SHOUTCASTER"), .16, uiScript rconMakeShoutcaster ; uiScript closeingame, ownerdrawFlag UI_SHOW_PLAYERNOSHOUTCASTER cvarTest "authLevel" showCVar { RL_RCON })
+	VG_BUTTON("vgb_sc", ACT_X(0), ACT_Y(3), ACT_W, 18, _("UN-SHOUTCAST"), .16, uiScript refRemoveShoutcaster ; uiScript closeingame, ownerdrawFlag UI_SHOW_PLAYERSHOUTCASTER cvarTest "authLevel" showCVar { RL_REFEREE })
+	VG_BUTTON("vgb_sc", ACT_X(0), ACT_Y(3), ACT_W, 18, _("UN-SHOUTCAST"), .16, uiScript rconRemoveShoutcaster ; uiScript closeingame, ownerdrawFlag UI_SHOW_PLAYERSHOUTCASTER cvarTest "authLevel" showCVar { RL_RCON })
+	itemDef {
+		rect		$evalfloat(ACT_X(1)) $evalfloat(ACT_Y(3)) $evalfloat(ACT_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("WARN")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.16
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((ACT_W)*.5)
+		textaligny	$evalfloat((18)*.5+.16*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		cvarTest "authLevel" showCVar { RL_REFEREE RL_RCON }
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_warn", ACT_X(1), ACT_Y(3), ACT_W, 18, _("WARN"), .16, open ingame_vote_players_warn, cvarTest "authLevel" showCVar { RL_REFEREE RL_RCON })
+	itemDef {
+		rect		$evalfloat(ACT_X(0)) $evalfloat(ACT_Y(4)) $evalfloat(ACT_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("BAN")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.16
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((ACT_W)*.5)
+		textaligny	$evalfloat((18)*.5+.16*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		cvarTest "authLevel" showCVar { RL_RCON }
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_ban", ACT_X(0), ACT_Y(4), ACT_W, 18, _("BAN"), .16, uiScript rconBan ; uiScript closeingame, cvarTest "authLevel" showCVar { RL_RCON })
+	itemDef {
+		rect		$evalfloat(VG_COL_X(1)+12) $evalfloat(ACT_Y(5)+6) $evalfloat(VG_COL_W-24) $evalfloat(40)
+		type		ITEM_TYPE_TEXT
+		text		_("Pick a player in the list, then an action. Every vote is shown to all players; greyed-out actions are not available to you on this server.")
+		textfont	UI_FONT_COURBD_21
+		textscale	.15
+		textaligny	9
+		forecolor	VG_COL_MUTED
+		autowrapped
+		
+		visible		1
+		decoration
+	}
+
+	VG_FOOTER(2)
+}

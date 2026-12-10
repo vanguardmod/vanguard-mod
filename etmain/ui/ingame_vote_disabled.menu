@@ -1,0 +1,33 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#include "ui/vg_shell.h"
+
+/* VANGUARD: ingame_votedisabled - "voting is disabled" as a dialog of the
+ * redesign (vg_shell.h VG_DIALOG, in-game menu redesign stage 1). Opened
+ * by the vote page itself (ingame_vote.menu onOpen); BACK / ESC close the
+ * dialog AND the vote page and return to the ESC overview, as before.
+ * DLG_H 104 (fix in v0.19.3, was 96): the second line reached into the
+ * BACK button row (VG_DLG_MIN_GAP in gen_dialogs.py,
+ * tests/menugen/test_menu_dialogs.py). */
+
+#define DLG_H	104
+
+menuDef {
+	name		"ingame_votedisabled"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+	popup
+
+	onESC {
+		close ingame_votedisabled ;
+		close ingame_vote ;
+		open ingame_main
+	}
+
+	VG_DIALOG(DLG_H, _("VOTE"))
+	VG_TEXT(VG_DLG_X+12, VG_DLG_Y(DLG_H)+38, VG_DLG_W-24, 12, _("Voting is disabled"), UI_FONT_ARIBLK_16, .18, ITEM_ALIGN_LEFT, 0, VG_COL_TEXT)
+	VG_TEXT(VG_DLG_X+12, VG_DLG_Y(DLG_H)+51, VG_DLG_W-24, 12, _("on this server."), UI_FONT_ARIBLK_16, .18, ITEM_ALIGN_LEFT, 0, VG_COL_MUTED)
+	VG_BUTTONRED("vgd_yes", VG_DLG_X+VG_DLG_W-12-VG_DLG_BTN_W, VG_DLG_Y(DLG_H)+DLG_H-34, VG_DLG_BTN_W, 22, _("MSGID_MENU_BACK"), .19, close ingame_votedisabled ; close ingame_vote ; open ingame_main, VG_NOEXTRA)
+}

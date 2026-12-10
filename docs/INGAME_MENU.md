@@ -1,0 +1,245 @@
+# In-game menus (ESC menu, vote, options)
+
+The menus a player opens with **ESC** while connected, redesigned in the
+look of the v0.17.0 server hub (`docs/MAIN_MENU.md`). Stage 1 of the
+owner-approved redesign covers:
+
+- the **ESC overview** (`ingame_main`),
+- the **vote pages** (landing page, MISC, MAPS, PLAYERS, OMNI-BOT, and
+  their dialogs),
+- **SERVER INFO**,
+- the **OPTIONS** pages (start page, GAME, VIEW, CONTROLS incl.
+  VANGUARDMOD keys, SYSTEM, their EXTENDED / ADVANCED pages and dialogs),
+- **CHANGELOG** and the small dialogs (disconnect, exit, favourites,
+  tap out).
+
+The server browser, scoreboard, limbo menu and the admin menus are not
+part of stage 1. The main menu (`main.menu`) is stage 2. Stage 3 covers
+the screens drawn by the cgame (scoreboard, debriefing, `+stats` /
+`+topshots`, limbo, fireteam / quick chat, Hide 'n Seek) and the admin
+pages (`docs/ADMIN.md`, "Admin pages"); see "Stage 3" below.
+
+| Part | Files |
+|---|---|
+| Shared look (shell, rows, buttons, dialogs) | `etmain/ui/vg_shell.h` |
+| Pages | `etmain/ui/ingame_*.menu`, `options*.menu`, `changelog.menu`, `quit.menu`, `popup_*favorite.menu` |
+| Live data, drawing (ownerdraws `UI_VG_IG_*` 330-342) | `src/ui/ui_vg_ingame.c` |
+| Match time, ping, weapon (cgame -> `ui_vgig_*` cvars) | `src/cgame/cg_vg_ingame.c` |
+| Changelog release list (feeder `FEEDER_VG_CHANGELOGFILES` 0x70) | `src/ui/ui_main_changelog.c` |
+| Value column of form rows (`vgValueX`) | `src/ui/ui_menuitem.c`, `src/ui/ui_parse.c` |
+| German | `assets/locale/de.po`, `assets/locale/upstream_overrides.txt` (`docs/I18N.md`) |
+| Look of the cgame screens (palette, card, label, key cap helpers) | `src/cgame/cg_vg_look.c`, `src/cgame/cg_vg_look.h` |
+| Scoreboard (also drawn into the debriefing) | `src/cgame/cg_scoreboard.c` |
+| Debriefing (intermission) | `src/cgame/cg_debriefing.c` (VanguardMod section at the end) |
+| `+stats` / `+topshots` windows | `src/cgame/cg_info.c` (`CG_GameStatsDraw`, `CG_TopShotsDraw`), `src/cgame/cg_window.c` |
+
+## Page model
+
+Every page is **one full-screen menu** with the shell built in
+(`VG_SHELL_INGAME`, or `VG_SHELL` which picks the hub shell in the main
+menu and the in-game shell in game by `FUI`):
+
+- **top bar**: emblem, VANGUARDMOD and the crumb (`IN GAME // VOTE`),
+  the match chip (official-server tag, server, map, mission time,
+  players per team) and the player block;
+- **left rail**: LIMBO MENU, VOTE (REFEREE / RCON by authLevel), SERVER
+  INFO, OPTIONS, ADMIN (players with an admin level, with the `LVL n`
+  chip), then FAVORITE, CHANGELOG, DISCONNECT, EXIT - the entries and
+  actions of the old window menu. The page's own entry is marked;
+- **content** right of the rail, **key hints** bottom right
+  (`ESC back`, `<- -> change`, `ENTER select`), the version bottom left.
+
+A dialog (disconnect, exit, warn player, default controls, ...) is a
+popup menu over the page; closing it returns to the page. Two rules keep
+that true (fix in v0.19.2, when ESC -> EXIT seemed to do nothing):
+
+- the ui paints open menus in the order `ui/menus.txt` loads them, so a
+  dialog loaded BEFORE its page (quit.menu, the favourite popups) lay
+  invisibly under it. Every dialog therefore carries `alwaysontop`
+  (tools/menu-gen); `tests/menugen/test_menu_dialogs.py` fails when a
+  page opens a menu that would be painted under it, or one that does not
+  exist in the same menu set;
+- closing a popup gives the focus back to the page it was opened over
+  (`src/ui/ui_menu.c`, `vgPopupOpener`); before, no menu kept the focus
+  and the next key event closed the whole ESC menu.
+
+A dialog's text also keeps at least 4 units (`VG_DLG_MIN_GAP`) above
+its buttons (fix in v0.19.3: the German EXIT text touched the NEIN
+button). `tools/menu-gen/gen_dialogs.py` refuses a too small `DLG_H`,
+and `tests/menugen/test_menu_dialogs.py` checks every committed dialog
+page.
+
+Long texts are fitted into their boxes (`UI_VgIg_FitMenu`, items whose
+name starts with `vg`); the rail shrinks with one common factor so it
+keeps one look in German.
+
+## ESC overview
+
+NOW PLAYING card (map picture - own levelshot or the "NO PREVIEW"
+placeholder, see MAIN_MENU.md "Map pictures" - server, fun features, players / ping /
+mode / mission time, team boxes), YOU (team, class, weapon, admin
+level), the NEWS of the main menu (`ui_vghub_news*`), COMMUNITY
+(Discord, `https://vanguardmod.com/discord`) and SERVER (address, mod,
+game type). The DEVELOPMENT BUILD banner sits under the match chip.
+
+## Vote pages
+
+- **Landing page**: three cards (MISC, MAPS, PLAYERS) with OPEN buttons
+  per authLevel / vote flag, CURRENT VOTE, OMNI-BOT for referees. When
+  voting is off on the server the "voting is disabled" dialog opens as
+  before.
+- **MISC**: every vote of the old page as a 4-column grid; votes the
+  server switched off are drawn grey (ghost) instead of vanishing. MATCH
+  SETTINGS: config PUBLIC, team size, warm-up damage, time limit, game
+  type - each row with its own OK (the old page had one shared OK).
+  Referees get PAUSE / LOCK TEAMS / LOCK SPECS in addition.
+  GAME MODE: one button per game mode (`callvote mode none` / `hns` /
+  `gungame` / `zombie` / `trickjump` / `lms` / `duel` (since v0.21.0,
+  the second row: TRICKJUMP, LAST MAN STANDING, 1V1 DUEL) / `oitc`
+  (since v0.22.0: ONE IN THE CHAMBER, the last cell of the second row),
+  `docs/GAME_MODES.md`), greyed when the server refuses mode votes
+  (`vg_vote_allow_mode 0` or a cup server, vote flag `CV_SVF_MODE`).
+  The two grid rows hold 8 buttons and are full now: a further
+  built-in mode needs a third row (`MODE_Y` layout in
+  `tools/menu-gen/gen_vote.py`). Lua modes have no button (voted with
+  `/callvote mode <name>`).
+- **MAPS**: maps / campaigns list with a levelshot preview and OK (a map
+  without a levelshot of its own shows its command map or the "NO
+  PREVIEW" placeholder, see MAIN_MENU.md "Map pictures").
+- **PLAYERS**: player list, the selected player, every action of the
+  old page (kick, mute, referee, warn, ban, move, shoutcaster, ...).
+- **OMNI-BOT**: every bot button of the old page.
+
+Value rows whose vote the server switched off (warm-up damage, time
+limit, game type) keep a grey value box with "-" (`VG_VALUEGHOST` in
+`vg_shell.h`). Before, a row whose `voteFlag` was off lost its value
+field completely, because the menu code does not paint such items at
+all - the "Time limit" row looked broken on every server with
+`vote_allow_timelimit 0` (the default).
+
+## Options
+
+The start page shows six cards: GAME, VIEW, HUD EDITOR, CONTROLS,
+SYSTEM, OPEN HOME. Every option page has tabs for the five parts (HUD
+EDITOR starts the editor in game; in the main menu it shows "only
+available in-game") and an OPEN HOME button.
+
+The rows are the old windows' rows, converted one by one: **same cvars,
+value lists, ranges, actions and tooltips**. Two changes of form:
+
+- a combo box became a value row with `< >` (same list, same action);
+- a check box became a YES / NO row.
+
+The old windows hold more rows than fit one screen in the new look, so
+long pages are split in two (`<page>_2.menu`, the `1 2` buttons next to
+the tabs). The SYSTEM pages keep the old onOpen / onESC scripts
+(`systemCvarsGet`, `vidSave`, `systemCvarsReset`, `vidReset`) and APPLY
+still asks for a `vid_restart` when needed; switching between SYSTEM
+page 1 and 2 keeps the changes not yet applied (`ui_vgopt_keep`).
+
+VIEW -> **CHAT** (`options_customise_chat`, a VanguardMod page written
+in the stock window format and converted like the others) holds the
+chat makeover's options: look while playing / while typing, time,
+class letter, background, lines, fade time, window tab. The chat
+itself and the typing view: [`CHAT.md`](CHAT.md).
+
+CONTROLS -> VANGUARDMOD lists VanguardMod's own binds, among them the
+Hide 'n Seek **hider cam** (`vg_hidecam`, default key **F5**).
+
+The gamma calibration page (`options_system_gamma`) keeps its old look.
+
+## Opening a page from the console
+
+`vg_menupage <menu> [dialog]` closes every menu and shows exactly that
+page (optionally with one dialog over it), e.g.
+`vg_menupage ingame_vote_map` or `vg_menupage ingame_main ingame_disconnect`.
+It is for tests, screenshots and binds; it is not limited to developer
+mode (every action inside the page is checked by the server as usual).
+In the main menu, closing the console re-opens the main menu, so there
+use the page's own button.
+
+## Stage 3: scoreboard, debriefing, stats windows
+
+These screens are drawn by the cgame in C, not by `.menu` files, so
+they cannot use `vg_shell.h`. `cg_vg_look.c` holds the same palette and
+a few helpers (card with an accent line, small-caps label, text that
+shrinks to fit, key cap), so every cgame screen gets the same look.
+
+- **Scoreboard** (TAB): a header card (mission time with the time
+  limit, map, config and server name, the game mode line with rounds /
+  score when a mode runs, warm-up / "waiting on" / reinforcement timer
+  in the team colour), then one card per team (team colour line, player
+  count, map bias, win probability or LMS / prestige variants) and a
+  footer with the spectators and a legend. Every stock column, icon
+  (class and rank by the stock visibility rule, flag, authentication,
+  ready / dead / disguised status, medals) and the dog-tag column of the
+  fun dog tags stay; the cards grow with the player count. The double-TAB
+  switch between XP, SR and prestige views is unchanged.
+- **Debriefing** (intermission): a top bar (AUSWERTUNG / DEBRIEFING with
+  panel and map, the winner big in the team colour, mission time and the
+  time to the next map, the player with XP and rank), a PANELS rail on
+  the left on 16:9 and wider (a tab row under the top bar on narrower
+  screens, where the stock 640-unit panels need the full width), the
+  panels in the card look, and one bottom row: chat target, chat input,
+  QUICK CHAT, READY (red while it can be pressed) and NEXT.
+  - SCOREBOARD shows the redesigned team cards.
+  - AWARDS shows the roll of honour as cards (flag, award, player,
+    value) - all awards at once, no scrolling - next to the campaign
+    map, with the mission stats below.
+  - STATS and MAP VOTE are the stock panels in the card look.
+  - The game mode's map result (`cg_vg_mode.c`) sits in the strip
+    between top bar and panels (`CG_VgDebriefing_ModeBarY`).
+  - New console command `vg_dbpanel <scoreboard|awards|stats|mapvote>`
+    switches the panel without the mouse (binds, keyboard, test rigs).
+    MAP VOTE only exists on map-voting servers.
+- **`+stats` / `+topshots`**: the windows are cards with a red line on
+  top; contents and columns are unchanged.
+
+## Limits
+
+- Ownerdraw ids 330-349 and feeders 0x70-0x77 belong to these menus
+  (350-369 / 0x78+ to the main menu work).
+- `MAX_MENUITEMS` is 256 per menu (the MISC vote page needs more than
+  128); a menu with more items prints a warning and ignores the rest.
+
+## Stage 3: limbo, fireteam, quick chat
+
+**Limbo** (`src/cgame/cg_limbopanel.c`, mockups `limbo.png` /
+`limbo-de.png`). The panel now fills the whole screen width, so it is no
+longer a centred 640-unit block.
+- Top bar: LIMBO, server name, mission time, reinforcements, and the
+  player (name, team and class).
+- Left: the filter column and the command map. The map stays
+  `CC_2D_W` x `CC_2D_H` because its icons are scaled for that size; only
+  its position moved. Under the map are the objectives with the
+  objective camera.
+- Right: TEAM, CLASS and WEAPON cards, a stats strip (shots, hits,
+  accuracy), the player block (head, name, skills, medals, prestige),
+  then AUTO SPAWNPOINT, OK and CANCEL.
+
+What `CG_VgLimbo_Layout` changed and what still works the same:
+- `CG_VgLimbo_Layout` places every button. The map and camera are no
+  longer at fixed spots, so `cg_view.c` and `cg_commandmap.c` ask where
+  they are: the camera via `CG_LimboPanel_VgCamRect`, the map via
+  `CG_LimboPanel_VgMapOrigin` (used for spawnpoint clicks).
+- Every key and rule works as before: 1/2/3 pick a team; S/M/E/F/C
+  pick a class (the cards show these letters); TAB switches the weapon
+  slot; SPACE opens the weapon list and 1-9 pick from it; ENTER, Y and Z
+  confirm. Team and class limits, weapon limits, skills, medals,
+  prestige and the trip-mine tag are kept.
+- The card of the selected weapon slot is the weapon list. Clicking the
+  other card switches the slot. The list opens upwards, one row per
+  weapon.
+
+**Quick chat / quick menus** (`etmain/ui/wm_*quickmessage*.menu`,
+`wm_class*.menu`, `wm_team*.menu`, mockup `quickchat.png`):
+- Each menu is a dark card with a red top line, and it grows with its
+  entries.
+- Items whose name starts with `vgqm` get a key cap.
+  `Item_Text_Paint` in `src/ui/ui_menuitem.c` draws it and strips the
+  "1. " prefix from the text. The upstream texts and translations stay
+  unchanged.
+
+**Fireteam menu** (`mp_fireteammsg`, `src/cgame/cg_fireteams.c`, mockup
+`fireteam.png`): the same card look, drawn by the cgame. Lists, keys and
+actions are unchanged.

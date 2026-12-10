@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 wahke
+# SPDX-FileCopyrightText: 2026 VanguardMod Project Contributors
+#
+# This file is part of VanguardMod.
+# Built on ETLegacy (https://www.etlegacy.com), licensed under GPL-3.0-or-later.
+# Licensed under GPL-3.0-or-later. See LICENSE for details.
+
+cmake_minimum_required(VERSION 3.16)
+
+project(VanguardMod
+    # VERSION intentionally omitted — VanguardMod's runtime version
+    # is derived from `git describe --tags` (with VANGUARD_VERSION
+    # file fallback) by cmake/ETLVersion.cmake. Keeping a hardcoded
+    # value here would have to be re-bumped on every release and
+    # would silently drift out of sync. See docs/CI.md for the full
+    # auto-versioning flow.
+    DESCRIPTION "Wolfenstein: Enemy Territory competitive mod for ETLegacy"
+    LANGUAGES C
+)
+
+# ---------------------------------------------------------------------------
+# Project-wide options
+# ---------------------------------------------------------------------------
+
+set(VANGUARD_MOD_NAME "vanguard" CACHE STRING
+    "Mod folder name (output directory inside the build tree)")
+
+set(VANGUARD_OUTPUT_DIR "${CMAKE_BINARY_DIR}/${VANGUARD_MOD_NAME}")
+file(MAKE_DIRECTORY ${VANGUARD_OUTPUT_DIR})
+
+# Enforce out-of-source builds — keeps the tree clean.
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
+    message(FATAL_ERROR
+        "In-source builds are not allowed. Use:\n"
+        "  cmake -B build && cmake --build build")
+endif()
+
+# Default to Release if the user didn't pick one.
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+    set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS
+        Debug Release RelWithDebInfo MinSizeRel)
+endif()
+
+# ---------------------------------------------------------------------------
+# Mod source tree (populated from the ETLegacy Mod SDK; see BOOTSTRAP.md)
+# ---------------------------------------------------------------------------
+
+if(EXISTS "${CMAKE_SOURCE_DIR}/src/CMakeLists.txt")
+    add_subdirectory(src)
+else()
+    message(WARNING
+        "\n"
+        "  src/ does not contain a CMakeLists.txt yet.\n"
+        "  VanguardMod expects the ETLegacy Mod SDK source layout under src/.\n"
+        "  Run ./scripts/bootstrap.sh, or follow BOOTSTRAP.md.\n")
+endif()
+
+# ---------------------------------------------------------------------------
+# Configuration summary
+# ---------------------------------------------------------------------------
+
+message(STATUS "")
+message(STATUS "==== VanguardMod build configuration ====")
+message(STATUS "  Version:        ${PROJECT_VERSION}")
+message(STATUS "  Build type:     ${CMAKE_BUILD_TYPE}")
+message(STATUS "  Mod name:       ${VANGUARD_MOD_NAME}")
+message(STATUS "  Output dir:     ${VANGUARD_OUTPUT_DIR}")
+message(STATUS "==========================================")
+message(STATUS "")

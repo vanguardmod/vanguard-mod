@@ -1,0 +1,939 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 wahke
+# SPDX-FileCopyrightText: 2026 VanguardMod Project Contributors
+#
+# CI workflow — build validation on push to main and on every PR.
+#
+# Two parts:
+#
+#   1. build-linux — fast Linux x86_64 compile plus the feature gates
+#      (binary-string / symbol checks that catch silently dropped
+#      features, e.g. FEATURE_OMNIBOT going missing — the v0.5.2-rc1
+#      regression). Gives feedback in ~2 minutes.
+#
+#   2. all-platforms — calls the reusable build-all.yml, i.e. the very
+#      same build the release uses: every platform ET: Legacy ships
+#      (Linux x86_64/i386/aarch64/armv7, Windows x64/x86, and — via the
+#      optional sibling job `macos` (build-macos.yml) — macOS
+#      universal), the multi-platform pk3, the server/client ZIPs, and
+#      the per-platform verification (file name the engine loads,
+#      `file` architecture, exported dllEntry/vmMain, Omni-bot glue,
+#      "every required platform present" layout check). A PR that
+#      breaks e.g. the ARM or Windows build fails here, before merge —
+#      not at release time. A broken macOS build shows up as a red
+#      (non-blocking) `macOS` job; see the comment on that job. The
+#      resulting ZIPs are downloadable from the run (artifact
+#      "release-zips") for inspection.
+#
+# Triggers from any push to main and any PR targeting main.
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# A new push to the same PR/branch supersedes the running build: cancel
+# it instead of queueing a second full 7-platform matrix (keeps the
+# macOS queue short). Pushes to main get their own group per commit
+# (github.sha) so every main commit is still fully built.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # -------------------------------------------------------------------
+  # build-linux — quick Linux compile. FEATURE_OMNIBOT=ON compiles in
+  # the bot-init dlopen() hooks (no runtime fetch needed — only headers
+  # in vendor/Omnibot/Common/), BUILD_MOD_PK3=OFF skips the multi-arch
+  # packaging.
+  # -------------------------------------------------------------------
+  build-linux:
+    name: Build Linux x86_64
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout (full history for git describe)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: In-game changelogs match RELEASE_NOTES.md
+        run: |
+          # The main menu's CHANGELOG popup shows etmain/changelogs/, which
+          # tools/gen_changelogs.py generates from docs/RELEASE_NOTES.md
+          # (one file per released vX.Y.Z section + the ETLegacy base
+          # note). Fails when a release section was added or edited
+          # without re-running the generator, or when a hand-made/stale
+          # file sits in the directory - it would end up in the pk3.
+          # Runs first: no build needed, gives the fix in seconds.
+          # The unit tests pin the generator's rules and the UI loader
+          # limits it relies on (ASCII, row width, colour handling).
+          set -euo pipefail
+          python3 tests/changelog/test_gen_changelogs.py
+          python3 tools/gen_changelogs.py --check
+
+      - name: Vendored SQLite + Lua match the upstream releases
+        run: |
+          # v0.15.0: qagame/tvgame link vendor/sqlite3 (SQLite 3.54.1)
+          # and vendor/lua (Lua 5.4.9) statically. Downloads the pinned
+          # release archives, checks the published checksums and
+          # compares every vendored file byte for byte, so a local edit
+          # or a half-done update of the vendored code cannot slip in.
+          # Pins and update procedure: header of the script.
+          set -euo pipefail
+          scripts/ci/verify-vendored-libs.sh
+
+      - name: Install build deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake pkg-config
+
+      # No CI_ETL_TAG passed: relies on the v0.4.4-prep auto-versioning
+      # in cmake/ETLVersion.cmake. With fetch-depth: 0 above, git
+      # describe finds the most recent tag (annotated or lightweight).
+      # The CI workflow validates that the auto-detect path actually
+      # works — if it ever silently regresses, this build will start
+      # producing pk3s named "vanguard_2.83-dirty.pk3" and stand out
+      # in the build log.
+      - name: Configure
+        run: |
+          cmake -B build \
+            -DCROSS_COMPILE32=OFF -DBUILD_MOD_PK3=OFF -DFEATURE_OMNIBOT=ON \
+            -DBUILD_CLIENT=OFF -DBUILD_SERVER=OFF -DBUILD_MOD=ON \
+            -DBUNDLED_LIBS=ON -DFEATURE_LUA=ON \
+            -DFEATURE_DBMS=ON -DFEATURE_RATING=ON -DFEATURE_PRESTIGE=ON \
+            -DINSTALL_EXTRA=OFF
+
+      - name: Build
+        run: cmake --build build -j
+
+      - name: Verify Omni-bot symbols in qagame Linux SO
+        run: |
+          # Catches the v0.5.2-rc1 regression: a wrong build flag would
+          # silently elide every #ifdef FEATURE_OMNIBOT block from the
+          # binary. If this fails, check the Configure step's flags.
+          set -euo pipefail
+          BIN=$(find build -name 'qagame.mp.*.so' -print -quit)
+          test -n "${BIN}"
+          COUNT=$(strings -a "${BIN}" | grep -ic "omni")
+          echo "Omni-bot symbol count in ${BIN}: ${COUNT}"
+          if [ "${COUNT}" -lt 5 ]; then
+            echo "::error::FEATURE_OMNIBOT not in Linux qagame — only ${COUNT} omni symbols (expect 30+)"
+            exit 1
+          fi
+
+      - name: UI memory pools (all menus, x86_64 + i386, >= 25 % headroom)
+        run: |
+          # v0.19.0's menus overflowed the 4 MB ui memory pool of the
+          # 32-bit builds (the win-x86 client closed itself after
+          # joining); every rig and this job were 64-bit, so nobody saw
+          # it. A second, ui-only i386 build (gcc-multilib) gives the
+          # 32-bit module; tests/uipool/run_tests.sh loads both modules
+          # headless, parses every menu through the real UI_Init and
+          # fails if the memory or string pool is more than 75 % full.
+          set -euo pipefail
+          sudo apt-get install -y --no-install-recommends gcc-multilib
+          cmake -B build32 \
+            -DCROSS_COMPILE32=ON -DBUILD_MOD_PK3=OFF -DFEATURE_OMNIBOT=OFF \
+            -DBUILD_CLIENT=OFF -DBUILD_SERVER=OFF -DBUILD_MOD=ON \
+            -DBUNDLED_LIBS=ON -DINSTALL_EXTRA=OFF
+          cmake --build build32 -j --target ui
+          tests/uipool/run_tests.sh build build32
+
+      - name: vg_link contract tests (code normalisation, hashes, table)
+        run: |
+          # /vg_link publishes hashed link requests in the serverinfo
+          # key vg_link for the vanguardmod.com poller. The SDK-free
+          # core (src/game/g_vg_link_core.c) is checked against fixed
+          # SHA-256 vectors that the website's tests use too, so a
+          # change that breaks the contract on either side fails here.
+          set -euo pipefail
+          tests/vg_link/run_tests.sh
+
+      - name: Fun-mode map settings core tests (whitelist, values, sidecar parser)
+        run: |
+          # Maps can suggest fun settings (worldspawn keys "vg_fun_*" or
+          # maps/<mapname>.vgfun, docs/VG_FUN_MODE.md "For mappers").
+          # The whitelist that keeps a map away from vg_fun itself, the
+          # operator switch vg_fun_mapsettings and every non-fun cvar,
+          # the value check and the sidecar parser live in the SDK-free
+          # src/game/g_vg_funmap_core.c and are pinned here (C90,
+          # -pedantic -Werror). The game smoke test
+          # (tests/funmap/smoke.sh) needs a server build and the WET
+          # assets and is run by hand.
+          set -euo pipefail
+          tests/funmap/run_tests.sh
+
+      - name: Fun group D core tests (play dead, poison, dog tags, hurt speed, poison vignette)
+        run: |
+          # The rules of the fun-mode group D (hurt-speed formula, poison
+          # tick damage and expiry, play-dead get-up timing, dog tag
+          # outcome and ranking, class bitmask) live in the SDK-free
+          # src/game/g_vg_fun_d_core.c and are pinned here (C90,
+          # -pedantic -Werror). The same script also runs the client-side
+          # poison vignette rules (src/cgame/cg_vg_poison_core.c: cup
+          # gate, 200 ms fade, alpha). The game smoke test with Omni-bots
+          # (tests/fun_d/smoke.sh) needs a server build, the WET assets
+          # and Omni-bot and is run by hand.
+          set -euo pipefail
+          tests/fun_d/run_tests.sh
+      - name: Fun-mode explosives core tests (party pattern, steering, hit tests)
+        run: |
+          # The maths behind the explosives & projectiles fun group
+          # (src/game/g_vg_fun_explosives_core.c, SDK-free): the
+          # party-panzer pattern parser, the turn-rate limited steering
+          # of guided/homing rockets, the bullet-vs-projectile ray test,
+          # the grenade-kick cone and the splash fall-off. Pinned here
+          # (C90, -pedantic -Werror) because a sign error would not
+          # crash, it would just play wrong.
+          set -euo pipefail
+          tests/funexplosives/run_tests.sh
+      - name: Fun-mode group C core tests (sprees, multikills, fear, crazy gravity)
+        run: |
+          # The announcement rules (spree tiers every N kills, multikill
+          # chains within a time window), the "fear" window that credits
+          # a forced /kill to the last attacker, the crazy-gravity pick
+          # (always inside the configured range) and the metre rounding
+          # of the killer info live in the SDK-free
+          # src/game/g_vg_fun_c_core.c and are pinned here (C90,
+          # -pedantic -Werror). The in-game behaviour is covered by the
+          # headless bot smoke test tests/fun_c/smoke.sh, run by hand
+          # (needs a server build, the WET assets and Omni-bot).
+          set -euo pipefail
+          tests/fun_c/run_tests.sh
+      - name: Fun mode group A core tests (behind cone, pack throw, charge bar)
+        run: |
+          # Fun-mode group A ("items & classes": /vg_drop, pick up any
+          # weapon, pack throwing, adrenaline sharing, class and live
+          # uniform stealing) keeps its arithmetic in the SDK-free
+          # src/game/g_vg_fun_a_core.c: the "behind the victim" cone of
+          # the live uniform steal, the pack throw velocity (bit-for-bit
+          # stock with the stock knobs), the charge-bar rule the
+          # adrenaline command spends (same as bg_pmove.c), class masks
+          # and the hold-to-steal progress. Pinned as C90, -pedantic
+          # -Werror. In-game behaviour is tested by hand on a test server
+          # (docs/VG_FUN_MODE.md, "Diagnostic").
+          set -euo pipefail
+          tests/fun_a/run_tests.sh
+      - name: Weapon wars, !insanity whitelist and fun cameras core tests
+        run: |
+          # The weapon-war mode table (src/game/bg_vg_funwar.c, SDK-free)
+          # is read by qagame (loadouts), cgame (pmove prediction via
+          # CS_VG_FUN) and !war; the !insanity table is the complete list
+          # of cvars that command may set. Pinned here (C90, -pedantic
+          # -Werror): parser and aliases, loadout flags per mode, refill
+          # and charge maths, whitelist boundary and switch logic, the
+          # killer-cam window and the chase-camera placement.
+          set -euo pipefail
+          tests/funwar/run_tests.sh
+
+      - name: Venom core tests (spin, sound states, cvars, assets, gate)
+        run: |
+          # The fun-mode Venom keeps its rules in the SDK-free
+          # src/game/bg_vg_venom.c, which pmove (server and client
+          # prediction) and cgame both call: barrel spin-up/-down per
+          # frame (no stall at any frame time, re-press from the current
+          # speed), when it may fire, the client sound state machine,
+          # the barrel roll, the cvar table with its clamps, the packed
+          # CS_VG_FUN key, the asset contract (required/optional files,
+          # checked against a mock file system) and the gate that keeps
+          # the gun off without assets or outside fun mode. Pinned as
+          # C90, -pedantic -Werror. In-game behaviour is tested by hand
+          # (docs/VG_FUN_MODE.md, "the Venom rotary gun").
+          set -euo pipefail
+          tests/venom/run_tests.sh
+
+      - name: Trip mine core tests (gate, placement, wire, trigger, defuse, limits, assets)
+        run: |
+          # The fun-mode trip mine (v0.15.0) keeps its rules in the
+          # SDK-free src/game/bg_vg_tripmine.c, used by qagame, pmove
+          # (charge cost, also predicted by cgame) and cgame: the cvar
+          # table with its clamps, the gate (fun mode, switch, class,
+          # weapon war), which surfaces count as a wall, the wire and
+          # limit verdicts, the segment/box test that decides who
+          # touches the wire, who triggers (enemies only) and who may
+          # defuse (owner or enemy), the defuse steps and the per-piece
+          # asset list with its stock fallbacks. Pinned as C90,
+          # -pedantic -Werror. In-game behaviour: docs/VG_FUN_MODE.md,
+          # "Trip mines".
+          set -euo pipefail
+          tests/tripmine/run_tests.sh
+
+      - name: Hide 'n Seek core tests (rounds, teams, infection, respawn, damage, timers, configstring)
+        run: |
+          # Fun-mode Hide 'n Seek (v0.16.0) keeps its rules in the SDK-free
+          # src/game/bg_vg_hns.c, used by qagame (round state machine,
+          # team assignment, respawn and damage rules, XP / taunt ticks,
+          # map winner) and cgame (it unpacks the round state the server
+          # packs into CS_VG_FUN). Pinned as C90, -pedantic -Werror.
+          # In-game behaviour: docs/VG_FUN_MODE.md, "Hide 'n Seek".
+          set -euo pipefail
+          tests/hns/run_tests.sh
+
+      - name: Game-mode framework core tests (selection, legacy switches, vote list, round info)
+        run: |
+          # The game-mode framework (v0.18.0, vg_mode) keeps its rules in
+          # the SDK-free src/game/bg_vg_mode.c: which mode runs (map
+          # vg_mode > map vg_fun_hns > operator vg_mode > operator
+          # vg_fun_hns, map veto), mode-name checks, the callvote
+          # whitelist and the "vgm" round info cgame decodes. Pinned as
+          # C90, -pedantic -Werror. Design: docs/GAME_MODES.md.
+          set -euo pipefail
+          tests/modes/run_tests.sh
+
+      - name: Gun Game core tests (weapon words, ladder, kills, steal, demotion, leader, rounds, configstring)
+        run: |
+          # Gun Game (vg_mode gungame) keeps its rules in the SDK-free
+          # src/game/bg_vg_gungame.c, used by qagame (what a kill does,
+          # the round phases) and cgame (it unpacks the "vgg" key for the
+          # HUD line). Pinned as C90, -pedantic -Werror.
+          # Rules: docs/GAME_MODES.md, "Gun Game".
+          set -euo pipefail
+          tests/gungame/run_tests.sh
+
+      - name: Fun movement core tests (air control, crouch slide, "vgmv" configstring)
+        run: |
+          # The fun-mode movement options (vg_fun_aircontrol*, vg_fun_slide*)
+          # keep every number in the SDK-free src/game/bg_vg_funmove.c:
+          # the settings table and clamps, the packed "vgmv" key that
+          # bg_pmove.c decodes on the server and in cgame's prediction
+          # (a pack/unpack bug would be a prediction error), the air
+          # turn, the slide start cap and the slide/cooldown counter.
+          # Pinned as C90, -pedantic -Werror. Docs: docs/VG_FUN_MODE.md.
+          set -euo pipefail
+          tests/funmove/run_tests.sh
+
+      - name: Zombie core tests (settings, patient zero, rounds, last human, re-pick, jump, configstring)
+        run: |
+          # Zombie (vg_mode zombie, infection) keeps its rules in the
+          # SDK-free src/game/bg_vg_zombie.c, used by qagame (patient
+          # zero, the round phases), cgame (it unpacks the "vgz" key for
+          # the HUD line and the tint) and bg_pmove.c (the zombie jump is
+          # predicted from the same key). Pinned as C90, -pedantic -Werror.
+          # Rules: docs/GAME_MODES.md, "Zombie".
+          set -euo pipefail
+          tests/zombie/run_tests.sh
+
+      - name: Trickjump core tests (zones, hit test, timer, runs, save slots, records, configstring)
+        run: |
+          # Trickjump (vg_mode trickjump, timed jump courses) keeps every
+          # rule that decides a time or a record in the SDK-free
+          # src/game/bg_vg_trickjump.c, used by qagame (runs, files),
+          # cgame (it unpacks "vgt" and the zones for the HUD and the
+          # outlines) and bg_pmove.c (unlimited sprint is predicted from
+          # "vgt"). Pinned as C90, -pedantic -Werror.
+          # Rules: docs/GAME_MODES.md, "Trickjump".
+          set -euo pipefail
+          tests/trickjump/run_tests.sh
+
+      - name: Last Man Standing core tests (settings, lives, revive window, winner, hurry-up, showdown, configstring)
+        run: |
+          # Last Man Standing (vg_mode lms) keeps its rules in the SDK-free
+          # src/game/bg_vg_lms.c, used by qagame (who is still in, the
+          # round phases, the hurry-up) and cgame (it unpacks the "vgl"
+          # key for the HUD). Pinned as C90, -pedantic -Werror.
+          # Rules: docs/GAME_MODES.md, "Last Man Standing".
+          set -euo pipefail
+          tests/lms/run_tests.sh
+
+      - name: 1v1 Duel core tests (queue, rotation, score, spawn pair, rounds, configstring)
+        run: |
+          # 1v1 Duel (vg_mode duel) keeps its rules in the SDK-free
+          # src/game/bg_vg_duel.c, used by qagame (queue, pair, rotation,
+          # round phases, spawn pair) and cgame (it unpacks the "vgd" key
+          # for the score and the queue position). Pinned as C90,
+          # -pedantic -Werror. Rules: docs/GAME_MODES.md, "1v1 Duel".
+          set -euo pipefail
+          tests/duel/run_tests.sh
+
+      - name: One in the Chamber core tests (settings, pistol word, refund, one-hit rule, clock winner, configstring, bot weapon, round)
+        run: |
+          # One in the Chamber (vg_mode oitc, v0.22.0) keeps its own rules
+          # in the SDK-free src/game/bg_vg_oitc.c (qagame: loadout, hits,
+          # refund; cgame: it unpacks "vgo" for the lives / kills HUD) and
+          # reuses Last Man Standing's round machine (bg_vg_lms.c) and the
+          # shared bot weapon rule (bg_vg_mode.c), all linked into the
+          # test. Pinned as C90, -pedantic -Werror, 64 and 32 bit (the
+          # 32-bit run only where the runner has a multilib compiler).
+          # Rules: docs/GAME_MODES.md, "One in the Chamber".
+          set -euo pipefail
+          tests/oitc/run_tests.sh
+          if echo 'int main(void){return 0;}' | cc -m32 -x c - -o /dev/null 2>/dev/null; then
+            CC="cc -m32" tests/oitc/run_tests.sh
+          fi
+
+      - name: Client address tests (IPv4 + IPv6 userinfo ip, strictness, ban filters, /64 default)
+        run: |
+          # IPv6 clients (v0.23.0): the SDK-free parser
+          # src/game/g_vg_ipaddr.c that qagame and tvgame use for the
+          # "ip" userinfo check, the "ip changed" check and the
+          # addip / g_banIPs filters. Pinned as C90, -pedantic -Werror,
+          # 64 and 32 bit (32 only with a multilib compiler). Only
+          # documentation address ranges in the test data.
+          set -euo pipefail
+          tests/ipaddr/run_tests.sh
+          if echo 'int main(void){return 0;}' | cc -m32 -x c - -o /dev/null 2>/dev/null; then
+            CC="cc -m32" tests/ipaddr/run_tests.sh
+          fi
+
+      - name: Pause cooldown tests (vg_pause_cooldown off by default, rounding, clamp)
+        run: |
+          # vg_pause_cooldown (v0.23.0): the decision in the SDK-free
+          # src/game/g_vg_pause.c. Pinned as C90, -pedantic -Werror.
+          # Rules: docs/CUP_VS_PUBLIC.md, "Pause cooldown".
+          set -euo pipefail
+          tests/pause/run_tests.sh
+
+      - name: Cup tools tests (map veto state machine, knife round side and winner)
+        run: |
+          # Knife round and map veto (v0.24.0): the SDK-free rules in
+          # src/game/bg_vg_cup.c (veto formats, turn order, decider,
+          # packed state that survives map changes, series lookup; knife
+          # winner and side words). Pinned as C90, -pedantic -Werror,
+          # 64 and 32 bit (32 only with a multilib compiler): the packed
+          # state crosses map changes in cvars on both server builds.
+          set -euo pipefail
+          tests/cup/run_tests.sh
+          if echo 'int main(void){return 0;}' | cc -m32 -x c - -o /dev/null 2>/dev/null; then
+            CC="cc -m32" tests/cup/run_tests.sh
+          fi
+
+      - name: Lua game-mode API tests (round machine, budget, register table, vg.tr, shipped scripts)
+        run: |
+          # Lua game modes (v0.21.0, vg.mode.register, docs/LUA.md):
+          # the SDK-free round machine and text / cvar checks
+          # (src/game/bg_vg_luamode.c, C90 -pedantic -Werror) and the
+          # game-free half of the binding (src/game/g_vg_luacore.c:
+          # protected call with instruction budget, the register-table
+          # check, vg.tr / vg.i18n) driven by the bundled Lua 5.4, plus
+          # a load test of the scripts shipped in etmain/lua/modes/.
+          # The script also builds vendor/lua: about ten seconds.
+          set -euo pipefail
+          tests/lua/run_tests.sh
+
+      - name: Omni-Bot nav overlay tests (checksums, provenance, .gm scan, ZIP check)
+        run: |
+          # assets/omni-bot/nav/ holds third-party waypoints and
+          # GameMonkey map scripts that Omni-Bot executes on the server
+          # (adlernest_hns, added in v0.17.1). The test pins them to the
+          # reviewed bytes (nav.sha256 + PROVENANCE.md), scans every .gm
+          # for file / OS / network / exec APIs, checks build-all.yml
+          # copies them over the Omni-Bot package and exercises the
+          # release check scripts/ci/verify-omnibot-nav.sh on good and
+          # broken ZIPs. Seconds, no build needed.
+          set -euo pipefail
+          shellcheck -S warning scripts/ci/verify-omnibot-nav.sh tests/omnibot_nav/run_tests.sh
+          tests/omnibot_nav/run_tests.sh
+
+      - name: Admin system core tests (permissions, durations, targeting, file format)
+        run: |
+          # The admin system's decisions (who may do what to whom,
+          # duration and flag parsing, sanitising against console and
+          # log injection, name targeting, the database text format)
+          # live in the SDK-free src/game/g_vg_admin_core.c and are
+          # pinned by tests/admin/test_vg_admin.c (C90, -pedantic
+          # -Werror). Design: docs/ADMIN.md. The game smoke test
+          # (tests/admin/smoke.sh) needs a server build and the WET
+          # assets and is run by hand.
+          set -euo pipefail
+          tests/admin/run_tests.sh
+
+      - name: Server banner tests (rotation, placeholders, file format)
+        run: |
+          # The rotating server banners (v0.16.0) decide in the SDK-free
+          # src/game/g_vg_banner_core.c which banner comes next (sequential
+          # or random without repeat, conditions on players, phase, mode,
+          # team), expand the placeholders and read/write vg_banners.cfg;
+          # tests/banners/test_vg_banner.c pins all of it (C90, -pedantic
+          # -Werror) plus the bilingual vg_Tr segment (cl_lang de picks the
+          # German text) the banners travel in. Design: docs/ADMIN.md.
+          set -euo pipefail
+          tests/banners/run_tests.sh
+
+      - name: Main menu server hub tests (versions, getstatus, news, textures)
+        run: |
+          # The "server hub" main menu (etmain/ui/main.menu) keeps its
+          # logic in the SDK-free src/ui/ui_vg_hub_core.c: release compare
+          # for the UPDATE AVAILABLE badge, getstatus parsing for the
+          # quick-join cards, the address check that guards "ping" and
+          # "connect", the news file lines and the ping queue slot
+          # detection. tests/hub/test_vg_hub.c pins all of it (C90,
+          # -pedantic -Werror); run_tests.sh also checks that the hub
+          # textures match their generator and that the shipped
+          # ui/vg_official_servers.txt parses. Design: docs/MAIN_MENU.md.
+          set -euo pipefail
+          tests/hub/run_tests.sh
+
+      - name: Hitbox skeleton math tests (renderer-exact bone lerp)
+        run: |
+          # The multi-region hitbox places its capsules on the skeleton.
+          # Since v0.11.1 the server (g_mdx.c) and the cgame dev overlay
+          # use the engine renderer's own formulas for the bone lerp
+          # (shortest-route Euler lerp, legs/torso blend, renormalised
+          # direction lerp) from the SDK-free src/game/bg_vg_skel.c,
+          # pinned here (C90, -pedantic -Werror) incl. the real pain_head
+          # frame pair that used to throw the HEAD sphere ~13 units off
+          # the skull. The offline measurement against the WET skeleton
+          # (tests/hitbox/compare_skeleton.py) needs the assets and is
+          # run by hand.
+          set -euo pipefail
+          tests/hitbox/run_tests.sh
+
+      - name: i18n tests (vg_Tr segments, German catalogue complete)
+        run: |
+          # VanguardMod's own strings are translated (docs/I18N.md).
+          # tests/i18n/run_tests.sh checks the vg_Tr encoder/decoder
+          # (src/game/bg_vg_i18n.c, SDK-free C), that the extractor's
+          # msgid rule matches it, that assets/locale/vanguard.pot is up
+          # to date and that EVERY msgid has a German msgstr with intact
+          # placeholders - a new string without a translation fails here.
+          # Needs no build.
+          set -euo pipefail
+          tests/i18n/run_tests.sh
+
+      - name: Menu tests (generated pages, dialogs over their page)
+        run: |
+          # tests/menugen/run_tests.sh: the generated menu pages match
+          # tools/menu-gen (a hand edit would be lost at the next run),
+          # and every dialog a page opens is painted above that page
+          # (fix in v0.19.2: in game the EXIT dialog lay under the
+          # ESC menu, so EXIT seemed to do nothing). Needs no build.
+          set -euo pipefail
+          tests/menugen/run_tests.sh
+
+      - name: Key bindings page tests (VANGUARDMOD controls menu)
+        run: |
+          # Options -> Controls -> VANGUARDMOD (v0.15.0) is pure data in
+          # several files and every slip fails silently in the game: a
+          # bind line without a g_bindings entry in src/ui/ui_shared.c
+          # never takes a key. tests/keybinds/run_tests.sh checks menu,
+          # g_bindings, the command tables, that VanguardMod binds no
+          # key by default and that the keys suggested in
+          # docs/INSTALL_CLIENT.md are free in both stock layouts.
+          # Needs no build.
+          set -euo pipefail
+          tests/keybinds/run_tests.sh
+
+      - name: Global ban list tests (Ed25519, SHA-256/HMAC vectors, VGBANLIST 1 parser)
+        run: |
+          # The signed global ban list (src/game/vg_banlist.c) plus the
+          # shared crypto (src/game/vg_hash.c) are checked against the
+          # FIPS 180-4 SHA-256 and RFC 4231 HMAC-SHA-256 vectors, the
+          # RFC 8032 Ed25519 vector, a valid list, bad keycert / signature
+          # / keyid, expired key and list, the serial (rollback) rule,
+          # oversized input, malformed files and the committed fixture
+          # (TEST keys only). The disk I/O half (src/game/vg_banlist_io.c)
+          # is compile-checked as C90.
+          set -euo pipefail
+          tests/vg_banlist/run_tests.sh
+
+      - name: Verify Phase 13 splash-bypass helpers in qagame Linux SO
+        run: |
+          # v0.7.2.1 Phase 13 sanity gate: splash-damage MOD bypass
+          # helpers (vg_Hitbox_IsSplashMod, vg_Hitbox_IsBypassMod) must
+          # be linked into qagame, otherwise the strict-rejection
+          # bypass at g_combat.c:2040 silently fails (= splash damage
+          # broken, the v0.7.2 production-blocker bug). Threshold ≥2
+          # = both helper symbols present.
+          set -euo pipefail
+          BIN=$(find build -name 'qagame.mp.*.so' -print -quit)
+          test -n "${BIN}"
+          COUNT=$(nm -a "${BIN}" | grep -cE "vg_Hitbox_IsSplashMod|vg_Hitbox_IsBypassMod" || true)
+          echo "Splash-bypass helper count in ${BIN}: ${COUNT}"
+          if [ "${COUNT}" -lt 2 ]; then
+            echo "::error::v0.7.2.1 splash-bypass helpers not found (got ${COUNT}, expected >=2)."
+            echo "::error::Check that g_vanguard.c defines vg_Hitbox_IsSplashMod + vg_Hitbox_IsBypassMod."
+            exit 1
+          fi
+
+      - name: Verify Phase 13c vg_Fun_RegisterCvar SERVERINFO OR-in REMOVED
+        run: |
+          # v0.7.2.3 inverts the v0.7.2.1 gate. The CVAR_SERVERINFO
+          # OR-in in vg_Fun_RegisterCvar caused CS_SERVERINFO buffer
+          # overflow in production (9 vg_fun_* cvars + 4 other
+          # SERVERINFO cvars exceeded MAX_INFO_STRING). Removing the
+          # OR-in does NOT regress the v0.7.2.2 cgame visibility
+          # situation: trap_Cvar_VariableStringBuffer in cgame never
+          # saw CVAR_SERVERINFO cvars from the local pool anyway
+          # (the correct cgame-side read pattern is Info_ValueForKey
+          # on CS_SERVERINFO, e.g. cg_servercmds.c:276 for vanguard_dev
+          # — that fix is a separate later release).
+          #
+          # Code-only grep (anchored to leading whitespace + identifier,
+          # ignores comment lines that mention the line for context).
+          set -euo pipefail
+          COUNT=$(grep -cE '^[[:space:]]*cvar_flags \|= CVAR_SERVERINFO' src/game/g_vanguard.c || true)
+          echo "Active SERVERINFO OR-in lines: ${COUNT}"
+          if [ "${COUNT}" -gt 0 ]; then
+            echo "::error::v0.7.2.3: vg_Fun_RegisterCvar still ORs in CVAR_SERVERINFO."
+            echo "::error::This would re-introduce the CS_SERVERINFO buffer overflow."
+            echo "::error::Remove the 'cvar_flags |= CVAR_SERVERINFO' assignment from src/game/g_vanguard.c."
+            exit 1
+          fi
+          echo "vg_Fun_RegisterCvar SERVERINFO OR-in: REMOVED (verified)"
+
+      - name: Verify Phase 13b idempotent vg_Fun_RegisterCvar
+        run: |
+          # v0.7.2.2: vg_Fun_RegisterCvar must walk the registry
+          # for an existing entry by name before bumping the count.
+          # vg_Fun_Init is called from G_InitGame on every map_restart
+          # — without idempotent semantics the static registry
+          # accumulates 9 entries per map and overflows after ~7 maps,
+          # producing "VG_Fun: registry full (max=64); cannot register
+          # vg_fun_*" log lines and silently dropping registration.
+          # Static-source grep for the loop predicate.
+          set -euo pipefail
+          if ! grep -q "Q_stricmp(s_vg_fun_registry\[i\].name" src/game/g_vanguard.c; then
+            echo "::error::v0.7.2.2: vg_Fun_RegisterCvar missing idempotent-lookup loop."
+            echo "::error::Expected: 'for (i = 0; i < s_vg_fun_registry_count; i++) { if (Q_stricmp(s_vg_fun_registry[i].name, name) == 0) { ... } }'"
+            echo "::error::Check src/game/g_vanguard.c — without this, static registry overflows on map_restart cycles."
+            exit 1
+          fi
+          echo "vg_Fun_RegisterCvar idempotent-lookup loop: VERIFIED"
+
+      - name: Verify Phase 13b/c PM_CheckJump diagnostic strings in qagame Linux SO
+        run: |
+          # v0.7.2.2 introduced the VG_DJ[S] (rising-edge ground-press)
+          # diag block; v0.7.2.3 added the VG_DJ[A] (airborne, throttled,
+          # PMF_JUMP_HELD-independent) diag block alongside it. Both
+          # gated by vanguard_dev=1 so they are quiet in production.
+          # Both server-side only (#ifndef CGAMEDLL) — cgame can't see
+          # CVAR_SERVERINFO cvars via trap_Cvar_VariableStringBuffer
+          # and would always log zeros for the cvar fields. Threshold
+          # ≥2 = both format strings present. Both get removed once
+          # the failure mode is identified and the production fix lands.
+          set -euo pipefail
+          BIN=$(find build -name 'qagame.mp.*.so' -print -quit)
+          test -n "${BIN}"
+          COUNT=$(strings -a "${BIN}" | grep -cE 'VG_DJ\[(S|A)\]' || true)
+          echo "Phase 13b/c diag string count in ${BIN}: ${COUNT}"
+          if [ "${COUNT}" -lt 2 ]; then
+            echo "::error::v0.7.2.3 PM_CheckJump diagnostic format strings missing in qagame binary (got ${COUNT}, expected >=2)."
+            echo "::error::Check that bg_pmove.c contains both #ifndef CGAMEDLL blocks: VG_DJ[S] press: ... and VG_DJ[A] air: ..."
+            exit 1
+          fi
+
+      - name: Verify vg_fun_doublejump cvars in qagame Linux SO
+        run: |
+          # v0.7.2 Phase 12 sanity gate. The qagame binary must
+          # contain all 4 vg_fun_doublejump_* cvar name strings
+          # registered by vg_Fun_Init: master toggle + height +
+          # classes + stamina. Threshold ≥4 = exact match. Catches
+          # the case where a future PR drops one of the
+          # vg_Fun_RegisterCvar calls or renames a cvar.
+          set -euo pipefail
+          BIN=$(find build -name 'qagame.mp.*.so' -print -quit)
+          test -n "${BIN}"
+          COUNT=$(strings -a "${BIN}" | grep -c "vg_fun_doublejump")
+          echo "vg_fun_doublejump cvar count in ${BIN}: ${COUNT}"
+          if [ "${COUNT}" -lt 4 ]; then
+            echo "::error::v0.7.2 vg_fun_doublejump cvars not found (got ${COUNT}, expected >=4)."
+            echo "::error::Check that vg_Fun_Init in g_vanguard.c registers all 4 doublejump cvars."
+            exit 1
+          fi
+
+      - name: Verify vg_fun fast-reload cvar in qagame and cgame Linux SO
+        run: |
+          # v0.7.4 gate. qagame registers vg_fun_fastreload_multiplier
+          # (vg_Fun_Init) and both qagame and cgame read it through
+          # bg_pmove.c (cgame via CS_VG_FUN). Missing in either binary
+          # means server and client prediction disagree on reload time.
+          set -euo pipefail
+          for MOD in qagame cgame; do
+            BIN=$(find build -name "${MOD}.mp.*.so" -print -quit)
+            test -n "${BIN}"
+            COUNT=$(strings -a "${BIN}" | grep -c "vg_fun_fastreload_multiplier" || true)
+            echo "vg_fun_fastreload_multiplier in ${BIN}: ${COUNT}"
+            if [ "${COUNT}" -lt 1 ]; then
+              echo "::error::vg_fun_fastreload_multiplier missing from ${MOD}"
+              exit 1
+            fi
+          done
+
+      - name: Verify throwing-knife command in qagame and cgame Linux SO
+        run: |
+          # Fun-mode throwing knives. qagame must contain the client
+          # command name (aCommandInfo table in g_cmds_ext.c, handler in
+          # g_vg_throwknife.c); cgame must contain it too, because
+          # CG_AltWeapon_f sends it on weapalt with the knife. Missing in
+          # cgame = the alt-fire key silently does nothing; missing in
+          # qagame = every throw answers "unknown cmd".
+          set -euo pipefail
+          for MOD in qagame cgame; do
+            BIN=$(find build -name "${MOD}.mp.*.so" -print -quit)
+            test -n "${BIN}"
+            COUNT=$(strings -a "${BIN}" | grep -cx "vg_throwknife" || true)
+            echo "vg_throwknife in ${BIN}: ${COUNT}"
+            if [ "${COUNT}" -lt 1 ]; then
+              echo "::error::vg_throwknife command string missing from ${MOD}"
+              exit 1
+            fi
+          done
+
+      - name: Verify fun-mode feature pack cvars in qagame and cgame Linux SO
+        run: |
+          # Fun-mode feature pack (g_vg_funmods.c). qagame registers all
+          # 18 pack cvars in vg_Fun_Init; a missing name means the feature
+          # can never be switched on. cgame must contain the three that
+          # bg_pmove.c reads through CS_VG_FUN (infinite sprint, weapon
+          # war + its reload multiplier), otherwise client prediction
+          # disagrees with the server (stamina bar / reload time jumps).
+          set -euo pipefail
+          QA=$(find build -name "qagame.mp.*.so" -print -quit)
+          CG=$(find build -name "cgame.mp.*.so" -print -quit)
+          test -n "${QA}" && test -n "${CG}"
+          for CV in vg_fun_shove vg_fun_shove_strength vg_fun_shove_cooldown \
+                    vg_fun_goomba vg_fun_goomba_damage vg_fun_weaponwar \
+                    vg_fun_weaponwar_ammo_regen vg_fun_weaponwar_damage \
+                    vg_fun_weaponwar_reload vg_fun_headshotonly vg_fun_instagib \
+                    vg_fun_infinitesprint vg_fun_lowgrav vg_fun_regen_health \
+                    vg_fun_regen_health_delay vg_fun_regen_ammo vg_fun_knockback \
+                    vg_fun_dragbodies vg_funinfo; do
+            if ! strings -a "${QA}" | grep -qx "${CV}"; then
+              echo "::error::${CV} missing from qagame"
+              exit 1
+            fi
+          done
+          for CV in vg_fun_infinitesprint vg_fun_weaponwar vg_fun_weaponwar_reload; do
+            if ! strings -a "${CG}" | grep -qx "${CV}"; then
+              echo "::error::${CV} missing from cgame (CS_VG_FUN prediction)"
+              exit 1
+            fi
+          done
+          echo "fun-mode pack cvars present in ${QA} and ${CG}"
+
+      - name: Verify fun movement cvars (air control, crouch slide) in qagame and cgame Linux SO
+        run: |
+          # g_vg_funmove.c registers the nine cvars from the table in
+          # bg_vg_funmove.c; cgame must contain the "vgmv" key it decodes
+          # from CS_VG_FUN, otherwise the client predicts stock movement
+          # and the server corrects every slide / air-control step.
+          set -euo pipefail
+          QA=$(find build -name "qagame.mp.*.so" -print -quit)
+          CG=$(find build -name "cgame.mp.*.so" -print -quit)
+          test -n "${QA}" && test -n "${CG}"
+          # strings are dumped to files first: "strings | grep -q" under
+          # pipefail fails whenever grep stops early and strings dies of
+          # SIGPIPE, which reported a present cvar as missing. The names
+          # are matched at the END of a line, not with -x: a printable
+          # byte right before a string in .rodata is glued to it by
+          # strings (CI's x86_64 build printed "Hvg_fun_aircontrol"),
+          # and whether that happens depends on the binary's layout.
+          strings -a "${QA}" > "${RUNNER_TEMP}/qa-strings.txt"
+          strings -a "${CG}" > "${RUNNER_TEMP}/cg-strings.txt"
+          for CV in vg_fun_aircontrol vg_fun_aircontrol_accel vg_fun_aircontrol_turn \
+                    vg_fun_slide vg_fun_slide_boost vg_fun_slide_time \
+                    vg_fun_slide_friction vg_fun_slide_cooldown vg_fun_slide_minspeed; do
+            if ! grep -q -- "${CV}\$" "${RUNNER_TEMP}/qa-strings.txt"; then
+              echo "::error::${CV} missing from qagame"
+              exit 1
+            fi
+          done
+          if ! grep -q -- "vgmv\$" "${RUNNER_TEMP}/cg-strings.txt"; then
+            echo "::error::vgmv key missing from cgame (CS_VG_FUN prediction)"
+            exit 1
+          fi
+          echo "fun movement cvars present in ${QA}, vgmv in ${CG}"
+
+      - name: Verify fun group D cvars and commands in qagame Linux SO
+        run: |
+          # Fun group D (g_vg_fun_d.c): a cvar name missing from qagame
+          # means the feature can never be switched on. All four are
+          # server-side (play dead reaches cgame through EF_VG_PLAYDEAD,
+          # hurt speed through ps.speed), so cgame needs none of them.
+          set -euo pipefail
+          QA=$(find build -name "qagame.mp.*.so" -print -quit)
+          test -n "${QA}"
+          for CV in vg_fun_playdead vg_fun_playdead_classes vg_fun_playdead_mintime \
+                    vg_fun_playdead_maxtime vg_fun_playdead_cooldown vg_fun_playdead_getup \
+                    vg_fun_playdead_objective vg_fun_playdead_bots \
+                    vg_fun_poison vg_fun_poison_damage vg_fun_poison_interval \
+                    vg_fun_poison_duration vg_fun_poison_lethal vg_fun_poison_cure \
+                    vg_fun_poison_cooldown vg_fun_poison_ammo vg_fun_poison_range \
+                    vg_fun_poison_effects vg_fun_poison_slow \
+                    vg_fun_dogtags vg_fun_dogtags_lifetime vg_fun_dogtags_max \
+                    vg_fun_dogtags_xp vg_fun_dogtags_deny vg_fun_dogtags_revive \
+                    vg_fun_dogtags_announce vg_fun_dogtags_anydeath \
+                    vg_fun_hurtspeed vg_fun_hurtspeed_start vg_fun_hurtspeed_floor \
+                    vg_fun_hurtspeed_classes vg_playdead vg_dogtags vg_fund_test; do
+            if ! strings -a "${QA}" | grep -qx "${CV}"; then
+              echo "::error::${CV} missing from qagame"
+              exit 1
+            fi
+          done
+          echo "fun group D cvars present in ${QA}"
+
+      - name: Verify Phase 10 perf-cache symbols in qagame Linux SO
+        run: |
+          # v0.7.1.1 Phase 10 perf hotfix sanity gate. The qagame
+          # binary must contain the bone+tag cache infrastructure
+          # symbols + the perf-stats cvar + the per-second emission
+          # format string. Threshold ≥3 = at minimum cvar +
+          # one cache symbol + format string. Catches the case
+          # where a future PR drops vg_perf_* counter externs or
+          # bypasses the cache logic (e.g. accidentally calls
+          # mdx_calculate_bones unconditionally).
+          set -euo pipefail
+          BIN=$(find build -name 'qagame.mp.*.so' -print -quit)
+          test -n "${BIN}"
+          COUNT=$(strings -a "${BIN}" | grep -c "vg_perf\|vgPerfBoneCache\|vanguard_perf_stats\|VG_Perf")
+          echo "Phase 10 perf symbol count in ${BIN}: ${COUNT}"
+          if [ "${COUNT}" -lt 3 ]; then
+            echo "::error::v0.7.1.1 Phase 10 perf symbols not found (got ${COUNT}, expected >=3)."
+            echo "::error::Check that g_mdx.c has vg_tag_orientation_cached + vg_perf_* counters,"
+            echo "::error::g_local.h has VG_PERF_MAX_BONES + vgPerfBoneCache, g_cvars.c registers vanguard_perf_stats."
+            exit 1
+          fi
+
+      - name: Verify vg_fun falldamage cvars in qagame Linux SO
+        run: |
+          # v0.7.1 Phase 8.0b sanity gate. The qagame binary must
+          # contain the 5 vg_fun_falldmg_* cvar name strings (4 damage
+          # values + gib_health) registered by vg_Fun_Init via
+          # vg_Fun_RegisterCvar. Threshold ≥5 = exact match. Catches
+          # the case where a future PR drops one of the
+          # vg_Fun_RegisterCvar calls or renames a cvar without
+          # updating the helper-API call site in g_active.c.
+          set -euo pipefail
+          BIN=$(find build -name 'qagame.mp.*.so' -print -quit)
+          test -n "${BIN}"
+          COUNT=$(strings -a "${BIN}" | grep -c "vg_fun_falldmg")
+          echo "vg_fun_falldmg cvar count in ${BIN}: ${COUNT}"
+          # v0.7.3: +10 Tier-2 cvars (6 delta thresholds + 4 knockback) → >=15.
+          if [ "${COUNT}" -lt 15 ]; then
+            echo "::error::vg_fun_falldmg cvars not found (got ${COUNT}, expected >=15: 5 v0.7.1 + 10 v0.7.3 Tier-2)."
+            echo "::error::Check that vg_Fun_Init in g_vanguard.c registers all falldamage cvars."
+            exit 1
+          fi
+
+      - name: Verify VG_Branding lookup table in ui Linux SO
+        run: |
+          # v0.7.0.1 Phase Branding 2 sanity gate. The ui module must
+          # contain the vg_mod_brands lookup table + the VG_Branding_*
+          # helper symbols. Threshold ≥2 covers the table symbol +
+          # at least one VG_Branding_* string. Catches the case where
+          # ui_vg_branding.c got dropped from the UI build (cmake
+          # FILE(GLOB) re-glob misses on stale configure state).
+          set -euo pipefail
+          BIN=$(find build -name 'ui.mp.*.so' -print -quit)
+          test -n "${BIN}"
+          COUNT=$(strings -a "${BIN}" | grep -c "vg_mod_brands\|VG_Branding")
+          echo "VG_Branding symbol count in ${BIN}: ${COUNT}"
+          if [ "${COUNT}" -lt 2 ]; then
+            echo "::error::v0.7.0.1 VG_Branding lookup table not found in ui binary (got ${COUNT}, expected >=2)."
+            echo "::error::Check that src/ui/ui_vg_branding.c is compiled into the ui module (cmake re-configure if needed)."
+            exit 1
+          fi
+
+      - name: Verify vg_fun foundation in qagame Linux SO
+        run: |
+          # v0.7.0 sanity gate (Phase 9.0 audit §9). The qagame binary
+          # must contain the vg_fun master cvar + helper API symbols +
+          # boot-line / status-banner strings. Threshold ≥3 covers the
+          # cvar name, the VG_Fun: log line, and the VG_FUN STATE
+          # banner header at minimum. v0.7.1+ feature additions push
+          # the count higher; the gate stays at ≥3 (foundation
+          # presence check, not feature-count enforcement).
+          # TODO v0.7.1: add a discipline grep that catches direct
+          # `.integer`/`.value` reads on `vg_fun_*` cvars outside
+          # `g_vanguard.c` (Strategy C lock-mechanism enforcement).
+          set -euo pipefail
+          BIN=$(find build -name 'qagame.mp.*.so' -print -quit)
+          test -n "${BIN}"
+          COUNT=$(strings -a "${BIN}" | grep -c "vg_fun\|VG_Fun")
+          echo "vg_fun foundation symbol count in ${BIN}: ${COUNT}"
+          if [ "${COUNT}" -lt 3 ]; then
+            echo "::error::CI gate FAILED: vg_fun symbols not found in qagame binary (got ${COUNT}, expected >=3)."
+            echo "::error::Check that vg_Fun_* subsystem in g_vanguard.c is compiled and the master cvar registered in g_cvars.c."
+            exit 1
+          fi
+
+  # -------------------------------------------------------------------
+  # fastdl — scripts/ci/fastdl.sh (FastDL upload + maps manifest) and
+  # the pk3 naming (tests/pk3name/run_tests.sh), the former against
+  # two real OpenSSH servers started as the runner user on 127.0.0.1
+  # (tests/fastdl/run_tests.sh), plus shellcheck. One server is normal,
+  # the other has "Subsystem sftp /bin/false" like a Plesk chroot with a
+  # stale sftp-server; every check runs for the sftp transport, the shell
+  # transport, and auto falling back to shell. Seconds, no secrets.
+  # -------------------------------------------------------------------
+  fastdl:
+    name: FastDL script tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      # sshd is not preinstalled on every runner image; the client is.
+      - name: Install openssh-server
+        run: |
+          if [ ! -x /usr/sbin/sshd ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends openssh-server
+          fi
+      - name: shellcheck
+        run: shellcheck -S warning scripts/ci/fastdl.sh scripts/ci/pk3-name.sh scripts/ci/backfill-macos.sh scripts/ci/fetch-manual.sh tests/fastdl/run_tests.sh tests/pk3name/run_tests.sh tests/fetchmanual/run_tests.sh
+      # Also covers the landing page: scripts/ci/fastdl-index.py (python3,
+      # preinstalled) and its upload as index.html at the web space root.
+      - name: SFTP + shell transport tests (upload, prune, host key pinning, manifest, auto fallback, landing page)
+        run: tests/fastdl/run_tests.sh
+      # pk3 naming of v0.16.0+ (scripts/ci/pk3-name.sh, cmake/VanguardPk3Name.cmake):
+      # shell == cmake, round trip, and the newest release wins under the
+      # engine's own pk3 order (FS_PathCmp compiled from src/qcommon/files.c).
+      - name: pk3 naming tests
+        run: tests/pk3name/run_tests.sh
+      # The manual bundling check of scripts/ci/fetch-manual.sh: a final
+      # tag only takes a manual whose Appendix B was built for that tag
+      # from the same mod sources (docs release -reference.json). Fake gh
+      # + scratch git repo, offline. Lives in this job because it is the
+      # other small release-script test; no build needed.
+      - name: Manual bundling tests (fetch-manual.sh)
+        run: tests/fetchmanual/run_tests.sh
+
+  # -------------------------------------------------------------------
+  # all-platforms — the full release build (all platforms + pk3 + ZIPs
+  # + layout verification), see .github/workflows/build-all.yml. No tag
+  # → version from `git describe`. Replaces the former Windows-x64-only
+  # CI job (its Omni-bot check now runs per platform in build-all).
+  # -------------------------------------------------------------------
+  all-platforms:
+    name: All platforms
+    uses: ./.github/workflows/build-all.yml
+    # actions: read — build-all's package job reads this run's job list to
+    # wait (bounded) for the optional macOS job below.
+    permissions:
+      contents: read
+      actions: read
+    with:
+      tag: ""
+
+  # -------------------------------------------------------------------
+  # macos — the OPTIONAL macOS universal build (build-macos.yml), a
+  # sibling of all-platforms in the same run. Not a merge blocker:
+  #   * it has continue-on-error, so a failed/cancelled macOS build does
+  #     not make the run red (the job itself still shows its result,
+  #     and build-all's package job warns "packaging WITHOUT ... macOS");
+  #   * nothing needs it, and all-platforms only waits a bounded time
+  #     (macos_wait_minutes) for its artifact;
+  #   * timeout-minutes 30 bounds a running build. A macOS job that is
+  #     still QUEUED keeps the run "in progress", but every required
+  #     result (build-linux, all-platforms) is already final by then.
+  # There are no required status checks on main, so the merge rule is:
+  # merge when build-linux and all-platforms are green. A RED macos
+  # result with a real compile error must still be fixed before the
+  # next release (it would ship without macOS otherwise).
+  # -------------------------------------------------------------------
+  macos:
+    name: macOS
+    uses: ./.github/workflows/build-macos.yml
+    with:
+      tag: ""

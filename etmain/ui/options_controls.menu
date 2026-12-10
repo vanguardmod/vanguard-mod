@@ -1,0 +1,87 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#define VG_ROW_H		14.5
+#include "ui/vg_shell.h"
+
+/* VANGUARD: options_controls - the CONTROLS, redesigned (in-game menu redesign stage 1,
+ * mockups opt-*, hub-options). The rows are the old window's rows,
+ * converted one by one: same cvars, value lists, ranges, actions and
+ * tooltips (vg_shell.h VG_YESNO / VG_MULTI / VG_SLIDER / VG_BIND / ...).
+ * A combo box became a MULTI row with the same list and action; a check
+ * box a YES / NO row. The page has more rows than fit one screen in the
+ * new look, so it is split into 2 page(s): options_controls, options_controls_2.
+ * Same shell in the main menu and in game (VG_SHELL, by FUI). */
+
+menuDef {
+	name		"options_controls"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onESC {
+		close options_controls ;
+		open options
+	}
+
+	VG_SHELL(options_controls, _("IN GAME ^1//^9 OPTIONS"), _("SERVER HUB ^1//^9 OPTIONS"), VG_MARK_OPTIONS)
+	VG_PAGEHEAD(_("OPTIONS ^1//^9 CONTROLS"), _("CONTROLS"))
+	VG_TABLINE
+	VG_TAB("vgb_tabgame", 0, 52, _("MSGID_MENU_OPTION_GAME"), close options_controls ; open options_customise_game)
+	VG_TAB("vgb_tabview", 56, 52, _("MSGID_MENU_OPTION_VIEW"), close options_controls ; open options_customise_hud)
+	VG_TAB("vgb_tabhud", 112, 84, _("MSGID_MENU_OPTION_HUD_EDITOR"), VG_OPT_HUDEDITOR(options_controls))
+	VG_TAB("vgb_tabsystem", 284, 64, _("MSGID_MENU_OPTION_SYSTEM"), close options_controls ; open options_system)
+	VG_TABON(200, 80, _("CONTROLS"))
+	VG_BUTTON("vgb_openhome", VG_CR-84, VG_TABS_Y+2, 84, 18, _("MSGID_MENU_OPTION_OPEN_HOME"), .15, uiScript open_homepath, VG_NOEXTRA)
+	VG_FILL(VG_CX+VG_CW-84-8-2*22, VG_TABS_Y+2, 20, 18, VG_COL_BTNRED)
+	VG_TEXT(VG_CX+VG_CW-84-8-2*22, VG_TABS_Y+2, 20, 16, "1", UI_FONT_ARIBLK_16, .17, ITEM_ALIGN_CENTER, 10, VG_COL_WHITE)
+	VG_BUTTON("vgb_page1", VG_CX+VG_CW-84-8-1*22, VG_TABS_Y+2, 20, 18, "2", .17, close options_controls ; open options_controls_2, VG_NOEXTRA)
+
+// Rows //
+	VG_PANEL(VG_COL_X(0), 120.0, VG_COL_W, 306.0)
+	VG_SECTION(VG_ROWX(0), 120.0, VG_ROW_IN_W, _("MOVE"))
+	VG_BIND(0, 141.0, _("Forward:"), "+forward", "")
+	VG_BIND(0, 155.5, _("Back:"), "+back", "")
+	VG_BIND(0, 170.0, _("Move Left:"), "+moveleft", "")
+	VG_BIND(0, 184.5, _("Move Right:"), "+moveright", "")
+	VG_BIND(0, 199.0, _("Lean Left:"), "+leanleft", "")
+	VG_BIND(0, 213.5, _("Lean Right:"), "+leanright", "")
+	VG_BIND(0, 228.0, _("Jump:"), "+moveup", "")
+	VG_BIND(0, 242.5, _("Crouch:"), "+movedown", "")
+	VG_BIND(0, 257.0, _("Prone:"), "+prone", "")
+	VG_BIND(0, 271.5, _("Walk:"), "+speed", "")
+	VG_BIND(0, 286.0, _("Sprint:"), "+sprint", "")
+	VG_SECTION(VG_ROWX(0), 302.5, VG_ROW_IN_W, _("USE WEAPONS"))
+	VG_BIND(0, 323.5, _("Attack:"), "+attack", "")
+	VG_BIND(0, 338.0, _("Switch to Alternate:"), "weapalt", "")
+	VG_BIND(0, 352.5, _("Reload Weapon:"), "+reload", "")
+	VG_BIND(0, 367.0, _("Binoculars Zoom:"), "+zoom", "")
+	VG_BIND(0, 381.5, _("Use (Activate):"), "+activate", "")
+	VG_BIND(0, 396.0, _("Drop Objective"), "dropobj", "")
+	VG_PANEL(VG_COL_X(1), 120.0, VG_COL_W, 306.0)
+	VG_SECTION(VG_ROWX(1), 120.0, VG_ROW_IN_W, _("USE WEAPONS"))
+	VG_BIND(1, 141.0, _("Selfkill:"), "kill", "")
+	VG_SECTION(VG_ROWX(1), 157.5, VG_ROW_IN_W, _("POP-UPS"))
+	VG_BIND(1, 178.5, _("Show Scores:"), "+scores", "")
+	VG_BIND(1, 193.0, _("Show Limbo Menu:"), "OpenLimboMenu", "")
+	VG_BIND(1, 207.5, _("Show Command Map:"), "+mapexpand", "")
+	VG_BIND(1, 222.0, _("Compass Map Zoom In:"), "MapZoomIn", "")
+	VG_BIND(1, 236.5, _("Compass Map Zoom Out:"), "MapZoomOut", "")
+	VG_BIND(1, 251.0, _("Player Stats:"), "+stats", "")
+	VG_BIND(1, 265.5, _("Top Shots:"), "+topshots", "")
+	VG_BIND(1, 280.0, _("Objectives:"), "+objectives", "")
+	VG_BIND(1, 294.5, _("Multiview:"), "mvactivate", "")
+	VG_SECTION(VG_ROWX(1), 311.0, VG_ROW_IN_W, _("SELECT CLASS AND WEAPONS"))
+	VG_BIND(1, 332.0, _("Next Weapon:"), "weapnext", "")
+	VG_BIND(1, 346.5, _("Previous Weapon:"), "weapprev", "")
+	VG_BIND(1, 361.0, _("Slot 1 - Melee:"), "weaponbank 1", "")
+	VG_BIND(1, 375.5, _("Slot 2 - One Handed:"), "weaponbank 2", "")
+	VG_BIND(1, 390.0, _("Slot 3 - Two Handed:"), "weaponbank 3", "")
+
+// Buttons //
+	VG_BUTTON("vgb_b0", VG_CR-110, VG_BUTTONS_Y-4, 110, 20, _("MSGID_MENU_DEFAULT"), .18, open options_controls_default, VG_NOEXTRA)
+	VG_BUTTON("vgb_b1", VG_CR-226, VG_BUTTONS_Y-4, 110, 20, _("VANGUARD^_MOD"), .18, close options_controls ; open options_controls_vanguard, VG_NOEXTRA)
+	VG_BUTTON("vgb_b2", VG_CR-342, VG_BUTTONS_Y-4, 110, 20, _("MSGID_MENU_ADVANCED"), .18, close options_controls ; open options_controls_advanced, VG_NOEXTRA)
+
+	VG_FOOTER(1)
+}

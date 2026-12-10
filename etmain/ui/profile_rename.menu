@@ -1,0 +1,58 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+
+/* VANGUARD: RENAME PROFILE as a hub popup (VGHP_MODAL + a VGHP_ROW_EDIT
+ * row, menu redesign stage 2) over the PROFILE page. Scripts are
+ * upstream's: renameProfileInit on open, RENAME checks for an empty
+ * name and a name already in use (error popup) before renaming. */
+
+// Defines //
+#define GROUP_NAME		"grpProfileRename"
+#define W				__WINDOW_WIDTH
+#include "ui/vg_hubpage.h"
+
+#define MW				280
+#define MH				94
+#define MX				(.5*(W-MW))
+#define MY				(.5*(480-MH))
+#define BW				90
+
+// Rename Profile Menu //
+menuDef {
+	name		"profile_rename"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(W) 480
+	style		WINDOW_STYLE_EMPTY
+	popup
+
+	onOpen {
+		conditionalscript ui_profile_create_error 1
+			( "clearcvar ui_profile_create_error ; abort" )
+			( "clearfocus" )
+
+		uiScript renameProfileInit
+	}
+
+	onESC {
+		close profile_rename ;
+		open profile
+	}
+
+	VGHP_MODAL(MX, MY, MW, MH, _("RENAME PROFILE"))
+	VGHP_ROW_EDIT(MX+12, MY+34, MW-24, 11, .5*(MW-24), _("New Profile Name:"), "ui_profile_renameto", 32, 20)
+
+	VGHP_BTN("back", MX+MW-12-2*BW-6, MY+MH-28, BW, BTN_H, _("MSGID_MENU_BACK"), close profile_rename ; open profile)
+	VGHP_BTN_RED("rename", MX+MW-12-BW, MY+MH-28, BW, BTN_H, _("RENAME"),
+		conditionalscript ui_profile_renameto 1
+		( "clearFocus" )
+		( "setcvar ui_profile_create_error \\\"Can't rename profile. Please enter a profile name.\\\" ; open profile_create_error ; abort" )
+
+		conditionalscript UIProfileAlreadyExists_Rename 2
+		( "setcvar ui_profile_create_error \\\"Can't rename profile. A profile with the same name already exists.\\\" ; open profile_create_error ; abort" )
+		( "clearFocus" )
+
+		close profile_rename ;
+		uiScript renameProfile ;
+		open profile ; )
+}

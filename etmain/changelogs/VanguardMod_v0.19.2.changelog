@@ -1,0 +1,76 @@
+^7VanguardMod v0.19.2^9 - Readable chat and a working EXIT (2026-12-07)
+
+^7The chat text is bigger and its size is now your choice, and EXIT in the in-game
+^7ESC menu works again.^9 Player feedback on v0.19.0 was "can't see the chat, the
+font is too small": the default chat text is now 25 % larger, and Options ->
+VIEW -> CHAT -> ^7Text Size^9 sets it from 0.75 to 2.0 with a live preview
+(^8cg_vgChatFontScale^9, default 1.25). In game, ESC -> EXIT opened its "EXIT GAME"
+question invisibly behind the ESC menu; dialogs are now always on top, and NO /
+ESC return to the page they came from. Supported clients: ET: Legacy 2.83.x to
+2.86.2, 32- and 64-bit. ^7Server admins:^9 please update; nothing else to change.
+The pk3 is ^8vanguard_v000.019.002.pk3^9; keep only one mod pk3 in ^8vanguard/^9. The
+bundled manual is v0.17.0 (English and German).
+
+^3Deutsch (Kurzfassung)
+
+^7Der Chat-Text ist groesser und seine Groesse einstellbar, und BEENDEN im
+^7ESC-Menue funktioniert im Spiel wieder.^9 Server-Admins: bitte aktualisieren,
+sonst ist nichts zu aendern; das pk3 heisst ^8vanguard_v000.019.002.pk3^9.
+Unterstuetzte Clients: ET: Legacy 2.83.x bis 2.86.2, 32- und 64-Bit.
+
+* ^7Chat-Textgroesse (^8cg_vgChatFontScale^7).^9 Rueckmeldung eines Spielers: "Ich kann
+  den Chat nicht lesen, die Schrift ist zu klein". Die Groesse des Chat-Texts
+  ist jetzt einstellbar: Optionen -> ANSICHT -> CHAT -> ^7Textgroesse^9, 0.75 bis
+  2.0, mit Live-Vorschau unter dem Regler. Alles um den Text waechst mit
+  (Zeilen, Kanal-Abzeichen, Klassenbuchstabe, Uhrzeit, die Reiter des
+  C-Fensters, die Eingabezeile mit ihren Tastenhinweisen, die Fensterbreite), in
+  allen vier Stilen einschliesslich der klassischen Zeilen. ^7Standard ist jetzt
+  ^71.25^9 (25 % groesser als in v0.19.0: ein Grossbuchstabe ist bei 1080p 15 px
+  statt 12 px hoch). Die Groesse wird mit der Chat-Skalierung des HUD-Editors
+  multipliziert, passt sich der Bildschirmaufloesung an, und groesserer Text
+  zeigt weniger Zeilen, statt den HUD-Block oder die Meldungen zu verdecken.
+  Beim Schreiben behaelt der Verlauf Platz fuer mindestens vier Nachrichten, und
+  die Tastenhinweise brechen in eine zweite Zeile um, statt kleiner zu werden.
+  Client-Cvar, wird gespeichert; ^8docs/CHAT.md^9.
+
+* ^7BEENDEN im ESC-Menue funktioniert wieder.^9 Im Spiel schien ESC -> BEENDEN
+  nichts zu tun: Die Frage "SPIEL BEENDEN" ging auf, aber unsichtbar hinter dem
+  ESC-Menue (sie nahm trotzdem die Tasten). Genauso versteckt waren FAVORIT
+  hinzufuegen / entfernen auf allen Seiten im Spiel, TRENNEN auf der
+  Bot-Abstimmungsseite, "Standardsteuerung" auf der zweiten STEUERUNG-Seite und
+  der Hinweis zum HUD-Editor auf den meisten Optionsseiten. Dialoge liegen jetzt
+  immer ueber der Seite, aus der sie geoeffnet werden.
+
+* ^7NEIN / ESC in einem Dialog fuehrt zurueck zur Seite.^9 Ein Dialog, den man mit
+  NEIN, ESC oder einem Mausklick auf NEIN schloss, schloss das ganze ESC-Menue
+  und man war wieder im Spiel; jetzt geht es zurueck zur Seite, aus der der
+  Dialog kam (ESC-Menue, Optionen, Serverliste, ...).
+
+^3Added
+
+* ^7Chat text size (^8cg_vgChatFontScale^7).^9 Player feedback: "can't see the chat, the
+  font is too small". The size of the chat text is now the player's choice:
+  Options -> VIEW -> CHAT -> ^7Text Size^9, 0.75 to 2.0, with a live preview under
+  the slider. Everything around the text grows with it (rows, channel badges,
+  class letter, time, the C window's tabs, the typing bar and its key hints, the
+  window width), in all four looks including the classic lines. The ^7default is
+  ^7now 1.25^9 (25 % larger than v0.19.0: a capital letter is 15 px high at 1080p
+  instead of 12 px). The size multiplies the HUD editor's chat scale, follows
+  the screen resolution, and a bigger text shows fewer lines instead of covering
+  the HUD block or the popups. While typing, the history keeps room for at least
+  four messages and the key hints wrap into a second row instead of shrinking.
+  Client cvar, archived; ^8docs/CHAT.md^9.
+
+^3Fixed
+
+* ^7EXIT in the ESC menu works again.^9 In game, ESC -> EXIT seemed to do nothing:
+  the "EXIT GAME" question opened, but behind the ESC menu, where nobody could
+  see it (it still took the keys). The same hid ADD / REMOVE FAVORITE on every
+  in-game page, DISCONNECT on the bot vote page, DEFAULT CONTROLS on the second
+  CONTROLS page and the "HUD editor is only available in-game" note on most
+  option pages. Dialogs are now always drawn on top of the page they open over.
+
+* ^7NO / ESC in a dialog return to the page.^9 Closing a dialog with NO, ESC or a
+  mouse click on NO closed the whole ESC menu and dropped you back into the
+  game; it now returns to the page you opened the dialog from (ESC menu,
+  options, server browser, ...).

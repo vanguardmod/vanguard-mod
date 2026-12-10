@@ -1,0 +1,83 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+
+/* VANGUARD: CONNECT TO IP in the hub popup look (menu redesign stage 2,
+ * mockup "browser-connectip.png"). Same field (ui_connectToIPAddress)
+ * and the same JoinDirectServer script as upstream; the script now
+ * checks the typed text and connects names / IPv4 with "-4" (IPv6 fix,
+ * src/ui/ui_vg_browser_core.c vg_BrConnectLine). */
+
+// Defines //
+#define GROUP_NAME		"grpPlayOnlineConnectToIP"
+#define W				__WINDOW_WIDTH
+#include "ui/vg_hubpage.h"
+
+#define MW				300
+#define MH				96
+#define MX				((W-MW)*.5)
+#define MY				((480-MH)*.5)
+
+// Connect To IP Menu //
+menuDef {
+	name		"playonline_connecttoip"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(W) 480
+	style		WINDOW_STYLE_EMPTY
+	popup
+
+	onOpen {
+		setEditFocus "ef_ip"
+	}
+
+	onESC {
+		close playonline_connecttoip ;
+		open playonline
+	}
+
+	VGHP_MODAL(MX, MY, MW, MH, _("CONNECT TO IP"))
+
+	HUB_TEXT(MX+12, MY+33, 90, 10, _("Server IP:"), UI_FONT_ARIBLK_16, .17, ITEM_ALIGN_LEFT, 0, COL_LABEL)
+	itemDef {
+		name		"ipBox"
+		group		GROUP_NAME
+		rect		$evalfloat(MX+100) $evalfloat(MY+31) $evalfloat(MW-112) 15
+		style		WINDOW_STYLE_FILLED
+		backcolor	.043 .039 .035 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	COL_MID
+		visible		1
+		decoration
+	}
+	/* ENTER in the field connects, like upstream's EDITFIELDLEFTACTION */
+	itemDef {
+		name		"ef_ip"
+		group		GROUP_NAME
+		rect		$evalfloat(MX+100) $evalfloat(MY+31) $evalfloat(MW-112) 15
+		type		ITEM_TYPE_EDITFIELD
+		textfont	UI_FONT_COURBD_21
+		textscale	.17
+		textalignx	5
+		textaligny	11
+		forecolor	COL_TEXT
+		cvar		"ui_connectToIPAddress"
+		maxChars	64
+		maxPaintChars	30
+		visible		1
+		tooltip		_("Enter the IP address seperated by dots: xxx.xxx.xxx.xxx")
+		mouseEnter { setitemcolor ipBox bordercolor COL_RED }
+		mouseExit { setitemcolor ipBox bordercolor COL_MID }
+		action {
+			conditionalscript ui_connectToIPAddress 1
+				( "uiScript JoinDirectServer" )
+				( "open playonline_connecttoip" )
+		}
+	}
+	HUB_TEXT(MX+12, MY+52, MW-24, 9, _("host:port, a.b.c.d:port or [IPv6]:port"), UI_FONT_COURBD_21, .13, ITEM_ALIGN_LEFT, 0, COL_DIM)
+
+	VGHP_BTN("back", MX+MW-12-2*96-6, MY+MH-26, 96, 17, _("MSGID_MENU_BACK"), close playonline_connecttoip ; open playonline)
+	VGHP_BTN_RED("connect", MX+MW-12-96, MY+MH-26, 96, 17, _("CONNECT"),
+		conditionalscript ui_connectToIPAddress 1
+		( "uiScript JoinDirectServer" )
+		( "open playonline_connecttoip" ))
+}

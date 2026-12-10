@@ -1,0 +1,75 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#define VG_ROW_H		14.5
+#include "ui/vg_shell.h"
+
+/* VANGUARD: options_customise_hud_extended_2 - the extended VIEW options, redesigned (in-game menu redesign stage 1,
+ * mockups opt-*, hub-options). The rows are the old window's rows,
+ * converted one by one: same cvars, value lists, ranges, actions and
+ * tooltips (vg_shell.h VG_YESNO / VG_MULTI / VG_SLIDER / VG_BIND / ...).
+ * A combo box became a MULTI row with the same list and action; a check
+ * box a YES / NO row. The page has more rows than fit one screen in the
+ * new look, so it is split into 2 page(s): options_customise_hud_extended, options_customise_hud_extended_2.
+ * Same shell in the main menu and in game (VG_SHELL, by FUI). */
+
+menuDef {
+	name		"options_customise_hud_extended_2"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onESC {
+		close options_customise_hud_extended_2 ;
+		open options_customise_hud
+	}
+
+	VG_SHELL(options_customise_hud_extended_2, _("IN GAME ^1//^9 OPTIONS"), _("SERVER HUB ^1//^9 OPTIONS"), VG_MARK_OPTIONS)
+	VG_PAGEHEAD(_("OPTIONS ^1//^9 VIEW ^1//^9 EXTENDED"), _("VIEW"))
+	VG_TABLINE
+	VG_TAB("vgb_tabgame", 0, 52, _("MSGID_MENU_OPTION_GAME"), close options_customise_hud_extended_2 ; open options_customise_game)
+	VG_TAB("vgb_tabhud", 112, 84, _("MSGID_MENU_OPTION_HUD_EDITOR"), VG_OPT_HUDEDITOR(options_customise_hud_extended_2))
+	VG_TAB("vgb_tabcontrols", 200, 80, _("MSGID_MENU_OPTION_CONTROLS"), close options_customise_hud_extended_2 ; open options_controls)
+	VG_TAB("vgb_tabsystem", 284, 64, _("MSGID_MENU_OPTION_SYSTEM"), close options_customise_hud_extended_2 ; open options_system)
+	VG_TABON(56, 52, _("VIEW"))
+	VG_BUTTON("vgb_openhome", VG_CR-84, VG_TABS_Y+2, 84, 18, _("MSGID_MENU_OPTION_OPEN_HOME"), .15, uiScript open_homepath, VG_NOEXTRA)
+	VG_BUTTON("vgb_page0", VG_CX+VG_CW-84-8-2*22, VG_TABS_Y+2, 20, 18, "1", .17, close options_customise_hud_extended_2 ; open options_customise_hud_extended, VG_NOEXTRA)
+	VG_FILL(VG_CX+VG_CW-84-8-1*22, VG_TABS_Y+2, 20, 18, VG_COL_BTNRED)
+	VG_TEXT(VG_CX+VG_CW-84-8-1*22, VG_TABS_Y+2, 20, 16, "2", UI_FONT_ARIBLK_16, .17, ITEM_ALIGN_CENTER, 10, VG_COL_WHITE)
+
+// Rows //
+	VG_PANEL(VG_COL_X(0), 120.0, VG_COL_W, 306.0)
+	VG_SECTION(VG_ROWX(0), 120.0, VG_ROW_IN_W, _("BLOOD"))
+	VG_YESNO(0, 141.0, _("Show Blood:"), "cg_showblood", _("Toggle showing blood spurt effect when players are shot"))
+	VG_YESNO(0, 155.5, _("Gibs:"), "cg_gibs", _("Draw gibs out from the bodies when shattered"))
+	VG_MULTI(0, 170.0, _("Blood Flash:"), "cg_bloodFlash", cvarFloatList { "None" 0.0 "Light" 0.25 "Medium" 0.5 "Heavy" 0.75 "Full" 1.0 }, _("Set blood flash scale when receiving damage"))
+	VG_SLIDER(0, 184.5, _("Blood Flash Time:"), "cg_bloodFlashTime" 1500 0 5000, "cg_bloodFlashTime", _("Set the duration the blood flash on damage receiving draw (s)"))
+	VG_MULTI(0, 199.0, _("Blood Splatter:"), "cg_bloodDamageBlend", cvarFloatList { "None" 0.0 "Light" 0.25 "Medium" 0.5 "Heavy" 0.75 "Full" 1.0 }, _("Set blood splatter transparency when taking damage from other players"))
+	VG_YESNO(0, 213.5, _("Blood Puff:"), "cg_bloodPuff", _("Toggle showing blood puff effect when players are shot"))
+	VG_YESNO(0, 228.0, _("No Blood Puffs:"), "cg_bloodForcePuffsForDamage", _("Toggle showing puff instead of blood effect when players are shot"))
+	VG_SLIDER(0, 242.5, _("Blood Time:"), "cg_bloodTime" 120 0 2000, "cg_bloodTime", _("Set the duration the blood splat draw (s)"))
+	VG_SECTION(VG_ROWX(0), 259.0, VG_ROW_IN_W, _("CUSTOM CROSSHAIR"))
+	VG_MULTI(0, 280.0, _("Custom Crosshair:"), "cg_customCrosshair", cvarFloatList { "None" 0 "Dot With Small Cross" 1 "DOT" 2 "Small Cross" 3 "Full Cross" 4 }, _("Select the custom corsshair to use. Disable classic crosshair"))
+	VG_SLIDER(0, 294.5, _("Dot Width:"), "cg_customCrosshairDotWidth" 2 0 32, "cg_customCrosshairDotWidth", _("Set the dot size"))
+	VG_EDIT(0, 309.0, _("Dot Color:"), "cg_customCrosshairDotColor", 25, 18, _("Set the dot color. Accepted Format RRGGBB[AA] as hex value (00 to FF)\nor R G B [A] as float value (0.0 to 1.0) or colorName as string."))
+	VG_YESNO(0, 323.5, _("Draw Dot Outline:"), "cg_customCrosshairDotOutlineRounded", _("Draw the dot outline"))
+	VG_EDIT(0, 338.0, _("Dot Color:"), "cg_customCrosshairDotOutlineColor", 25, 18, _("Set the dot outline color. Accepted Format RRGGBB[AA] as hex value (00 to FF)\nor R G B [A] as float value (0.0 to 1.0) or colorName as string."))
+	VG_SLIDER(0, 352.5, _("Dot Outline Width:"), "cg_customCrosshairDotOutlineWidth" 1 0 32, "cg_customCrosshairDotOutlineWidth", _("Set the dot outline thickness"))
+	VG_SLIDER(0, 367.0, _("Cross Width:"), "cg_customCrosshairCrossWidth" 2 0 32, "cg_customCrosshairCrossWidth", _("Set the cross size"))
+	VG_SLIDER(0, 381.5, _("Cross Length:"), "cg_customCrosshairCrossLength" 8 0 32, "cg_customCrosshairCrossLength", _("Set the cross thickness"))
+	VG_SLIDER(0, 396.0, _("Cross Gap:"), "cg_customCrosshairCrossGap" 8 0 32, "cg_customCrosshairCrossGap", _("Set the cross gap"))
+	VG_PANEL(VG_COL_X(1), 120.0, VG_COL_W, 306.0)
+	VG_SECTION(VG_ROWX(1), 120.0, VG_ROW_IN_W, _("CUSTOM CROSSHAIR"))
+	VG_SLIDER(1, 141.0, _("Cross Spread Distance:"), "cg_customCrosshairCrossSpreadDistance" 8 0 32, "cg_customCrosshairCrossSpreadDistance", _("Set the cross spread"))
+	VG_SLIDER(1, 155.5, _("Cross Spread OTG Coef:"), "cg_customCrosshairCrossSpreadOTGCoef" 8 0 32, "cg_customCrosshairCrossSpreadOTGCoef", _("Set the cross spread OTG coefficient"))
+	VG_EDIT(1, 170.0, _("Cross Color:"), "cg_customCrosshairCrossColor", 25, 18, _("Set the cross color. Accepted Format RRGGBB[AA] as hex value (00 to FF)\nor R G B [A] as float value (0.0 to 1.0) or colorName as string."))
+	VG_YESNO(1, 184.5, _("Draw Cross Outline:"), "cg_customCrosshairCrossOutlineRounded", _("Draw Cross Outline"))
+	VG_EDIT(1, 199.0, _("Cross Outline Color:"), "cg_customCrosshairCrossOutlineColor", 25, 18, _("Set the cross color outline. Accepted Format RRGGBB[AA] as hex value (00 to FF)\nor R G B [A] as float value (0.0 to 1.0) or colorName as string."))
+	VG_SLIDER(1, 213.5, _("Cross Outline Width:"), "cg_customCrosshairCrossOutlineWidth" 8 0 32, "cg_customCrosshairCrossOutlineWidth", _("Set the cross outline thickness"))
+	VG_YESNO(1, 228.0, _("Dynamic Health:"), "cg_customCrosshairHealth", _("Force the crosshair coloration to follow player health"))
+
+// Buttons //
+	VG_BUTTON("vgb_b0", VG_CR-110, VG_BUTTONS_Y-4, 110, 20, _("MSGID_MENU_BACK"), .18, close options_customise_hud_extended_2 ; open options_customise_hud, VG_NOEXTRA)
+
+	VG_FOOTER(1)
+}

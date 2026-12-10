@@ -1,0 +1,75 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#define VG_ROW_H		14.5
+#include "ui/vg_shell.h"
+
+/* VANGUARD: options_controls_2 - the CONTROLS, redesigned (in-game menu redesign stage 1,
+ * mockups opt-*, hub-options). The rows are the old window's rows,
+ * converted one by one: same cvars, value lists, ranges, actions and
+ * tooltips (vg_shell.h VG_YESNO / VG_MULTI / VG_SLIDER / VG_BIND / ...).
+ * A combo box became a MULTI row with the same list and action; a check
+ * box a YES / NO row. The page has more rows than fit one screen in the
+ * new look, so it is split into 2 page(s): options_controls, options_controls_2.
+ * Same shell in the main menu and in game (VG_SHELL, by FUI). */
+
+menuDef {
+	name		"options_controls_2"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onESC {
+		close options_controls_2 ;
+		open options
+	}
+
+	VG_SHELL(options_controls_2, _("IN GAME ^1//^9 OPTIONS"), _("SERVER HUB ^1//^9 OPTIONS"), VG_MARK_OPTIONS)
+	VG_PAGEHEAD(_("OPTIONS ^1//^9 CONTROLS"), _("CONTROLS"))
+	VG_TABLINE
+	VG_TAB("vgb_tabgame", 0, 52, _("MSGID_MENU_OPTION_GAME"), close options_controls_2 ; open options_customise_game)
+	VG_TAB("vgb_tabview", 56, 52, _("MSGID_MENU_OPTION_VIEW"), close options_controls_2 ; open options_customise_hud)
+	VG_TAB("vgb_tabhud", 112, 84, _("MSGID_MENU_OPTION_HUD_EDITOR"), VG_OPT_HUDEDITOR(options_controls_2))
+	VG_TAB("vgb_tabsystem", 284, 64, _("MSGID_MENU_OPTION_SYSTEM"), close options_controls_2 ; open options_system)
+	VG_TABON(200, 80, _("CONTROLS"))
+	VG_BUTTON("vgb_openhome", VG_CR-84, VG_TABS_Y+2, 84, 18, _("MSGID_MENU_OPTION_OPEN_HOME"), .15, uiScript open_homepath, VG_NOEXTRA)
+	VG_BUTTON("vgb_page0", VG_CX+VG_CW-84-8-2*22, VG_TABS_Y+2, 20, 18, "1", .17, close options_controls_2 ; open options_controls, VG_NOEXTRA)
+	VG_FILL(VG_CX+VG_CW-84-8-1*22, VG_TABS_Y+2, 20, 18, VG_COL_BTNRED)
+	VG_TEXT(VG_CX+VG_CW-84-8-1*22, VG_TABS_Y+2, 20, 16, "2", UI_FONT_ARIBLK_16, .17, ITEM_ALIGN_CENTER, 10, VG_COL_WHITE)
+
+// Rows //
+	VG_PANEL(VG_COL_X(0), 120.0, VG_COL_W, 306.0)
+	VG_SECTION(VG_ROWX(0), 120.0, VG_ROW_IN_W, _("SELECT CLASS AND WEAPONS"))
+	VG_BIND(0, 141.0, _("Slot 4 - Grenade:"), "weaponbank 4", "")
+	VG_BIND(0, 155.5, _("Slot 5 - Special 1:"), "weaponbank 5", "")
+	VG_BIND(0, 170.0, _("Slot 6 - Special 2:"), "weaponbank 6", "")
+	VG_BIND(0, 184.5, _("Slot 7 - Special 3:"), "weaponbank 7", "")
+	VG_BIND(0, 199.0, _("Slot 8 - Binoculars:"), "weaponbank 8", "")
+	VG_SECTION(VG_ROWX(0), 215.5, VG_ROW_IN_W, _("CHAT"))
+	VG_BIND(0, 236.5, _("Chat:"), "messagemode", "")
+	VG_BIND(0, 251.0, _("Team Chat:"), "messagemode2", "")
+	VG_BIND(0, 265.5, _("Fireteam Chat:"), "messagemode3", "")
+	VG_BIND(0, 280.0, _("Quick Chat:"), "mp_QuickMessage", "")
+	VG_BIND(0, 294.5, _("Fireteam Quick Chat:"), "mp_fireteammsg", "")
+	VG_SECTION(VG_ROWX(0), 311.0, VG_ROW_IN_W, _("INPUT"))
+	VG_YESNOACTION(0, 332.0, _("Invert Mouse:"), "ui_mousePitch", uiScript update ui_mousePitch, _("Invert mouse pitch"))
+	VG_YESNO(0, 346.5, _("Smooth Mouse:"), "m_filter", _("Smooth out the mouse using interpolation"))
+	VG_SLIDER(0, 361.0, _("Mouse Sensitivity:"), "sensitivity" 5 1 30, "sensitivity", _("Set mouse sensitivity"))
+	VG_MULTI(0, 375.5, _("Mouse Pitch:"), "m_pitch", cvarFloatList { "0.015 (lowest allowed)" 0.0151 "0.016" 0.016 "0.017" 0.017 "0.018" 0.018 "0.019" 0.019 "0.020" 0.020 "0.021" 0.021 "0.022 (default)" 0.022 }, _("Set crosshair up-down motion while moving"))
+	VG_SLIDER(0, 390.0, _("Scoped Sensitivity:"), "cg_scopedSensitivityScaler" 5 0 30, "cg_scopedSensitivityScaler", _("Set scoped mouse sensitivity. The value is a scalar used to calculate the sensitivity\ndepending on field of view when scoped(zoom value)"))
+	VG_PANEL(VG_COL_X(1), 120.0, VG_COL_W, 306.0)
+	VG_SECTION(VG_ROWX(1), 120.0, VG_ROW_IN_W, _("MISCELLANEOUS"))
+	VG_BIND(1, 141.0, _("Vote Yes:"), "vote yes", "")
+	VG_BIND(1, 155.5, _("Vote No:"), "vote no", "")
+	VG_BIND(1, 170.0, _("Ready:"), "ready", "")
+	VG_BIND(1, 184.5, _("Not Ready:"), "notready", "")
+	VG_BIND(1, 199.0, _("Take Screenshot:"), "autoScreenshot", "")
+	VG_BIND(1, 213.5, _("Record Replay:"), "toggleRecord", "")
+
+// Buttons //
+	VG_BUTTON("vgb_b0", VG_CR-110, VG_BUTTONS_Y-4, 110, 20, _("MSGID_MENU_DEFAULT"), .18, open options_controls_default, VG_NOEXTRA)
+	VG_BUTTON("vgb_b1", VG_CR-226, VG_BUTTONS_Y-4, 110, 20, _("VANGUARD^_MOD"), .18, close options_controls_2 ; open options_controls_vanguard, VG_NOEXTRA)
+	VG_BUTTON("vgb_b2", VG_CR-342, VG_BUTTONS_Y-4, 110, 20, _("MSGID_MENU_ADVANCED"), .18, close options_controls_2 ; open options_controls_advanced, VG_NOEXTRA)
+
+	VG_FOOTER(1)
+}

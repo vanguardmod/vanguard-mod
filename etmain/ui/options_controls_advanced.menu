@@ -1,0 +1,82 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#define VG_ROW_H		14.5
+#include "ui/vg_shell.h"
+
+/* VANGUARD: options_controls_advanced - the advanced CONTROLS, redesigned (in-game menu redesign stage 1,
+ * mockups opt-*, hub-options). The rows are the old window's rows,
+ * converted one by one: same cvars, value lists, ranges, actions and
+ * tooltips (vg_shell.h VG_YESNO / VG_MULTI / VG_SLIDER / VG_BIND / ...).
+ * A combo box became a MULTI row with the same list and action; a check
+ * box a YES / NO row. The page has more rows than fit one screen in the
+ * new look, so it is split into 2 page(s): options_controls_advanced, options_controls_advanced_2.
+ * Same shell in the main menu and in game (VG_SHELL, by FUI). */
+
+menuDef {
+	name		"options_controls_advanced"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onESC {
+		close options_controls_advanced ;
+		open options_controls
+	}
+
+	VG_SHELL(options_controls_advanced, _("IN GAME ^1//^9 OPTIONS"), _("SERVER HUB ^1//^9 OPTIONS"), VG_MARK_OPTIONS)
+	VG_PAGEHEAD(_("OPTIONS ^1//^9 CONTROLS ^1//^9 ADVANCED"), _("CONTROLS"))
+	VG_TABLINE
+	VG_TAB("vgb_tabgame", 0, 52, _("MSGID_MENU_OPTION_GAME"), close options_controls_advanced ; open options_customise_game)
+	VG_TAB("vgb_tabview", 56, 52, _("MSGID_MENU_OPTION_VIEW"), close options_controls_advanced ; open options_customise_hud)
+	VG_TAB("vgb_tabhud", 112, 84, _("MSGID_MENU_OPTION_HUD_EDITOR"), VG_OPT_HUDEDITOR(options_controls_advanced))
+	VG_TAB("vgb_tabsystem", 284, 64, _("MSGID_MENU_OPTION_SYSTEM"), close options_controls_advanced ; open options_system)
+	VG_TABON(200, 80, _("CONTROLS"))
+	VG_BUTTON("vgb_openhome", VG_CR-84, VG_TABS_Y+2, 84, 18, _("MSGID_MENU_OPTION_OPEN_HOME"), .15, uiScript open_homepath, VG_NOEXTRA)
+	VG_FILL(VG_CX+VG_CW-84-8-2*22, VG_TABS_Y+2, 20, 18, VG_COL_BTNRED)
+	VG_TEXT(VG_CX+VG_CW-84-8-2*22, VG_TABS_Y+2, 20, 16, "1", UI_FONT_ARIBLK_16, .17, ITEM_ALIGN_CENTER, 10, VG_COL_WHITE)
+	VG_BUTTON("vgb_page1", VG_CX+VG_CW-84-8-1*22, VG_TABS_Y+2, 20, 18, "2", .17, close options_controls_advanced ; open options_controls_advanced_2, VG_NOEXTRA)
+
+// Rows //
+	VG_PANEL(VG_COL_X(0), 120.0, VG_COL_W, 306.0)
+	VG_SECTION(VG_ROWX(0), 120.0, VG_ROW_IN_W, _("SELECTION MENUS"))
+	VG_BIND(0, 141.0, _("Team selection:"), "teammenu", "Open team selection menu")
+	VG_BIND(0, 155.5, _("Class selection:"), "classmenu", "Open class selection menu")
+	VG_BIND(0, 170.0, _("Spawn selection:"), "spawnmenu", "Open spawn selection menu")
+	VG_SECTION(VG_ROWX(0), 186.5, VG_ROW_IN_W, _("FIRE-TEAMS"))
+	VG_BIND(0, 207.5, _("Fire-Team Admin:"), "mp_fireteamadmin", "")
+	VG_BIND(0, 222.0, _("Select All Members:"), "selectbuddy -2", "")
+	VG_BIND(0, 236.5, _("Deselect All Members:"), "selectbuddy -1", "")
+	VG_BIND(0, 251.0, _("Select Member #1:"), "selectbuddy 0", "")
+	VG_BIND(0, 265.5, _("Select Member #2:"), "selectbuddy 1", "")
+	VG_BIND(0, 280.0, _("Select Member #3:"), "selectbuddy 2", "")
+	VG_BIND(0, 294.5, _("Select Member #4:"), "selectbuddy 3", "")
+	VG_BIND(0, 309.0, _("Select Member #5:"), "selectbuddy 4", "")
+	VG_BIND(0, 323.5, _("Select Member #6:"), "selectbuddy 5", "")
+	VG_BIND(0, 338.0, _("Select Member #7:"), "selectbuddy 6", "")
+	VG_BIND(0, 352.5, _("Select Member #8:"), "selectbuddy 7", "")
+	VG_PANEL(VG_COL_X(1), 120.0, VG_COL_W, 306.0)
+	VG_SECTION(VG_ROWX(1), 120.0, VG_ROW_IN_W, _("JOYSTICK"))
+	VG_MULTI(1, 141.0, _("Enable Joysticks:"), "in_joystick", cvarFloatList { "No" 0 "Yes" 1 }, _("Toggle joystick initialization (requires vid_restart)"))
+	VG_EDIT(1, 155.5, _("Use Joystick #:"), "in_joystickNo", 64, 18, _("Specify active joystick"))
+	VG_MULTI(1, 170.0, _("Analog Joystick:"), "in_joystickUseAnalog", cvarFloatList { "No" 0 "Yes" 1 }, _("Toggle analog joystick"))
+	VG_SLIDER(1, 184.5, _("Forward-Back Sensitivity:"), "j_forward" 5 - 15 15, "j_forward", _("Set joystick forward-back sensitivity"))
+	VG_SLIDER(1, 199.0, _("Left-Right Sensitivity:"), "j_side" 5 - 15 15, "j_side", _("Set joystick left-right sensitivity"))
+	VG_SLIDER(1, 213.5, _("Up-Down Sensitivity:"), "j_up" 5 - 15 15, "j_up", _("Set joystick up-down sensitivity"))
+	VG_SLIDER(1, 228.0, _("Pitch:"), "j_pitch" 5 - 15 15, "j_pitch", _("Set pitch sensitivity"))
+	VG_SLIDER(1, 242.5, _("Yaw:"), "j_yaw" 5 - 15 15, "j_yaw", _("Set yaw sensitivity"))
+	VG_SECTION(VG_ROWX(1), 259.0, VG_ROW_IN_W, _("MISC"))
+	VG_MULTI(1, 280.0, _("Activate lean:"), "cg_activateLean", cvarFloatList { "No" 0 "Yes" 1 }, _("Lean while using the activate button"))
+	VG_BIND(1, 294.5, _("Enemy spawntimer reset:"), "timerReset", "Resets enemy spawntimer")
+	VG_BIND(1, 309.0, _("Sharetimer:"), "sharetimer", "Share the next time the enemy spawns with your team according to your spawntimer")
+	VG_BIND(1, 323.5, _("Sharetimer fireteam:"), "sharetimer_buddy", "Share the next time the enemy spawns with your fireteam according to your spawntimer")
+	VG_BIND(1, 338.0, _("Shift timer backward:"), "cycle cg_spawntimer_set 0 2147483647 1000", "Shifts enemy spawn timer 1 second backward")
+	VG_BIND(1, 352.5, _("Shift timer forward:"), "cycle cg_spawntimer_set 2147483647 0 1000", "Shifts enemy spawn timer 1 second forward")
+	VG_BIND(1, 367.0, _("Request artillery:"), "+zoom;+attack;-attack;-zoom", "Request artillery with single button press.")
+	VG_BIND(1, 381.5, _("Toggle HUD Editor:"), "edithud", "Toggle open/close the HUD Editor.")
+
+// Buttons //
+	VG_BUTTON("vgb_b0", VG_CR-110, VG_BUTTONS_Y-4, 110, 20, _("MSGID_MENU_BACK"), .18, close options_controls_advanced ; open options_controls, VG_NOEXTRA)
+
+	VG_FOOTER(1)
+}

@@ -1,0 +1,154 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+
+// Defines //
+#define WINDOW_X        0
+#define WINDOW_Y        0
+#define WINDOW_WIDTH    __WINDOW_WIDTH
+#define WINDOW_HEIGHT   480
+#define GROUP_NAME      "grpProfileCreateInitial"
+#define W               __WINDOW_WIDTH
+#include "ui/vg_hubpage.h"
+#include "ui/vg_profileform.h"
+
+// Create Profile Menu //
+#define INITIAL_PROFILEDEFAULT_SETTINGS     uiScript systemCvarsGet ;               \
+	uiScript profileCvarsGet ;              \
+	setcvar  ui_glCustom 1 ;                 \
+	setcvar  ui_sensitivity 5 ;              \
+	setcvar  ui_profile_mousePitch 0 ;       \
+	setcvar  ui_handedness 0 ;               \
+	setcvar  ui_rate 25000 ;                 \
+	uiScript glCustom                       \
+
+// Opener //
+    menuDef {
+	name        "profile_create_initial_opener"
+	visible     0
+	fullscreen  0
+	rect WINDOW_X WINDOW_Y WINDOW_WIDTH WINDOW_HEIGHT
+
+	onOpen {
+		INITIAL_PROFILEDEFAULT_SETTINGS ;
+
+		open  profile_create_initial ;
+		close profile_create_initial_opener ;
+
+		conditionalscript com_recommendedSet 0
+		("clearfocus")
+		    ("abort")
+
+		conditionalscript com_recommended 3
+		("setcvar ui_glPreset 0 ; uiScript update ui_glPreset")
+		    ("copycvar com_recommended ui_glPreset ; uiScript update ui_glPreset") "-1"
+	}
+}
+
+/* VANGUARD: the first-start CREATE PROFILE as a hub popup (menu
+ * redesign stage 2, same look as profile_create.menu: owner-approved
+ * mockup "profile-create.png", 2026-12-07; rows from vg_hubpage.h and
+ * vg_profileform.h). The opener above is upstream's, unchanged. Every
+ * upstream item and script stays: emblem, alias, (language only in
+ * non-ETLegacy builds, as upstream), quality preset, resolution,
+ * display mode, sensitivity, invert mouse, handedness, DEFAULT VIDEO
+ * SETTINGS, the two thank-you lines, QUIT and CREATE with its checks. */
+
+// the popup: 355 x 318 in the middle
+#define MW              355
+#define MH              318
+#define MX              (.5*(W-MW))
+#define MY              (.5*(480-MH))
+#define RX              (MX+12)
+#define RW              (MW-24)
+#define BOXW            (.36*MW)
+#define ROW_H           11
+#define ROW(N)          (MY+96+(N)*17.5)
+#define BTNS_Y          (MY+MH-28)
+
+menuDef {
+	name        "profile_create_initial"
+	visible     0
+	fullscreen  0
+	rect        0 0 $evalint(W) 480
+	style       WINDOW_STYLE_EMPTY
+	popup
+
+	// upstream's scripts (minus the old fade-in background); the edit
+	// focus name is upstream's stale one, kept so ESC / keys behave as
+	// before
+	onOpen {
+		setEditFocus "efleftProfile Name:" ;
+
+		conditionalscript ui_profile_create_error 1
+		("clearcvar ui_profile_create_error ; abort")
+		    ("clearfocus")
+
+		setEditFocus "efleftProfile Name:"
+	}
+
+	VGHP_MODAL(MX, MY, MW, MH, _("CREATE PROFILE"))
+
+	/* VANGUARD: VanguardMod emblem instead of the ETLegacy logo */
+	itemDef {
+		name        "logo"
+		rect        $evalfloat(.5*(W-44)) $evalfloat(MY+28) 44 44
+		style       WINDOW_STYLE_SHADER
+		background  "ui/assets/vanguardmod/logo_small"
+		forecolor   1 1 1 1
+		visible     1
+		decoration
+	}
+	HUB_TEXT(RX, MY+77, RW, 10, _("^1CHOOSE YOUR INITIAL SETTINGS"), UI_FONT_ARIBLK_16, .16, ITEM_ALIGN_CENTER, .5*RW, COL_TEXT)
+
+	// TODO (upstream): use FEEDER_LANGUAGES to automatically show available localizations
+#ifndef ETLEGACY
+	VGPF_ROW_COMBO(RX, ROW(0), RW, ROW_H, BOXW, _("Language:"), "ui_cl_lang", LEGACY_LANGUAGES, clearFocus)
+#endif
+	VGHP_ROW_EDIT(RX, ROW(0), RW, ROW_H, BOXW, _("Player Alias:"), "ui_profile", 36, 18)
+	VGHP_ROW_MULTI(RX, ROW(1), RW, ROW_H, BOXW, _("Quality Preset:"), "ui_glPreset", cvarFloatList { "Very Low" 3 "Low" 2 "Normal" 1 "High" 0 }, uiScript update "ui_glPreset")
+#ifdef ETLEGACY
+	VGPF_ROW_COMBO(RX, ROW(2), RW, ROW_H, BOXW, _("Resolution:"), "ui_r_mode", LEGACY_RESOLUTIONS, uiScript glCustom)
+	VGPF_ROW_COMBO(RX, ROW(3), RW, ROW_H, BOXW, _("Display Mode:"), "ui_r_windowmode", LEGACY_WINDOWMODES, uiScript glCustom)
+#else
+	VGHP_ROW_MULTI(RX, ROW(2), RW, ROW_H, BOXW, _("Resolution:"), "ui_r_mode", VANILLA_RESOLUTIONS, clearFocus)
+	VGHP_ROW_MULTI(RX, ROW(3), RW, ROW_H, BOXW, _("Display Mode:"), "ui_r_fullscreen", VANILLA_WINDOWMODES, clearFocus)
+#endif
+	VGPF_ROW_SLIDER(RX, ROW(4), RW, ROW_H, BOXW, _("Mouse Sensitivity:"), "ui_sensitivity", "ui_sensitivity" 5 1 30)
+	VGHP_ROW_MULTI(RX, ROW(5), RW, ROW_H, BOXW, _("Invert Mouse:"), "ui_profile_mousePitch", cvarFloatList { "No" 0 "Yes" 1 }, clearFocus)
+	VGHP_ROW_MULTI(RX, ROW(6), RW, ROW_H, BOXW, _("Handedness:"), "ui_handedness", cvarFloatList { "Right" 0 "Left" 1 }, clearFocus)
+
+	// upstream's way back to the recommended video settings
+	VGHP_BTN("defaults", MX+.5*(MW-160), ROW(6)+22, 160, 15, _("DEFAULT VIDEO SETTINGS"),
+	       conditionalscript com_recommendedSet 0
+	       ("clearfocus")
+	           ("abort")
+
+	       conditionalscript com_recommended 3
+	       ("setcvar ui_glPreset 0 ; uiScript update ui_glPreset")
+	           ("copycvar com_recommended ui_glPreset ; uiScript update ui_glPreset") "-1")
+
+	HUB_TEXT(RX, ROW(6)+45, RW, 10, _("^1LET'S KEEP ET ALIVE!"), UI_FONT_ARIBLK_16, .15, ITEM_ALIGN_CENTER, .5*RW, COL_TEXT)
+	/* VANGUARD: rebranded user-visible string (was "ET: Legacy"). Not in the upstream .po catalogues, so it shows in English for every language. */
+	HUB_TEXT(RX, ROW(6)+57, RW, 10, _("Thank you for playing VanguardMod"), UI_FONT_ARIBLK_16, .15, ITEM_ALIGN_CENTER, .5*RW, COL_LABEL)
+
+	VGHP_BTN("quit", RX+RW-2*90-6, BTNS_Y, 90, BTN_H, _("QUIT"), close profile_create_initial ; close main ; open credits_quit)
+	VGHP_BTN_RED("create", RX+RW-90, BTNS_Y, 90, BTN_H, _("CREATE"),
+	       conditionalscript UIProfileValidName 2
+	       ("clearFocus")
+	           ("setcvar ui_profile_create_error \\\"Can't create profile. Please enter a valid player alias.\\\" ; open profile_create_error ; abort")
+	       conditionalscript UIProfileAlreadyExists 2
+	       ("setcvar ui_profile_create_error \\\"Can't create profile. A profile with the same name already exists.\\\" ; open profile_create_error ; abort")
+	           ("clearFocus")
+
+	       close profile_create_initial ;
+	       uiScript createProfile ;
+	       uiScript vidSave ;
+	       uiScript setDefaultProfile ;
+	       uiScript applyProfile ;
+	       execwolfconfig 1 ;
+	       uiScript systemCvarsApply ;
+	       uiScript profileCvarsApply ;
+	       setcvar ui_showtooltips 1 ;
+	       uiScript loadCachedServers ;
+	       exec vid_restart ; )
+}

@@ -1,0 +1,37 @@
+VanguardMod — Copyright Holders
+SPDX-License-Identifier: GPL-3.0-or-later
+
+Copyright (c) 2026 wahke (https://vanguardmod.com)
+Copyright (c) 2026 VanguardMod Project Contributors
+
+VanguardMod is licensed under GPL-3.0-or-later. See LICENSE for the
+license summary and COPYING.txt for the full text of the GNU General
+Public License version 3.
+
+This file lists the primary copyright holders of VanguardMod-specific
+code (the VanguardMod src/game and src/cgame sources such as
+g_vanguard.{c,h} and the vg_* / cg_vanguard_* files, the
+VanguardMod-specific cmake modules, the Vanguard scripts, and the
+documentation under docs/). For the
+copyright holders of the imported ETLegacy SDK that VanguardMod is
+built on, see the per-file headers retained from upstream and the
+ETLegacy attribution in NOTICE.
+
+------------------------------------------------------------------
+
+PRIMARY MAINTAINER
+
+  wahke
+  https://vanguardmod.com
+
+  Project lead, primary author of the VanguardMod-specific code,
+  responsible for the Phase 6 multi-region damage pipeline and
+  cgame-side hitbox visualisation.
+
+PROJECT CONTRIBUTORS
+
+  Listed collectively as "VanguardMod Project Contributors" on each
+  source-file SPDX header. For the up-to-date individual list see
+  the CONTRIBUTORS file (when present) or the git history:
+
+      git shortlog -sne v0.1.0..HEAD

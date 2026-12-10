@@ -1,0 +1,172 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+
+/* VANGUARD: REPLAYS in the server hub look (menu redesign stage 2,
+ * owner-approved mockup "replays.png", 2026-12-07). Replaces upstream's
+ * grey window; every upstream feature stays: the demo list with folders
+ * (VIEW / double click / ENTER opens a folder or plays a replay), DELETE
+ * (confirm popup), the Pure Server and Sorting toggles. BACK is the ESC
+ * key and the rail, as on every hub page.
+ *
+ * New: a MAP column (read from the file name: FEEDER_DEMOS column 1,
+ * src/ui/ui_vg_pages.c) and a detail panel with the map's levelshot,
+ * date, file name and size (ownerdraw UI_VG_RP_DETAIL). The mockup's
+ * LENGTH and SIZE columns are left out: both need every replay file
+ * opened (the length even parsed) each time the list is drawn; the size
+ * of the selected replay is in the detail panel instead.
+ * Layout: vg_hubpage.h (frame), docs/MAIN_MENU.md ("Hub pages"). */
+
+// Defines //
+#define GROUP_NAME		"grpViewReplay"
+#define W				__WINDOW_WIDTH
+#include "ui/vg_hubpage.h"
+
+// detail panel 229 wide at 16:9 (mockup 516 px of 1500), list left of it
+#define DW				(.344*CWID)
+#define DX				(CR-DW)
+#define LX				CX
+#define LW				(DX-11-CX)
+#define PANEL_Y			101
+#define PANEL_H			276			// to 377
+#define ROW_H			17
+// list columns: file name, map (fractions of the list width)
+#define C_FILE_W		(.55*LW)
+#define C_MAP_X			(.56*LW)
+#define C_MAP_W			(.40*LW)
+// top-right toggles (mockup chips "Pure Server: No", "Sorting: ...")
+#define CHIP_Y			69
+#define CHIP_H			14
+#define CHIP_SORT_W		104
+#define CHIP_PURE_W		84
+// bottom buttons
+#define BTNS_Y			388
+#define VIEW_W			(.197*CWID)
+#define DEL_W			(.145*CWID)
+
+/* A toggle chip: outlined box, "Label: value" in small mono caps. TYPE is
+ * ITEM_TYPE_YESNO or ITEM_TYPE_MULTI; with item text the stock painter
+ * draws the label and then the value 8 units after it. LIST is the
+ * value list of a MULTI; a YESNO has none and passes "visible 1" (a
+ * harmless repeat - the precompiler wants a non-empty argument). */
+#define RP_CHIP(NAME, X, WD, TYPE, TEXT, CVAR, LIST, ACTION)					\
+	itemDef {																\
+		name		NAME													\
+		group		GROUP_NAME												\
+		rect		$evalfloat(X) CHIP_Y $evalfloat(WD) CHIP_H				\
+		type		TYPE													\
+		text		TEXT													\
+		textfont	UI_FONT_COURBD_21										\
+		textscale	.15														\
+		textalign	ITEM_ALIGN_LEFT											\
+		textalignx	6														\
+		textaligny	10														\
+		style		WINDOW_STYLE_FILLED										\
+		backcolor	.055 .047 .04 .6										\
+		border		WINDOW_BORDER_FULL										\
+		bordercolor	COL_MID													\
+		forecolor	COL_TEXT												\
+		cvar		CVAR													\
+		LIST																\
+		visible		1														\
+		mouseEnter { setitemcolor NAME bordercolor COL_RED }				\
+		mouseExit { setitemcolor NAME bordercolor COL_MID }				\
+		action {															\
+			play "sound/menu/filter.wav" ;									\
+			ACTION															\
+		}																	\
+	}
+
+// View Replay Menu //
+menuDef {
+	name		"viewreplay"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onOpen {
+		uiScript LoadDemos ;
+		setfocus demoList
+	}
+
+	onESC {
+		close viewreplay ;
+		open main
+	}
+
+
+	VGHP_BACKDROP
+	VGHP_TOPBAR(_("SERVER HUB ^1//^9 REPLAYS"))
+
+	VGHP_RAIL_PLAY("viewreplay")
+	VGHP_RAIL_HOST("viewreplay")
+	VGHP_RAIL_ACTIVE_BIG(2, _("MSGID_MENU_MAIN_REPLAYS"))
+	VGHP_RAIL_OPTIONS("viewreplay")
+	VGHP_RAIL_PROFILE("viewreplay")
+	VGHP_RAIL_MODS("viewreplay")
+	VGHP_RAIL_CHANGELOG("viewreplay")
+	VGHP_RAIL_CREDITS("viewreplay")
+	VGHP_RAIL_EXIT("viewreplay")
+
+	VGHP_HEADER(_("REPLAYS"), _("REPLAYS"))
+
+// Toggles (upstream: top row of the old window) //
+#ifdef ETLEGACY
+	// pure "server" demo playback: only pk3 content with matching CRCs
+	RP_CHIP("chipPure", CR-CHIP_SORT_W-6-CHIP_PURE_W, CHIP_PURE_W, ITEM_TYPE_YESNO, _("Pure Server:"), "sv_pure", visible 1, clearFocus)
+	// replay order; LoadDemos sorts again
+	RP_CHIP("chipSort", CR-CHIP_SORT_W, CHIP_SORT_W, ITEM_TYPE_MULTI, _("Sorting:"), "ui_demoSortAscending", cvarFloatList { "Descending" 0 "Ascending" 1 }, uiScript LoadDemos)
+#endif
+
+// List //
+	HUB_PANEL("listPanel", LX, PANEL_Y, LW, PANEL_H)
+	VGHP_FILL("hdrLine", LX, PANEL_Y+13.5, LW, .5, COL_BORDER)
+	HUB_TEXT(LX+5, PANEL_Y+2, C_FILE_W, 9, _("FILE"), UI_FONT_COURBD_21, .13, ITEM_ALIGN_LEFT, 0, COL_DIM)
+	HUB_TEXT(LX+5+C_MAP_X, PANEL_Y+2, C_MAP_W, 9, _("MAP"), UI_FONT_COURBD_21, .13, ITEM_ALIGN_LEFT, 0, COL_DIM)
+	itemDef {
+		name			"demoList"
+		group			GROUP_NAME
+		rect			$evalfloat(LX) $evalfloat(PANEL_Y+14) $evalfloat(LW) $evalfloat(PANEL_H-15)
+		type			ITEM_TYPE_LISTBOX
+		textfont		UI_FONT_COURBD_21
+		textscale		.16
+		textalignx		1
+		textaligny		-5
+		forecolor		COL_TEXT
+		outlinecolor	.6 .11 .11 .45
+		feeder			FEEDER_DEMOS
+		elementtype		LISTBOX_TEXT
+		elementwidth	$evalfloat(LW)
+		elementheight	ROW_H
+		// column 0: file / folder name (upstream), column 1: map
+		columns			2	0 $evalfloat(C_FILE_W) 60
+							$evalfloat(C_MAP_X) $evalfloat(C_MAP_W) 22
+		visible			1
+
+		doubleClick {
+			uiScript RunDemo
+		}
+
+		onEnter {
+			uiScript RunDemo
+		}
+	}
+
+// Detail panel //
+	HUB_PANEL("detailPanel", DX, PANEL_Y, DW, PANEL_H)
+	itemDef {
+		name		"replayDetail"
+		group		GROUP_NAME
+		rect		$evalfloat(DX) PANEL_Y $evalfloat(DW) PANEL_H
+		ownerdraw	UI_VG_RP_DETAIL
+		visible		1
+		decoration
+	}
+
+// Buttons (upstream's actions) //
+	// DELETE only with a replay selected (not a folder): upstream's test
+	VGHP_BTN("delete", CR-VIEW_W-6-DEL_W, BTNS_Y, DEL_W, BTN_H, _("MSGID_MENU_REPLAYS_DELETE"), conditionalScript ValidReplaySelected 2 ( "clearFocus ; open viewreplay_delete" ) ( "clearFocus" ))
+	VGHP_BTN_RED("view", CR-VIEW_W, BTNS_Y, VIEW_W, BTN_H, _("MSGID_MENU_REPLAYS_VIEW"), uiScript RunDemo)
+
+	VGHP_FOOTER(0)
+}

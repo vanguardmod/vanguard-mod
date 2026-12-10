@@ -1,0 +1,43 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+
+/* VANGUARD: "delete this profile?" as a hub popup (VGHP_MODAL, menu
+ * redesign stage 2) over the PROFILE page. Actions are upstream's: YES
+ * deletes the selected profile when one is selected (ui_profile set),
+ * NO / ESC go back. The active profile never gets here (PROFILE opens
+ * profile_delete_error for it). */
+
+// Defines //
+#define GROUP_NAME		"grpProfileDelete"
+#define W				__WINDOW_WIDTH
+#include "ui/vg_hubpage.h"
+
+#define MW				200
+#define MH				84
+#define MX				(.5*(W-MW))
+#define MY				(.5*(480-MH))
+#define BW				(.5*(MW-30))
+
+// Delete Profile Menu //
+menuDef {
+	name		"profile_delete"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(W) 480
+	style		WINDOW_STYLE_EMPTY
+	popup
+
+	onESC {
+		close profile_delete ;
+		open profile
+	}
+
+	VGHP_MODAL(MX, MY, MW, MH, _("DELETE PROFILE"))
+	HUB_TEXT(MX+12, MY+32, MW-24, 11, _("Are you sure?"), UI_FONT_ARIBLK_16, .17, ITEM_ALIGN_LEFT, 0, COL_LABEL)
+
+	VGHP_BTN_RED("yes", MX+12, MY+MH-28, BW, BTN_H, _("MSGID_MENU_YES"),
+		conditionalscript ui_profile 1
+		( "close profile_delete ; uiScript deleteProfile ; open profile" )
+		( "open profile_delete" ))
+	VGHP_BTN("no", MX+18+BW, MY+MH-28, BW, BTN_H, _("MSGID_MENU_NO"), close profile_delete ; open profile)
+}

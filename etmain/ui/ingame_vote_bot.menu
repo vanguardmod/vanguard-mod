@@ -1,0 +1,60 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#include "ui/vg_shell.h"
+
+/* VANGUARD: ingame_vote_bot - the referees' Omni-Bot page, redesigned
+ * in the look of the vote pages (in-game menu redesign stage 1; no own
+ * mockup). Same buttons and console commands as the old window. */
+
+#define BOT_LX			(VG_CX+12)
+#define BOT_BX			(VG_CX+130)
+#define BOT_BW			44
+#define BOT_X(N)		(BOT_BX+(N)*(BOT_BW+5))
+#define BOT_Y(R)		(132+(R)*24)
+
+menuDef {
+	name		"ingame_vote_bot"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onEsc {
+		close ingame_vote_bot ;
+		open ingame_vote
+	}
+
+	VG_SHELL_INGAME(ingame_vote_bot, _("IN GAME ^1//^9 VOTE ^1//^9 BOTS"), VG_MARK_BIG(VG_IG_VOTE_Y))
+	VG_VOTE_HEAD(_("VOTE ^1//^9 OMNI-BOT"))
+	VG_VOTE_TABS(ingame_vote_bot)
+	VG_TABON(VG_VOTE_TAB_BOTS_X, VG_VOTE_TAB_W, _("BOTS"))
+	VG_PANEL(VG_CX, 124, VG_CW, 154)
+	VG_TEXT(BOT_LX, BOT_Y(0)+3, 110, 12, _("Bot count:"), UI_FONT_ARIBLK_16, .17, ITEM_ALIGN_LEFT, 0, VG_COL_LABEL)
+	VG_BUTTON("vgb_bot0", BOT_X(0), BOT_Y(0), BOT_BW, 18, "^_8", .17, exec "bot maxbots 8", VG_NOEXTRA)
+	VG_BUTTON("vgb_bot1", BOT_X(1), BOT_Y(0), BOT_BW, 18, "1^_2", .17, exec "bot maxbots 12", VG_NOEXTRA)
+	VG_BUTTON("vgb_bot2", BOT_X(2), BOT_Y(0), BOT_BW, 18, "1^_6", .17, exec "bot maxbots 16", VG_NOEXTRA)
+	VG_BUTTON("vgb_bot3", BOT_X(3), BOT_Y(0), BOT_BW, 18, "2^_0", .17, exec "bot maxbots 20", VG_NOEXTRA)
+	VG_BUTTON("vgb_bot4", BOT_X(4), BOT_Y(0), BOT_BW, 18, "2^_4", .17, exec "bot maxbots 24", VG_NOEXTRA)
+	VG_BUTTON("vgb_bot5", BOT_X(5), BOT_Y(0), BOT_BW, 18, "^_32", .17, exec "bot maxbots 32", VG_NOEXTRA)
+	VG_TEXT(BOT_LX, BOT_Y(1)+3, 110, 12, _("Move skill:"), UI_FONT_ARIBLK_16, .17, ITEM_ALIGN_LEFT, 0, VG_COL_LABEL)
+	VG_BUTTON("vgb_bot6", BOT_X(0), BOT_Y(1), BOT_BW, 18, "M1", .17, exec "bot moveskill 1", VG_NOEXTRA)
+	VG_BUTTON("vgb_bot7", BOT_X(1), BOT_Y(1), BOT_BW, 18, "M2", .17, exec "bot moveskill 2", VG_NOEXTRA)
+	VG_BUTTON("vgb_bot8", BOT_X(2), BOT_Y(1), BOT_BW, 18, "M3", .17, exec "bot moveskill 3", VG_NOEXTRA)
+	VG_BUTTON("vgb_bot9", BOT_X(3), BOT_Y(1), BOT_BW*2+5, 18, _("RANDOM"), .17, exec "bot moveskill 4", VG_NOEXTRA)
+	VG_TEXT(BOT_LX, BOT_Y(2)+3, 110, 12, _("Difficulty:"), UI_FONT_ARIBLK_16, .17, ITEM_ALIGN_LEFT, 0, VG_COL_LABEL)
+	VG_BUTTON("vgb_bot10", BOT_X(0), BOT_Y(2), BOT_BW, 18, "D1", .17, exec "bot difficulty 1", VG_NOEXTRA)
+	VG_BUTTON("vgb_bot11", BOT_X(1), BOT_Y(2), BOT_BW, 18, "D2", .17, exec "bot difficulty 2", VG_NOEXTRA)
+	VG_BUTTON("vgb_bot12", BOT_X(2), BOT_Y(2), BOT_BW, 18, "D3", .17, exec "bot difficulty 3", VG_NOEXTRA)
+	VG_BUTTON("vgb_bot13", BOT_X(3), BOT_Y(2), BOT_BW, 18, "D4", .17, exec "bot difficulty 4", VG_NOEXTRA)
+	VG_BUTTON("vgb_bot14", BOT_X(4), BOT_Y(2), BOT_BW, 18, "D5", .17, exec "bot difficulty 5", VG_NOEXTRA)
+	VG_BUTTON("vgb_bot15", BOT_X(5), BOT_Y(2), BOT_BW, 18, "D6", .17, exec "bot difficulty 6", VG_NOEXTRA)
+	VG_FILL(VG_CX+12, BOT_Y(3)-3, VG_CW-24, .6, VG_COL_BORDER)
+	VG_BUTTON("vgb_botkick", VG_CX+12, BOT_Y(3)+2, VG_CW-24, 18, _("KICK ALL BOTS"), .17, exec "bot minbots -1;bot maxbots -1;bot kickall", VG_NOEXTRA)
+	VG_BUTTON("vgb_botteam0", (VG_CX+12+0*(((VG_CW-24-10)/3)+5)), BOT_Y(4)+2, ((VG_CW-24-10)/3), 18, _("AXIS BOTS"), .17, exec "set g_teamForceBalance 0; bot balanceteams 0; bot botteam 1; bot humanteam 2; bot kickall", VG_NOEXTRA)
+	VG_BUTTON("vgb_botteam1", (VG_CX+12+1*(((VG_CW-24-10)/3)+5)), BOT_Y(4)+2, ((VG_CW-24-10)/3), 18, _("ALLIED BOTS"), .17, exec "set g_teamForceBalance 0; bot balanceteams 0; bot botteam 2; bot humanteam 1; bot kickall", VG_NOEXTRA)
+	VG_BUTTON("vgb_botteam2", (VG_CX+12+2*(((VG_CW-24-10)/3)+5)), BOT_Y(4)+2, ((VG_CW-24-10)/3), 18, _("BALANCED"), .17, exec "set g_teamForceBalance 1; bot balanceteams 1; bot botteam -1", VG_NOEXTRA)
+	VG_BUTTONRED("vgb_botson", VG_CR-2*130-6, VG_BUTTONS_Y-4, 130, 20, _("MSGID_MENU_INGAME_REFEREE_BOTS_BOTS_ON"), .18, exec "set omnibot_enable 1", VG_NOEXTRA)
+	VG_BUTTON("vgb_botsoff", VG_CR-130, VG_BUTTONS_Y-4, 130, 20, _("MSGID_MENU_INGAME_REFEREE_BOTS_BOTS_OFF"), .18, exec "bot minbots -1; bot maxbots -1;bot kickall;set omnibot_enable 0", VG_NOEXTRA)
+
+	VG_FOOTER(2)
+}

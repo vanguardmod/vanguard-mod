@@ -1,0 +1,463 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+
+/* VANGUARD: the "server hub" main menu (owner's choice, mockup design 3,
+ * 2026-12-06). Replaces the upstream welcome panel. Layout:
+ *
+ *   top bar     emblem, VANGUARDMOD / SERVER HUB, UPDATE AVAILABLE badge,
+ *               player name + avatar box
+ *   left rail   PLAY / HOST / REPLAYS / OPTIONS (big), PROFILE / MODS /
+ *               CHANGELOG / CREDITS / EXIT (small), version at the bottom;
+ *               every button keeps the action of the old menu
+ *   centre      three QUICK JOIN cards (official servers) and the
+ *               NEWS // CHANGELOG panel
+ *   right       COMMUNITY (Discord) and STATUS boxes
+ *
+ * Live data comes from src/ui/ui_vg_hub.c (cvars ui_vghub*, ownerdraws
+ * UI_VG_HUB_* in menudef.h); the servers from ui/vg_official_servers.txt,
+ * the news from changelogs/news.txt. Design notes: docs/MAIN_MENU.md.
+ *
+ * Coordinates: virtual 640x480 with the width stretched to the screen's
+ * aspect (__WINDOW_WIDTH = 640 at 4:3, 853 at 16:9, ui_main.c), like
+ * every ETLegacy menu. Rail and side column grow a little with the width,
+ * the cards share what is left, so 4:3 and 16:9 use the same file.
+ * Colours follow the mockup palette (assets-source/hub/gen_hub_textures.py). */
+
+// Defines //
+#define GROUP_NAME		"grpMain"
+#define W				__WINDOW_WIDTH
+
+/* VANGUARD (menu redesign stage 2): the palette, the rail geometry and
+ * the widget macros HUB_RAILBUTTON / HUB_CVARTEXT / HUB_TEXT / HUB_PANEL
+ * moved unchanged into vg_hubpage.h, so the pages reached from the rail
+ * (server browser, HOST, REPLAYS, ...) are drawn with the same frame. */
+#include "ui/vg_hubpage.h"
+
+// right column: 84 wide at 4:3, 99 at 16:9
+#define SIDE_W			(84+(W-640)*.07)
+#define SIDE_X			(W-14-SIDE_W)
+
+// centre column: cards + news (CX = content start, vg_hubpage.h)
+#define CW				(SIDE_X-12-CX)
+#define CARD_GAP		10
+#define CARD_W			((CW-2*CARD_GAP)/3)
+#define CARD_X(N)		(CX+(N)*(CARD_W+CARD_GAP))
+#define CARD_Y			70
+#define CARD_H			222
+#define SHOT_H			92
+#define CARD_PAD		9
+#define NEWS_Y			304
+#define NEWS_H			122
+
+// Opener //
+menuDef {
+	name		"main_opener"
+	visible		0
+	fullscreen	0
+	rect		0 0 640 480
+
+	onOpen {
+		open fadebox_black ;
+		open background_1 ;
+		setmenuitemcolor fadebox_black fadebox backcolor 0 0 0 1 ;
+		fadeoutmenu fadebox_black ;
+		open main ;
+		clearcvar ui_profile_create_error ;
+		close main_opener
+	}
+}
+
+/* Why every live value is LEFT aligned: the menu code measures a text
+ * once and caches the width (Item_SetTextExtents), so a right-aligned
+ * cvar text keeps the width of its first value ("-") and a later "SW"
+ * sticks out of the card. Dynamic right-aligned text is drawn by
+ * ownerdraws instead (player name, ui_vg_hub.c). */
+
+/* One QUICK JOIN card. N = card number = line in vg_official_servers.txt;
+ * the cvars ui_vghub<N>_* are written by ui_vg_hub.c, "#N" makes the
+ * number a string that the precompiler merges with its neighbours.
+ * ui_vghub<N>_state: 1 coming soon, 2 querying, 3 online, 4 offline.
+ * JOIN is a real button only while the server is online (3); otherwise
+ * a greyed decoration takes its place. */
+#define HUB_CARD(N)																	\
+	HUB_PANEL("card" ## #N, CARD_X(N), CARD_Y, CARD_W, CARD_H)							\
+	itemDef {																		\
+		name		"shot" ## #N														\
+		group		GROUP_NAME														\
+		rect		$evalfloat(CARD_X(N)+.5) $evalfloat(CARD_Y+.5) $evalfloat(CARD_W-1) SHOT_H	\
+		ownerdraw	UI_VG_HUB_SHOT													\
+		special		N																\
+		visible		1																\
+		decoration																	\
+	}																				\
+	HUB_CVARTEXT(CARD_X(N)+CARD_PAD, CARD_Y+SHOT_H+7, CARD_W-2*CARD_PAD, 13, "ui_vghub" ## #N ## "_title", UI_FONT_ARIBLK_16, .2, ITEM_ALIGN_LEFT, 0, COL_TEXT) \
+	HUB_CVARTEXT(CARD_X(N)+CARD_PAD, CARD_Y+SHOT_H+21, CARD_W-2*CARD_PAD, 10, "ui_vghub" ## #N ## "_desc", UI_FONT_COURBD_21, .145, ITEM_ALIGN_LEFT, 0, COL_MUTED) \
+	HUB_TEXT(CARD_X(N)+CARD_PAD, CARD_Y+SHOT_H+40, 50, 9, _("PLAYERS"), UI_FONT_COURBD_21, .145, ITEM_ALIGN_LEFT, 0, COL_MUTED) \
+	HUB_TEXT(CARD_X(N)+CARD_PAD+(CARD_W-2*CARD_PAD)*.42, CARD_Y+SHOT_H+40, 40, 9, _("PING"), UI_FONT_COURBD_21, .145, ITEM_ALIGN_LEFT, 0, COL_MUTED) \
+	HUB_TEXT(CARD_X(N)+CARD_PAD+(CARD_W-2*CARD_PAD)*.76, CARD_Y+SHOT_H+40, 40, 9, _("MODE"), UI_FONT_COURBD_21, .145, ITEM_ALIGN_LEFT, 0, COL_MUTED) \
+	HUB_CVARTEXT(CARD_X(N)+CARD_PAD, CARD_Y+SHOT_H+51, 60, 15, "ui_vghub" ## #N ## "_players", UI_FONT_ARIBLK_16, .23, ITEM_ALIGN_LEFT, 0, COL_TEXT) \
+	HUB_CVARTEXT(CARD_X(N)+CARD_PAD+(CARD_W-2*CARD_PAD)*.42, CARD_Y+SHOT_H+51, 60, 15, "ui_vghub" ## #N ## "_ping", UI_FONT_ARIBLK_16, .23, ITEM_ALIGN_LEFT, 0, COL_TEXT) \
+	HUB_CVARTEXT(CARD_X(N)+CARD_PAD+(CARD_W-2*CARD_PAD)*.76, CARD_Y+SHOT_H+51, 40, 15, "ui_vghub" ## #N ## "_mode", UI_FONT_ARIBLK_16, .23, ITEM_ALIGN_LEFT, 0, COL_TEXT) \
+	itemDef {																		\
+		name		"bar" ## #N														\
+		group		GROUP_NAME														\
+		rect		$evalfloat(CARD_X(N)+CARD_PAD) $evalfloat(CARD_Y+SHOT_H+71) $evalfloat(CARD_W-2*CARD_PAD) 3	\
+		ownerdraw	UI_VG_HUB_BAR													\
+		special		N																\
+		visible		1																\
+		decoration																	\
+	}																				\
+	itemDef {																		\
+		name		"joinoff" ## #N													\
+		group		GROUP_NAME														\
+		rect		$evalfloat(CARD_X(N)+CARD_PAD) $evalfloat(CARD_Y+CARD_H-31) $evalfloat(CARD_W-2*CARD_PAD) 22	\
+		type		ITEM_TYPE_TEXT													\
+		text		_("JOIN")														\
+		textfont	UI_FONT_ARIBLK_16												\
+		textscale	.21																\
+		textalign	ITEM_ALIGN_CENTER												\
+		textalignx	$evalfloat(.5*(CARD_W-2*CARD_PAD))								\
+		textaligny	15																\
+		style		WINDOW_STYLE_FILLED												\
+		backcolor	.04 .035 .03 .6													\
+		border		WINDOW_BORDER_FULL												\
+		bordercolor	COL_BORDER														\
+		forecolor	COL_DIM															\
+		cvarTest	"ui_vghub" ## #N ## "_state"											\
+		hideCvar	{ "3" }															\
+		visible		1																\
+		decoration																	\
+	}																				\
+	itemDef {																		\
+		name		"join" ## #N														\
+		group		GROUP_NAME														\
+		rect		$evalfloat(CARD_X(N)+CARD_PAD) $evalfloat(CARD_Y+CARD_H-31) $evalfloat(CARD_W-2*CARD_PAD) 22	\
+		type		ITEM_TYPE_BUTTON												\
+		text		_("JOIN")														\
+		textfont	UI_FONT_ARIBLK_16												\
+		textscale	.21																\
+		textalign	ITEM_ALIGN_CENTER												\
+		textalignx	$evalfloat(.5*(CARD_W-2*CARD_PAD))								\
+		textaligny	15																\
+		style		WINDOW_STYLE_FILLED												\
+		backcolor	.055 .047 .04 .6												\
+		border		WINDOW_BORDER_FULL												\
+		bordercolor	COL_MID															\
+		forecolor	COL_TEXT														\
+		cvarTest	"ui_vghub" ## #N ## "_state"											\
+		showCvar	{ "3" }															\
+		visible		1																\
+		mouseEnter { setitemcolor "join" ## #N backcolor .6 .11 .11 .85 ; setitemcolor "join" ## #N bordercolor COL_RED ; setitemcolor "join" ## #N forecolor 1 1 1 1 }	\
+		mouseExit { setitemcolor "join" ## #N backcolor .055 .047 .04 .6 ; setitemcolor "join" ## #N bordercolor COL_MID ; setitemcolor "join" ## #N forecolor COL_TEXT }	\
+		onFocus { setitemcolor "join" ## #N backcolor .6 .11 .11 .85 ; setitemcolor "join" ## #N bordercolor COL_RED ; setitemcolor "join" ## #N forecolor 1 1 1 1 }	\
+		leaveFocus { setitemcolor "join" ## #N backcolor .055 .047 .04 .6 ; setitemcolor "join" ## #N bordercolor COL_MID ; setitemcolor "join" ## #N forecolor COL_TEXT }	\
+		action {																	\
+			play "sound/menu/select.wav" ;											\
+			uiScript vgHub join N													\
+		}																			\
+	}
+
+/* One NEWS row: version (red), title, text (wrapped on two lines).
+ * Shown only while ui_vghub_news_count says the row has an entry. */
+#define HUB_NEWS(N, Y, COUNTS)															\
+	itemDef {																		\
+		name		"newsver" ## #N													\
+		group		GROUP_NAME														\
+		rect		$evalfloat(CX+12) $evalfloat(Y) 60 11							\
+		type		ITEM_TYPE_TEXT													\
+		textfont	UI_FONT_COURBD_21												\
+		textscale	.16																\
+		textaligny	9																\
+		forecolor	COL_RED															\
+		cvar		"ui_vghub_news" ## #N ## "_ver"										\
+		cvarTest	"ui_vghub_news_count"											\
+		showCvar	COUNTS															\
+		visible		1																\
+		decoration																	\
+	}																				\
+	itemDef {																		\
+		name		"newstitle" ## #N													\
+		group		GROUP_NAME														\
+		rect		$evalfloat(CX+76) $evalfloat(Y) $evalfloat(CW-88) 12				\
+		type		ITEM_TYPE_TEXT													\
+		textfont	UI_FONT_ARIBLK_16												\
+		textscale	.2																\
+		textaligny	10																\
+		forecolor	COL_TEXT														\
+		cvar		"ui_vghub_news" ## #N ## "_title"										\
+		cvarTest	"ui_vghub_news_count"											\
+		showCvar	COUNTS															\
+		visible		1																\
+		decoration																	\
+	}																				\
+	itemDef {																		\
+		name		"newstext" ## #N													\
+		group		GROUP_NAME														\
+		rect		$evalfloat(CX+76) $evalfloat(Y+15) $evalfloat(CW-88) 20			\
+		type		ITEM_TYPE_TEXT													\
+		textfont	UI_FONT_ARIBLK_16												\
+		textscale	.155															\
+		textaligny	8																\
+		forecolor	COL_MUTED														\
+		cvar		"ui_vghub_news" ## #N ## "_text"										\
+		cvarTest	"ui_vghub_news_count"											\
+		showCvar	COUNTS															\
+		autowrapped																	\
+		visible		1																\
+		decoration																	\
+	}
+
+// Main Menu //
+menuDef {
+	name		"main"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onOpen {
+		conditionalscript cl_profile 1
+			( "clearFocus" )
+			( "close main ; open profile_create_initial_opener" )	// do we want an abort here?
+
+		conditionalscript ROldModeCheck 2
+			( "clearFocus ; open vid_confirm" )
+			( "clearFocus" )
+	}
+
+	onEsc {
+		clearFocus ;
+		open quit
+	}
+
+	/* "c" = quick connect, as in the old menu */
+	execKey "c" { close main ; open main_quickconnect }
+	/* Keys 1-3 join the QUICK JOIN cards from left to right. Why not
+	 * only arrow keys + ENTER: the menu code re-runs the mouse focus test
+	 * at the (unmoved) cursor on every key event, so the focus an arrow
+	 * key gives an item is gone again when the key is released and ENTER
+	 * finds no focused button (upstream behaviour, every ET menu). The
+	 * script checks the card is online, so a key on an offline or
+	 * "coming soon" card does nothing. */
+	execKey "1" { uiScript vgHub join 0 }
+	execKey "2" { uiScript vgHub join 1 }
+	execKey "3" { uiScript vgHub join 2 }
+
+// Backdrop: dark glow over the classic background_1 (still opened by
+// main_opener: the menus reached from here draw on it), then the
+// left-to-right shade of the mockup.
+	itemDef {
+		name		"hub_glow"
+		rect		0 0 $evalfloat(W) 480
+		style		WINDOW_STYLE_SHADER
+		background	"ui/assets/vanguardmod/hub_glow"
+		visible		1
+		decoration
+	}
+	itemDef {
+		name		"hub_shade"
+		rect		0 0 $evalfloat(W) 480
+		style		WINDOW_STYLE_SHADER
+		background	"ui/assets/vanguardmod/hub_shade"
+		visible		1
+		decoration
+	}
+
+// Top bar //
+	itemDef {
+		name		"top_bar"
+		rect		0 0 $evalfloat(W) TOP_H
+		style		WINDOW_STYLE_FILLED
+		backcolor	.055 .047 .04 .92
+		visible		1
+		decoration
+	}
+	itemDef {
+		name		"top_line"
+		rect		0 TOP_H $evalfloat(W) .6
+		style		WINDOW_STYLE_SHADER
+		background	"ui/assets/vanguardmod/hub_redline"
+		visible		1
+		decoration
+	}
+	/* emblem: the existing small brand logo (assets-source/branding) */
+	itemDef {
+		name		"top_emblem"
+		rect		14 5 30 30
+		style		WINDOW_STYLE_SHADER
+		background	"ui/assets/vanguardmod/logo_small"
+		visible		1
+		decoration
+	}
+	/* "MOD" in red: colour code inside the text, the rest takes forecolor */
+	HUB_TEXT(52, 6, 160, 18, "VANGUARD^1MOD", UI_FONT_ARIBLK_27, .3, ITEM_ALIGN_LEFT, 0, COL_TEXT)
+	HUB_TEXT(53, 25, 120, 9, _("SERVER HUB"), UI_FONT_COURBD_21, .14, ITEM_ALIGN_LEFT, 0, COL_DIM)
+
+	/* UPDATE AVAILABLE badge, drawn only when an official server reports
+	 * a newer release than this one (ui_vg_hub.c) */
+	itemDef {
+		name		"top_badge"
+		rect		$evalfloat(W*.5-150) 11 300 18
+		ownerdraw	UI_VG_HUB_BADGE
+		visible		1
+		decoration
+	}
+
+	/* "PLAYER", the name (right-aligned, measured every frame) and the
+	 * avatar box, which takes the right end of the rect (h x h) */
+	itemDef {
+		name		"top_avatar"
+		rect		$evalfloat(W-14-200) 5 200 30
+		ownerdraw	UI_VG_HUB_AVATAR
+		visible		1
+		decoration
+	}
+
+#ifdef NON_RELEASE_BUILD
+	itemDef {
+		name "development_build_banner"
+		rect $evalint(W/2-55) 31 110 9
+		text _("DEVELOPMENT BUILD")
+		textfont UI_FONT_ARIBLK_16
+		textscale   .14
+		textalign   ITEM_ALIGN_CENTER
+		textalignx  55
+		textaligny  7
+		style WINDOW_STYLE_FILLED
+		backcolor   1.00 0.34 0.00 .5
+		forecolor   0.90 0.90 0.90 1
+		visible     1
+		decoration
+	}
+#endif
+
+// Left rail: same actions as the old menu's buttons //
+	HUB_RAILBUTTON("bttn_play", RAIL_X, BIG_Y, RAIL_W, BIG_H, _("MSGID_MENU_MAIN_PLAY"), .24, close main ; /*close backgroundmusic ; open backgroundmusic_server ;*/ uiScript UpdateFilter ; uiScript ServerSort 2 ; open playonline)
+#ifndef ANDROID
+	HUB_RAILBUTTON("bttn_host", RAIL_X, BIG_Y+BIG_STEP, RAIL_W, BIG_H, _("MSGID_MENU_MAIN_HOST"), .24, close main ; /*close backgroundmusic ; open backgroundmusic_server ;*/ uiScript loadArenas ; uiScript initHostGameFeatures ; open hostgame)
+#endif
+	HUB_RAILBUTTON("bttn_replays", RAIL_X, BIG_Y+2*BIG_STEP, RAIL_W, BIG_H, _("MSGID_MENU_MAIN_REPLAYS"), .24, close main ; open viewreplay)
+	HUB_RAILBUTTON("bttn_options", RAIL_X, BIG_Y+3*BIG_STEP, RAIL_W, BIG_H, _("MSGID_MENU_MAIN_OPTIONS"), .24, close main ; open options)
+
+	HUB_RAILBUTTON("bttn_profile", RAIL_X, SMALL_Y, RAIL_W, SMALL_H, _("MSGID_MENU_MAIN_PROFILE"), .18, close main ; open profile)
+	HUB_RAILBUTTON("bttn_mods", RAIL_X, SMALL_Y+SMALL_STEP, RAIL_W, SMALL_H, _("MSGID_MENU_MAIN_MODS"), .18, close main ; open mods)
+	HUB_RAILBUTTON("bttn_changelog", RAIL_X, SMALL_Y+2*SMALL_STEP, RAIL_W, SMALL_H, _("MSGID_MENU_MAIN_CHANGELOG"), .18, setcvar ui_changelog_ingame 0 ; open changelog_popup)
+	/* VANGUARD: Credits opens credits_vanguardmod first; its UPSTREAM
+	 * CREDITS button leads into the unmodified credits_etlegacy.menu. */
+	HUB_RAILBUTTON("bttn_credits", RAIL_X, SMALL_Y+3*SMALL_STEP, RAIL_W, SMALL_H, _("MSGID_MENU_MAIN_CREDITS"), .18, close main ; open credits_vanguardmod)
+	HUB_RAILBUTTON("bttn_exit", RAIL_X, SMALL_Y+4*SMALL_STEP, RAIL_W, SMALL_H, _("MSGID_MENU_MAIN_QUIT"), .18, clearFocus ; open quit)
+
+	/* version bottom left */
+	HUB_TEXT(RAIL_X, 450, RAIL_W+40, 12, ETLEGACY_VERSION, UI_FONT_COURBD_21, .19, ITEM_ALIGN_LEFT, 0, COL_MUTED)
+
+// Quick join cards //
+	HUB_TEXT(CX, 54, CW, 10, _("QUICK JOIN ^1//^9 OFFICIAL SERVERS"), UI_FONT_COURBD_21, .15, ITEM_ALIGN_LEFT, 0, COL_MUTED)
+	HUB_CARD(0)
+	HUB_CARD(1)
+	HUB_CARD(2)
+
+// News // changelog panel (changelogs/news.txt, newest first) //
+	HUB_PANEL("news", CX, NEWS_Y, CW, NEWS_H)
+	HUB_TEXT(CX+12, NEWS_Y+8, CW-24, 10, _("NEWS ^1//^9 CHANGELOG"), UI_FONT_COURBD_21, .15, ITEM_ALIGN_LEFT, 0, COL_MUTED)
+	HUB_NEWS(0, NEWS_Y+26, { "1" ; "2" })
+	itemDef {
+		name		"news_sep"
+		rect		$evalfloat(CX+12) $evalfloat(NEWS_Y+69) $evalfloat(CW-24) .6
+		style		WINDOW_STYLE_FILLED
+		backcolor	.13 .12 .11 1
+		cvarTest	"ui_vghub_news_count"
+		showCvar	{ "2" }
+		visible		1
+		decoration
+	}
+	HUB_NEWS(1, NEWS_Y+76, { "2" })
+	itemDef {
+		name		"news_none"
+		rect		$evalfloat(CX+12) $evalfloat(NEWS_Y+26) $evalfloat(CW-24) 12
+		type		ITEM_TYPE_TEXT
+		text		_("No news in this build.")
+		textfont	UI_FONT_COURBD_21
+		textscale	.16
+		textaligny	10
+		forecolor	COL_DIM
+		cvarTest	"ui_vghub_news_count"
+		hideCvar	{ "1" ; "2" }
+		visible		1
+		decoration
+	}
+
+// Right column: community //
+#ifndef ANDROID
+	/* The whole box is the button (bigger target than the old 62 px
+	 * square). VANGUARD: https://vanguardmod.com/discord is a website
+	 * route that 302-redirects to the current invite (set once in the
+	 * site's VGM_DISCORD_INVITE), so a new invite needs no mod release;
+	 * older invite codes are listed in docs/RELEASE_NOTES.md (v0.3.0,
+	 * v0.7.0.1). Keep it in step with credits_vanguardmod.menu. */
+	itemDef {
+		name		"discord_button"
+		group		GROUP_NAME
+		rect		$evalfloat(SIDE_X) CARD_Y $evalfloat(SIDE_W) 90
+		type		ITEM_TYPE_BUTTON
+		style		WINDOW_STYLE_SHADER
+		background	"ui/assets/vanguardmod/hub_card"
+		border		WINDOW_BORDER_FULL
+		bordercolor	COL_BORDER
+		visible		1
+
+		mouseEnter { setitemcolor "discord_button" bordercolor COL_RED ; setitemcolor "discord_logo" forecolor 1 1 1 1 }
+		mouseExit { setitemcolor "discord_button" bordercolor COL_BORDER ; setitemcolor "discord_logo" forecolor .9 .9 .95 1 }
+		onFocus { setitemcolor "discord_button" bordercolor COL_RED ; setitemcolor "discord_logo" forecolor 1 1 1 1 }
+		leaveFocus { setitemcolor "discord_button" bordercolor COL_BORDER ; setitemcolor "discord_logo" forecolor .9 .9 .95 1 }
+
+		action {
+			setitemcolor "discord_button" bordercolor COL_BORDER ;
+			clearFocus ;
+			uiScript validate_openURL "https://vanguardmod.com/discord"
+		}
+	}
+	HUB_TEXT(SIDE_X+8, CARD_Y+7, SIDE_W-16, 9, _("COMMUNITY"), UI_FONT_COURBD_21, .14, ITEM_ALIGN_LEFT, 0, COL_MUTED)
+	/* Discord logo as before (ui/assets/logo_discord), on Discord's
+	 * blurple square like the mockup */
+	itemDef {
+		name		"discord_square"
+		rect		$evalfloat(SIDE_X+8) $evalfloat(CARD_Y+21) 26 26
+		style		WINDOW_STYLE_FILLED
+		backcolor	.345 .396 .949 1
+		visible		1
+		decoration
+	}
+	itemDef {
+		name		"discord_logo"
+		rect		$evalfloat(SIDE_X+11) $evalfloat(CARD_Y+24) 20 20
+		style		WINDOW_STYLE_SHADER
+		background	"ui/assets/logo_discord"
+		forecolor	.9 .9 .95 1
+		visible		1
+		decoration
+	}
+	HUB_TEXT(SIDE_X+8, CARD_Y+53, SIDE_W-16, 12, _("Join our Discord"), UI_FONT_ARIBLK_16, .17, ITEM_ALIGN_LEFT, 0, COL_TEXT)
+	HUB_TEXT(SIDE_X+8, CARD_Y+66, SIDE_W-16, 9, "vanguardmod.com/", UI_FONT_COURBD_21, .14, ITEM_ALIGN_LEFT, 0, COL_REDSOFT)
+	HUB_TEXT(SIDE_X+8, CARD_Y+75, SIDE_W-16, 9, "discord", UI_FONT_COURBD_21, .14, ITEM_ALIGN_LEFT, 0, COL_REDSOFT)
+#endif
+
+// Right column: status //
+	HUB_PANEL("status", SIDE_X, CARD_Y+100, SIDE_W, 62)
+	HUB_TEXT(SIDE_X+8, CARD_Y+107, SIDE_W-16, 9, _("STATUS"), UI_FONT_COURBD_21, .14, ITEM_ALIGN_LEFT, 0, COL_MUTED)
+	HUB_CVARTEXT(SIDE_X+8, CARD_Y+121, SIDE_W-12, 10, "ui_vghub_servers", UI_FONT_COURBD_21, .135, ITEM_ALIGN_LEFT, 0, COL_MUTED)
+	HUB_CVARTEXT(SIDE_X+8, CARD_Y+132, SIDE_W-12, 10, "ui_vghub_players", UI_FONT_COURBD_21, .135, ITEM_ALIGN_LEFT, 0, COL_MUTED)
+	HUB_CVARTEXT(SIDE_X+8, CARD_Y+143, SIDE_W-12, 10, "ui_vghub_master", UI_FONT_COURBD_21, .135, ITEM_ALIGN_LEFT, 0, COL_MUTED)
+
+// Vanilla or old Legacy client warning (upstream), under the news //
+#ifdef OLD_CLIENT
+#define SECURITY_WIDTH	200
+	LABEL( CX, 432, SECURITY_WIDTH, 12, _("^1SECURITY INFORMATION"), .2, ITEM_ALIGN_LEFT, 0, 9 )
+	LABELWHITE( CX, 444, SECURITY_WIDTH, 9, _("You are running old software"), .16, ITEM_ALIGN_LEFT, 0, 7 )
+	#ifdef ETLEGACY
+		LABEL( CX+SECURITY_WIDTH, 432, SECURITY_WIDTH, 9, _("We do recommend to\nupgrade your Legacy client"), .16, ITEM_ALIGN_LEFT, 0, 7 )
+	#else
+		LABEL( CX+SECURITY_WIDTH, 432, SECURITY_WIDTH, 9, _("We do recommend to\nupgrade your ET client"), .16, ITEM_ALIGN_LEFT, 0, 7 )
+	#endif
+	BUTTON( CX, 456, SECURITY_WIDTH-12, 16, _("UPGRADE NOW"), .25, 12, clearFocus ; uiScript validate_openURL "https://www.etlegacy.com" )
+#endif
+}

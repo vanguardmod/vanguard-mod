@@ -1,0 +1,95 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#define VG_ROW_H		14.5
+#include "ui/vg_shell.h"
+
+/* VANGUARD: options_customise_hud_extended - the extended VIEW options, redesigned (in-game menu redesign stage 1,
+ * mockups opt-*, hub-options). The rows are the old window's rows,
+ * converted one by one: same cvars, value lists, ranges, actions and
+ * tooltips (vg_shell.h VG_YESNO / VG_MULTI / VG_SLIDER / VG_BIND / ...).
+ * A combo box became a MULTI row with the same list and action; a check
+ * box a YES / NO row. The page has more rows than fit one screen in the
+ * new look, so it is split into 2 page(s): options_customise_hud_extended, options_customise_hud_extended_2.
+ * Same shell in the main menu and in game (VG_SHELL, by FUI). */
+
+menuDef {
+	name		"options_customise_hud_extended"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onESC {
+		close options_customise_hud_extended ;
+		open options_customise_hud
+	}
+
+	VG_SHELL(options_customise_hud_extended, _("IN GAME ^1//^9 OPTIONS"), _("SERVER HUB ^1//^9 OPTIONS"), VG_MARK_OPTIONS)
+	VG_PAGEHEAD(_("OPTIONS ^1//^9 VIEW ^1//^9 EXTENDED"), _("VIEW"))
+	VG_TABLINE
+	VG_TAB("vgb_tabgame", 0, 52, _("MSGID_MENU_OPTION_GAME"), close options_customise_hud_extended ; open options_customise_game)
+	VG_TAB("vgb_tabhud", 112, 84, _("MSGID_MENU_OPTION_HUD_EDITOR"), VG_OPT_HUDEDITOR(options_customise_hud_extended))
+	VG_TAB("vgb_tabcontrols", 200, 80, _("MSGID_MENU_OPTION_CONTROLS"), close options_customise_hud_extended ; open options_controls)
+	VG_TAB("vgb_tabsystem", 284, 64, _("MSGID_MENU_OPTION_SYSTEM"), close options_customise_hud_extended ; open options_system)
+	VG_TABON(56, 52, _("VIEW"))
+	VG_BUTTON("vgb_openhome", VG_CR-84, VG_TABS_Y+2, 84, 18, _("MSGID_MENU_OPTION_OPEN_HOME"), .15, uiScript open_homepath, VG_NOEXTRA)
+	VG_FILL(VG_CX+VG_CW-84-8-2*22, VG_TABS_Y+2, 20, 18, VG_COL_BTNRED)
+	VG_TEXT(VG_CX+VG_CW-84-8-2*22, VG_TABS_Y+2, 20, 16, "1", UI_FONT_ARIBLK_16, .17, ITEM_ALIGN_CENTER, 10, VG_COL_WHITE)
+	VG_BUTTON("vgb_page1", VG_CX+VG_CW-84-8-1*22, VG_TABS_Y+2, 20, 18, "2", .17, close options_customise_hud_extended ; open options_customise_hud_extended_2, VG_NOEXTRA)
+
+// Rows //
+	VG_PANEL(VG_COL_X(0), 120.0, VG_COL_W, 306.0)
+	VG_SECTION(VG_ROWX(0), 120.0, VG_ROW_IN_W, _("WEAPONS DISPLAY"))
+	VG_MULTI(0, 141.0, _("Draw Weapon:"), "cg_drawGun", cvarFloatList { "Off" 0 "On" 1 "Hide Weapons Only" 2 }, _("Show gun model on-screen"))
+	VG_NUMERIC(0, 155.5, _("Freeze Gun Frame:"), "cg_gun_frame", 3, _("Freeze the gun animation to a single chosen frame"))
+	VG_MULTI(0, 170.0, _("Weapon Animations:"), "cg_weapAnims", cvarFloatList { "None" 0 "Move" 1 "Firing" 2 "Reload" 4 "Switch" 8 "Move + Firing" 3 "Move + Reload" 5 "Move + Switch" 9 "Move + Firing + Reload" 7 "Move + Firing + Switch" 11 "Move + Reload + Switch" 13 "Firing + Reload" 6 "Firing + Switch" 10 "Firing + Reload + Switch" 14 "Reload + Switch" 12 "All" 15 }, _("Set which weapon animations to play"))
+	VG_YESNO(0, 184.5, _("Weapon Revive Raising:"), "cg_gunReviveFadeIn", _("Toggle weapon animation raising in while being revived"))
+	VG_NUMERIC(0, 199.0, _("Weapon X Offset:"), "cg_gunX", 3, _("Set the weapon position offset on X axis"))
+	VG_NUMERIC(0, 213.5, _("Weapon Y Offset:"), "cg_gunY", 3, _("Set the weapon position offset on Y axis"))
+	VG_NUMERIC(0, 228.0, _("Weapon Z Offset:"), "cg_gunZ", 3, _("Set the weapon position offset on Z axis"))
+	VG_SECTION(VG_ROWX(0), 244.5, VG_ROW_IN_W, _("CROSSHAIR"))
+	VG_YESNO(0, 265.5, _("Use Cvar Crosshair:"), "cg_useCvarCrosshair", _("Force usage of cvar value for crosshair on map load/reload"))
+	VG_MULTI(0, 280.0, _("Crosshair Size:"), "cg_crosshairsize", cvarFloatList { "Tiny" 24 "Small" 32 "Medium" 48 "Large" 64 "Huge" 96 }, _("Set the size of the displayed crosshair"))
+	VG_YESNO(0, 294.5, _("Crosshair Pulsing:"), "cg_crosshairPulse", _("Toggle crosshair spread sizing while moving/firing"))
+	VG_YESNO(0, 309.0, _("Crosshair Health Info:"), "cg_crosshairHealth", _("Color the crosshair based on current health (override crosshair color settings)"))
+	VG_MULTI(0, 323.5, _("Primary Color:"), "cg_crosshairColor", cvarStrList { "White"; "white"; "Yellow"; "yellow"; "Red"; "red"; "Green"; "green"; "Blue"; "blue"; "Magenta"; "magenta"; "Cyan"; "cyan"; "Orange"; "orange"; "Light Blue"; "0xa0c0ff"; "Medium Blue"; "mdblue"; "Light Red"; "0xffc0a0"; "Medium Red"; "mdred"; "Light Green"; "0xa0ffc0"; "Medium Green"; "mdgreen"; "Dark Green"; "dkgreen"; "Medium Cyan"; "mdcyan"; "Medium Yellow"; "mdyellow"; "Medium Orange"; "mdorange"; "Light Grey"; "ltgrey"; "Medium Grey"; "mdgrey"; "Dark Grey"; "dkgrey"; "Black"; "black" }, _("Set the color for the primary crosshair"))
+	VG_MULTI(0, 338.0, _("Secondary Color:"), "cg_crosshairColorAlt", cvarStrList { "White"; "white"; "Yellow"; "yellow"; "Red"; "red"; "Green"; "green"; "Blue"; "blue"; "Magenta"; "magenta"; "Cyan"; "cyan"; "Orange"; "orange"; "Light Blue"; "0xa0c0ff"; "Medium Blue"; "mdblue"; "Light Red"; "0xffc0a0"; "Medium Red"; "mdred"; "Light Green"; "0xa0ffc0"; "Medium Green"; "mdgreen"; "Dark Green"; "dkgreen"; "Medium Cyan"; "mdcyan"; "Medium Yellow"; "mdyellow"; "Medium Orange"; "mdorange"; "Light Grey"; "ltgrey"; "Medium Grey"; "mdgrey"; "Dark Grey"; "dkgrey"; "Black"; "black" }, _("Set the color for the secondary crosshair"))
+	VG_SLIDER(0, 352.5, _("Primary Alpha:"), "cg_crosshairAlpha" 1 0 1, "cg_crosshairAlpha", _("Set the transparency level for the primary crosshair"))
+	VG_SLIDER(0, 367.0, _("Secondary Alpha:"), "cg_crosshairAlphaAlt" 1 0 1, "cg_crosshairAlphaAlt", _("Set the transparency level for the secondary crosshair"))
+	VG_SLIDER(0, 381.5, _("Bar Fade:"), "cg_drawCrosshairFade" 250 0 3000, "cg_drawCrosshairFade", _("Set the display duration of crosshair bar before fading out"))
+	VG_SLIDER(0, 396.0, _("Hint Fade:"), "cg_crosshairHintsLinger" 250 0 3000, "cg_crosshairHintsLinger", _("Set the display duration of crosshair hint before fading out"))
+	VG_PANEL(VG_COL_X(1), 120.0, VG_COL_W, 306.0)
+	VG_SECTION(VG_ROWX(1), 120.0, VG_ROW_IN_W, _("CROSSHAIR"))
+	itemDef {
+		name		"crosshair_select"
+		rect		$evalfloat(VG_ROWX(1)+VG_VALUE_X+4) 143.0 40 40
+		style		WINDOW_STYLE_FILLED
+		ownerdraw	UI_CROSSHAIR
+		backcolor	.04 .035 .03 .9
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_MID
+		visible		1
+		tooltip		_("Set crosshair type")
+		mouseEnter { setitemcolor "crosshair_select" bordercolor VG_COL_RED }
+		mouseExit { setitemcolor "crosshair_select" bordercolor VG_COL_MID }
+	}
+	VG_SLIDER(1, 187.0, _("Hint Alpha:"), "cg_crosshairHintsAlpha" 1 0 1, "cg_crosshairHintsAlpha", _("Set the transparency level for the crosshair hint"))
+	VG_NUMERIC(1, 201.5, _("X Offset:"), "cg_crosshairX", 3, _("Offset the crosshair X position"))
+	VG_NUMERIC(1, 216.0, _("Y Offset:"), "cg_crosshairY", 3, _("Offset the crosshair Y position"))
+	VG_SLIDER(1, 230.5, _("Scale X:"), "cg_crosshairScaleX" 1 0 10, "cg_crosshairScaleX", _("Scale the crosshair width"))
+	VG_SLIDER(1, 245.0, _("Scale Y:"), "cg_crosshairScaleY" 1 0 10, "cg_crosshairScaleY", _("Scale the crosshair height"))
+	VG_SECTION(VG_ROWX(1), 261.5, VG_ROW_IN_W, _("SCOPE RETICLE"))
+	VG_MULTI(1, 282.5, _("Reticle Style:"), "cg_scopeReticleStyle", cvarFloatList { "Default" 0 "Fine reticle" 1 "German Reticle" 2 }, _("Select the reticle draw with scoped weapon"))
+	VG_EDIT(1, 297.0, _("Line Color:"), "cg_scopeReticleColor", 25, 18, _("Set the line reticle color. Accepted Format RRGGBB[AA] as hex value (00 to FF)\nor R G B [A] as float value (0.0 to 1.0) or colorName as string."))
+	VG_EDIT(1, 311.5, _("Dot Color:"), "cg_scopeReticleDotColor", 25, 18, _("Set the dot color. Accepted Format RRGGBB[AA] as hex value (00 to FF)\nor R G B [A] as float value (0.0 to 1.0) or colorName as string."))
+	VG_SLIDER(1, 326.0, _("Reticle Line Thickness:"), "cg_scopeReticleLineThickness" 2 0 10, "cg_scopeReticleLineThickness", _("Set the reticle line thickness"))
+	VG_SLIDER(1, 340.5, _("Reticle Dot Thickness:"), "cg_scopeReticleDotThickness" 2 0 10, "cg_scopeReticleDotThickness", _("Set the reticle dot thickness"))
+	VG_SECTION(VG_ROWX(1), 357.0, VG_ROW_IN_W, _("HINT"))
+	VG_SLIDER(1, 378.0, _("Hint Icon Fade:"), "cg_cursorHintsLinger" 250 0 3000, "cg_cursorHintsLinger", _("Set the display duration of hint icon before fading out"))
+	VG_SLIDER(1, 392.5, _("Hint Icon Alpha:"), "cg_cursorHintsAlpha" 1 0 1, "cg_cursorHintsAlpha", _("Set the transparency level for the hint icon"))
+
+// Buttons //
+	VG_BUTTON("vgb_b0", VG_CR-110, VG_BUTTONS_Y-4, 110, 20, _("MSGID_MENU_BACK"), .18, close options_customise_hud_extended ; open options_customise_hud, VG_NOEXTRA)
+
+	VG_FOOTER(1)
+}

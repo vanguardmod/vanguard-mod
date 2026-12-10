@@ -1,0 +1,112 @@
+#include "ui/menudef.h"
+
+#define DEFAULT_TEXT_SCALE	0.25
+#define ORIGIN_QUICKMESSAGE	10 10
+// VanguardMod menu/UI redesign stage 3 (mockups quickchat.png /
+// fireteam.png): dark card with a red top line, the title, then one
+// entry per VG_QM_STEP with its key in a key cap (drawn by
+// Item_Text_Paint in src/ui/ui_menuitem.c for items named "vgqm...",
+// which also hides the "1. " prefix of the upstream texts). The window
+// grows with the number of entries (second argument of QM_MENU_START,
+// counted when the file was converted). Keys and actions unchanged.
+#define VG_QM_TOP	22
+#define VG_QM_STEP	15
+#define QM_MENU_GRADIENT_START_OFFSET
+#define QM_MENU_START( WINDOWNAME, VG_QM_COUNT )																				\
+																												\
+menuDef {																										\
+	name		WINDOWNAME																						\
+	visible		0																								\
+	fullscreen	0																								\
+	rect		0 100 __WINDOW_WIDTH 380																		\
+	onOpen		{ setCvar cl_bypassMouseInput "1" }																\
+	onClose		{ setCvar cl_bypassMouseInput "0" }																\
+	onEsc		{ closeAll }																					\
+																												\
+	itemDef {																									\
+		name		"window"																					\
+		rect		0 19 204 $evalfloat(VG_QM_TOP+VG_QM_STEP*(VG_QM_COUNT)+6)									\
+		origin		ORIGIN_QUICKMESSAGE																			\
+		style		WINDOW_STYLE_FILLED																			\
+		backcolor	.055 .047 .039 .9																			\
+		border		WINDOW_BORDER_FULL																			\
+		bordercolor	.17 .15 .14 1																				\
+		visible		1																							\
+		decoration																								\
+	}																											\
+																												\
+	itemDef {																									\
+		name		"vgqm_redline"																				\
+		rect		0 19 204 .8																					\
+		origin		ORIGIN_QUICKMESSAGE																			\
+		style		WINDOW_STYLE_FILLED																			\
+		backcolor	.9 .28 .3 1																					\
+		visible		1																							\
+		decoration																								\
+	}																											\
+																												\
+	itemDef {																									\
+		name		"vgqm_titleline"																			\
+		rect		0 $evalfloat(19+VG_QM_TOP-4) 204 .5														\
+		origin		ORIGIN_QUICKMESSAGE																			\
+		style		WINDOW_STYLE_FILLED																			\
+		backcolor	.17 .15 .14 1																				\
+		visible		1																							\
+		decoration																								\
+	}																											\
+																												\
+	itemDef {																									\
+		name		"windowtitle"																				\
+		rect		0 19 204 $evalfloat(VG_QM_TOP-4)															\
+		origin		ORIGIN_QUICKMESSAGE																			\
+		text		"CHOOSE TEAM"																				\
+		textfont	UI_FONT_ARIBLK_16																			\
+		textscale	.16																							\
+		textalignx	8																							\
+		textaligny	12																							\
+		forecolor	.91 .89 .86 1																				\
+		visible		1																							\
+		decoration																								\
+	}
+
+	#define QM_MENU_END }
+
+	#define QM_MENU_ITEM( WINDOWTEXT, ACTION, KEY, POS )				\
+    itemDef {															\
+		name			"vgqm"##WINDOWTEXT								\
+		rect			8 $evalfloat( 19 + VG_QM_TOP + ( VG_QM_STEP * POS )) 188 11	\
+		origin			ORIGIN_QUICKMESSAGE								\
+		type			ITEM_TYPE_TEXT									\
+		text			WINDOWTEXT										\
+		textfont		UI_FONT_ARIBLK_16								\
+		textscale		.16												\
+		textalignx		17												\
+		textaligny		9												\
+		forecolor		.91 .89 .86 1									\
+		visible			1												\
+		decoration														\
+	}																	\
+	execKey KEY { ACTION }
+
+	#define QM_MENU_ITEM_TEAM( WINDOWTEXT, ACTION, KEY, POS )			\
+    itemDef {															\
+		name			"vgqm"##WINDOWTEXT								\
+		rect			8 $evalfloat( 19 + VG_QM_TOP + ( VG_QM_STEP * POS )) 188 11	\
+		origin			ORIGIN_QUICKMESSAGE								\
+		type			ITEM_TYPE_TEXT									\
+		text			WINDOWTEXT										\
+		textfont		UI_FONT_ARIBLK_16								\
+		textscale		.16												\
+		textalignx		17												\
+		textaligny		9												\
+		forecolor		.91 .89 .86 1									\
+		visible			1												\
+		decoration														\
+	}																	\
+	execKey KEY { ACTION }
+
+QM_MENU_START( "wm_team", 3 )
+	QM_MENU_ITEM_TEAM(	"R. Axis",			exec "team r";	close wm_team,		"r", 0 )
+	QM_MENU_ITEM_TEAM(	"B. Allies",		exec "team b";	close wm_team,		"b", 1 )
+	QM_MENU_ITEM_TEAM(	"S. Spectators",	exec "team s";	close wm_team,		"s", 2 )
+QM_MENU_END

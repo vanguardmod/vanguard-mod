@@ -1,0 +1,81 @@
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+
+// VANGUARD chat makeover: the CHAT options (docs/CHAT.md).
+//
+// Not a stock window: VanguardMod's own page, written in the stock
+// options-window format so that tools/menu-gen/gen_options.py converts it
+// like the others (VG_MULTI / VG_YESNO / VG_SLIDER rows, same shell).
+// Reached from Options -> View -> CHAT (a button of the VIEW pages).
+//
+// Every row is a client cvar of cg_vg_chat.c, archived (the player's own
+// choice, owner: "man soll es einstellen koennen"). The style lists use
+// _() so the extractor puts the names into the catalogue (German in
+// assets/locale/de.po). The message time is the stock cg_teamChatTime,
+// repeated here (it is also on the GAME page) because the fade time is
+// part of it.
+
+// Defines //
+#define WINDOW_X      16
+#define WINDOW_Y      16
+#define WINDOW_WIDTH  608
+#define WINDOW_HEIGHT 448
+#define GROUP_NAME    "grpOptionsCustomiseChat"
+
+// Customise Chat Menu //
+menuDef {
+	name        "options_customise_chat"
+	visible     0
+	fullscreen  0
+	rect WINDOW_X WINDOW_Y WINDOW_WIDTH WINDOW_HEIGHT
+	style WINDOW_STYLE_FILLED
+
+	onESC {
+		close options_customise_chat ;
+		open  options_customise_hud
+	}
+
+// Window //
+	WINDOW(_("CHAT"), 94)
+
+// Look //
+#define LOOK_Y SUBWINDOW_OPTION_Y_START
+#define LOOK_H SUBWINDOW_OPTION_COMPUTE_H(5)
+	SUBWINDOW(SUBWINDOW_OPTION_HEADER_X1_START, LOOK_Y, SUBWINDOW_OPTION_HEADER_WIDTH_L, LOOK_H, _("CHAT LOOK"))
+	MULTI(SUBWINDOW_OPTION_X1_START, SUBWINDOW_OPTION_COMPUTE_Y(LOOK_Y, 1), SUBWINDOW_OPTION_WIDTH_L, SUBWINDOW_OPTION_HEIGHT, _("Chat Style:"), .2, 8, "cg_vgChatStyle", cvarFloatList { _("Classic (ETLegacy)") 0 _("A: Rows") 1 _("B: Minimal") 2 _("C: Window") 3 }, _("Look of the chat while you play (cg_vgChatStyle)"))
+	MULTI(SUBWINDOW_OPTION_X1_START, SUBWINDOW_OPTION_COMPUTE_Y(LOOK_Y, 2), SUBWINDOW_OPTION_WIDTH_L, SUBWINDOW_OPTION_HEIGHT, _("Chat Style While Typing:"), .2, 8, "cg_vgChatStyleTyping", cvarFloatList { _("Classic (ETLegacy)") 0 _("A: Rows") 1 _("B: Minimal") 2 _("C: Window") 3 }, _("Look of the chat history while you type a message (cg_vgChatStyleTyping)"))
+	YESNO(SUBWINDOW_OPTION_X1_START, SUBWINDOW_OPTION_COMPUTE_Y(LOOK_Y, 3), SUBWINDOW_OPTION_WIDTH_L, SUBWINDOW_OPTION_HEIGHT, _("Chat Time:"), .2, 8, "cg_vgChatTimestamps", _("Show the time (HH:MM) of every message, styles A and C (cg_vgChatTimestamps)"))
+	YESNO(SUBWINDOW_OPTION_X1_START, SUBWINDOW_OPTION_COMPUTE_Y(LOOK_Y, 4), SUBWINDOW_OPTION_WIDTH_L, SUBWINDOW_OPTION_HEIGHT, _("Chat Class Letter:"), .2, 8, "cg_vgChatClass", _("Show the class letter (S M E F C) of the sender, styles A and C (cg_vgChatClass)"))
+	YESNO(SUBWINDOW_OPTION_X1_START, SUBWINDOW_OPTION_COMPUTE_Y(LOOK_Y, 5), SUBWINDOW_OPTION_WIDTH_L, SUBWINDOW_OPTION_HEIGHT, _("Chat Background:"), .2, 8, "cg_vgChatBackground", _("Dark rows (style A) and window background (style C) (cg_vgChatBackground)"))
+
+// Text size //
+// Player feedback on v0.19.x: "can't see the chat. the font is too
+// small" - owner: "das muessen wir irgendwie einstellen koennen". One
+// factor for every look (cg_vg_chat.c CG_VgChat_FontScale), on top of
+// the HUD editor's chat scale. gen_options.py puts the live preview
+// (ownerdraw UI_VG_IG_CHATPREVIEW, src/ui/ui_vg_chat.c) under the slider.
+#define SIZE_Y (LOOK_Y + LOOK_H + SUBWINDOW_OPTION_Y_PADDING)
+#define SIZE_H SUBWINDOW_OPTION_COMPUTE_H(1)
+	SUBWINDOW(SUBWINDOW_OPTION_HEADER_X1_START, SIZE_Y, SUBWINDOW_OPTION_HEADER_WIDTH_L, SIZE_H, _("CHAT TEXT SIZE"))
+	SLIDER(SUBWINDOW_OPTION_X1_START, SUBWINDOW_OPTION_COMPUTE_Y(SIZE_Y, 1), SUBWINDOW_OPTION_WIDTH_L, SUBWINDOW_OPTION_HEIGHT, _("Text Size:"), .2, 8, "cg_vgChatFontScale" 1.25 0.75 2, _("Size of the chat text and of everything around it, 0.75 to 2.0, default 1.25 (cg_vgChatFontScale)"))
+
+// Lines //
+#define LINES_Y SUBWINDOW_OPTION_Y_START
+#define LINES_H SUBWINDOW_OPTION_COMPUTE_H(4)
+	SUBWINDOW(SUBWINDOW_OPTION_HEADER_X2_START, LINES_Y, SUBWINDOW_OPTION_HEADER_WIDTH_R, LINES_H, _("CHAT LINES"))
+	MULTI(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(LINES_Y, 1), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, _("Chat Lines:"), .2, 8, "cg_vgChatLines", cvarFloatList { "3" 3 "4" 4 "5" 5 "6" 6 "8" 8 "10" 10 "12" 12 "16" 16 }, _("How many messages the chat shows at most (cg_vgChatLines)"))
+	SLIDER(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(LINES_Y, 2), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, _("Message Time:"), .2, 8, "cg_teamChatTime" 8000 0 30000, _("How long a message stays, in milliseconds (cg_teamChatTime)"))
+	MULTI(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(LINES_Y, 3), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, _("Chat Fade Time:"), .2, 8, "cg_vgChatFadeTime", cvarFloatList { _("No fading") 0 "0.5 s" 500 "1.5 s" 1500 "3 s" 3000 "5 s" 5000 }, _("How long a message fades out at the end of its time (cg_vgChatFadeTime)"))
+	MULTI(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(LINES_Y, 4), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, _("Chat Window Tab:"), .2, 8, "cg_vgChatTab", cvarFloatList { _("ALL") 0 _("TEAM") 1 _("FIRETEAM") 2 _("ADMIN") 3 }, _("Which messages the chat window (style C) shows; PGUP / PGDN while typing (cg_vgChatTab)"))
+
+// Notes //
+#define NOTES_Y (LINES_Y + LINES_H + SUBWINDOW_OPTION_Y_PADDING)
+#define NOTES_H 124
+	SUBWINDOW(SUBWINDOW_OPTION_HEADER_X2_START, NOTES_Y, SUBWINDOW_OPTION_HEADER_WIDTH_R, NOTES_H, _("CHAT NOTES"))
+	LABEL(SUBWINDOW_OPTION_X2_START + 4, NOTES_Y + 16, SUBWINDOW_OPTION_WIDTH_R - 8, 30, _("Move or resize the chat in the HUD editor (component chat). It never covers health, stamina, head, skills or XP."), .16, ITEM_ALIGN_LEFT, 0, 8)
+	LABEL(SUBWINDOW_OPTION_X2_START + 4, NOTES_Y + 54, SUBWINDOW_OPTION_WIDTH_R - 8, 30, _("While typing: TAB switches the channel, @ + part of a name + TAB completes a player, UP / DOWN bring back sent messages."), .16, ITEM_ALIGN_LEFT, 0, 8)
+	LABEL(SUBWINDOW_OPTION_X2_START + 4, NOTES_Y + 92, SUBWINDOW_OPTION_WIDTH_R - 8, 30, _("Text Size multiplies the chat scale of the HUD editor. A bigger text shows fewer lines instead of covering the HUD."), .16, ITEM_ALIGN_LEFT, 0, 8)
+
+// Buttons //
+	BUTTON(SUBWINDOW_OPTION_HEADER_X1_START, WINDOW_HEIGHT - 24, WINDOW_WIDTH - 12, 18, _("MSGID_MENU_BACK"), .3, 14, close options_customise_chat ; open options_customise_hud)
+}

@@ -78,6 +78,7 @@ typedef struct
 	int drop;              /* vg_fun_drop bitmask, 0 = off                    */
 	int dropWeapons;       /* vg_fun_drop_weapons bitmask, 1..3               */
 	int dropCooldown;      /* ms between two drops of one player, 250..60000  */
+	int dropSelfGrace;     /* ms the dropper cannot re-take by touch, 0..60000 */
 	int dropTeamOnly;      /* s only the own team may pick up, 0..60          */
 	int dropLifetime;      /* s until a dropped grenade/clip vanishes, 5..120 */
 	int dropNades;         /* grenades per drop, 1..5                         */

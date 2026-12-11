@@ -83,10 +83,10 @@
 #define VG_DROP_CLIP_MODEL_ALLIES "models/vanguard/clip/clip_allies.md3"
 
 /* How long the dropper cannot re-take his own grenade/clip drop just by
- * touching it (ms). Long enough to toss it and step back, short enough
- * that a drop nobody wants is not lost to him. Not a cvar: it is a
- * usability fix, not a gameplay value. */
-#define VG_DROP_SELF_GRACE 3000
+ * touching it is the cvar vg_fun_drop_self_grace (ms), cached in
+ * vg_FunA()->dropSelfGrace. Long enough to toss it and step back, short
+ * enough that a drop nobody wants is not lost to him; 0 turns the grace
+ * off. Default 3000 ms keeps the original behaviour. */
 
 /* Same spot and toss as the stock G_DropWeapon: 64 units in front of the
  * eyes' half height, 75 u/s along the (pitch-clamped) view, a small hop. */
@@ -209,6 +209,8 @@ static int *vg_Drop_NadeSlot(gclient_t *cl, weapon_t gw)
  */
 qboolean vg_FunDrop_CanTouch(gentity_t *item, gentity_t *other)
 {
+	const vg_funa_t *fa = vg_FunA();
+
 	if (!item->vgDropKind || !other->client)
 	{
 		return qtrue;
@@ -222,11 +224,13 @@ qboolean vg_FunDrop_CanTouch(gentity_t *item, gentity_t *other)
 	 * cg_autoactivate 1 (the default) G_TouchTriggers would hand it
 	 * back in the very next frame, so the item seemed never to leave.
 	 * He can still take it back on purpose with +activate, or by touch
-	 * once VG_DROP_SELF_GRACE ms have passed (rig C test, 2026-12-05).
-	 * Weapons are not affected: G_DropWeapon items keep the stock
-	 * dropWeaponTime rule and need +activate anyway. */
-	if (other == item->parent && item->vgDropKind != VG_FUNA_KIND_WEAPON
-	    && level.time < item->spawnTime + VG_DROP_SELF_GRACE
+	 * once vg_fun_drop_self_grace ms have passed (rig C test, 2026-12-05).
+	 * With the grace at 0 the whole clause is skipped, so touch hands it
+	 * straight back. Weapons are not affected: G_DropWeapon items keep the
+	 * stock dropWeaponTime rule and need +activate anyway. */
+	if (fa->dropSelfGrace > 0
+	    && other == item->parent && item->vgDropKind != VG_FUNA_KIND_WEAPON
+	    && level.time < item->spawnTime + fa->dropSelfGrace
 	    && !(other->client->pers.cmd.buttons & BUTTON_ACTIVATE))
 	{
 		return qfalse;

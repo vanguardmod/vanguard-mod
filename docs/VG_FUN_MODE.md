@@ -1485,6 +1485,7 @@ take a drop; after `vg_fun_drop_lifetime` seconds it disappears.
 | `vg_fun_drop` | 0 | 0 | 0..7 | What may be dropped (bitmask): 1 weapon, 2 grenades, 4 clips. `7` = all |
 | `vg_fun_drop_weapons` | 1 | 1 | 1..3 | Which weapons: 1 primary, 2 pistol, 3 both |
 | `vg_fun_drop_cooldown` | 1500 | 1500 | 250..60000 | ms between two drops of one player |
+| `vg_fun_drop_self_grace` | 3000 | 3000 | 0..60000 | ms the dropper cannot re-take his own grenade/clip drop by touch (0 = he may take it back at once; `+activate` always works) |
 | `vg_fun_drop_teamonly` | 10 | 10 | 0..60 | Seconds only the dropper's team may pick a drop up (0 = everyone at once) |
 | `vg_fun_drop_lifetime` | 30 | 30 | 5..120 | Seconds a dropped grenade/clip stays on the ground |
 | `vg_fun_drop_nades` | 1 | 1 | 1..5 | Grenades per `/vg_drop nade` |

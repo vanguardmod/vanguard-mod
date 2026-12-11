@@ -54,6 +54,11 @@ class-modifiers remain on the backlog.
   Phase 8.0b Falldamage all untouched (movement layer is independent of damage /
   hitbox layers)
 
+* The extension hook imposes zero constraints - it has no per-frame
+  velocity-check hook (only init/shutdown/ client_connect/disconnect/frame).
+  Future protected builds with velocity-check hooks can whitelist via ^8pm_flags &
+  ^8PMF_VG_DOUBLEJUMPED^9.
+
 ^3CI
 
 * New gate in ^8.github/workflows/ci.yml^9 build-linux job: ^8strings | grep -c
@@ -71,8 +76,8 @@ class-modifiers remain on the backlog.
 
 * [OK] Phase 8.0a NULL-guard at ^8g_combat.c:1781-1784^9 intact (static grep)
 
-* [OK] Regression: vg_Fun_GetInt + vg_Hitbox_IsActive +
-  vg_perf_traces_total + mdx_hit_test all alive in qagame.so
+* [OK] Regression: vg_Fun_GetInt + vg_Hitbox_IsActive + vg_perf_traces_total +
+  mdx_hit_test all alive in qagame.so
 
 ^3Out of scope (deferred per audit Sec. 11)
 
@@ -85,6 +90,9 @@ class-modifiers remain on the backlog.
 * ^7Diagnostic cvar ^8vanguard_diag_doublejump^9 - server-side hook needed in
   ^8g_active.c::ClientThink^9; deferred to v0.7.2.x if cup-tester demand surfaces
   (cgame can't directly log because it's shared bg_pmove code)
+
+* ^7Extension-hook whitelist flag^9 - the hook has no velocity-check; documented for
+  v0.8.x
 
 ^3Reference
 

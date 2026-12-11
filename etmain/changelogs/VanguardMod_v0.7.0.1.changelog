@@ -2,9 +2,9 @@
 
 Hotfix release. Two UI-cosmetic improvements bundled into a single PR - both
 rebuild the same ^8ui_mp_*.so/.dll^9, both low-risk. ^7No gameplay changes, no
-^7server-side changes, no regressions to Phase 8.0a / vg_fun /
-^7vg_Hitbox.^9 Falldamage Redesign (Phase 8.0b) stays as separate v0.7.1 - different
-testing window.
+^7server-side changes, no regressions to Phase 8.0a / vg_fun / vg_Hitbox.^9
+Falldamage Redesign (Phase 8.0b) stays as separate v0.7.1 - different testing
+window.
 
 ^3Branding-2 - Mod-list color-codes
 
@@ -65,7 +65,7 @@ testing window.
   history comment at main.menu:147 - intentional for context)
 
 * [OK] Regression: existing UI cvars still alive (^8ui_brassTime^9,
-  ^8ui_drawCrosshair^9, ^8UI_LoadMods^9 etc.); the vg_fun mode-line,
+  ^8ui_drawCrosshair^9, ^8UI_LoadMods^9 etc.); the startup banner, vg_fun mode-line,
   vg_Hitbox, Phase 8.0a NULL-guard all untouched (UI module doesn't link against
   qagame).
 

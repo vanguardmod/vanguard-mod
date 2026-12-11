@@ -30,7 +30,7 @@ ein Mod-pk3 in ^8vanguard/^9. Unterstuetzte Clients: ET: Legacy 2.83.x bis 2.86.
   Popup-Fenster sind ersetzt), HUD-Bilder von Gun Game, Verstecken und Zombie,
   die Chat-Looks, die Scoreboard-Ansichten Skill Rating und Prestige, die
   Hundemarken, die Tretminen-Karte im Limbo, die Banner-Positionen und die
-  Konsole (^8/vg_funinfo^9, Start-Banner mit v0.20.0). In Kapitel 2
+  Konsole (^8/vg_status^9, ^8/vg_funinfo^9, Start-Banner mit v0.20.0). In Kapitel 2
   erscheint das Bild des Start-Banners wieder, und einige Absaetze dort und auf
   der Seite ^8vanguard_netcode_profile^9 stehen nicht mehr als Rohtext da.
 
@@ -45,7 +45,7 @@ ein Mod-pk3 in ^8vanguard/^9. Unterstuetzte Clients: ET: Legacy 2.83.x bis 2.86.
   info, changelog), the admin pages (the old popup window shots are replaced),
   Gun Game, Hide 'n Seek and Zombie HUD shots, the chat looks, the scoreboard
   Skill Rating and Prestige views, dog tags, the trip mine limbo card, the
-  banner positions and the console (^8/vg_funinfo^9, the start-up banner
+  banner positions and the console (^8/vg_status^9, ^8/vg_funinfo^9, the start-up banner
   with v0.20.0). In chapter 2 the start-up banner screenshot shows again, and
   some paragraphs there and on the ^8vanguard_netcode_profile^9 page no longer print
   as raw text. ^8docs/MANUAL_VERSION^9 is v0.18.1.

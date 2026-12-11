@@ -84,6 +84,10 @@ void vg_FunA_RegisterCvars(void)
 	vg_Fun_RegisterCvar("vg_fun_drop",              "0",     CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_drop_weapons",      "1",     CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_drop_cooldown",     "1500",  CVAR_ARCHIVE);
+	/* ms the dropper cannot re-take his own grenade/clip drop by touch.
+	 * Was the hard-coded 3000 ms VG_DROP_SELF_GRACE; a cvar now so admins
+	 * can tune the toss-and-step-back window (0 = instant self-pickup). */
+	vg_Fun_RegisterCvar("vg_fun_drop_self_grace",   "3000",  CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_drop_teamonly",     "10",    CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_drop_lifetime",     "30",    CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_drop_nades",        "1",     CVAR_ARCHIVE);
@@ -150,6 +154,10 @@ void vg_FunA_Refresh(void)
 	s_funa.drop          = vg_FunACore_ClampInt(vg_Fun_GetInt("vg_fun_drop", 0), 0, 7);
 	s_funa.dropWeapons   = vg_FunACore_ClampInt(vg_Fun_GetInt("vg_fun_drop_weapons", 1), 1, 3);
 	s_funa.dropCooldown  = vg_FunACore_ClampInt(vg_Fun_GetInt("vg_fun_drop_cooldown", 1500), 250, 60000);
+	/* 0 allowed: lets a server turn the self-pickup grace off entirely
+	 * (dropper may re-take by touch at once). Default 3000 ms preserves the
+	 * old hard-coded behaviour exactly. */
+	s_funa.dropSelfGrace = vg_FunACore_ClampInt(vg_Fun_GetInt("vg_fun_drop_self_grace", 3000), 0, 60000);
 	s_funa.dropTeamOnly  = vg_FunACore_ClampInt(vg_Fun_GetInt("vg_fun_drop_teamonly", 10), 0, 60);
 	s_funa.dropLifetime  = vg_FunACore_ClampInt(vg_Fun_GetInt("vg_fun_drop_lifetime", 30), 5, 120);
 	s_funa.dropNades     = vg_FunACore_ClampInt(vg_Fun_GetInt("vg_fun_drop_nades", 1), 1, 5);

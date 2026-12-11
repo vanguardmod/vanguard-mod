@@ -238,6 +238,7 @@ static const char *const s_whitelist[] =
 	"vg_fun_drop",
 	"vg_fun_drop_weapons",
 	"vg_fun_drop_cooldown",
+	"vg_fun_drop_self_grace",
 	"vg_fun_drop_teamonly",
 	"vg_fun_drop_lifetime",
 	"vg_fun_drop_nades",

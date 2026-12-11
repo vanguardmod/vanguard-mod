@@ -5,6 +5,14 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
 
 ## Unreleased
 
+- **`/vg_drop`: the self-pickup grace is now the cvar
+  `vg_fun_drop_self_grace` (ms, default `3000`).** After dropping a
+  grenade or clip, the dropper could not re-take it by simply touching it
+  for a fixed 3 seconds (he could always take it back on purpose with
+  `+activate`). That window is now configurable per server, and settable
+  per map like the other `vg_fun_drop_*` cvars; `0` turns the grace off so
+  touch hands the drop straight back. Default keeps the old behaviour.
+
 - **Public build: ban list now loads from disk; some older cvars
   removed (breaking for some server.cfg).** This public build ships a
   neutral no-op extension hook (an optional add-on can plug in) and the

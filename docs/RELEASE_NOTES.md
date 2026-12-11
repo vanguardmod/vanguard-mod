@@ -197,8 +197,8 @@ Inhalt wie v0.22.1). Unterstützte Clients: ET: Legacy 2.83.x bis
 **Cup-Server bekommen Messerrunde und Map-Veto, Fun-Server Luftsteuerung
 und Rutschen.** Server-Admins: Das pk3 heißt `vanguard_v000.024.000.pk3`;
 lass nur ein Mod-pk3 in `vanguard/`. Messerrunde, Map-Veto und die neuen
-Bewegungsoptionen sind aus, bis du sie einschaltest. Ein angemeldeter
-mitgelieferte Handbuch ist v0.22.1 (Englisch und Deutsch).
+Bewegungsoptionen sind aus, bis du sie einschaltest. Das mitgelieferte
+Handbuch ist v0.22.1 (Englisch und Deutsch).
 Unterstützte Clients: ET: Legacy 2.83.x bis 2.86.2, 32- und 64-Bit.
 
 - **Bots kämpfen in Jeder-gegen-jeden-Modi gegen alle:** In One in the

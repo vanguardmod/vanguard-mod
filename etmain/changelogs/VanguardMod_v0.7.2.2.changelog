@@ -57,6 +57,8 @@ Cup-orthodox preserved; Phase 8.0a NULL-guard untouched; v0.7.2.1 splash bypass
 
 ^3Notes / out-of-scope
 
+* Extension hook untouched.
+
 * Phase 8.0a NULL-guard at ^8g_combat.c:1781-1784^9 untouched.
 
 * v0.7.2.1 splash-bypass helpers + CVAR_SERVERINFO addition untouched (still
@@ -90,5 +92,5 @@ Cup-orthodox preserved; Phase 8.0a NULL-guard untouched; v0.7.2.1 splash bypass
 * Idempotent loop pattern in source: present.
 
 * Regression: v0.7.2.1 splash bypass helpers (2/2), Phase 8.0a NULL-guard
-  reference, vg_Fun_GetInt + vg_Hitbox_IsActive +
-  vg_perf_traces_total + mdx_hit_test all alive (5/5).
+  reference, vg_Fun_GetInt + vg_Hitbox_IsActive + vg_perf_traces_total +
+  mdx_hit_test all alive (5/5).

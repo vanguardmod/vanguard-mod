@@ -3,12 +3,12 @@
 
 Fun servers get eleven new optional features (shove, goomba stomp, weapon wars,
 instagib, regeneration and more), every server gets a built-in ^7admin system^9
-(^8!commands^9, levels, local bans) and enforces the signed ^7global ban
-^7list^9 out of the box. Multi-region hit detection is fixed: the helmet now comes
-off only once, and shots through the head or body are no longer thrown away as
-misses, so expect more hits to register than in v0.9.0. Cup mode keeps its
-rules; the fun features are ignored there. The manual (v0.6.1, English and
-German) now comes inside the server download.
+(^8!commands^9, levels, local bans) and enforces a signed ^7global ban list^9 out of the
+box. Multi-region hit detection is fixed: the helmet now comes off only once,
+and shots through the head or body are no longer thrown away as misses, so
+expect more hits to register than in v0.9.0. Cup mode keeps its rules; the fun
+features are ignored there. The manual (v0.6.1, English and German) now comes
+inside the server download.
 
 ^3Fun-mode feature pack
 
@@ -61,9 +61,10 @@ default and ignored on cup servers (^8vg_fun 0^9). Details and every cvar:
   written to ^8vg_adminlevels.cfg^9 on first start; edit it and run ^8!readconfig^9.
 
 * ^7Local bans^9 (^8!ban <player> 7d reason^9, no duration = permanent, which needs the
-  ^8permban^9 permission) apply to this server only and are separate from global ban-list
-  bans; the connect screen says "local ban #N". Mutes are stored too and survive
-  reconnects. A plain number without a unit (^8!ban foo 7^9) is refused on purpose.
+  ^8permban^9 permission) apply to this server only and are separate from the global
+  ban list; the connect screen says "local ban #N". Mutes are stored too and
+  survive reconnects. A plain number without a unit (^8!ban foo 7^9) is refused on
+  purpose.
 
 * Players are identified by ^8guid_sha256^9, never the raw GUID; bots and clients
   without a ^8cl_guid^9 cannot be banned or promoted (use ^8!kick^9). An admin can only
@@ -129,26 +130,28 @@ default and ignored on cup servers (^8vg_fun 0^9). Details and every cvar:
 
 ^3Global ban list
 
-* ^7Every server now enforces the signed global ban list^9 out of the box: the
-  server reads the signed list file from disk, checks its Ed25519 signature
-  against the root key compiled into the mod, and refuses listed players at
-  connect with a ban message (ban id + appeal link). Players already on the
-  server are removed when a refreshed list lists them.
+* ^7Every server enforces a signed global ban list^9 out of the box, with no setup:
+  the mod loads the list file from disk, checks its Ed25519 signature against
+  the root key compiled into the mod, and refuses listed players at connect with
+  a ban message (ban id + appeal link). Players already on the server are
+  removed when a reloaded list lists them.
 
-* ^7How it is kept up to date:^9 the public mod does not download the list itself.
-  An operator fetches the signed file from vanguardmod.com into
-  ^8<homepath>/vanguard/vanguardmod/banlist.txt^9 (for example with ^8curl^9) and runs
-  ^8vg_banlist_refresh^9; the mod re-reads and re-verifies it. The signature, an
-  expiry of 7 days and a strictly increasing serial (older lists are refused)
-  protect it against tampering and rollback.
+* ^7How the list reaches the server:^9 the public mod reads a signed list file from
+  ^8<homepath>/vanguard/vanguardmod/banlist.txt^9 (with its ^8banlist.serial^9); it does
+  not fetch anything itself. An operator refreshes it by downloading the signed
+  file from vanguardmod.com into that path and running ^8vg_banlist_refresh^9.
 
-* ^7New cvars:^9 ^8vg_banlist^9 (default ^81^9; ^80^9 = off). New serverinfo key ^8vg_bl^9
-  (serial of the enforced list, ^8none^9 or ^8off^9). ^8vg_status^9 and the banner show a
-  "Ban list" line; ^8vg_banlist_status^9 prints the details and ^8vg_banlist_refresh^9
-  (or ^8vg_banlist refresh^9) re-reads the file at once.
+* ^7Integrity:^9 the signature, an expiry and a strictly increasing serial (older
+  lists are refused) protect the list; no transport trust is needed, because
+  only a correctly signed file is accepted.
 
-* The list file lives in ^8<homepath>/vanguard/vanguardmod/banlist.txt^9
-  (re-verified at every map start; an expired list is not enforced).
+* ^7New cvars:^9 ^8vg_banlist^9 (default ^81^9; ^80^9 = off). New serverinfo key ^8vg_bl^9 (serial
+  of the enforced list, ^8none^9 or ^8off^9). ^8vg_status^9 shows a "Ban list" line;
+  ^8vg_banlist_status^9 prints the details and ^8vg_banlist_refresh^9 (or ^8vg_banlist
+  ^8refresh^9) re-reads the file at once.
+
+* The list file is re-verified at every map start; an expired list is not
+  enforced.
 
 * ^7Privacy:^9 the list contains only SHA-256 hashes of player GUIDs and public ban
   ids - no names, no IP addresses, no reasons.

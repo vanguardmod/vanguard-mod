@@ -3,7 +3,8 @@
 * VanguardMod scaffold overlaid on top of the full ETLegacy upstream source tree
   (imported via ^8scripts/bootstrap.sh^9).
 
-* Neutral server-side extension hook (default no-op).
+* Extension-hook integration boundary (^8g_vg_ext.h^9 + no-op provider). Server-side
+  only.
 
 * Mod-only build flow producing ^8cgame^9, ^8qagame^9, ^8tvgame^9, ^8ui^9 for Linux x86_64 plus
   Windows x64 / x86 cross builds.

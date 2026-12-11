@@ -52,7 +52,7 @@ this release - the bone-axis convention is now well understood and documented in
 Long-overdue legal hygiene pass.
 
 * ^7SPDX-License-Identifier headers^9 added to all VanguardMod-specific source files
-  (cgame ^8cg_vanguard_*^9, game ^8g_vanguard_*^9, the
+  (cgame ^8cg_vanguard_*^9, game ^8g_vanguard_*^9, the extension-hook surface, the
   test-server launcher, the Vanguard cmake modules, the bootstrap script).
 
 * ^7SPDX modifications block^9 appended to imported ETLegacy files that VanguardMod

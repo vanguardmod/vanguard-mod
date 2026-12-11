@@ -1,13 +1,13 @@
-^7VanguardMod v0.6.0^9 - Extension hook foundation (2026-05-02)
+^7VanguardMod v0.6.0^9 - Extension-hook foundation (2026-05-02)
 
 ^3Features
 
-* feat: add the neutral server-side extension hook (default no-op) and its
-  startup banner
+* feat(ext): add the neutral extension-hook interface, a startup banner, and a
+  no-op provider
 
-* feat(ci): add build sanity gate (banner string presence check)
+* feat(ci): add a community-build sanity gate (banner string presence check)
 
 ^3Build
 
-* Builds compile and run identically - no functional difference yet,
+* Community builds compile and run identically - no functional difference yet,
   foundation only

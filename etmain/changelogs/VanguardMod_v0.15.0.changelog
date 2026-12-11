@@ -82,10 +82,10 @@ Details in ^8docs/VG_FUN_MODE.md^9 ("Dog tags in the stats").
 * ^7games.log:^9 new line ^8VG_Player: client=<n> guid=<hash|bot|->
   ^8team=<axis|allies|spectator>^9 at every ClientBegin and for every player at the
   start of the intermission, in cup and fun mode. ^8guid^9 is the same SHA-256 hash
-  ^8/vg_link^9 uses (never the raw cl_guid, never an IP). Stats tools
-  such as the server-tools ^8stats-shipper^9 use it to put cup matches and fun
-  matches without dog tags on the vanguardmod.com leaderboards. Details in
-  ^8docs/VG_FUN_MODE.md^9 ("Player GUID hashes in games.log").
+  ^8/vg_link^9 uses (never the raw cl_guid, never an IP). Stats tools such as the
+  server-tools ^8stats-shipper^9 use it to put cup matches and fun matches without
+  dog tags on the vanguardmod.com leaderboards. Details in ^8docs/VG_FUN_MODE.md^9
+  ("Player GUID hashes in games.log").
 
 ^3Match winner in games.log
 

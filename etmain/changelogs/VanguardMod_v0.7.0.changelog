@@ -33,7 +33,8 @@ byte-identical behaviour for upgraders.
 
 ^3Server commands
 
-* New: ^8vg_status^9 - prints vg_fun mode + registered features + cup-defaults. Follows the standard server status-command pattern.
+* New: ^8vg_status^9 - prints vg_fun mode + registered features + cup-defaults.
+  Mirrors the existing status-command pattern.
 
 ^3Documentation
 

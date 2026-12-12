@@ -11,7 +11,7 @@ in sync. For server admins, FastDL itself is explained in the manual
 
 | Workflow | Trigger | Does |
 |---|---|---|
-| `.github/workflows/fastdl.yml` (`fastdl`) | release **published**; called by `release.yml` after the macOS backfill; **Run workflow** with `tag` (+ `dry_run`) | uploads `vanguard_<tag>.pk3` (and `zzz_vanguard_modules_<tag>.pk3`) from the release's client ZIP to `<FASTDL_PATH>/vanguard/`; deletes mod pk3s of releases older than the newest `FASTDL_KEEP`; writes the landing page `<FASTDL_PATH>/index.html` ([Landing page](#landing-page)) |
+| `.github/workflows/fastdl.yml` (`fastdl`) | release **published**; called by `release.yml` after the macOS backfill; **Run workflow** with `tag` (+ `dry_run`) | uploads `vanguard_<tag>.pk3` (and `zzz_vanguard_modules_<tag>.pk3`) from the release's client ZIP (or, for a release without one, its server ZIP) to `<FASTDL_PATH>/vanguard/`; deletes mod pk3s of the same [release line](#release-lines) older than the newest `FASTDL_KEEP`; writes the landing page (stable releases only) `<FASTDL_PATH>/index.html` ([Landing page](#landing-page)) |
 | `.github/workflows/fastdl-maps.yml` (`fastdl-maps`) | hourly (minute 23); **Run workflow** (+ `dry_run`, `rehash`) | rewrites `<FASTDL_PATH>/etmain/maps.txt` from the map pk3s in `etmain/` |
 
 Both call [`scripts/ci/fastdl.sh`](../scripts/ci/fastdl.sh), which only
@@ -33,6 +33,34 @@ Web space layout (ETLegacy requests `<sv_wwwBaseURL>/<folder>/<file>`):
 <FASTDL_PATH>/etmain/maps.txt                        manifest (workflow)
 <FASTDL_PATH>/etmain/.maps-cache                     checksum cache (workflow)
 ```
+
+<a id="release-lines"></a>
+## Release lines: stable and dev in one folder
+
+The stable releases (`vanguardmod/vanguard-mod`: `v0.24.1`, `v0.25.0-rc1`)
+and the dev builds (`vanguardmod/vanguard-dev`: tags with `-dev`, e.g.
+`v0.25.0-dev1` → `vanguard_v000.025.000-dev1.pk3`) upload into the **same**
+`<FASTDL_PATH>/vanguard/` with the same secrets. Game servers of both
+lines then use one `FASTDL_URL`, and the custom maps in `etmain/` (which
+game servers and clients fetch from `<FASTDL_URL>/etmain/`) exist once.
+
+Each repository only knows its own releases, so its keep list says nothing
+about the other line. Therefore a run **prunes only pk3s of its own line**
+(the line of the pk3s it uploads; a pk3 folder with both lines is
+refused) and logs the other line's pk3s as `left alone`. Without this a
+dev upload would delete the stable pk3 every stable server needs, and the
+next stable release the dev build. A dev run also never writes
+`index.html`: the public landing page lists stable releases only.
+
+Dev releases ship no client ZIP, so the workflow takes their pk3s from
+the server ZIP: exactly the file the egg installs on the game server. The
+pk3 on FastDL must be byte-for-byte the server's, or the pure check fails
+and clients download it again and again (VanguardMod v0.24.1, 2026-12-12).
+
+`fastdl-maps` needs to run in one repository only, because `etmain/` is
+shared: it runs in `vanguard-mod` and is disabled in `vanguard-dev`
+(Actions → fastdl-maps → Disable workflow), so the manifest has one
+writer and the private repository spends no Actions minutes on it.
 
 <a id="landing-page"></a>
 ## Landing page

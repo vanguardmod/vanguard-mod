@@ -13,6 +13,7 @@
 #       releases plus the uploaded tag, computed by .github/workflows/fastdl.yml).
 #       With FASTDL_INDEX set, also put that file at <FASTDL_PATH>/index.html
 #       (the landing page, scripts/ci/fastdl-index.py), in the same commit.
+#       Two release lines share one web space, see "Release lines" below.
 #   scripts/ci/fastdl.sh maps
 #       Rewrite <FASTDL_PATH>/etmain/maps.txt (sha256sum format) from the
 #       map pk3s in <FASTDL_PATH>/etmain/.
@@ -56,6 +57,20 @@
 #     SFTP-only account does not have;
 #   * no third-party action handles our key or host; the runner's own
 #     OpenSSH client is the only thing that sees the secrets.
+#
+# Release lines: the stable releases (vanguard-mod: v0.24.1, v0.25.0-rc1)
+# and the dev builds (vanguard-dev: v0.25.0-dev1, tag contains "-dev")
+# upload into the SAME vanguard/ folder. That is deliberate: game servers
+# of both lines then use one FASTDL_URL, and the custom maps in etmain/
+# (game servers and clients fetch them from <FASTDL_URL>/etmain/) exist
+# only once. Each repository only knows its own releases, so the keep list
+# of one line says nothing about the other. Hence a run prunes only pk3s
+# of ITS OWN line (the line of the pk3s it uploads): without that, a dev
+# upload deleted the stable pk3 every stable server needs, and the next
+# stable release deleted the dev build (the v0.24.1 FastDL run deleted
+# v0.23.0 and v0.24.0 because vanguard-mod listed only one release).
+# A dev run also never writes index.html: the public landing page lists
+# the stable releases only.
 #
 # WHY these safety rules:
 #   * only files matching our own naming patterns are ever deleted
@@ -101,6 +116,15 @@ MAP_RE='^[A-Za-z0-9_+-][A-Za-z0-9_.+-]{0,63}[.]pk3$'
 # Mod pk3s: our release naming (scripts/ci/backfill-macos.sh).
 MOD_RE='^(vanguard_|zzz_vanguard_modules_)(v[0-9A-Za-z.+-]+)[.]pk3$'
 TAG_RE='^v[0-9A-Za-z.+-]+$'
+# vg_line TAG: the release line of a tag ("Release lines" above). "dev"
+# for a dev build (v0.25.0-dev1), "stable" for everything else, release
+# candidates included (v0.25.0-rc1 is a stable-line pre-release).
+vg_line() {
+	case "$1" in
+		*-dev*) printf 'dev\n' ;;
+		*) printf 'stable\n' ;;
+	esac
+}
 # Temp leftovers of an interrupted upload of ours. Plain characters only:
 # a leftover with any other name is left alone instead of being put on a
 # remote command line (shell transport).
@@ -504,7 +528,7 @@ stage_index() {
 # --- mod -------------------------------------------------------------------
 cmd_mod() {
 	local dir="$1"; shift
-	local keep=" " f name size tag rsize
+	local keep=" " f name size tag rsize line="" fline
 	# Dedupe the keep list: the workflow passes the release tag AND the
 	# newest releases (which include that tag), and every uploaded pk3
 	# adds its tag again - the v0.18.0 run logged "v0.18.0 v0.18.0 v0.17.1
@@ -533,6 +557,13 @@ cmd_mod() {
 		[[ "${name}" =~ ${MOD_RE} ]] || die "not a VanguardMod release pk3: ${name}"
 		tag="$(vg_pk3_tag "${BASH_REMATCH[2]}")"
 		case "${keep}" in *" ${tag} "*) ;; *) keep+="${tag} " ;; esac
+		# The run's release line is the line of what it uploads. One run
+		# uploads one release, so a mix means a wrong <pk3-dir>: refuse it
+		# before anything changes instead of pruning by a guessed line.
+		fline="$(vg_line "${tag}")"
+		[ -z "${line}" ] || [ "${line}" = "${fline}" ] \
+			|| die "pk3s of both release lines in ${dir} (${name} is ${fline}, an earlier one ${line})"
+		line="${fline}"
 		size="$(wc -c < "${f}" | tr -d ' ')"
 		rsize="${remote_size[${name}]:-}"
 		if [ "${rsize}" = "${size}" ]; then
@@ -551,7 +582,12 @@ cmd_mod() {
 	# The landing page goes into the same staging, so it is renamed into
 	# place AFTER the pk3s it links to (stage order: uploads, renames,
 	# deletions) and never points at a file that is not there yet.
-	stage_index
+	# A dev run leaves the public page alone ("Release lines").
+	if [ "${line}" = dev ]; then
+		[ -z "${FASTDL_INDEX:-}" ] || log "index.html: left alone (dev build; the public page lists stable releases only)"
+	else
+		stage_index
+	fi
 
 	# Prune: only our own release pk3s and leftovers of our temp names.
 	if [ "$#" -eq 0 ]; then
@@ -565,6 +601,12 @@ cmd_mod() {
 			[[ "${name}" =~ ${MOD_RE} ]] || continue
 			tag="$(vg_pk3_tag "${BASH_REMATCH[2]}")"
 			case "${keep}" in *" ${tag} "*) continue ;; esac
+			# The other line's pk3s are not ours to judge: this keep list
+			# does not know their releases ("Release lines").
+			if [ "$(vg_line "${tag}")" != "${line}" ]; then
+				log "vanguard/${name}: left alone ($(vg_line "${tag}") release line; this run is ${line})"
+				continue
+			fi
 			stage_rm "${dst}/${name}"
 			log "vanguard/${name}: delete (not among the kept releases:${keep% })"
 		done

@@ -122,7 +122,12 @@ jobs:
           { echo "Tag: ${TAG}"; echo "Kept on FastDL: ${kept}"; } >> "$GITHUB_STEP_SUMMARY"
 
       # The client ZIP is the smallest asset that carries vanguard/*.pk3
-      # (the main pk3 and, after a backfill, the modules pk3).
+      # (the main pk3 and, after a backfill, the modules pk3). A release
+      # without one (the dev builds of vanguard-dev ship a server ZIP, a
+      # multiplatform ZIP and the bare pk3) falls back to the server ZIP:
+      # its vanguard/*.pk3 is exactly what the egg installs on the game
+      # servers, and FastDL must serve byte-for-byte the same file or the
+      # pure check fails and clients download it again and again.
       - name: Fetch the pk3s from the release
         if: steps.rel.outputs.skip != 'true'
         env:
@@ -131,16 +136,22 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "${RUNNER_TEMP}/rel" "${RUNNER_TEMP}/pk3"
+          src=client
           gh release download "${TAG}" -R "${GITHUB_REPOSITORY}" \
-            -p "vanguard-${TAG}-client.zip" -D "${RUNNER_TEMP}/rel"
-          unzip -q -j "${RUNNER_TEMP}/rel/vanguard-${TAG}-client.zip" 'vanguard/*.pk3' -d "${RUNNER_TEMP}/pk3"
+            -p "vanguard-${TAG}-client.zip" -D "${RUNNER_TEMP}/rel" || src=server
+          if [ "${src}" = server ]; then
+            echo "::notice::${TAG} has no client ZIP; taking the pk3s from the server ZIP"
+            gh release download "${TAG}" -R "${GITHUB_REPOSITORY}" \
+              -p "vanguard-${TAG}-server.zip" -D "${RUNNER_TEMP}/rel"
+          fi
+          unzip -q -j "${RUNNER_TEMP}/rel/vanguard-${TAG}-${src}.zip" 'vanguard/*.pk3' -d "${RUNNER_TEMP}/pk3"
           # Main pk3 name: zero-padded since v0.16.0, plain before
           # (scripts/ci/pk3-name.sh). Either is fine; this workflow also
           # re-syncs older releases.
           main="$(scripts/ci/pk3-name.sh main "${TAG}")"
           legacy="$(scripts/ci/pk3-name.sh legacy "${TAG}")"
           test -f "${RUNNER_TEMP}/pk3/${main}" || test -f "${RUNNER_TEMP}/pk3/${legacy}" \
-            || { echo "::error::neither ${main} nor ${legacy} in the client ZIP"; exit 1; }
+            || { echo "::error::neither ${main} nor ${legacy} in the ${src} ZIP"; exit 1; }
           ls -l "${RUNNER_TEMP}/pk3"
 
       # Landing page (index.html at the web space root). Size + SHA-256 are
@@ -148,9 +159,11 @@ jobs:
       # every other kept release's from its own client ZIP (about 25 MB
       # each, FASTDL_KEEP of them). A ZIP that cannot be fetched only drops
       # that release from the page with a warning; the pk3 upload never
-      # depends on the page.
+      # depends on the page. Not for a dev build (tag with "-dev"): the
+      # public page lists the stable releases only, and fastdl.sh leaves
+      # index.html alone on a dev run anyway ("Release lines" there).
       - name: Build the landing page
-        if: steps.rel.outputs.skip != 'true'
+        if: steps.rel.outputs.skip != 'true' && !contains(steps.rel.outputs.tag, '-dev')
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.rel.outputs.tag }}
@@ -197,8 +210,9 @@ jobs:
           TAG: ${{ steps.rel.outputs.tag }}
           KEEP_TAGS: ${{ steps.rel.outputs.keep }}
           # The landing page from the step above; fastdl.sh uploads it as
-          # <FASTDL_PATH>/index.html only when it really changed.
-          FASTDL_INDEX: ${{ runner.temp }}/index.html
+          # <FASTDL_PATH>/index.html only when it really changed. Empty for
+          # a dev build, which has no page (see "Build the landing page").
+          FASTDL_INDEX: ${{ !contains(steps.rel.outputs.tag, '-dev') && format('{0}/index.html', runner.temp) || '' }}
         run: |
           set -euo pipefail
           # KEEP_TAGS unquoted on purpose: one argument per tag.

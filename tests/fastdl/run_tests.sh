@@ -56,6 +56,10 @@
 #  12. relative and "~/" FASTDL_PATH land in the login folder, the same
 #      folder for both transports
 #  13. a maps cache written by one transport is valid for the other
+#  14. release lines (stable + dev builds in one vanguard/ folder): a dev
+#      run prunes only old dev pk3s and never touches the stable pk3s or
+#      index.html; a stable run prunes only stable pk3s and leaves the dev
+#      builds; a pk3 folder with both lines is refused before any change
 
 set -euo pipefail
 
@@ -425,6 +429,51 @@ run env FASTDL_TRANSPORT=sftp FASTDL_PATH="${T}/web-shell" bash "${SCRIPT}" maps
 check "exit 0" test "${RC}" -eq 0
 check "nothing downloaded after shell -> sftp" hasnt "downloading"
 check "unchanged" has "maps.txt: 2 map(s), unchanged"
+
+echo "== 14. release lines share vanguard/ but are pruned separately"
+# vanguard-mod (stable) and vanguard-dev (dev builds, "-dev" tags) upload
+# into the same folder, each with a keep list of ONLY its own releases.
+# Before the fix a dev run would have deleted the stable pk3s every stable
+# server needs (and the next stable run the dev build).
+use_server good
+W14="${T}/web-lines"
+mkdir -p "${W14}/vanguard"
+for n in vanguard_v000.024.000 vanguard_v000.024.001 vanguard_v000.024.000-dev3 vanguard_v000.025.000-dev1; do
+	echo "${n}" > "${W14}/vanguard/${n}.pk3"
+done
+cp "${T}/index-a.html" "${W14}/index.html"
+REL3="${T}/rel3"
+mkdir -p "${REL3}"
+head -c 4000 /dev/urandom > "${REL3}/vanguard_v000.025.000-dev2.pk3"
+echo "-- 14a. dev run (keep v0.25.0-dev2 v0.25.0-dev1), page offered"
+run env FASTDL_TRANSPORT=shell FASTDL_PATH="${W14}" FASTDL_INDEX="${T}/index-b.html" \
+	bash "${SCRIPT}" mod "${REL3}" v0.25.0-dev2 v0.25.0-dev2 v0.25.0-dev1
+check "exit 0" test "${RC}" -eq 0
+check "dev pk3 uploaded" cmp -s "${REL3}/vanguard_v000.025.000-dev2.pk3" "${W14}/vanguard/vanguard_v000.025.000-dev2.pk3"
+check "kept dev build stays" test -e "${W14}/vanguard/vanguard_v000.025.000-dev1.pk3"
+check "old dev build pruned" test ! -e "${W14}/vanguard/vanguard_v000.024.000-dev3.pk3"
+check "stable v0.24.0 untouched" test -e "${W14}/vanguard/vanguard_v000.024.000.pk3"
+check "stable v0.24.1 untouched" test -e "${W14}/vanguard/vanguard_v000.024.001.pk3"
+check "stable pk3 logged as left alone" has "vanguard_v000.024.001.pk3: left alone (stable release line; this run is dev)"
+check "index.html not replaced" cmp -s "${T}/index-a.html" "${W14}/index.html"
+check "index.html logged as left alone" has "index.html: left alone (dev build"
+echo "-- 14b. stable run (keep v0.3.0)"
+run env FASTDL_TRANSPORT=shell FASTDL_PATH="${W14}" bash "${SCRIPT}" mod "${REL}" v0.3.0
+check "exit 0" test "${RC}" -eq 0
+check "stable pk3 uploaded" cmp -s "${REL}/vanguard_v0.3.0.pk3" "${W14}/vanguard/vanguard_v0.3.0.pk3"
+check "old stable v0.24.0 pruned" test ! -e "${W14}/vanguard/vanguard_v000.024.000.pk3"
+check "old stable v0.24.1 pruned" test ! -e "${W14}/vanguard/vanguard_v000.024.001.pk3"
+check "dev build -dev1 untouched" test -e "${W14}/vanguard/vanguard_v000.025.000-dev1.pk3"
+check "dev build -dev2 untouched" test -e "${W14}/vanguard/vanguard_v000.025.000-dev2.pk3"
+check "dev pk3 logged as left alone" has "vanguard_v000.025.000-dev2.pk3: left alone (dev release line; this run is stable)"
+echo "-- 14c. a pk3 folder with both lines is refused"
+cp "${REL}/vanguard_v0.3.0.pk3" "${REL3}/"
+before="$(ls -l "${W14}/vanguard" | md5sum)"
+run env FASTDL_TRANSPORT=shell FASTDL_PATH="${W14}" bash "${SCRIPT}" mod "${REL3}" v0.25.0-dev2
+check "refused" test "${RC}" -ne 0
+check "error names both lines" has "pk3s of both release lines"
+check "web space unchanged" test "$(ls -l "${W14}/vanguard" | md5sum)" = "${before}"
+rm -f "${REL3}/vanguard_v0.3.0.pk3"
 
 echo
 echo "fastdl tests: ${PASS} passed, ${FAIL} failed"

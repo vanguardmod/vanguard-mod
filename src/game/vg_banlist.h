@@ -147,7 +147,7 @@ typedef struct
 /* A compiled-in trusted root public key (vg_banlist_keys.h). */
 typedef struct
 {
-	const char *name;          /* for log lines, e.g. "wg-root-1"         */
+	const char *name;          /* for log lines, e.g. "vg-root-1"         */
 	unsigned char pub[32];     /* Ed25519 public key                      */
 } vg_bl_rootkey_t;
 

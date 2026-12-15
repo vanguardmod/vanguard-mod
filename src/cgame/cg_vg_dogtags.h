@@ -55,7 +55,11 @@ void CG_VgDT_WeaponStatsTail(unsigned int *iArg, void (*txt_dump)(const char *))
  * @brief +stats panel hook (CG_parseWeaponStatsGS_cmd, "gstats" ->
  *        CG_GameStatsDraw): reads the same tail at argument *iArg and
  *        fills out with the panel line, or "" (= no line drawn).
+ *        v0.25.0-dev2: also hands out the two numbers (collected /
+ *        denied; both 0 without a tail) for the redesigned window,
+ *        which lays them out as columns; returns qtrue when the tail
+ *        was there (the feature is on).
  */
-void CG_VgDT_GameStatsTail(int *iArg, char *out, int size);
+qboolean CG_VgDT_GameStatsTail(int *iArg, char *out, int size, int *collected, int *denied);
 
 #endif /* VANGUARD_CGAME_CG_VG_DOGTAGS_H */

@@ -8,7 +8,7 @@
 /*
  * test_bg_vg_skel.c — pins the renderer-exact skeleton helpers
  * (src/game/bg_vg_skel.c) that the multi-region hitbox uses on the server
- * (g_mdx.c) and in the cgame dev overlay (cg_vanguard_mdx.c).
+ * (g_mdx.c) and in the cgame dev overlay (cg_vanguard_mdx_dev.c).
  *
  * The regression case is real data: the Bip01 Head bone of the stock
  * pain_head animation (WET body.mdx, frames 573 -> 574) crosses the

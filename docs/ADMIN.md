@@ -145,7 +145,7 @@ to letter strings (key `letters`, see below).
 | `bot` | `I` | `!bot` (v0.14.0, Omni-bot control, see [Bot control](#bot-control-v0140)) |
 | `banner` | `d` | `!banner` and the admin menu's BANNERS page (v0.16.0, see [Server banners](#server-banners-v0160)) |
 | `leveledit` | `C` | `!level` and editing on the admin menu's LEVELS page (v0.16.0, see [Level editor](#level-editor-v0160)); **not** part of `*` |
-| `mode` | `g` | `!mode` (v0.18.0, fun mode only, see [Game modes](#game-modes-mode-v0180)) |
+| `mode` | `g` | `!mode` (v0.18.0, fun mode only, see [Game modes](#game-modes-mode-v0180)); also the console commands `/vg_tj_zone` (Trickjump courses) and `/vg_bp_place` (Blueprint layouts, v0.25.0, see [Blueprint layouts](#blueprint-layouts-vg_bp_place-vg_bp_drop-v0250)) |
 | `immune` | `!` | cannot be targeted by anyone but the console |
 
 Two keys hold the permissions of a level; both are optional and they
@@ -410,6 +410,28 @@ show the current state.
   command word; the log keeps the command word.
 - Modes, switch names and what each one sets: `docs/VG_FUN_MODE.md`,
   section "Weapon wars, cameras, `!war` and `!insanity` (v0.14.0)".
+- **Fire support (v0.25.0):** `!insanity firesupport
+  <default|1-600|nolimit>` (aliases `fire`, `arty`, `airstrikes`) sets
+  `vg_fun_nocharge_firesupport`, the airstrike / artillery budget per
+  team and minute while no charge cost is on (default 30; never lower
+  than the stock budget). Its value words are a whitelist of their own
+  (`vg_FS_Parse`, `src/game/bg_vg_funwar.c`); same permission
+  `insanity`, gates, announcement and log line (`insanity firesupport
+  (vg_fun_nocharge_firesupport 30 -> 60)`). Details:
+  `docs/VG_FUN_MODE.md`, "Fire support with no charge cost".
+- **Aim down sights (v0.25.0):** `!insanity ads` (aliases
+  `aimdownsights`, `ironsights`, `sights`) switches `vg_fun_ads`; the
+  strength (`vg_fun_ads_spread`, `_speed`, `_zoom`, `_time`, `_weapons`)
+  stays as configured. Announced as "aim down sights" (German "Zielen
+  über Kimme und Korn"). Since the owner's sniper decision (2026-12-13)
+  the default weapon mask is `23`: the covert ops' sniper rifles (K43,
+  Garand, bit 32) and the FG42 (bit 64) do not aim unless you add them
+  (`vg_fun_ads_weapons 119` = every group); bit 8 is retired, so a
+  `31` saved by a dev3 server means the same as the new default.
+  `/vg_funinfo` names the sniper rifles / FG42 while they are on.
+  Players aim with the stock Alt Weapon key (MOUSE2) on weapons without
+  an alt function, or with a `+vg_ads` key. Details:
+  `docs/VG_FUN_MODE.md`, "Fun mode: aim down sights".
 
 ## Hide 'n Seek: `!hns` (v0.16.0)
 
@@ -446,6 +468,7 @@ saves its settings to `omni-bot.cfg`).
 | `moveskill` | `!bot moveskill <0..4>` | combat movement; 4 = random per bot. Clamped |
 | `balance` | `!bot balance <on\|off>` | Omni-bot moves bots to keep the teams even |
 | `versus` | `!bot versus <axis\|allies> [1..10]`, `!bot versus off` (`vs`) | humans vs bots: all bots on one team, the humans on the other, `n` bots per human (default 3) |
+| `freeze` | `!bot freeze [0-7\|off\|on\|targets\|statues]`, `!bot freeze move\|fire\|turn [on\|off]` | v0.25.0, **test / practice**: bots stop moving, shooting and / or turning (cvar `vg_bot_freeze`, see [Bot freeze](#bot-freeze-v0250-test--practice)). Alone: shows the state (not logged) |
 
 **Security.** Only the subcommands above exist; anything else is
 "unknown subcommand" plus the usage, and nothing reaches the server
@@ -498,6 +521,95 @@ accepts exactly eight integers. The server reads it every 2 s and
 0.3 s after every change, keeps the bot and human counts itself, and
 pushes `vgadm_bot` to panel clients only when something changed.
 
+### Bot freeze (v0.25.0, test / practice)
+
+Code: `src/game/g_vg_botfreeze.c` (the game glue) and
+`src/game/g_vg_botfreeze_core.c` (every decision, SDK-free, unit-tested
+in `tests/botfreeze`). **A test and practice tool**, not a match
+setting: bots that stand still, hold fire and / or keep their view, as
+targets for aim, weapon and hitbox tests. Off by default.
+
+**The switch:** the cvar `vg_bot_freeze`, a bit mask.
+
+| Value | Bit | What the bots no longer do |
+|-------|-----|----------------------------|
+| `1` | no movement | walk, strafe, jump, crouch, go prone (a prone bot stays prone), sprint, lean, "use"; a bot on a mounted MG42 / AA gun / tank gets off it |
+| `2` | hold fire | attack, alternate fire, throw, plant (dynamite, mines, satchel), call airstrikes / artillery, reload; a shot or throw already on its way (grenade cooked, panzer charging) is cancelled without using ammo; a bot on a mounted gun gets off it |
+| `4` | no turning | every bot keeps the view it had at the moment the freeze began; a bot that respawns keeps its spawn view |
+| `0` | — | off (default): bots move and fight normally again at once |
+
+Typical values: **3 = standing targets** (they still turn to look at
+you), **7 = statues**. Values outside 0..7 are clamped (9 → 7, -1 → 0)
+and written back, so the cvar always shows what is in force. Not
+archived: a server restart switches it off; a map change keeps it (the
+server log notes "still on at map start").
+
+**How it works:** Omni-bot keeps running unchanged; the game filters
+each bot's command (`ClientThink`, right after the engine hands it
+over) before movement, weapons or "use" see it. Therefore `0` resumes
+normal play the very next frame, and a bot respawns frozen
+immediately. Only bots (`SVF_BOT`) are filtered - **humans are never
+affected**. Frozen bots stay ordinary players: they take damage, die,
+can be revived, tap out and respawn as always. Two Omni-bot side
+effects are handled: its stuck detection would make a bot that wants
+to walk "kill" itself every few seconds - that command is dropped
+while the bots may not move - and `g_inactivity` does not move frozen
+bots to the spectators.
+
+**Who can switch it:**
+
+- rcon / server console: `set vg_bot_freeze 3` - always works (also
+  without Omni-bot and on cup servers).
+- Admins with the `bot` permission (letter `I`, levels 4 and 5 by
+  default): `!bot freeze ...` (table above) or the BOT FREEZE page
+  (below). `on` / `targets` = 3, `statues` / `all` = 7, `off` /
+  `none` = 0; `move`, `fire`, `turn` (or `stand`, `shoot`, `look`)
+  switch one bit, alone they flip it. Like every `!bot` subcommand it
+  needs Omni-bot running.
+
+**Announce and log:** every change, from any source, is announced to
+all players in the chat in their language ("bot: Bots frozen (no
+movement, hold fire) by Name" / "bot: Bots eingefroren (keine
+Bewegung, kein Feuer) von Name"; "Bot freeze off: bots move and fight
+normally again"), and written to the server log as
+`VG_BotFreeze: <old> -> <new> (<bits>) by <name | server console / rcon>`.
+`!bot freeze` also writes the admin log (`bot ok ... freeze 3`).
+
+**Cup servers: allowed.** Like `!bot` itself: only rcon or an admin
+with `bot` can switch it, every change is announced and logged, and it
+is off unless someone turns it on.
+
+### BOT FREEZE page (v0.25.0)
+
+The owner's request: the freeze "has to be in its own menu with a
+GUI". The **BOT FREEZE** tab of the admin pages (German EINFRIEREN; or
+`/vg_adminmenu freeze`, bindable) opens `etmain/ui/vg_adminbotfreeze.menu`;
+ESC returns to the admin menu. Same gate as BOTS: live only if the
+admin's level holds `bot` and Omni-bot runs; otherwise greyed, and a
+click says which is missing. While the freeze is on, a **green bar
+over the tab** shows it on every admin page.
+
+- **Status:** bots, Axis / Allies, human players (as on BOTS), the
+  column BOT FREEZE ON / OFF and the state as a sentence ("Bots frozen:
+  no movement, hold fire"), green while it is on. Live: the server
+  pushes a change within a frame, whoever made it (rcon included).
+- **Toggles:** BOTS DON'T MOVE, BOTS HOLD FIRE, BOTS DON'T TURN (German
+  BOTS BEWEGEN SICH NICHT, BOTS SCHIESSEN NICHT, BOTS DREHEN SICH
+  NICHT), each with a green frame and an ON / OFF chip for its live
+  state. A click sends `!bot freeze <bit> on|off` - the explicit
+  opposite of what it shows, so it does what its frame promised even if
+  someone else changed the mask a moment before.
+- **Presets:** OFF (0), STANDING TARGETS (3), STATUES (7); the preset
+  that matches the mask is framed green.
+- **Bots:** the basics of the BOTS page with the same commands and
+  selectors - min bots, max bots, difficulty (each with SET), team and
+  class for ADD BOT, KICK ALL BOTS. Kicking one selected bot, team
+  balance and humans vs bots stay on the BOTS page.
+- **Last results:** the sent line and the server's replies.
+
+No hotkey letters on this page, so a stray key cannot flip a toggle
+during a test.
+
 ### BOTS panel
 
 The **BOTS** tab of the admin pages (hotkey B) opens
@@ -543,6 +655,14 @@ the intermission.
   of modes.
 - `!mode <name>` — switch to a mode (`!mode hns` = Hide 'n Seek); sets
   `vg_mode`. The mode starts its first round after its own countdown.
+  The words are those of `docs/GAME_MODES.md` (`hns`, `gungame`,
+  `zombie`, `trickjump`, `lms`, `duel`, `oitc`; since v0.25.0 also
+  `juggernaut`, `freezetag` and `blueprint`), plus any Lua mode the
+  server loaded. `!mode blueprint` on a map without a Blueprint layout is
+  allowed (the reply warns that the map has no build sites yet): the map
+  plays the normal game until the layout is placed with `/vg_bp_place`
+  (below) and the race is started with `!mode restart`. A vote for it on
+  such a map is refused.
 - `!mode none` (also `off`, `normal`) — back to the normal game:
   `vg_mode ""` and every old switch (`vg_fun_hns`) `0`.
 - `!mode restart` — restart the running mode's round (for Hide 'n Seek
@@ -553,6 +673,45 @@ old `vg_fun_hns 1`) keeps it for the rest of the map; the reply says so
 and the log line is `overridden`. `!hns on|off` and `!insanity hns 1|0`
 keep working and keep `vg_mode` in line (on selects `hns`, off clears a
 `vg_mode hns`). Log lines: `!mode hns` → `ok mode hns`.
+
+### Blueprint layouts: /vg_bp_place, /vg_bp_drop (v0.25.0)
+
+Blueprint (`docs/GAME_MODES.md`, "Blueprint") needs a layout per map:
+where the Foundry, the two build sites and the team bases are. The
+layouts of oasis, radar, railgun and goldrush ship with the mod; for any
+other map an admin places one in game with `/vg_bp_place`. These are
+console commands (`/vg_bp_place ...`, not `!`), like Trickjump's
+`/vg_tj_zone`: they act on the admin's own position and view, which a
+chat command from the admin panel or rcon could not give.
+
+- **Who:** the permission `mode` (letter `g`, the one `!mode` needs), or a
+  referee. Everybody else gets "not allowed".
+- **When:** while Blueprint is selected (`!mode blueprint`), in any phase,
+  also while the map plays the normal game because it has no layout yet.
+  While a race runs, a change needs the extra word `force` and aborts the
+  race (no winner; the mode waits for players again), so nobody changes
+  the field in the middle of a race by accident.
+- **Commands:** `foundry [radius]`, `site axis|allies [radius]` (the
+  models face where you look), `base axis|allies`, `spawn axis|allies`
+  (extra spawn point, at most 16 per team) / `spawn <team> clear`,
+  `camera axis|allies` (victory camera: your eye and view), `del
+  foundry|site <team>|base <team>|camera <team>|all`, `list`, `reload`,
+  `check`. Every item is placed at your feet; placing one that exists
+  moves it. The full table and the checks are in `docs/GAME_MODES.md`,
+  "Blueprint layouts".
+- **Storage:** every change writes `blueprint/<map>.vgbp` in
+  `fs_homepath` at once (temporary file + rename) and re-runs the check
+  (floor, headroom, model footprint, hazards, distance balance between the
+  teams, spawn pool size, entity and model headroom). A layout in
+  `fs_homepath` overrides the shipped one; delete the file to go back to
+  the shipped layout (`/vg_bp_place reload`).
+- **Log:** every change is logged with the admin's slot and the new
+  layout hash (`VG_BP: place client=0 set=site axis ... layout=5e6f7a8b`),
+  so a layout change is always traceable.
+
+`/vg_bp_drop` is a player command (no permission): it drops the salvage
+you carry as a pile at your feet, so a faster team mate can take it over
+(1 s cooldown).
 
 ## Server banners (v0.16.0)
 
@@ -798,18 +957,20 @@ pages of the in-game shell (`etmain/ui/vg_shell.h`; the shared parts in
 `etmain/ui/vg_adminpage.h`): the rail on the left with ADMIN marked,
 the crumb "IN GAME // ADMIN", a page head "ADMIN // <TAB>" with the
 title, "Your admin level: N · <level name>" at the top right, the tab
-row ADMIN MENU / INFO PANEL / FUN / BOTS / BANNERS / LEVELS and key
+row ADMIN MENU / INFO PANEL / FUN / BOTS / BANNERS / LEVELS / BOT
+FREEZE (the last since v0.25.0) and key
 hints at the bottom right. Nothing changed in what the pages can do:
 every button, field, list, hotkey and `/vg_adminmenu [panel|fun|bots|
-banners|levels]` works as before, and a button the level lacks is
+banners|levels|freeze]` works as before, and a button the level lacks is
 still greyed with its tooltip (a greyed twin item under the live one).
 
-- **Tabs:** FUN and BOTS follow the same gates as their old buttons
+- **Tabs:** FUN, BOTS and BOT FREEZE follow the same gates as their old buttons
   (greyed with the reason as tooltip; Enter, a click or B only say
   why). BANNERS and LEVELS always open; their buttons are greyed
   instead.
 - **ESC:** on the admin menu and the INFO PANEL back to the game (as
-  before); on FUN, BOTS, BANNERS and LEVELS back to the admin menu.
+  before); on FUN, BOTS, BANNERS, LEVELS and BOT FREEZE back to the
+  admin menu.
 - **Level name:** the name comes from the LEVELS data, so it shows
   once the LEVELS page has been opened in this session (only the
   number before that) - the UI does not ask the server for the level
@@ -868,14 +1029,41 @@ admin right after each change, so the frames move at once); cvars
 `ui_vg_admw_live`, `ui_vg_admi_live`, `ui_vg_admw_cur`,
 `ui_vg_admi_<switch>`.
 
+**FIRE SUPPORT (v0.25.0).** The rest of the third INSANITY row,
+under the NO CHARGE column: a label and four buttons STANDARD, 30 / MIN,
+60 / MIN, NO LIMIT (`!insanity firesupport default|30|60|nolimit`, sent
+by `uiScript vgAdmin fire <value>`; same permission `insanity`). The
+button matching the server's `vg_fun_nocharge_firesupport` is green
+(cvar `ui_vg_admi_firesupport`, from the fourth field of `vgadm_war`);
+another value (e.g. 45 set over rcon) frames none of them.
+
+**AIM DOWN SIGHTS (v0.25.0).** A fourth INSANITY row, first column:
+the `!insanity ads` toggle (cvar `ui_vg_admi_ads`, bit 17 of
+`vgadm_war`), same permission, gates and green frame as the other
+switches. The GAME MODE row moved down one row to make room. Its tooltip
+says that sniper rifles and the FG42 do not aim by default (since
+2026-12-13).
+
 **GAME MODE row (menu redesign stage 3).** Under the insanity rows:
 **GUN GAME** (`!mode gungame`), **ZOMBIE** (`!mode zombie`),
 **TRICKJUMP** (`!mode trickjump`, since v0.21.0; its course is placed
 with `/vg_tj_zone`, same permission, see `docs/GAME_MODES.md`),
 **LAST MAN** (`!mode lms`, Last Man Standing, since v0.21.0),
 **1V1 DUEL** (`!mode duel`, since v0.21.0),
-**ONE IN CHAMBER** (`!mode oitc`, One in the Chamber, since v0.22.0) and
-**NORMAL GAME** (`!mode none`). They
+**ONE IN CHAMBER** (`!mode oitc`, One in the Chamber, since v0.22.0),
+since v0.25.0 **JUGGERNAUT** (`!mode juggernaut`) and **FREEZE TAG**
+(`!mode freezetag`, Freeze Tag: killed players freeze, team mates thaw
+them; both since v0.25.0) and **NORMAL GAME**
+(`!mode none`, the last cell; it moved from column 7 to 9, so the row
+of nine cells is full). Blueprint (v0.25.0) adds a
+second GAME MODE row under it: **BLUEPRINT** (`!mode blueprint`, the
+race to build a structure around the Foundry; a map needs a layout,
+placed with `/vg_bp_place`, see
+[Blueprint layouts](#blueprint-layouts-vg_bp_place-vg_bp_drop-v0250))
+in its first cell; the other cells are free for later modes. The LAST
+RESULTS box below moved down by one row and now shows the newest line
+only (it scrolls to the newest result after every click; the admin
+panel keeps the full history). They
 need the `mode` permission (letter `g`, the same as the chat command;
 cvar `ui_vg_admm_live`), not `vg_fun 1` on the client side - the server
 checks the mode list, `vg_mode_allow` and cup servers itself and
@@ -928,10 +1116,10 @@ into qagame and cgame, and into the unit tests).
 |-----------|---------|---------|
 | server → client | `vgadm_perms <level> [command ...]` | the client's level and the admin commands it may use; sent at every `ClientBegin`, after `!setlevel` (to the target) and after `!readconfig` (to everybody); `vgadm_perms 0` with `vg_admin 0`. cgame passes level and validated names on to the UI as `vgadm_ui_perms` (tab completion, button state) |
 | server → client | `vgadm_fun <tyranny> <all>` | v0.13.0, only to admins (level > 0) with a panel client, right after `vgadm_perms`: `tyranny` 1 if the fun commands can run (`vg_fun 1` and `vg_fun_tyranny 1`), `all` 1 if they accept `all` (`vg_fun_tyranny_all 1`); each 0 or 1, anything else counts as 0. cgame passes them on as `vgadm_ui_fun` (FUN panel) |
-| server → client | `vgadm_war <funmode> <mode> <bits>` | v0.14.0, same audience and moment as `vgadm_fun`, and to the admin after each `!war` / `!insanity` change: `funmode` 1 with `vg_fun 1`; `mode` the index of the running war mode in the table of `src/game/bg_vg_funwar.c` (0 = off); `bits` bit *i* = `!insanity` switch *i* (table order) is on. cgame range-checks all three (out of range = 0) and passes them on as `vgadm_ui_war` (FUN panel) |
+| server → client | `vgadm_war <funmode> <mode> <bits> <firesupport>` | v0.14.0, same audience and moment as `vgadm_fun`, and to the admin after each `!war` / `!insanity` change: `funmode` 1 with `vg_fun 1`; `mode` the index of the running war mode in the table of `src/game/bg_vg_funwar.c` (0 = off); `bits` bit *i* = `!insanity` switch *i* (table order) is on; `firesupport` (v0.25.0) the effective `vg_fun_nocharge_firesupport`, -1..600. cgame range-checks all four (out of range = 0; a missing fourth field = 0) and passes them on as `vgadm_ui_war` (FUN panel) |
 | client → server | `vgadm_perms` | ask for `vgadm_perms` (and `vgadm_fun`) again; sent by cgame at start and by the admin menu / FUN panel when they open; one answer per second |
 
-| server → client | `vgadm_bot <on> <bots> <axis> <allies> <humans> <maxclients> <minbots> <maxbots> <difficulty> <moveskill> <balance> <versus> <ratio>` | v0.14.0, only to admins whose level holds `bot`, with a panel client: right after `vgadm_fun`, and again whenever the state changes. `on` 0 = Omni-bot not running, 1 = running but settings not read yet, 2 = all fields valid; `versus` 0 off, 1/2 = bots on Axis/Allies. 13 integers, each range-checked by `vg_AdmProto_ParseBot` (counts 0..64, min/max -1..64, difficulty -1..6, moveskill 0..4); cgame passes them on as `vgadm_ui_bot` (BOTS panel), the UI checks them again |
+| server → client | `vgadm_bot <on> <bots> <axis> <allies> <humans> <maxclients> <minbots> <maxbots> <difficulty> <moveskill> <balance> <versus> <ratio> <freeze>` | v0.14.0, to every admin with a panel client right after `vgadm_fun`, and to admins whose level holds `bot` again whenever the state changes. `on` 0 = Omni-bot not running, 1 = running but settings not read yet, 2 = all fields valid; `versus` 0 off, 1/2 = bots on Axis/Allies; `freeze` (since v0.25.0) = the `vg_bot_freeze` mask 0..7, valid also with `on` 0, pushed within a frame of a change. 14 integers, each range-checked by `vg_AdmProto_ParseBot` (counts 0..64, min/max -1..64, difficulty -1..6, moveskill 0..4, freeze 0..7; a 13-field line from an older server is dropped); cgame passes them on as `vgadm_ui_bot` (BOTS and BOT FREEZE pages), the UI checks them again |
 | client → server | `vgadm_perms` | ask for `vgadm_perms` (and `vgadm_fun`, `vgadm_bot`) again; sent by cgame at start and by the admin menu / FUN panel when they open; one answer per second |
 | client → server | `vgadm_list` | request the player list (permission `listplayers`, one answer per second) |
 | server → client | `vgadm_list <first> <slot>:<level>:<shortid>:<marks> ...` | one entry per connected player, 16 per command, `first` = 1 on the first chunk; `-` for no short id / no marks |
@@ -1108,7 +1296,7 @@ Two ban sources, kept strictly apart:
 |--|--|--|
 | Who decides | an admin on this server | the VanguardMod project (signed centrally) |
 | Scope | this server (this database) | global: every server, through the signed global ban list |
-| Storage | `vg_admin.db` `[ban]` | `vanguardmod/banlist.txt` (signed list, verified on load) |
+| Storage | `vg_admin.db` `[ban]` | `vanguardmod/banlist.txt` (signed list, verified on load and re-checked on disk every minute; `banlist.good` = the server's copy of the last valid list) |
 | Lifted by | `!unban` | the VanguardMod project only (appeal) |
 
 Both are checked in `ClientConnect` at the same place, before anything
@@ -1212,6 +1400,8 @@ Server commands: `vg_adm <command> [args]` (prefix-less), `!<command>`,
 | `src/game/g_vg_admin.c` | game glue: cvars, file I/O, chat/console dispatch, rate limit, connect check, greeting, mute expiry, log, core commands |
 | `src/game/g_vg_admin_cmds.c` | moderation and match commands; phase 2: `!finger`, `!seen`, `!ac`, `!report`, offline `!ban` |
 | `src/game/g_vg_admin_bot.c` | v0.14.0: `!bot` (Omni-bot control): command, Omni-bot state cache, `vgadm_bot`; the Omni-bot side (`Bot_Vg_Loaded`, `Bot_Vg_QueryState`) is in `src/game/etbot/g_etbot_interface.cpp` |
+| `src/game/g_vg_botfreeze.c`, `g_vg_botfreeze_core.c` | v0.25.0: bot freeze (`vg_bot_freeze`, `!bot freeze`): usercmd filter, announcements and log (glue); bit rules, view capture, move rotation (core, `tests/botfreeze`) |
+| `etmain/ui/vg_adminbotfreeze.menu` | v0.25.0: BOT FREEZE admin page |
 | `src/game/bg_vg_admin_proto.{c,h}` | phase 2: admin menu wire protocol (format + validators), shared by qagame and cgame |
 | `src/cgame/cg_vg_admin.{c,h}` | phase 2: receives `vgadm_perms`/`vgadm_list`, registers `!commands` for tab completion, completes player names, hands validated data to the UI |
 | `src/ui/ui_vg_admin.{c,h}`, `etmain/ui/vg_admin.menu`, `etmain/ui/vg_adminpanel.menu`, `etmain/ui/vg_adminfun.menu` | phase 2: the in-game admin menu (`/vg_adminmenu`, feeders `FEEDER_VG_ADMINPLAYERS`/`FEEDER_VG_ADMINMAPS`, `uiScript vgAdmin <action>`); v0.12.0: the admin panel (`/vg_adminpanel`, feeders `FEEDER_VG_ADMINOUT`/`FEEDER_VG_ADMINCHAT`/`FEEDER_VG_ADMINBANS`), the ESC-menu ADMIN entry (`etmain/ui/ingame_main.menu`); v0.13.0: the FUN panel (`vgadm_ui_fun`, `uiScript vgAdmin funopen / fun <command> / fundenied`); v0.14.0: the BOTS panel (`etmain/ui/vg_adminbots.menu`, `vgadm_ui_bot`, `uiScript vgAdmin botsopen / bot <action> / botsdenied`) |

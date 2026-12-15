@@ -40,6 +40,7 @@
 #include "g_vanguard.h"        /* VanguardMod: fun-mode hooks - revive sprees (vg_FunC_SpreesRevive), explosives & projectiles (vg_FunB_*), group A pack throwing and adrenaline sharing */
 #include "g_lua.h"
 #include "g_vg_fun_tripmine.h"   /* VanguardMod v0.15.0: trip mine fire + pliers */
+#include "g_vg_ads.h"   /* VanguardMod: fun aim down sights, spread bonus (vg_FunAds_SpreadScale) */
 
 #ifdef FEATURE_OMNIBOT
 #include "g_etbot_interface.h"
@@ -352,6 +353,28 @@ void ReviveEntityEvent(gentity_t *reviver, gentity_t *revivee, int invulnEndTime
  */
 void ReviveEntity(gentity_t *ent, gentity_t *traceEnt)
 {
+	G_ReviveEntityEx(ent, traceEnt, qfalse);
+}
+
+/**
+ * @brief VanguardMod: ReviveEntity with an optional quiet mode.
+ *
+ * Why: Freeze Tag's thaw IS ET's revive (same get-up animation, same
+ * netcode, Bot_Event_Revived so Omni-bot's revive goal completes, the
+ * class charge kept so a thaw is no charge exploit), but the stock
+ * centre print "You have been revived by <medic>" would be wrong for a
+ * thaw by team mates standing next to the body or by the auto-thaw; the
+ * mode prints its own text. quiet = qfalse is exactly the stock
+ * ReviveEntity (every stock caller goes through the wrapper above).
+ *
+ * @param[in] ent      reviver (a client; the mode passes the first
+ *                     thawer, or the thawed player himself when nobody
+ *                     thawed him, like the rcon revive in g_svcmds.c)
+ * @param[in,out] traceEnt the PM_DEAD target
+ * @param[in] quiet    qtrue = no "You have been revived by" text
+ */
+void G_ReviveEntityEx(gentity_t *ent, gentity_t *traceEnt, int quiet)
+{
 	vec3_t   org;
 	vec3_t   legacyReviveAngles;
 	trace_t  tr;
@@ -422,7 +445,12 @@ void ReviveEntity(gentity_t *ent, gentity_t *traceEnt)
 	trap_LinkEntity(ent);
 
 	// Let the person being revived know about it
-	trap_SendServerCommand(traceEnt - g_entities, va("cp \"[lon]You have been revived by [lof]%s^7!\"", ent->client->pers.netname));
+	/* VanguardMod: not for a quiet revive (Freeze Tag's thaw prints its
+	 * own text, see G_ReviveEntityEx above). */
+	if (!quiet)
+	{
+		trap_SendServerCommand(traceEnt - g_entities, va("cp \"[lon]You have been revived by [lof]%s^7!\"", ent->client->pers.netname));
+	}
 
 	traceEnt->props_frame_state = ent->s.number;
 
@@ -598,6 +626,30 @@ gentity_t *Weapon_Syringe(gentity_t *ent)
 	if (traceEnt->client->ps.pm_type == PM_DEAD &&
 	    traceEnt->client->sess.sessionTeam == ent->client->sess.sessionTeam)
 	{
+		/* VanguardMod game modes (g_vg_mode.h vg_Mode_ReviveRule): the
+		 * running mode may take over the revive. Freeze Tag: the jab on
+		 * a frozen team mate follows vg_mode_ft_syringe (0 nothing, 1
+		 * instant thaw, 2 boost of the thaw bar) and the mode gives its
+		 * own XP and texts, so the stock revive XP / stats / log line
+		 * below do not run for it. STOCK while no mode runs. */
+		int vgRule = vg_Mode_ReviveRule(ent, traceEnt);
+
+		if (vgRule == VG_MODE_REVIVE_REFUSE)
+		{
+			// give back ammo, like any target the syringe cannot use
+			ent->client->ps.ammoclip[GetWeaponTableData(WP_MEDIC_SYRINGE)->clipIndex] += 1;
+			return NULL;
+		}
+		if (vgRule == VG_MODE_REVIVE_HANDLED)
+		{
+			// the jab landed: count it like a stock revive hit
+			if (g_gamestate.integer == GS_PLAYING)
+			{
+				ent->client->sess.aWeaponStats[WS_SYRINGE].hits++;
+			}
+			return NULL;
+		}
+
 		// moved all the revive stuff into its own function
 		ReviveEntity(ent, traceEnt);
 
@@ -2504,6 +2556,16 @@ gentity_t *Weapon_Engineer(gentity_t *ent)
 	// ensure we are not targeting too far
 	if (VectorDistance(muzzleTrace, tr.endpos) > CH_BREAKABLE_DIST)
 	{
+		/* VanguardMod game modes (g_vg_mode.h vg_Mode_Pliers, added
+		 * with Blueprint): no stock target in reach, so a running mode
+		 * may use the pliers first (Blueprint: an engineer building at
+		 * his own build site, which is no map entity). Always 0 while
+		 * no mode runs: then the stock fallback below runs as before.
+		 * The same call sits before the other two fallbacks. */
+		if (vg_Mode_Pliers(ent))
+		{
+			return NULL;
+		}
 		// in this case try to build client touching TOI which was ignored previously
 		if (ent->client->touchingTOI)
 		{
@@ -2526,6 +2588,11 @@ gentity_t *Weapon_Engineer(gentity_t *ent)
 	if ((tr.surfaceFlags & SURF_NOIMPACT) || tr.fraction == 1.0f || tr.entityNum == ENTITYNUM_NONE || tr.entityNum == ENTITYNUM_WORLD
 	    || VectorDistance(muzzleTrace, tr.endpos) > CH_BREAKABLE_DIST)
 	{
+		/* VanguardMod game modes: see the first vg_Mode_Pliers above. */
+		if (vg_Mode_Pliers(ent))
+		{
+			return NULL;
+		}
 		// might be constructible
 		if (ent->client->touchingTOI)
 		{
@@ -2591,6 +2658,14 @@ gentity_t *Weapon_Engineer(gentity_t *ent)
 		{
 			G_DisarmDynamite(traceEnt, ent);
 		}
+	}
+	/* VanguardMod game modes: see the first vg_Mode_Pliers above. The
+	 * traced entity is no pliers target (not a mine, satchel, trip mine
+	 * or dynamite), so the mode may use the action before the touched
+	 * TOI; without a TOI this is the "nothing to do" case. */
+	else if (vg_Mode_Pliers(ent))
+	{
+		return NULL;
 	}
 	else if (ent->client->touchingTOI)
 	{
@@ -2704,11 +2779,78 @@ qboolean G_AvailableArtillery(gentity_t *ent)
 }
 
 /**
+ * @brief VanguardMod (v0.25.0-dev2): the fun-mode fire-support budget
+ *        (vg_fun_nocharge_firesupport) for one airstrike / artillery
+ *        call.
+ *
+ * Why: with no charge cost (vg_fun_nocharge) the field op's charge bar
+ * no longer limits strikes, so the team budget below is the only limit
+ * left, and Omni-bot field ops empty it within seconds ("All available
+ * planes are already en-route" / "Insufficient fire support" for
+ * everybody else). vg_FunC_FireSupport (g_vg_fun_insanity.c) says
+ * whether the raised budget applies to this caller: fun mode, his no
+ * charge cost, entity guard; 0 = no, and the stock code runs unchanged.
+ *
+ * The stock budget is computed exactly as the stock code below would
+ * (team_max* when set, else the g_heavyWeaponRestriction formula, else
+ * none) and handed to vg_FS_Step (bg_vg_funwar.c), which only ever
+ * raises it. Step 0 = no limit, the stock way of writing that (counter
+ * back to 0).
+ *
+ * @param[in]     ent       the caller (ent->client is valid, as in the stock code)
+ * @param[in,out] counter   the team's airstrike or artillery counter
+ * @param[in]     teamMax   team_maxAirstrikes.value / team_maxArtillery.value
+ * @param[in]     airstrike qtrue = airstrike formula, qfalse = artillery
+ * @return qtrue when the fun budget handled the call (skip the stock code)
+ */
+static qboolean G_VG_FunFireSupport(gentity_t *ent, int *counter, float teamMax, qboolean airstrike)
+{
+	int   fun = vg_FunC_FireSupport(ent);
+	float stock;
+	int   step;
+
+	if (fun == 0)
+	{
+		return qfalse;
+	}
+	if (teamMax != 0.f)
+	{
+		stock = teamMax;
+	}
+	else if (g_heavyWeaponRestriction.integer)
+	{
+		stock = (float)(airstrike ? G_MaxAvailableAirstrikes(ent) : G_MaxAvailableArtillery(ent));
+	}
+	else
+	{
+		stock = 0.f;   /* stock: no limit at all */
+	}
+	step = vg_FS_Step(stock, fun);
+	if (step > 0)
+	{
+		*counter += step;
+	}
+	else
+	{
+		*counter = 0;
+	}
+	return qtrue;
+}
+
+/**
  * @brief G_AddAirstrikeToCounters
  * @param[in] ent
  */
 void G_AddAirstrikeToCounters(gentity_t *ent)
 {
+	/* VanguardMod fun mode: raised budget while no charge cost is on
+	 * (G_VG_FunFireSupport above); the stock rule otherwise. */
+	if (G_VG_FunFireSupport(ent, ent->client->sess.sessionTeam == TEAM_AXIS ? &level.axisAirstrikeCounter : &level.alliedAirstrikeCounter,
+	                        team_maxAirstrikes.value, qtrue))
+	{
+		return;
+	}
+
 	if (ent->client->sess.sessionTeam == TEAM_AXIS)
 	{
 		if (team_maxAirstrikes.value)
@@ -2747,6 +2889,14 @@ void G_AddAirstrikeToCounters(gentity_t *ent)
  */
 void G_AddArtilleryToCounters(gentity_t *ent)
 {
+	/* VanguardMod fun mode: raised budget while no charge cost is on
+	 * (G_VG_FunFireSupport above); the stock rule otherwise. */
+	if (G_VG_FunFireSupport(ent, ent->client->sess.sessionTeam == TEAM_AXIS ? &level.axisArtilleryCounter : &level.alliedArtilleryCounter,
+	                        team_maxArtillery.value, qfalse))
+	{
+		return;
+	}
+
 	if (ent->client->sess.sessionTeam == TEAM_AXIS)
 	{
 		if (team_maxArtillery.value)
@@ -3612,6 +3762,13 @@ gentity_t *Bullet_Fire(gentity_t *ent)
 			spread *= .6f;
 		}
 	}
+
+	/* VanguardMod fun mode, aim down sights (vg_fun_ads_spread): the
+	 * sights' accuracy bonus, eased in with the aim fraction. Applied
+	 * last, on top of every stock adjustment (air, skill, crouched MG),
+	 * so "0.6" always means 40 % less spread than the same shot from the
+	 * hip. Exactly 1.0 in cup mode and for bots (g_vg_ads.c). */
+	spread *= vg_FunAds_SpreadScale(ent);
 
 	Bullet_Endpos(ent, spread, &end);
 

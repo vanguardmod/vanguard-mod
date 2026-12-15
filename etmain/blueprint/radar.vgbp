@@ -1,0 +1,8 @@
+// VanguardMod Blueprint layout for radar (vgbp 1)
+// foundry x y z radius | site axis|allies x y z yaw radius | base axis|allies x y z
+// spawn axis|allies x y z yaw (max 16 per team) | camera axis|allies x y z pitch yaw
+foundry -1136 979 1401 320
+site axis -560 -2420 1224 98 192
+site allies 528 3672 1292 239 192
+base axis -1514 -4130 1258
+base allies 2757 3976 1517

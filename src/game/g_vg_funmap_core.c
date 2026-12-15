@@ -122,6 +122,17 @@ static const char *const s_whitelist[] =
 	"vg_fun_slide_friction",
 	"vg_fun_slide_cooldown",
 	"vg_fun_slide_minspeed",
+	/* Aim down sights (g_vg_ads.c, v0.25.0-dev3): a map can give itself
+	 * iron sights or tune them (e.g. a long-range rifle map with more
+	 * zoom), like the movement options above - a fun feature that only
+	 * acts while vg_fun is 1, so the operator's vg_fun_mapsettings and
+	 * the cup lock still decide whether the map's wish counts. */
+	"vg_fun_ads",
+	"vg_fun_ads_spread",
+	"vg_fun_ads_speed",
+	"vg_fun_ads_zoom",
+	"vg_fun_ads_time",
+	"vg_fun_ads_weapons",
 	/* Fun group D (g_vg_fun_d.c): play dead, poison, dog tags, hurt speed */
 	"vg_fun_playdead",
 	"vg_fun_playdead_classes",
@@ -224,6 +235,9 @@ static const char *const s_whitelist[] =
 	"vg_fun_nocharge",
 	"vg_fun_nocharge_classes",
 	"vg_fun_nocharge_reserve",
+	/* v0.25.0-dev2: a map may set its own fire-support budget (a big
+	 * open map with many field ops may want more, a small one less). */
+	"vg_fun_nocharge_firesupport",
 	"vg_fun_crazygravity",
 	"vg_fun_crazygravity_min",
 	"vg_fun_crazygravity_max",
@@ -480,7 +494,136 @@ static const char *const s_whitelist[] =
 	"vg_mode_oitc_xp_kill",
 	"vg_mode_oitc_xp_win",
 	"vg_mode_oitc_maptime",
-	"vg_mode_oitc_weapon"
+	"vg_mode_oitc_weapon",
+	/* Juggernaut (g_vg_mode_juggernaut.c): every setting of the mode, so
+	 * a map can tune the buffs, the scoring and the heavy weapon for its
+	 * size (a cramped arena wants a slower, less tanky Juggernaut; a big
+	 * open map a faster one and a higher win score). */
+	"vg_mode_jug_health",
+	"vg_mode_jug_dmg_taken",
+	"vg_mode_jug_dmg_dealt",
+	"vg_mode_jug_speed",
+	"vg_mode_jug_score_sec",
+	"vg_mode_jug_score_kill",
+	"vg_mode_jug_bounty",
+	"vg_mode_jug_winscore",
+	"vg_mode_jug_startdelay",
+	"vg_mode_jug_minplayers",
+	"vg_mode_jug_maptime",
+	"vg_mode_jug_weapon",
+	/* Freeze Tag (g_vg_mode_freezetag.c): every setting of the mode, so
+	 * a map can tune the thaw (a big map wants a longer auto-thaw or the
+	 * thaw spot at the spawn, a cramped one a shorter round clock), the
+	 * loadout and the round limits for its size and layout. */
+	"vg_mode_ft_rounds",
+	"vg_mode_ft_wins",
+	"vg_mode_ft_roundtime",
+	"vg_mode_ft_suddendeath",
+	"vg_mode_ft_timewin",
+	"vg_mode_ft_preptime",
+	"vg_mode_ft_endtime",
+	"vg_mode_ft_minplayers",
+	"vg_mode_ft_maptime",
+	"vg_mode_ft_thawtime",
+	"vg_mode_ft_thawradius",
+	"vg_mode_ft_thawsight",
+	"vg_mode_ft_thawstack",
+	"vg_mode_ft_thawmax",
+	"vg_mode_ft_thawdecay",
+	"vg_mode_ft_autothaw",
+	"vg_mode_ft_thawhealth",
+	"vg_mode_ft_thawprotect",
+	"vg_mode_ft_thawspot",
+	"vg_mode_ft_syringe",
+	"vg_mode_ft_syringeboost",
+	"vg_mode_ft_hazard",
+	"vg_mode_ft_hazarddelay",
+	"vg_mode_ft_frozenview",
+	"vg_mode_ft_latejoin",
+	"vg_mode_ft_mines",
+	"vg_mode_ft_airstrikes",
+	"vg_mode_ft_teamdamage",
+	"vg_mode_ft_cleanup",
+	"vg_mode_ft_xp_thaw",
+	"vg_mode_ft_xp_win",
+	"vg_mode_ft_xp_survive",
+	"vg_mode_ft_tint",
+	"vg_mode_ft_markers",
+	"vg_mode_ft_weapon",
+	/* Blueprint (g_vg_mode_blueprint.c): every setting of the mode, so a
+	 * map can tune the race for its size and routes (a long haul wants a
+	 * shorter tick or a bigger carry, a small map a shorter race clock;
+	 * the soak logs show per layout what to change). The layout itself
+	 * (Foundry, sites, bases) is NOT here: coordinates need the
+	 * blueprint/<map>.vgbp file (values here are < 32 characters of
+	 * [A-Za-z0-9.+-], right for tuning, wrong for coordinates). The
+	 * phase-2 cvars (_stopwatch, _swtime, _solid) are not registered yet,
+	 * so they are not listed either. */
+	"vg_mode_bp_rounds",
+	"vg_mode_bp_wins",
+	"vg_mode_bp_roundtime",
+	"vg_mode_bp_overtime",
+	"vg_mode_bp_preptime",
+	"vg_mode_bp_endtime",
+	"vg_mode_bp_minplayers",
+	"vg_mode_bp_maptime",
+	"vg_mode_bp_nosites",
+	"vg_mode_bp_respawn",
+	"vg_mode_bp_spawns",
+	"vg_mode_bp_spawnradius",
+	"vg_mode_bp_stages",
+	"vg_mode_bp_cost",
+	"vg_mode_bp_coststep",
+	"vg_mode_bp_buildtime",
+	"vg_mode_bp_buildstep",
+	"vg_mode_bp_buildstack",
+	"vg_mode_bp_buildmax",
+	"vg_mode_bp_chargecost",
+	"vg_mode_bp_builddecay",
+	"vg_mode_bp_powerbuild",
+	"vg_mode_bp_powertime",
+	"vg_mode_bp_powercost",
+	"vg_mode_bp_satchel",
+	"vg_mode_bp_dynamite",
+	"vg_mode_bp_knockdown",
+	"vg_mode_bp_sabotagecd",
+	"vg_mode_bp_sabotagefloor",
+	"vg_mode_bp_sabotagemargin",
+	"vg_mode_bp_tick",
+	"vg_mode_bp_stockmax",
+	"vg_mode_bp_capturetime",
+	"vg_mode_bp_capturedecay",
+	"vg_mode_bp_contestpause",
+	"vg_mode_bp_carry",
+	"vg_mode_bp_pickupms",
+	"vg_mode_bp_killdrop",
+	"vg_mode_bp_killdropprot",
+	"vg_mode_bp_killdropmode",   /* appended setting: when a kill drops (0/1/2) */
+	"vg_mode_bp_droplife",
+	"vg_mode_bp_dropmax",
+	"vg_mode_bp_carrytimeout",
+	"vg_mode_bp_carryspeed",
+	"vg_mode_bp_catchup",
+	"vg_mode_bp_catchupmax",
+	"vg_mode_bp_supplyboost",
+	"vg_mode_bp_supplytime",
+	"vg_mode_bp_supplycap",
+	"vg_mode_bp_siteradius",
+	"vg_mode_bp_foundryradius",
+	"vg_mode_bp_zoneheight",
+	"vg_mode_bp_mines",
+	"vg_mode_bp_airstrikes",
+	"vg_mode_bp_cleanup",
+	"vg_mode_bp_xp_build",
+	"vg_mode_bp_xp_haul",
+	"vg_mode_bp_xp_sabotage",
+	"vg_mode_bp_xp_capture",
+	"vg_mode_bp_xp_save",
+	"vg_mode_bp_xp_win",
+	"vg_mode_bp_markers",
+	"vg_mode_bp_carriervisible",
+	"vg_mode_bp_victorycam",
+	"vg_mode_bp_weapon"
 };
 
 #define VG_FUNMAP_WL_COUNT ((int)(sizeof(s_whitelist) / sizeof(s_whitelist[0])))

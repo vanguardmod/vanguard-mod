@@ -988,14 +988,82 @@ static void test_bot(void)
 	check(vg_Admin_BotParseState("3 6 1 -1 4 0 0 12345678901234567", st) == -1, "bot state: overlong token refused");
 	check(vg_Admin_BotParseState("", st) == -1 && vg_Admin_BotParseState(NULL, st) == -1, "bot state: empty refused");
 
-	/* vgadm_bot wire message (server -> cgame -> UI): 13 ranged ints. */
+	/* v0.25.0-dev4: !bot freeze [mask|word] and move|fire|turn [on|off].
+	 * The parser gives integers only; vg_Admin_BotFreezeMask turns them
+	 * into the new mask against the current one; no console command. */
 	{
-		const char *ok[VG_ADMPROTO_BOT_FIELDS] = { "2", "6", "3", "3", "1", "12", "3", "6", "-1", "4", "1", "1", "3" };
+		int k;
+
+		check(botParse("bot freeze", &r) == VG_BOTERR_OK && r.sub == VG_BOT_FREEZE && r.value == VG_BOT_FREEZE_SHOW
+		      && vg_Admin_BotFreezeMask(&r, 5) == VG_BOT_FREEZE_SHOW, "bot freeze alone: show the state");
+		check(vg_Admin_BotConsole(&r, out, sizeof(out)) == -1 && out[0] == '\0', "bot freeze: no Omni-bot console command");
+		for (k = 0; k <= 7; k++)
+		{
+			char line[32];
+
+			sprintf(line, "bot freeze %d", k);
+			check(botParse(line, &r) == VG_BOTERR_OK && r.cls == 0 && r.value == k && !r.clamped
+			      && vg_Admin_BotFreezeMask(&r, 7 - k) == k, "bot freeze 0..7: that mask, whatever was set");
+		}
+		check(botParse("bot freeze 9", &r) == VG_BOTERR_OK && r.value == 7 && r.clamped && r.requested == 9
+		      && vg_Admin_BotFreezeMask(&r, 0) == 7, "bot freeze 9: clamped to 7 (like the cvar)");
+		check(botParse("bot freeze -4", &r) == VG_BOTERR_OK && r.value == 0 && r.clamped
+		      && vg_Admin_BotFreezeMask(&r, 3) == 0, "bot freeze -4: clamped to 0");
+		check(botParse("bot freeze OFF", &r) == VG_BOTERR_OK && vg_Admin_BotFreezeMask(&r, 7) == 0
+		      && botParse("bot freeze none", &r) == VG_BOTERR_OK && vg_Admin_BotFreezeMask(&r, 5) == 0, "bot freeze off / none = 0");
+		check(botParse("bot freeze on", &r) == VG_BOTERR_OK && vg_Admin_BotFreezeMask(&r, 0) == 3
+		      && botParse("bot freeze Targets", &r) == VG_BOTERR_OK && vg_Admin_BotFreezeMask(&r, 4) == 3,
+		      "bot freeze on / targets = 3 (stand still, hold fire)");
+		check(botParse("bot freeze statues", &r) == VG_BOTERR_OK && vg_Admin_BotFreezeMask(&r, 0) == 7
+		      && botParse("bot freeze all", &r) == VG_BOTERR_OK && vg_Admin_BotFreezeMask(&r, 2) == 7, "bot freeze statues / all = 7");
+		/* One bit: on / off set or clear it, alone it flips. */
+		check(botParse("bot freeze move on", &r) == VG_BOTERR_OK && r.cls == 1 && vg_Admin_BotFreezeMask(&r, 4) == 5,
+		      "bot freeze move on: bit 1 added");
+		check(botParse("bot freeze move on", &r) == VG_BOTERR_OK && vg_Admin_BotFreezeMask(&r, 1) == 1,
+		      "bot freeze move on: already on, unchanged");
+		check(botParse("bot freeze fire off", &r) == VG_BOTERR_OK && r.cls == 2 && vg_Admin_BotFreezeMask(&r, 7) == 5,
+		      "bot freeze fire off: bit 2 cleared");
+		check(botParse("bot freeze fire off", &r) == VG_BOTERR_OK && vg_Admin_BotFreezeMask(&r, 4) == 4,
+		      "bot freeze fire off: already off, unchanged");
+		check(botParse("bot freeze turn", &r) == VG_BOTERR_OK && r.cls == 4 && r.value == VG_BOT_FREEZE_TOGGLE
+		      && vg_Admin_BotFreezeMask(&r, 3) == 7 && vg_Admin_BotFreezeMask(&r, 7) == 3, "bot freeze turn: flips bit 4");
+		check(botParse("bot freeze shoot on", &r) == VG_BOTERR_OK && r.cls == 2 && botParse("bot freeze stand", &r) == VG_BOTERR_OK
+		      && r.cls == 1 && botParse("bot freeze LOOK off", &r) == VG_BOTERR_OK && r.cls == 4, "bot freeze: synonyms stand / shoot / look");
+		/* Refusals: unknown words, trailing words, console separators. */
+		check(botParse("bot freeze move maybe", &r) == VG_BOTERR_ONOFF, "bot freeze move maybe: on/off refused");
+		check(botParse("bot freeze sideways", &r) == VG_BOTERR_NUMBER, "bot freeze: unknown word is no number");
+		check(botParse("bot freeze 3 7", &r) == VG_BOTERR_EXTRA, "bot freeze 3 7: trailing word refused");
+		check(botParse("bot freeze move on now", &r) == VG_BOTERR_EXTRA, "bot freeze move on now: trailing word refused");
+		check(botParse("bot freeze 3;quit", &r) != VG_BOTERR_OK, "bot freeze: ; refused");
+		/* The helper on hand-made requests: never a guess. */
+		r.sub   = VG_BOT_FREEZE;
+		r.cls   = 3;
+		r.value = 1;
+		check(vg_Admin_BotFreezeMask(&r, 0) == VG_BOT_FREEZE_SHOW, "bot freeze mask: two bits at once refused");
+		r.cls   = 0;
+		r.value = 8;
+		check(vg_Admin_BotFreezeMask(&r, 0) == VG_BOT_FREEZE_SHOW, "bot freeze mask: value 8 refused");
+		r.value = 2;
+		check(vg_Admin_BotFreezeMask(&r, 99) == 2 && vg_Admin_BotFreezeMask(NULL, 1) == VG_BOT_FREEZE_SHOW,
+		      "bot freeze mask: current value clamped, NULL refused");
+		r.sub = VG_BOT_MINBOTS;
+		check(vg_Admin_BotFreezeMask(&r, 0) == VG_BOT_FREEZE_SHOW, "bot freeze mask: other subcommand refused");
+		r.sub   = VG_BOT_FREEZE;
+		r.cls   = 1;
+		r.value = VG_BOT_FREEZE_TOGGLE;
+		check(vg_Admin_BotFreezeMask(&r, -5) == 1, "bot freeze mask: negative current value is 0");
+	}
+
+	/* vgadm_bot wire message (server -> cgame -> UI): 14 ranged ints
+	 * (the 14th, the bot freeze mask, since v0.25.0-dev4). */
+	{
+		const char *ok[VG_ADMPROTO_BOT_FIELDS] = { "2", "6", "3", "3", "1", "12", "3", "6", "-1", "4", "1", "1", "3", "5" };
 		const char *f[VG_ADMPROTO_BOT_FIELDS];
 		int        v[VG_ADMPROTO_BOT_FIELDS];
 		int        i;
 
-		check(vg_AdmProto_ParseBot(ok, v) == 0 && v[0] == 2 && v[5] == 12 && v[8] == -1 && v[12] == 3,
+		check(VG_ADMPROTO_BOT_FIELDS == 14, "proto bot: 14 fields");
+		check(vg_AdmProto_ParseBot(ok, v) == 0 && v[0] == 2 && v[5] == 12 && v[8] == -1 && v[12] == 3 && v[13] == 5,
 		      "proto bot: valid message");
 		for (i = 0; i < VG_ADMPROTO_BOT_FIELDS; i++)
 		{
@@ -1013,6 +1081,15 @@ static void test_bot(void)
 		f[6] = "-2";
 		check(vg_AdmProto_ParseBot(f, v) == -1, "proto bot: minbots -2 refused");
 		f[6] = ok[6];
+		f[13] = "8";
+		check(vg_AdmProto_ParseBot(f, v) == -1, "proto bot: freeze 8 refused");
+		f[13] = "-1";
+		check(vg_AdmProto_ParseBot(f, v) == -1, "proto bot: freeze -1 refused");
+		f[13] = "7";
+		check(vg_AdmProto_ParseBot(f, v) == 0 && v[13] == 7, "proto bot: freeze 7 accepted");
+		f[13] = NULL;
+		check(vg_AdmProto_ParseBot(f, v) == -1, "proto bot: 13 fields (old server) refused");
+		f[13] = ok[13];
 		f[11] = "x";
 		check(vg_AdmProto_ParseBot(f, v) == -1, "proto bot: word refused");
 		f[11] = NULL;

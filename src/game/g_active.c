@@ -42,6 +42,8 @@
 #include "bg_vg_i18n.h"          /* VanguardMod: vg_Tr, inactivity countdowns in the player's language */
 #include "bg_vg_hns.h"         /* Hide 'n Seek rules (spawn values now VG_MODE_SPAWN_*, same numbers) */
 #include "g_vg_ext.h"   /* VanguardMod: neutral extension-hook call sites */
+#include "g_vg_botfreeze.h"   /* VanguardMod v0.25.0-dev4: bot freeze (vg_bot_freeze) usercmd filter */
+#include "g_vg_ads.h"   /* VanguardMod: fun aim down sights, bots never aim (vg_FunAds_FilterCmd) */
 
 #ifdef FEATURE_OMNIBOT
 #include "g_etbot_interface.h"
@@ -781,7 +783,12 @@ qboolean ClientInactivityTimer(gclient_t *client)
 	    BG_PlayerMounted(client->ps.eFlags) ||
 	    ((client->ps.eFlags & EF_PRONE) && (client->ps.weapon == WP_MOBILE_MG42_SET || client->ps.weapon == WP_MOBILE_BROWNING_SET)) ||
 	    (client->ps.pm_flags & PMF_LIMBO) || (client->ps.pm_type == PM_DEAD) ||
-	    client->sess.shoutcaster)
+	    client->sess.shoutcaster ||
+	    /* VanguardMod v0.25.0-dev4: a bot the freeze keeps from moving or
+	     * shooting stands still on the operator's order, it is not idle
+	     * (the timer would move it to the spectators, where Omni-bot
+	     * loses it). */
+	    vg_BotFreeze_ClientActive(client))
 	{
 		client->inactivityWarning = qfalse;
 
@@ -1492,6 +1499,10 @@ void ClientThink_real(gentity_t *ent)
 	pm.pmext     = &client->pmext;
 	pm.character = client->pers.character;
 	pm.cmd       = *ucmd;
+	/* VanguardMod fun mode, aim down sights: a bot's command never
+	 * carries the ADS bit (owner rule: bots never aim down sights). On
+	 * the pmove copy only, so nothing else of the bot's input changes. */
+	vg_FunAds_FilterCmd(ent, &pm.cmd);
 	pm.oldcmd    = client->pers.oldcmd;
 	// always use capsule for AI and player
 	pm.trace = trap_TraceCapsule;
@@ -1700,6 +1711,18 @@ void ClientThink_real(gentity_t *ent)
 		WolfFindMedic(ent);
 
 		// See if we need to hop to limbo
+		/* VanguardMod Freeze Tag (g_vg_mode.h vg_Mode_HoldDown): a
+		 * frozen player keeps his body for the whole round - no tap-out
+		 * with jump, no g_forcerespawn, no gib-health limbo - so team
+		 * mates can thaw him. Asked only for a downed player that would
+		 * reach the stock block, and 0 while no mode runs, so normal
+		 * play is unchanged. The jump press is passed on so the mode can
+		 * tell the player why nothing happens. */
+		if (level.timeCurrent > client->respawnTime && !(ent->client->ps.pm_flags & PMF_LIMBO)
+		    && vg_Mode_HoldDown(ent, ucmd->upmove > 0 ? VG_MODE_HOLD_TAPOUT : VG_MODE_HOLD_THINK))
+		{
+			return;
+		}
 		if (level.timeCurrent > client->respawnTime && !(ent->client->ps.pm_flags & PMF_LIMBO))
 		{
 			if (ucmd->upmove > 0)
@@ -1822,6 +1845,16 @@ void ClientThink(int clientNum)
 	 * ClientThink_real clamps serverTime — so an optional add-on sees
 	 * the client's real clock. The public no-op provider does nothing. */
 	VG_Ext_Usercmd(ent, &newcmd);
+
+	/* VanguardMod v0.25.0-dev4: bot freeze (vg_bot_freeze, a test /
+	 * practice switch). Omni-bot's commands arrive here (its
+	 * trap_BotUserCommand calls ClientThink at once); the filter takes
+	 * movement, fire and / or turning out of a living BOT's command
+	 * before antiwarp, pmove and the activate handlers see it, so
+	 * Omni-bot itself runs on untouched and resumes the moment the cvar
+	 * is 0. Humans and vg_bot_freeze 0 return at the first check.
+	 * After the extension hook, which sees the command as sent. */
+	vg_BotFreeze_Usercmd(ent, &newcmd);
 
 #ifdef ALLOW_GSYNC
 	if (!g_synchronousClients.integer)

@@ -27,6 +27,18 @@
  * tests/vg_banlist/fixture/ (rebuilt here and compared byte for byte,
  * so the fixture and the parser can never drift apart).
  *
+ * Also covered (the live re-check, vg_banlist_game.c): the adoption
+ * rule VG_Bl_Adopt for every outcome, the on-disk change stamp
+ * (VG_BlIo_Stamp / VG_BlIo_StampSame from vg_banlist_io.c), and a
+ * file-based scenario that replays what an outside fetcher does to
+ * banlist.txt while a server runs (new list, unchanged file, garbage,
+ * replayed older serial, expired file, deleted file, lifted ban, a
+ * restart with the persisted serial) and the last-good copy
+ * banlist.good across map changes (bad signature, expired newer file,
+ * missing file, replayed list -> the copy keeps the bans; an expired or
+ * tampered copy is never used; the copy is not rewritten needlessly),
+ * all through VG_BlIo_Load, the function the game glue calls.
+ *
  * C90 with -pedantic -Werror like qagame (run_tests.sh); Monocypher is
  * linked as C99 objects through the C89 declarations of vg_ed25519.h.
  */
@@ -36,6 +48,7 @@
 #include <string.h>
 
 #include "vg_banlist.h"
+#include "vg_banlist_io.h"
 #include "vg_ed25519.h"
 #include "vg_hash.h"
 
@@ -555,6 +568,439 @@ static void testMalformed(void)
 	}
 }
 
+
+/* ---- live re-check: adoption rule, change stamp, fetcher scenario -- */
+
+/* VG_Bl_Adopt on hand-made list headers (the rule only looks at
+ * parseRc, the serials and cur's expiry, never at entries). */
+static void testAdopt(void)
+{
+	vg_bl_list_t cand, cur;
+
+	VG_Bl_Init(&cand);
+	VG_Bl_Init(&cur);
+
+	/* Nothing enforced yet (map start / first file). */
+	strcpy(cand.serial, "42");
+	cand.expires = NOW + 600;
+	CHECK(VG_Bl_Adopt(VG_BL_OK, &cand, &cur, "", NOW) == VG_BL_ADOPT_INSTALL,
+	      "adopt: first valid list installed");
+	CHECK(VG_Bl_Adopt(VG_BL_E_SIG, &cand, &cur, "", NOW) == VG_BL_ADOPT_INVALID,
+	      "adopt: bad signature is invalid");
+	CHECK(VG_Bl_Adopt(VG_BL_E_FORMAT, &cand, &cur, "", NOW) == VG_BL_ADOPT_INVALID,
+	      "adopt: malformed file is invalid");
+	CHECK(VG_Bl_Adopt(VG_BL_E_KEYEXPIRED, &cand, &cur, "", NOW) == VG_BL_ADOPT_INVALID,
+	      "adopt: expired banlist key is invalid");
+	CHECK(VG_Bl_Adopt(VG_BL_E_EXPIRED, &cand, &cur, "", NOW) == VG_BL_ADOPT_INSTALL,
+	      "adopt: expired list with nothing active is installed (header only)");
+	CHECK(VG_Bl_Adopt(VG_BL_OK, &cand, &cur, "43", NOW) == VG_BL_ADOPT_ROLLBACK,
+	      "adopt: below the persisted serial is a rollback");
+	CHECK(VG_Bl_Adopt(VG_BL_OK, &cand, &cur, "42", NOW) == VG_BL_ADOPT_INSTALL,
+	      "adopt: equal to the persisted serial is fine");
+	CHECK(VG_Bl_Adopt(VG_BL_OK, &cand, &cur, NULL, NOW) == VG_BL_ADOPT_INSTALL,
+	      "adopt: NULL accepted serial = none");
+
+	/* A list is enforced (serial 50, active). */
+	strcpy(cur.serial, "50");
+	cur.expires = NOW + 3600;
+	strcpy(cand.serial, "49");
+	CHECK(VG_Bl_Adopt(VG_BL_OK, &cand, &cur, "", NOW) == VG_BL_ADOPT_ROLLBACK,
+	      "adopt: below the serial in memory is a rollback (serial file lost)");
+	strcpy(cand.serial, "50");
+	CHECK(VG_Bl_Adopt(VG_BL_OK, &cand, &cur, "50", NOW) == VG_BL_ADOPT_INSTALL,
+	      "adopt: same list again is installed");
+	strcpy(cand.serial, "51");
+	CHECK(VG_Bl_Adopt(VG_BL_OK, &cand, &cur, "50", NOW) == VG_BL_ADOPT_INSTALL,
+	      "adopt: newer valid list installed");
+	CHECK(VG_Bl_Adopt(VG_BL_E_EXPIRED, &cand, &cur, "50", NOW) == VG_BL_ADOPT_STALE,
+	      "adopt: expired newer file keeps the active list");
+	CHECK(VG_Bl_Adopt(VG_BL_E_EXPIRED, &cand, &cur, "50", NOW + 3600) == VG_BL_ADOPT_INSTALL,
+	      "adopt: expired file once the enforced list itself expired");
+	strcpy(cand.serial, "100");
+	CHECK(VG_Bl_Adopt(VG_BL_OK, &cand, &cur, "99", NOW) == VG_BL_ADOPT_INSTALL,
+	      "adopt: serials compare as numbers (100 > 99, 100 > 50)");
+}
+
+/* Write bytes to path through the production atomic writer (temp file +
+ * rename in the same directory) - exactly what the fetchers do with
+ * "write temp + mv". */
+static int putFile(const char *dir, const char *path, const char *data, size_t len)
+{
+	char err[VG_BLIO_ERR_MAX];
+
+	return VG_BlIo_WriteAtomic(dir, path, data, len, err, sizeof(err));
+}
+
+/* VG_BlIo_Stamp / VG_BlIo_StampSame on real files in dir. */
+static void testStamp(const char *dir)
+{
+	char            path[600];
+	vg_blio_stamp_t a, b;
+	FILE            *f;
+
+	sprintf(path, "%s/stamp.txt", dir);
+	remove(path);
+	VG_BlIo_Stamp(path, &a);
+	CHECK(!a.exists && a.size == 0, "stamp: absent file");
+	VG_BlIo_Stamp(path, &b);
+	CHECK(VG_BlIo_StampSame(&a, &b), "stamp: absent twice is unchanged");
+
+	CHECK(putFile(dir, path, "one\n", 4) == 0, "stamp: write file");
+	VG_BlIo_Stamp(path, &b);
+	CHECK(b.exists && b.size == 4, "stamp: present file with its size");
+	CHECK(!VG_BlIo_StampSame(&a, &b), "stamp: appearing file is a change");
+	VG_BlIo_Stamp(path, &a);
+	CHECK(VG_BlIo_StampSame(&a, &b), "stamp: untouched file is unchanged");
+
+	/* Same bytes, same size, same second, replaced atomically: the new
+	 * file id still tells the replacement apart (re-verify is harmless,
+	 * a missed update would not be). */
+	CHECK(putFile(dir, path, "one\n", 4) == 0, "stamp: atomic same-content replace");
+	VG_BlIo_Stamp(path, &b);
+	CHECK(!VG_BlIo_StampSame(&a, &b), "stamp: atomic replace is a change (new file id)");
+
+	/* In-place rewrite with another size (an operator's editor). */
+	f = fopen(path, "wb");
+	if (f)
+	{
+		fputs("longer\n", f);
+		fclose(f);
+	}
+	VG_BlIo_Stamp(path, &a);
+	CHECK(a.exists && a.size == 7 && !VG_BlIo_StampSame(&a, &b), "stamp: in-place rewrite");
+
+	remove(path);
+	VG_BlIo_Stamp(path, &b);
+	CHECK(!b.exists && !VG_BlIo_StampSame(&a, &b), "stamp: removed file is a change");
+	VG_BlIo_Stamp("", &b);
+	CHECK(!b.exists, "stamp: empty path is absent");
+}
+
+/* One simulated server for the scenario below: the enforced list,
+ * the paths and the last stamp. simCheck is vg_BlgRecheck +
+ * vg_BlgLoadDisk of vg_banlist_game.c without the logging (that file
+ * needs the game and is covered by the rig test): every decision -
+ * stamp, read, verify, VG_Bl_Adopt, last-good copy - is the production
+ * code in VG_BlIo_Load; only "persist the serial and install" is
+ * repeated here, as in the glue. */
+typedef struct
+{
+	vg_bl_list_t    list;
+	vg_blio_stamp_t stamp;
+	vg_blio_load_t  res;      /* the last VG_BlIo_Load result */
+	char            dir[512], listPath[600], serialPath[600], copyPath[600];
+} sim_t;
+
+#define SIM_UNCHANGED  -10  /* stamp did not move: nothing was read  */
+#define SIM_GONE       -11  /* file vanished: enforced list kept      */
+
+static int simCheck(sim_t *sv, unsigned long now)
+{
+	vg_blio_stamp_t st;
+	char            stored[VG_BL_SERIAL_SIZE], line[VG_BL_SERIAL_SIZE + 2];
+	vg_bl_list_t    l;
+
+	VG_BlIo_Stamp(sv->listPath, &st);
+	if (VG_BlIo_StampSame(&st, &sv->stamp))
+	{
+		return SIM_UNCHANGED;
+	}
+	sv->stamp = st;
+	if (!st.exists && sv->list.serial[0])
+	{
+		return SIM_GONE;
+	}
+	VG_BlIo_ReadSerial(sv->serialPath, stored);
+	VG_Bl_Init(&l);
+	VG_BlIo_Load(sv->dir, sv->listPath, sv->copyPath, &s_root, 1, now, stored, &sv->list, &l,
+	             &sv->res);
+	if (sv->res.install)
+	{
+		if (sv->res.installRc == VG_BL_OK)
+		{
+			sprintf(line, "%s\n", l.serial);
+			putFile(sv->dir, sv->serialPath, line, strlen(line));
+		}
+		VG_Bl_Move(&sv->list, &l);
+	}
+	VG_Bl_Free(&l);
+	return sv->res.mainAdopt;
+}
+
+/* A map change or restart: memory is empty, the files stay. */
+static int simMapStart(sim_t *sv, unsigned long now)
+{
+	VG_Bl_Free(&sv->list);
+	memset(&sv->stamp, 0xff, sizeof(sv->stamp));   /* force a read */
+	return simCheck(sv, now);
+}
+
+/* Is the test GUID banned on the simulated server right now? */
+static int simBanned(const sim_t *sv, const char *guid, unsigned long now)
+{
+	char          hex[65];
+	unsigned char h[32];
+
+	guidHex(guid, hex);
+	VG_HexDecode(hex, 64, h, 32);
+	return VG_Bl_Find(&sv->list, h, now) != NULL;
+}
+
+/* Sorted entry lines for up to four GUIDs, all permanent global bans
+ * (ban ids WG-0000-0001.. in input order). Returns a static buffer. */
+static const char *entriesFor(const char **guids, int n)
+{
+	static char out[1024];
+	char        lines[4][160];
+	const char  *ord[4];
+	int         i, j;
+
+	for (i = 0; i < n; i++)
+	{
+		char hex[65];
+
+		guidHex(guids[i], hex);
+		sprintf(lines[i], "%s WG-0000-000%d G 0\n", hex, i + 1);
+		ord[i] = lines[i];
+	}
+	for (i = 0; i < n; i++)
+	{
+		for (j = i + 1; j < n; j++)
+		{
+			if (memcmp(ord[i], ord[j], 64) > 0)
+			{
+				const char *t = ord[i];
+
+				ord[i] = ord[j];
+				ord[j] = t;
+			}
+		}
+	}
+	out[0] = '\0';
+	for (i = 0; i < n; i++)
+	{
+		strcat(out, ord[i]);
+	}
+	return out;
+}
+
+/* Write a signed list with the given serial / expiry / banned GUIDs to
+ * the simulated server's banlist.txt, atomically. */
+static void simWriteList(const sim_t *sv, const char *serial, unsigned long expires,
+                         const char **guids, int n)
+{
+	spec_t sp = validSpec();
+	size_t len;
+
+	sp.serial  = serial;
+	sp.issued  = NOW - 120;
+	sp.expires = expires;
+	sp.entries = entriesFor(guids, n);
+	len        = build(&sp);
+	CHECK(putFile(sv->dir, sv->listPath, s_buf, len) == 0, "scenario: list written");
+}
+
+/* Same as simWriteList, but the list is signed with a key the server
+ * does not trust: correctly shaped (a fetcher's shape check passes),
+ * yet it fails verification. */
+static void simWriteBadSig(const sim_t *sv, const char *serial, const char **guids, int n)
+{
+	spec_t sp = validSpec();
+	size_t len;
+
+	sp.serial  = serial;
+	sp.issued  = NOW - 120;
+	sp.entries = entriesFor(guids, n);
+	sp.sigSk   = s_otherSk;
+	len        = build(&sp);
+	CHECK(putFile(sv->dir, sv->listPath, s_buf, len) == 0, "scenario: bad-sig list written");
+}
+
+/* Bytes of a file, for "copy unchanged" checks. */
+static size_t fileBytes(const char *path, char *out, size_t max)
+{
+	FILE   *f = fopen(path, "rb");
+	size_t n;
+
+	if (!f)
+	{
+		return 0;
+	}
+	n = fread(out, 1, max, f);
+	fclose(f);
+	return n;
+}
+
+static void testRecheckScenario(const char *work)
+{
+	sim_t        sv;
+	const char   *g42[1]  = { "TESTGUID-ALPHA" };
+	const char   *g43[2]  = { "TESTGUID-ALPHA", "TESTGUID-DELTA" };
+	unsigned long week    = NOW + 7UL * 86400UL;
+	const char   *garbage = "<html>502 Bad Gateway</html>\n";
+
+	memset(&sv, 0, sizeof(sv));
+	VG_Bl_Init(&sv.list);
+	sprintf(sv.dir, "%s/vanguardmod", work);
+	sprintf(sv.listPath, "%s/banlist.txt", sv.dir);
+	sprintf(sv.serialPath, "%s/banlist.serial", sv.dir);
+	sprintf(sv.copyPath, "%s/banlist.good", sv.dir);
+
+	/* 1. Server up, no file yet (fetcher not done): nothing to do. */
+	CHECK(simCheck(&sv, NOW) == SIM_UNCHANGED, "scenario: no file, nothing read");
+	CHECK(!simBanned(&sv, "TESTGUID-ALPHA", NOW), "scenario: empty list bans no one");
+
+	/* 2. Fetcher installs serial 42 (ALPHA). */
+	simWriteList(&sv, "42", week, g42, 1);
+	CHECK(simCheck(&sv, NOW) == VG_BL_ADOPT_INSTALL, "scenario: first list installed");
+	CHECK(simBanned(&sv, "TESTGUID-ALPHA", NOW), "scenario: ALPHA banned");
+	CHECK(!simBanned(&sv, "TESTGUID-DELTA", NOW), "scenario: DELTA not yet banned");
+
+	/* 3. A minute later nothing changed: no read, no verify. */
+	CHECK(simCheck(&sv, NOW + 60) == SIM_UNCHANGED, "scenario: unchanged file not re-read");
+
+	/* 4. New ban on the website: serial 43 adds DELTA. */
+	simWriteList(&sv, "43", week, g43, 2);
+	CHECK(simCheck(&sv, NOW + 120) == VG_BL_ADOPT_INSTALL, "scenario: new list installed");
+	CHECK(simBanned(&sv, "TESTGUID-DELTA", NOW + 120), "scenario: new ban applies (DELTA)");
+
+	/* 5. A broken download lands on disk: keep enforcing 43. */
+	CHECK(putFile(sv.dir, sv.listPath, garbage, strlen(garbage)) == 0, "scenario: garbage written");
+	CHECK(simCheck(&sv, NOW + 180) == VG_BL_ADOPT_INVALID, "scenario: garbage is invalid");
+	CHECK(simBanned(&sv, "TESTGUID-DELTA", NOW + 180), "scenario: garbage unbans no one");
+	CHECK(simCheck(&sv, NOW + 240) == SIM_UNCHANGED, "scenario: garbage read only once");
+
+	/* 6. A replayed older list (serial 42, without DELTA). */
+	simWriteList(&sv, "42", week, g42, 1);
+	CHECK(simCheck(&sv, NOW + 300) == VG_BL_ADOPT_ROLLBACK, "scenario: older serial refused");
+	CHECK(simBanned(&sv, "TESTGUID-DELTA", NOW + 300), "scenario: rollback unbans no one");
+
+	/* 7. A newer but already expired list without DELTA. */
+	simWriteList(&sv, "44", NOW + 200, g42, 1);
+	CHECK(simCheck(&sv, NOW + 360) == VG_BL_ADOPT_STALE, "scenario: expired file is stale");
+	CHECK(simBanned(&sv, "TESTGUID-DELTA", NOW + 360), "scenario: stale file unbans no one");
+
+	/* 8. The file is deleted. */
+	remove(sv.listPath);
+	CHECK(simCheck(&sv, NOW + 420) == SIM_GONE, "scenario: deleted file noticed");
+	CHECK(simBanned(&sv, "TESTGUID-DELTA", NOW + 420), "scenario: deleted file unbans no one");
+	CHECK(simCheck(&sv, NOW + 480) == SIM_UNCHANGED, "scenario: deleted file noticed once");
+
+	/* 9. The website lifts DELTA's ban: a valid newer list without it. */
+	simWriteList(&sv, "45", week, g42, 1);
+	CHECK(simCheck(&sv, NOW + 540) == VG_BL_ADOPT_INSTALL, "scenario: lifted-ban list installed");
+	CHECK(!simBanned(&sv, "TESTGUID-DELTA", NOW + 540), "scenario: lifted ban no longer applies");
+	CHECK(simBanned(&sv, "TESTGUID-ALPHA", NOW + 540), "scenario: other bans stay");
+
+	/* 10. The same bytes rewritten by the fetcher: re-verified, kept. */
+	simWriteList(&sv, "45", week, g42, 1);
+	CHECK(simCheck(&sv, NOW + 600) == VG_BL_ADOPT_INSTALL, "scenario: same list re-verified");
+	CHECK(simBanned(&sv, "TESTGUID-ALPHA", NOW + 600), "scenario: same list still enforced");
+
+	/* 11. Restart (empty memory) with a replayed serial 43 on disk: the
+	 * persisted serial 45 refuses it, and the last-good copy (45) is
+	 * enforced instead - DELTA, lifted in 45, stays unbanned. */
+	simWriteList(&sv, "43", week, g43, 2);
+	CHECK(simMapStart(&sv, NOW + 660) == VG_BL_ADOPT_ROLLBACK,
+	      "scenario: persisted serial refuses rollback after a restart");
+	CHECK(sv.res.install && sv.res.fromCopy && !strcmp(sv.list.serial, "45"),
+	      "scenario: restart with a replayed list uses the last-good copy");
+	CHECK(simBanned(&sv, "TESTGUID-ALPHA", NOW + 660) && !simBanned(&sv, "TESTGUID-DELTA", NOW + 660),
+	      "scenario: last-good copy enforces exactly serial 45");
+
+	/* 12. While the server runs, a bad file never touches the copy and
+	 * the copy is never consulted (memory holds the list). */
+	{
+		char before[8192], after[8192];
+		size_t nb = fileBytes(sv.copyPath, before, sizeof(before)), na;
+
+		simWriteBadSig(&sv, "46", g43, 2);
+		CHECK(simCheck(&sv, NOW + 720) == VG_BL_ADOPT_INVALID, "scenario: bad signature is invalid");
+		CHECK(!sv.res.install && !sv.res.fromCopy, "scenario: running server ignores the copy");
+		na = fileBytes(sv.copyPath, after, sizeof(after));
+		CHECK(nb > 0 && na == nb && !memcmp(before, after, nb), "scenario: bad file leaves the copy");
+
+		/* 13. Map change with that correctly shaped, badly signed file on
+		 * disk (what a shape-checking fetcher can let through): the
+		 * server still enforces 45 from the copy. */
+		CHECK(simMapStart(&sv, NOW + 780) == VG_BL_ADOPT_INVALID,
+		      "scenario: map start reads the bad-sig file");
+		CHECK(sv.res.fromCopy && simBanned(&sv, "TESTGUID-ALPHA", NOW + 780),
+		      "scenario: map change after a bad-sig file keeps the bans (copy)");
+	}
+
+	/* 13b. Map change with a NEWER but already expired banlist.txt (a
+	 * stale download): the still-valid copy wins, the bans stay. */
+	simWriteList(&sv, "46", NOW + 790, g43, 2);
+	CHECK(simMapStart(&sv, NOW + 800) == VG_BL_ADOPT_INSTALL && sv.res.mainParseRc == VG_BL_E_EXPIRED,
+	      "scenario: map start reads the expired newer file");
+	CHECK(sv.res.fromCopy && !strcmp(sv.list.serial, "45") && simBanned(&sv, "TESTGUID-ALPHA", NOW + 800),
+	      "scenario: expired file after a map change keeps the bans (copy)");
+
+	/* 14. Map change with banlist.txt gone: the copy again. */
+	remove(sv.listPath);
+	CHECK(simMapStart(&sv, NOW + 840) == VG_BLIO_NOFILE, "scenario: map start without banlist.txt");
+	CHECK(sv.res.fromCopy && simBanned(&sv, "TESTGUID-ALPHA", NOW + 840),
+	      "scenario: missing file after a map change keeps the bans (copy)");
+
+	/* 15. A newer valid list replaces the copy; installing the same list
+	 * again does not rewrite it. */
+	{
+		const char *g47[2] = { "TESTGUID-ALPHA", "TESTGUID-ECHO" };
+		vg_blio_stamp_t c1, c2;
+
+		simWriteList(&sv, "47", NOW + 1000, g47, 2);
+		CHECK(simCheck(&sv, NOW + 900) == VG_BL_ADOPT_INSTALL && !sv.res.fromCopy,
+		      "scenario: newer list installed");
+		CHECK(simBanned(&sv, "TESTGUID-ECHO", NOW + 900), "scenario: ECHO banned by 47");
+		VG_BlIo_Stamp(sv.copyPath, &c1);
+		CHECK(simMapStart(&sv, NOW + 905) == VG_BL_ADOPT_INSTALL && !sv.res.fromCopy,
+		      "scenario: map start with a good banlist.txt uses it");
+		VG_BlIo_Stamp(sv.copyPath, &c2);
+		CHECK(c1.exists && VG_BlIo_StampSame(&c1, &c2), "scenario: same list does not rewrite the copy");
+
+		/* 16. The copy is verified like any list: once 47 has expired,
+		 * a map change with a bad banlist.txt enforces nothing (expiry
+		 * still ends stale bans) instead of resurrecting 47. */
+		simWriteBadSig(&sv, "48", g47, 2);
+		CHECK(simMapStart(&sv, NOW + 1000) == VG_BL_ADOPT_INVALID && !sv.res.install,
+		      "scenario: expired copy is not used");
+		/* ... and an expired banlist.txt with an expired copy installs the
+		 * header only (nothing enforced), as before the copy existed. */
+		simWriteList(&sv, "48", NOW + 1001, g47, 2);
+		CHECK(simMapStart(&sv, NOW + 1002) == VG_BL_ADOPT_INSTALL && sv.res.install
+		      && sv.res.installRc == VG_BL_E_EXPIRED && !sv.res.fromCopy,
+		      "scenario: expired file and expired copy: header only");
+		CHECK(!VG_Bl_Active(&sv.list, NOW + 1002), "scenario: nothing enforced from expired lists");
+		CHECK(!simBanned(&sv, "TESTGUID-ECHO", NOW + 1000), "scenario: nothing enforced from an expired copy");
+
+		/* 17. A tampered copy is refused too (edited bytes, sig no longer
+		 * matches) - the copy cannot be used to inject bans. */
+		simWriteList(&sv, "49", week, g47, 2);
+		CHECK(simCheck(&sv, NOW + 1010) == VG_BL_ADOPT_INSTALL, "scenario: 49 installed");
+		{
+			char   buf[8192], *hit;
+			size_t n = fileBytes(sv.copyPath, buf, sizeof(buf) - 1);
+
+			buf[n] = '\0';
+			hit    = strstr(buf, "WG-0000-0002");
+			if (hit)
+			{
+				hit[11] = '9';
+			}
+			CHECK(hit && putFile(sv.dir, sv.copyPath, buf, n) == 0, "scenario: copy tampered");
+		}
+		simWriteBadSig(&sv, "50", g47, 2);
+		CHECK(simMapStart(&sv, NOW + 1020) == VG_BL_ADOPT_INVALID && !sv.res.install,
+		      "scenario: tampered copy is not used");
+	}
+
+	VG_Bl_Free(&sv.list);
+	remove(sv.listPath);
+	remove(sv.serialPath);
+	remove(sv.copyPath);
+}
+
 /* The committed fixture: built here from the fixed test keys at a fixed
  * time and compared with tests/vg_banlist/fixture/banlist.txt, then
  * parsed from the file. root.pub holds the TEST root public key. */
@@ -632,6 +1078,18 @@ int main(int argc, char **argv)
 	testSize();
 	testMalformed();
 	testFixture(argc > 1 ? argv[1] : "tests/vg_banlist/fixture");
+	testAdopt();
+	/* argv[2]: a scratch directory for the file-based tests (run_tests.sh
+	 * passes its mktemp dir). */
+	if (argc > 2)
+	{
+		testStamp(argv[2]);
+		testRecheckScenario(argv[2]);
+	}
+	else
+	{
+		printf("note: no scratch directory given - file-based re-check tests skipped\n");
+	}
 	printf("vg_banlist: %d passed, %d failed\n", s_pass, s_fail);
 	return s_fail ? 1 : 0;
 }

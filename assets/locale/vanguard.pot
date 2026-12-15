@@ -41,6 +41,46 @@ msgid "was caught by his own trip mine"
 msgstr ""
 
 #. vg_Tr
+#: src/game/bg_vg_blueprint.c
+msgid "Frame"
+msgstr ""
+
+#. vg_Tr
+#: src/game/bg_vg_blueprint.c
+msgid "Walls"
+msgstr ""
+
+#. vg_Tr
+#: src/game/bg_vg_blueprint.c
+msgid "Power coupling"
+msgstr ""
+
+#. vg_Tr
+#: src/game/bg_vg_blueprint.c
+msgid "Antenna"
+msgstr ""
+
+#. vg_Tr
+#: src/game/bg_vg_blueprint.c
+msgid "Bunker"
+msgstr ""
+
+#. vg_Tr
+#: src/game/bg_vg_blueprint.c
+msgid "Supply shed"
+msgstr ""
+
+#. vg_Tr
+#: src/game/bg_vg_blueprint.c
+msgid "Signal mast"
+msgstr ""
+
+#. vg_Tr
+#: src/game/bg_vg_blueprint.c
+msgid "Power-on"
+msgstr ""
+
+#. vg_Tr
 #: src/game/bg_vg_funwar.c src/game/g_vg_fun_insanity.c
 msgid "instant spawn"
 msgstr ""
@@ -123,6 +163,11 @@ msgstr ""
 #. vg_Tr
 #: src/game/bg_vg_funwar.c src/game/g_vg_funmove.c
 msgid "crouch slide"
+msgstr ""
+
+#. vg_Tr
+#: src/game/bg_vg_funwar.c src/game/g_vg_ads.c
+msgid "aim down sights"
 msgstr ""
 
 #. vg_Tr
@@ -556,7 +601,7 @@ msgid "^3!readconfig:^7 {1} levels, {2} admins, {3} bans, {4} mutes, {5} warning
 msgstr ""
 
 #. vg_Tr
-#: src/game/g_vg_admin_bot.c src/game/g_vg_fun_hns.c src/game/g_vg_funmods.c src/game/g_vg_lua.c src/game/g_vg_mode_duel.c src/game/g_vg_mode_gungame.c src/game/g_vg_mode_lms.c src/game/g_vg_mode_oitc.c src/game/g_vg_mode_trickjump.c src/game/g_vg_mode_zombie.c src/ui/ui_vg_admin.c src/ui/ui_vg_admin_pages.c
+#: src/game/g_vg_admin_bot.c src/game/g_vg_fun_hns.c src/game/g_vg_funmods.c src/game/g_vg_lua.c src/game/g_vg_mode_blueprint.c src/game/g_vg_mode_duel.c src/game/g_vg_mode_freezetag.c src/game/g_vg_mode_gungame.c src/game/g_vg_mode_lms.c src/game/g_vg_mode_oitc.c src/game/g_vg_mode_trickjump.c src/game/g_vg_mode_zombie.c src/ui/ui_vg_admin.c src/ui/ui_vg_admin_pages.c
 msgid "off"
 msgstr ""
 
@@ -612,6 +657,16 @@ msgstr ""
 
 #. vg_Tr
 #: src/game/g_vg_admin_bot.c
+msgid "^3!bot:^7 bot freeze {1}: {2} (test / practice; !bot freeze off ends it)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_bot.c
+msgid "^3!bot:^7 bot freeze off: bots move and fight normally"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_bot.c
 msgid "^3!bot:^7 {1} bots (Axis {2}, Allies {3}), {4} human players, {5} slots"
 msgstr ""
 
@@ -631,7 +686,7 @@ msgid "^3!bot:^7 team balance {1}, humans vs bots: bots on {2}, {3} per human"
 msgstr ""
 
 #. vg_Tr
-#: src/game/g_vg_admin_bot.c src/game/g_vg_fun_hns.c src/game/g_vg_mode_lms.c src/game/g_vg_mode_oitc.c src/ui/ui_vg_admin.c src/ui/ui_vg_admin_pages.c
+#: src/game/g_vg_admin_bot.c src/game/g_vg_fun_hns.c src/game/g_vg_mode_freezetag.c src/game/g_vg_mode_lms.c src/game/g_vg_mode_oitc.c src/ui/ui_vg_admin.c src/ui/ui_vg_admin_pages.c
 msgid "on"
 msgstr ""
 
@@ -653,6 +708,11 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_admin_bot.c
 msgid "^3usage:^7 !bot balance <on|off>   !bot versus <axis|allies> [bots per human] | off"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_bot.c
+msgid "^3usage:^7 !bot freeze [0-7|off|on|targets|statues]   !bot freeze move|fire|turn [on|off]"
 msgstr ""
 
 #. vg_Tr
@@ -1501,6 +1561,21 @@ msgid "^3usage:^7 !level <list|add|del|name|greeting|perms|grant|revoke> <level>
 msgstr ""
 
 #. vg_Tr
+#: src/game/g_vg_ads.c
+msgid "aim down sights, also sniper rifles and FG42"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_ads.c
+msgid "aim down sights, also sniper rifles"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_ads.c
+msgid "aim down sights, also FG42"
+msgstr ""
+
+#. vg_Tr
 #: src/game/g_vg_banner.c
 msgid "^3!banner:^7 NOT saved: {1} could not be read at map start. Fix it and run !banner reload."
 msgstr ""
@@ -1633,6 +1708,61 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_banner.c
 msgid "^3usage:^7 !banner [list|add|set|edit|del|move|test|on|off|interval|order|reload] (see !help banner)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_botfreeze.c
+msgid "^3bot:^7 Bots frozen ({1}) by {2}^7"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_botfreeze.c
+msgid "^3bot:^7 Bots frozen ({1})"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_botfreeze.c
+msgid "^3bot:^7 Bot freeze off: bots move and fight normally again (by {1}^7)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_botfreeze.c
+msgid "^3bot:^7 Bot freeze off: bots move and fight normally again"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_botfreeze_core.c src/ui/ui_vg_admin.c
+msgid "no movement"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_botfreeze_core.c src/ui/ui_vg_admin.c
+msgid "hold fire"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_botfreeze_core.c src/ui/ui_vg_admin.c
+msgid "no movement, hold fire"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_botfreeze_core.c src/ui/ui_vg_admin.c
+msgid "no turning"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_botfreeze_core.c src/ui/ui_vg_admin.c
+msgid "no movement, no turning"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_botfreeze_core.c src/ui/ui_vg_admin.c
+msgid "hold fire, no turning"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_botfreeze_core.c src/ui/ui_vg_admin.c
+msgid "no movement, hold fire, no turning"
 msgstr ""
 
 #. vg_Tr
@@ -2726,12 +2856,12 @@ msgid "Hide 'n Seek (team against team, {1} s to hide)"
 msgstr ""
 
 #. vg_Tr
-#: src/game/g_vg_fun_hns.c src/game/g_vg_lua.c src/game/g_vg_mode_duel.c src/game/g_vg_mode_gungame.c src/game/g_vg_mode_lms.c src/game/g_vg_mode_oitc.c src/game/g_vg_mode_zombie.c
+#: src/game/g_vg_fun_hns.c src/game/g_vg_lua.c src/game/g_vg_mode_blueprint.c src/game/g_vg_mode_duel.c src/game/g_vg_mode_freezetag.c src/game/g_vg_mode_gungame.c src/game/g_vg_mode_lms.c src/game/g_vg_mode_oitc.c src/game/g_vg_mode_zombie.c
 msgid "waiting"
 msgstr ""
 
 #. vg_Tr
-#: src/game/g_vg_fun_hns.c src/game/g_vg_lua.c src/game/g_vg_mode_gungame.c src/game/g_vg_mode_lms.c src/game/g_vg_mode_oitc.c src/game/g_vg_mode_zombie.c
+#: src/game/g_vg_fun_hns.c src/game/g_vg_lua.c src/game/g_vg_mode_blueprint.c src/game/g_vg_mode_freezetag.c src/game/g_vg_mode_gungame.c src/game/g_vg_mode_lms.c src/game/g_vg_mode_oitc.c src/game/g_vg_mode_zombie.c
 msgid "starting"
 msgstr ""
 
@@ -2746,7 +2876,7 @@ msgid "seek"
 msgstr ""
 
 #. vg_Tr
-#: src/game/g_vg_fun_hns.c src/game/g_vg_lua.c src/game/g_vg_mode_duel.c src/game/g_vg_mode_gungame.c src/game/g_vg_mode_lms.c src/game/g_vg_mode_oitc.c src/game/g_vg_mode_zombie.c
+#: src/game/g_vg_fun_hns.c src/game/g_vg_lua.c src/game/g_vg_mode_duel.c src/game/g_vg_mode_freezetag.c src/game/g_vg_mode_gungame.c src/game/g_vg_mode_lms.c src/game/g_vg_mode_oitc.c src/game/g_vg_mode_zombie.c
 msgid "round over"
 msgstr ""
 
@@ -2758,6 +2888,16 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_fun_hns.c
 msgid "seekers: {1}, hiders left: {2} of {3}, round wins Axis {4} / Allies {5}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_insanity.c
+msgid "unlimited fire support"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_insanity.c
+msgid "fire support {1} per minute"
 msgstr ""
 
 #. vg_Tr
@@ -3292,12 +3432,67 @@ msgstr ""
 
 #. vg_Tr
 #: src/game/g_vg_fun_warcmds.c
+msgid "^3!{1}:^7 note: {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_warcmds.c
 msgid "^3mode:^7 {1}^7 switched back to the normal game"
 msgstr ""
 
 #. vg_Tr
 #: src/game/g_vg_fun_warcmds.c
 msgid "  {1} {2}^7  ({3} {4}, assets not installed)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_warcmds.c
+msgid "  {1} ^7standard budget^7  ({2} {3}, only with nocharge)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_warcmds.c
+msgid "  {1} ^2no limit^7  ({2} {3}, only with nocharge)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_warcmds.c
+msgid "  {1} ^2{2} per team and minute^7  ({3} {4}, only with nocharge)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_warcmds.c
+msgid "^3usage:^7 !insanity firesupport <default|1-600|nolimit>"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_warcmds.c
+msgid "fire support"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_warcmds.c
+msgid "the standard budget"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_warcmds.c
+msgid "no limit"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_warcmds.c
+msgid "{1} strikes per team and minute"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_warcmds.c
+msgid "^3insanity:^7 {1}^7 set the fire support to: {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_warcmds.c
+msgid "^3!{1}:^7 fire support only counts while no charge cost is on (!insanity nocharge 1)"
 msgstr ""
 
 #. vg_Tr
@@ -3331,7 +3526,7 @@ msgid "^7Dragging {1}^7 - hold +activate"
 msgstr ""
 
 #. vg_Tr
-#: src/game/g_vg_funmods.c
+#: src/game/g_vg_funmods.c src/cgame/cg_vg_juggernaut.c
 msgid "panzer"
 msgstr ""
 
@@ -3361,7 +3556,7 @@ msgid "riflenade"
 msgstr ""
 
 #. vg_Tr
-#: src/game/g_vg_funmods.c
+#: src/game/g_vg_funmods.c src/cgame/cg_vg_juggernaut.c
 msgid "flamethrower"
 msgstr ""
 
@@ -3701,6 +3896,406 @@ msgid "^3Game mode:^7 {1}"
 msgstr ""
 
 #. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "You can carry at most {1} salvage"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "Your salvage is safe"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "blueprint salvage saved"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "blueprint Foundry captured"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "blueprint salvage delivered"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "You held the salvage too long - it dropped"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "blueprint stage built"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "Powering up - defend your build site for {1} seconds!"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^1The Axis are powering up!^7 {1} seconds to stop them"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^1The Allies are powering up!^7 {1} seconds to stop them"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "blueprint build site sabotaged"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^3Blueprint:^7 this map has no build sites yet - playing the normal game (admins: /vg_bp_place)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^3Blueprint:^7 this map has no build sites yet - waiting for an admin to place them (/vg_bp_place)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^3Blueprint^7 is on: the next race starts soon"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^3Blueprint^7 is on: the race starts soon"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^3Blueprint:^7 the race starts in {1} seconds - take the Foundry, haul salvage, build your structure"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^3Blueprint:^7 catch-up salvage - a kill of a player whose team leads in stages drops salvage"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^3Blueprint:^7 every kill drops salvage at the body"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^3BUILD!^7 Hold the Foundry and carry salvage to your build site"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c src/cgame/cg_vg_blueprint.c
+msgid "structure powered on"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "{1} : {2} stages at the time limit"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c src/cgame/cg_vg_blueprint.c
+msgid "equal stages - more salvage"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c src/cgame/cg_vg_blueprint.c
+msgid "equal stages and salvage - longer Foundry hold"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^3Blueprint:^7 the ^1Axis^7 win race {1} - {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^3Blueprint:^7 the ^4Allies^7 win race {1} - {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^3Blueprint:^7 race {1} is a draw"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^3Blueprint:^7 race {1} was cancelled"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "blueprint race won"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^3Blueprint:^7 a team reached the race win limit"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^3Blueprint:^7 the last race of this map is over"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^3Blueprint^7 is over: normal game rules again"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^3Blueprint^7 is off: it has its own stopwatch variant"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^3Blueprint:^7 waiting for players (at least {1}, one per team)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "one race"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "{1} races"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "races until the map clock ends"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "Blueprint ({1}, race win limit {2}, {3} stages)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "Blueprint ({1}, {2} stages)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "no build sites"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "racing"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "overtime"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "race over"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "map over"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "Blueprint: race {1}, phase {2}, race wins Axis {3} / Allies {4}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "layout {1} from {2}: {3}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c src/game/g_vg_mode_trickjump.c
+msgid "ready"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "no Foundry or build site yet"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "Axis stage {1} bank {2}, Allies stage {3} bank {4}, Foundry stock {5}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "Blueprint has its own stopwatch variant: it does not run in Stopwatch"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "Blueprint needs build sites on this map: admins place them with /vg_bp_place"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "no floor under the Foundry or a build site"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "not enough headroom above the Foundry or a build site"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "stage models may clip into walls at a build site"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "a hazard (lava, slime, deep water or a death zone) at a centre"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "the two teams' distances differ by more than 15 percent"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "a base is closer than 600 or farther than 2500 units from its own build site"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "fewer than 8 spawn points near a base"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "few free entity slots on this map"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "few free model slots on this map"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "no base anchors: players spawn at the map's own spawn points"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^3Blueprint check:^7 {1}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^5Blueprint:^7 check done, {1} warnings. Distances base to Foundry {2} / {3}, build site to Foundry {4} / {5} (Axis / Allies)."
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^5Blueprint:^7 /vg_bp_place foundry [radius] | site axis|allies [radius] | base axis|allies | spawn axis|allies [clear] | camera axis|allies"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^5Blueprint:^7 /vg_bp_place del foundry|site|base|spawn|camera [axis|allies] | del all | list | reload | check - add force while a race runs"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^5Blueprint:^7 placing the layout needs the admin permission 'mode'."
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^5Blueprint:^7 the mode is not selected on this server (vg_mode blueprint)."
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^5Blueprint:^7 layout of {1}: {2}, from {3}, {4} lines"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^5Blueprint:^7 a race is running: add the word force to change the layout (the race is cancelled)."
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^5Blueprint:^7 layout reloaded: {1}."
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^5Blueprint:^7 this spot is outside the layout's coordinate range."
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^5Blueprint:^7 nothing to remove."
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^5Blueprint:^7 at most {1} spawn points per team."
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^1Blueprint:^7 could not save the layout file (see the server console)."
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^5Blueprint:^7 removed: {1}. Layout {2}."
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^5Blueprint:^7 placed {1} at {2} {3} {4}. Layout {5}."
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^5Blueprint:^7 the layout is complete: start the races with !mode restart."
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^5Blueprint:^7 there is no race running."
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "^5Blueprint:^7 you carry no salvage."
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "You dropped {1} salvage"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_blueprint.c
+msgid "Blueprint"
+msgstr ""
+
+#. vg_Tr
 #: src/game/g_vg_mode_duel.c
 msgid "^31v1 Duel:^7 you are number {1} in the queue"
 msgstr ""
@@ -3821,7 +4416,7 @@ msgid "countdown"
 msgstr ""
 
 #. vg_Tr
-#: src/game/g_vg_mode_duel.c src/game/g_vg_mode_lms.c src/game/g_vg_mode_oitc.c
+#: src/game/g_vg_mode_duel.c src/game/g_vg_mode_freezetag.c src/game/g_vg_mode_lms.c src/game/g_vg_mode_oitc.c
 msgid "fighting"
 msgstr ""
 
@@ -3833,6 +4428,191 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_mode_duel.c src/cgame/cg_vg_duel.c
 msgid "1v1 Duel"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "You are ^5FROZEN^7"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "freeze tag thaw"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "Thawed by {1}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "{1}^7 thawed {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "You thawed out"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "^3Freeze Tag^7 is on: the next round starts soon"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "^3Freeze Tag^7 is on: the first round starts soon"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "^3Freeze Tag:^7 round {1} starts in {2} seconds - freeze every enemy, thaw your team mates"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "^3FIGHT!^7 Stand next to a frozen team mate to thaw him"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "freeze tag round won"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "freeze tag round survived"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "^3Freeze Tag:^7 round {1} goes to the ^1Axis^7 on time, {2} : {3} standing"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "^3Freeze Tag:^7 round {1} goes to the ^4Allies^7 on time, {2} : {3} standing"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "^3Freeze Tag:^7 round {1} goes to the ^1Axis^7 - all Allies frozen"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "^3Freeze Tag:^7 round {1} goes to the ^4Allies^7 - all Axis frozen"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "^3Freeze Tag:^7 round {1} is a draw"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "^3Freeze Tag:^7 round {1} was cancelled"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "^3Freeze Tag^7 is over: normal game rules again"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "Your frozen body was moved to your team's spawn"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "{1}^7 is the last one standing!"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "^1SUDDEN DEATH:^7 frozen players stay frozen"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "^3Freeze Tag:^7 waiting for players (at least {1}, one per team)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "^3Freeze Tag:^7 both teams reached {1} round wins"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "^3Freeze Tag:^7 the ^1Axis^7 reached {1} round wins"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "^3Freeze Tag:^7 the ^4Allies^7 reached {1} round wins"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "^3Freeze Tag:^7 all {1} rounds played"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "^3Freeze Tag:^7 no team change while you are in the round"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "^3Freeze Tag:^7 a round is running, you join it frozen"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "^3Freeze Tag:^7 a round is running, you play from the next one"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "You are frozen: only a team mate can thaw you"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "^1SUDDEN DEATH:^7 no more thawing"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "Your syringe cannot thaw in Freeze Tag: stand next to him"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "Thaw boost: {1}^7 at {2}{pct}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "Freeze Tag ({1} rounds, first to {2} round wins, auto-thaw after {3} s)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "Freeze Tag: round {1}, phase {2}, round wins Axis {3} / Allies {4}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "standing: Axis {1} of {2}, Allies {3} of {4}, sudden death {5}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_freezetag.c
+msgid "Freeze Tag"
 msgstr ""
 
 #. vg_Tr
@@ -3933,6 +4713,51 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_mode_gungame.c
 msgid "Gun Game"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_juggernaut.c
+msgid "^3Juggernaut:^7 {1}^7 is the first Juggernaut - hunt him down!"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_juggernaut.c
+msgid "^3Juggernaut:^7 {1}^7 takes the crown!"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_juggernaut.c
+msgid "^3Juggernaut^7 is over: normal game rules again"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_juggernaut.c
+msgid "^3Juggernaut:^7 {1}^7 wins the map with {2} points"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_juggernaut.c
+msgid "^3Juggernaut^7 is on: kill the Juggernaut to take the crown"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_juggernaut.c
+msgid "Juggernaut: {1}, score {2} / {3}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_juggernaut.c
+msgid "Juggernaut: nobody crowned yet (win score {1})"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_juggernaut.c
+msgid "leader: {1} with {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_juggernaut.c src/cgame/cg_vg_juggernaut.c
+msgid "Juggernaut"
 msgstr ""
 
 #. vg_Tr
@@ -4363,11 +5188,6 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_mode_trickjump.c
 msgid "^5Trickjump:^7 zone {1} placed ({2} zones, course {3}). Records start fresh for a changed course."
-msgstr ""
-
-#. vg_Tr
-#: src/game/g_vg_mode_trickjump.c
-msgid "ready"
 msgstr ""
 
 #. vg_Tr
@@ -4817,7 +5637,7 @@ msgstr ""
 msgid "RANDOM"
 msgstr ""
 
-#: etmain/ui/ingame_vote_bot.menu
+#: etmain/ui/ingame_vote_bot.menu etmain/ui/vg_adminbotfreeze.menu
 msgid "KICK ALL BOTS"
 msgstr ""
 
@@ -5027,6 +5847,30 @@ msgstr ""
 
 #: etmain/ui/ingame_vote_misc.menu etmain/ui/ingame_vote_misc_refrcon.menu
 msgid "Vote for One in the Chamber: knife and one bullet, a pistol hit kills, a kill gives the bullet back"
+msgstr ""
+
+#: etmain/ui/ingame_vote_misc.menu etmain/ui/ingame_vote_misc_refrcon.menu etmain/ui/vg_adminfun.menu src/cgame/cg_vg_juggernaut.c
+msgid "JUGGERNAUT"
+msgstr ""
+
+#: etmain/ui/ingame_vote_misc.menu etmain/ui/ingame_vote_misc_refrcon.menu
+msgid "Vote for Juggernaut: one strong player wears the crown, whoever kills him takes it"
+msgstr ""
+
+#: etmain/ui/ingame_vote_misc.menu etmain/ui/ingame_vote_misc_refrcon.menu etmain/ui/vg_adminfun.menu
+msgid "FREEZE TAG"
+msgstr ""
+
+#: etmain/ui/ingame_vote_misc.menu etmain/ui/ingame_vote_misc_refrcon.menu
+msgid "Vote for Freeze Tag: killed players freeze, team mates thaw them, freeze the whole enemy team to win the round"
+msgstr ""
+
+#: etmain/ui/ingame_vote_misc.menu etmain/ui/ingame_vote_misc_refrcon.menu etmain/ui/vg_adminfun.menu
+msgid "BLUEPRINT"
+msgstr ""
+
+#: etmain/ui/ingame_vote_misc.menu etmain/ui/ingame_vote_misc_refrcon.menu
+msgid "Vote for Blueprint: hold the Foundry, haul salvage, build your structure and power it on first"
 msgstr ""
 
 #: etmain/ui/ingame_vote_misc_refrcon.menu
@@ -5446,6 +6290,30 @@ msgid "FUN MODE: ACTIONS"
 msgstr ""
 
 #: etmain/ui/options_controls_vanguard.menu
+msgid "Aim Down Sights:"
+msgstr ""
+
+#: etmain/ui/options_controls_vanguard.menu
+msgid "Raises the weapon to the eye: less spread, slower, a slight zoom\n(only where the server enables vg_fun_ads)"
+msgstr ""
+
+#: etmain/ui/options_controls_vanguard.menu
+msgid "Aim: Toggle Instead of Hold:"
+msgstr ""
+
+#: etmain/ui/options_controls_vanguard.menu
+msgid "No: aim while the key is held. Yes: press once to aim, again to stop (cg_vgAdsToggle)"
+msgstr ""
+
+#: etmain/ui/options_controls_vanguard.menu
+msgid "Aim: Also on Alt Weapon Key:"
+msgstr ""
+
+#: etmain/ui/options_controls_vanguard.menu
+msgid "Yes: the Alt Weapon key (Switch to Alternate, MOUSE2) also aims down the sights\non weapons without an alt function; scope, rifle grenade, silencer, MG bipod stay.\nOnly where the server enables vg_fun_ads. No: the key stays stock (cg_vgAdsOnAlt)"
+msgstr ""
+
+#: etmain/ui/options_controls_vanguard.menu
 msgid "Throw Knife:"
 msgstr ""
 
@@ -5470,14 +6338,6 @@ msgid "Engineer: selects the trip mine, again switches back.\nThe landmine key (
 msgstr ""
 
 #: etmain/ui/options_controls_vanguard.menu
-msgid "Hider Cam (Hide 'n Seek):"
-msgstr ""
-
-#: etmain/ui/options_controls_vanguard.menu
-msgid "Hiders: look at your own hiding spot in third person.\nMouse turns, wheel zooms, the key again or moving ends it\n(only where the server enables vg_fun_hns_hidecam)"
-msgstr ""
-
-#: etmain/ui/options_controls_vanguard.menu
 msgid "The stock Use key. Fun mode also uses it to shove, kick grenades,\ndrag bodies and steal uniforms (where the server enables them)"
 msgstr ""
 
@@ -5491,10 +6351,6 @@ msgstr ""
 
 #: etmain/ui/options_controls_vanguard.menu
 msgid "Only the Hider Cam has a default key (F5, if it was free). Click a line or select it and press ENTER, then press a key. BACKSPACE clears, ESC cancels."
-msgstr ""
-
-#: etmain/ui/options_controls_vanguard.menu
-msgid "Suggested free keys are listed in the manual, chapter Key bindings."
 msgstr ""
 
 #: etmain/ui/options_controls_vanguard.menu
@@ -5531,6 +6387,14 @@ msgstr ""
 
 #: etmain/ui/options_controls_vanguard.menu
 msgid "Switches your own rocket and mortar cam on or off (cg_vgMissileCam)"
+msgstr ""
+
+#: etmain/ui/options_controls_vanguard.menu
+msgid "Hider Cam (Hide 'n Seek):"
+msgstr ""
+
+#: etmain/ui/options_controls_vanguard.menu
+msgid "Hiders: look at your own hiding spot in third person.\nMouse turns, wheel zooms, the key again or moving ends it\n(only where the server enables vg_fun_hns_hidecam)"
 msgstr ""
 
 #: etmain/ui/options_controls_vanguard.menu
@@ -7057,7 +7921,7 @@ msgstr ""
 msgid "Only on a cup server (vg_fun 0) or only in fun mode (vg_fun 1)"
 msgstr ""
 
-#: etmain/ui/vg_adminbanners.menu etmain/ui/vg_adminbots.menu
+#: etmain/ui/vg_adminbanners.menu etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu
 msgid "Team:"
 msgstr ""
 
@@ -7125,7 +7989,7 @@ msgstr ""
 msgid "Time between two banners (vg_banners_interval)"
 msgstr ""
 
-#: etmain/ui/vg_adminbanners.menu etmain/ui/vg_adminbots.menu etmain/ui/vg_adminlevels.menu
+#: etmain/ui/vg_adminbanners.menu etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu etmain/ui/vg_adminlevels.menu
 msgid "SET"
 msgstr ""
 
@@ -7141,7 +8005,7 @@ msgstr ""
 msgid "File order"
 msgstr ""
 
-#: etmain/ui/vg_adminbanners.menu etmain/ui/vg_adminbots.menu
+#: etmain/ui/vg_adminbanners.menu etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu
 msgid "Random"
 msgstr ""
 
@@ -7153,20 +8017,184 @@ msgstr ""
 msgid "!banner order with the chosen value"
 msgstr ""
 
-#: etmain/ui/vg_adminbots.menu
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu
 msgid "Not available: Omni-bot is off here, or not allowed at your level"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu src/ui/ui_vg_admin_pages.c
+msgid "ON"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu etmain/ui/vg_adminfun.menu src/ui/ui_vg_admin_pages.c
+msgid "OFF"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu
+msgid "ADMIN ^1//^9 BOT FREEZE"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminpage.h
+msgid "BOT FREEZE"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu
+msgid "AXIS / ALLIES"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu
+msgid "HUMAN PLAYERS"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu
+msgid "FREEZE BOTS (TEST / PRACTICE)"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu
+msgid "BOTS DON'T MOVE"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu
+msgid "vg_bot_freeze 1: no walking, jumping, crouching, prone, sprinting or leaning; bots on a gun get off it"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu
+msgid "BOTS HOLD FIRE"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu
+msgid "vg_bot_freeze 2: no shooting, throwing, planting or reloading; a shot already on its way is cancelled"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu
+msgid "BOTS DON'T TURN"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu
+msgid "vg_bot_freeze 4: every bot keeps the view it had when the freeze began (a respawned bot: its spawn view)"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu
+msgid "PRESETS"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu
+msgid "vg_bot_freeze 0: bots move and fight normally again"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu
+msgid "STANDING TARGETS"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu
+msgid "vg_bot_freeze 3: bots stand still and hold fire, but still turn"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu
+msgid "STATUES"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu
+msgid "vg_bot_freeze 7: bots do not move, shoot or turn"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu
+msgid "Min bots:"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu
+msgid "Omni-bot adds bots until at least this many bots play (off: no minimum)"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu
+msgid "!bot minbots with the chosen value"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu
+msgid "Max bots:"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu
+msgid "Omni-bot fills up to this many players, humans included (off: no fill)"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu
+msgid "!bot maxbots with the chosen value"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu
+msgid "0 (easiest)"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu
+msgid "6 (hardest)"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu
+msgid "Bot aim and reaction; random gives every bot its own"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu
+msgid "!bot difficulty with the chosen value"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu
+msgid "Auto team"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu
+msgid "Team of the new bot - auto lets Omni-bot fill the smaller team"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu
+msgid "Class:"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu
+msgid "Any class"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu src/ui/ui_vg_ingame.c
+msgid "Soldier"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu src/ui/ui_vg_ingame.c
+msgid "Medic"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu src/ui/ui_vg_ingame.c
+msgid "Engineer"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu src/ui/ui_vg_ingame.c
+msgid "Field Ops"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu src/ui/ui_vg_ingame.c
+msgid "Covert Ops"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu
+msgid "Class of the new bot - any lets Omni-bot choose"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu
+msgid "ADD BOT"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu
+msgid "!bot add: one more bot with this team and class"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu
+msgid "!bot kickall: minbots and maxbots off, then every bot leaves"
+msgstr ""
+
+#: etmain/ui/vg_adminbotfreeze.menu
+msgid "Test / practice: frozen bots still take damage, die and respawn frozen; humans are never affected. Every change is announced to all players and logged. Console: rcon set vg_bot_freeze 0-7."
 msgstr ""
 
 #: etmain/ui/vg_adminbots.menu
 msgid "ADMIN ^1//^9 BOTS"
-msgstr ""
-
-#: etmain/ui/vg_adminbots.menu
-msgid "AXIS / ALLIES"
-msgstr ""
-
-#: etmain/ui/vg_adminbots.menu
-msgid "HUMAN PLAYERS"
 msgstr ""
 
 #: etmain/ui/vg_adminbots.menu
@@ -7175,46 +8203,6 @@ msgstr ""
 
 #: etmain/ui/vg_adminbots.menu
 msgid "ADD A BOT"
-msgstr ""
-
-#: etmain/ui/vg_adminbots.menu
-msgid "Auto team"
-msgstr ""
-
-#: etmain/ui/vg_adminbots.menu
-msgid "Team of the new bot - auto lets Omni-bot fill the smaller team"
-msgstr ""
-
-#: etmain/ui/vg_adminbots.menu
-msgid "Class:"
-msgstr ""
-
-#: etmain/ui/vg_adminbots.menu
-msgid "Any class"
-msgstr ""
-
-#: etmain/ui/vg_adminbots.menu src/ui/ui_vg_ingame.c
-msgid "Soldier"
-msgstr ""
-
-#: etmain/ui/vg_adminbots.menu src/ui/ui_vg_ingame.c
-msgid "Medic"
-msgstr ""
-
-#: etmain/ui/vg_adminbots.menu src/ui/ui_vg_ingame.c
-msgid "Engineer"
-msgstr ""
-
-#: etmain/ui/vg_adminbots.menu src/ui/ui_vg_ingame.c
-msgid "Field Ops"
-msgstr ""
-
-#: etmain/ui/vg_adminbots.menu src/ui/ui_vg_ingame.c
-msgid "Covert Ops"
-msgstr ""
-
-#: etmain/ui/vg_adminbots.menu
-msgid "Class of the new bot - any lets Omni-bot choose"
 msgstr ""
 
 #: etmain/ui/vg_adminbots.menu
@@ -7246,55 +8234,7 @@ msgid "!bot kickall: minbots and maxbots off, then every bot leaves (hotkey L)"
 msgstr ""
 
 #: etmain/ui/vg_adminbots.menu
-msgid "Min bots:"
-msgstr ""
-
-#: etmain/ui/vg_adminbots.menu
-msgid "Omni-bot adds bots until at least this many bots play (off: no minimum)"
-msgstr ""
-
-#: etmain/ui/vg_adminbots.menu
-msgid "!bot minbots with the chosen value"
-msgstr ""
-
-#: etmain/ui/vg_adminbots.menu
-msgid "Max bots:"
-msgstr ""
-
-#: etmain/ui/vg_adminbots.menu
-msgid "Omni-bot fills up to this many players, humans included (off: no fill)"
-msgstr ""
-
-#: etmain/ui/vg_adminbots.menu
-msgid "!bot maxbots with the chosen value"
-msgstr ""
-
-#: etmain/ui/vg_adminbots.menu
-msgid "0 (easiest)"
-msgstr ""
-
-#: etmain/ui/vg_adminbots.menu
-msgid "6 (hardest)"
-msgstr ""
-
-#: etmain/ui/vg_adminbots.menu
-msgid "Bot aim and reaction; random gives every bot its own"
-msgstr ""
-
-#: etmain/ui/vg_adminbots.menu
-msgid "!bot difficulty with the chosen value"
-msgstr ""
-
-#: etmain/ui/vg_adminbots.menu src/ui/ui_vg_admin_pages.c
-msgid "ON"
-msgstr ""
-
-#: etmain/ui/vg_adminbots.menu
 msgid "!bot balance on: Omni-bot moves bots to keep the teams even"
-msgstr ""
-
-#: etmain/ui/vg_adminbots.menu etmain/ui/vg_adminfun.menu src/ui/ui_vg_admin_pages.c
-msgid "OFF"
 msgstr ""
 
 #: etmain/ui/vg_adminbots.menu
@@ -7694,6 +8634,50 @@ msgid "!insanity slide: crouch while sprinting to slide (not in Trickjump)"
 msgstr ""
 
 #: etmain/ui/vg_adminfun.menu
+msgid "FIRE SUPPORT"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "STANDARD"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "!insanity firesupport default: the normal airstrike / artillery budget of the team"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "30 / MIN"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "!insanity firesupport 30: 30 air and 30 artillery strikes per team and minute with NO CHARGE"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "60 / MIN"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "!insanity firesupport 60: 60 air and 60 artillery strikes per team and minute with NO CHARGE"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "NO LIMIT"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "!insanity firesupport nolimit: no team limit for air and artillery strikes with NO CHARGE"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "AIM DOWN SIGHTS"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "!insanity ads: aim through the sights, less spread (no snipers / FG42 by default, not in Trickjump)"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
 msgid "!mode gungame: Gun Game - every kill moves you to the next weapon, the first through the list wins"
 msgstr ""
 
@@ -7730,7 +8714,19 @@ msgid "!mode oitc: One in the Chamber - knife and one bullet, a pistol hit kills
 msgstr ""
 
 #: etmain/ui/vg_adminfun.menu
+msgid "!mode juggernaut: Juggernaut - one strong player wears the crown, whoever kills him takes it"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "!mode freezetag: Freeze Tag - killed players freeze, team mates thaw them, freeze the whole enemy team to win the round"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
 msgid "!mode none: back to the normal game"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "!mode blueprint: Blueprint - build race around the Foundry; the map needs build sites (/vg_bp_place)"
 msgstr ""
 
 #: etmain/ui/vg_adminlevels.menu etmain/ui/vg_adminpage.h etmain/ui/vg_adminpanel.menu
@@ -7891,6 +8887,10 @@ msgstr ""
 
 #: etmain/ui/vg_adminpage.h
 msgid "Bot control: Omni-bot is off here, or not allowed at your level"
+msgstr ""
+
+#: etmain/ui/vg_adminpage.h
+msgid "Bot freeze: Omni-bot is off here, or not allowed at your level"
 msgstr ""
 
 #: etmain/ui/vg_adminpanel.menu
@@ -8234,6 +9234,30 @@ msgid "NEXT"
 msgstr ""
 
 #: src/cgame/cg_debriefing.c
+msgid "Head:"
+msgstr ""
+
+#: src/cgame/cg_debriefing.c
+msgid "Arms:"
+msgstr ""
+
+#: src/cgame/cg_debriefing.c
+msgid "Body:"
+msgstr ""
+
+#: src/cgame/cg_debriefing.c
+msgid "Legs:"
+msgstr ""
+
+#: src/cgame/cg_debriefing.c
+msgid "Region Hits:"
+msgstr ""
+
+#: src/cgame/cg_debriefing.c
+msgid "played"
+msgstr ""
+
+#: src/cgame/cg_debriefing.c
 msgid "^5TO TEAM"
 msgstr ""
 
@@ -8247,6 +9271,18 @@ msgstr ""
 
 #: src/cgame/cg_debriefing.c
 msgid "Soul Collector"
+msgstr ""
+
+#: src/cgame/cg_debriefing.c
+msgid "Master Builder"
+msgstr ""
+
+#: src/cgame/cg_debriefing.c
+msgid "Pack Mule"
+msgstr ""
+
+#: src/cgame/cg_debriefing.c
+msgid "Saboteur"
 msgstr ""
 
 #: src/cgame/cg_debriefing.c
@@ -8308,11 +9344,35 @@ msgid "Fireteam"
 msgstr ""
 
 #: src/cgame/cg_info.c
-msgid "Accuracy"
+msgid "Kills"
 msgstr ""
 
 #: src/cgame/cg_info.c
-msgid "Hits / Shots"
+msgid "Team kills"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "Self kills"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "Gibs"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "Team gibs"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "Assists"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "Time alive"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "Accuracy"
 msgstr ""
 
 #: src/cgame/cg_info.c
@@ -8320,7 +9380,107 @@ msgid "Headshots"
 msgstr ""
 
 #: src/cgame/cg_info.c
+msgid "Damage given"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "Team damage given"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "Damage received"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "Team damage received"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "Skill rating"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "Dog tags"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "Denied"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "Built"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "Hauled"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "Sabotages"
+msgstr ""
+
+#: src/cgame/cg_info.c
 msgid "No weapon info available."
+msgstr ""
+
+#: src/cgame/cg_info.c src/cgame/cg_limbopanel.c
+msgid "WEAPON"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "ACCURACY"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "HITS / SHOTS"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "KILLS"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "DEATHS"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "HEADSHOTS"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "COMBAT"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "RANK"
+msgstr ""
+
+#: src/cgame/cg_info.c src/cgame/cg_limbopanel.c
+msgid "SKILLS"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "SKILL"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "LEVEL"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "XP (TOTAL / NEXT LEVEL)"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "XP / NEXT LEVEL"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "MEDALS"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "Hits / Shots"
 msgstr ""
 
 #: src/cgame/cg_limbopanel.c
@@ -8341,10 +9501,6 @@ msgid "CLASS"
 msgstr ""
 
 #: src/cgame/cg_limbopanel.c
-msgid "WEAPON"
-msgstr ""
-
-#: src/cgame/cg_limbopanel.c
 msgid "LIMBO"
 msgstr ""
 
@@ -8362,10 +9518,6 @@ msgstr ""
 
 #: src/cgame/cg_limbopanel.c
 msgid "PLAYER SETUP"
-msgstr ""
-
-#: src/cgame/cg_limbopanel.c
-msgid "SKILLS"
 msgstr ""
 
 #, c-format
@@ -8396,6 +9548,21 @@ msgid "CLOCK IS NOW SET TO ^7%s^9!"
 msgstr ""
 
 #, c-format
+#: src/cgame/cg_scoreboard.c src/cgame/cg_vg_blueprint.c
+msgid "race %d of %d"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_scoreboard.c src/cgame/cg_vg_blueprint.c
+msgid "race %d"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_scoreboard.c src/cgame/cg_vg_blueprint.c src/cgame/cg_vg_mode.c
+msgid "Axis %d : %d Allies"
+msgstr ""
+
+#, c-format
 #: src/cgame/cg_scoreboard.c src/cgame/cg_vg_lms.c src/cgame/cg_vg_mode.c src/cgame/cg_vg_oitc.c
 msgid "round %d of %d"
 msgstr ""
@@ -8403,11 +9570,6 @@ msgstr ""
 #, c-format
 #: src/cgame/cg_scoreboard.c src/cgame/cg_vg_lms.c src/cgame/cg_vg_mode.c src/cgame/cg_vg_oitc.c
 msgid "round %d"
-msgstr ""
-
-#, c-format
-#: src/cgame/cg_scoreboard.c src/cgame/cg_vg_mode.c
-msgid "Axis %d : %d Allies"
 msgstr ""
 
 #: src/cgame/cg_scoreboard.c
@@ -8443,6 +9605,22 @@ msgid "Tags"
 msgstr ""
 
 #: src/cgame/cg_scoreboard.c
+msgid "BLT"
+msgstr ""
+
+#: src/cgame/cg_scoreboard.c
+msgid "HAUL"
+msgstr ""
+
+#: src/cgame/cg_scoreboard.c
+msgid "SAB"
+msgstr ""
+
+#: src/cgame/cg_scoreboard.c
+msgid "BP"
+msgstr ""
+
+#: src/cgame/cg_scoreboard.c
 msgid "class icon"
 msgstr ""
 
@@ -8469,6 +9647,314 @@ msgstr ""
 #, c-format
 #: src/cgame/cg_scoreboard.c
 msgid "%s - Press double-%s quickly to switch scoreboard"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "POWERING UP %s"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "salvage %d/%d - next: %s"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "ready to power on"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "SHIELD %s"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "SUPPLIED %s"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "OVERTIME"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "FOUNDRY: AXIS"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "FOUNDRY: ALLIES"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "FOUNDRY: NEUTRAL"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "CONTESTED - production paused"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "CONTESTED"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "stock %d"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "Carrying %d/%d salvage - bring it to your build site"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "The Foundry is contested - clear out the enemy"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "Capturing the Foundry %d%%"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "Building: %s %d%%"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "Not enough salvage: %d/%d"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "Charge empty"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "Use your pliers to build: %s"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "Enemy build site: plant a satchel or dynamite"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "Shielded - this build site was just sabotaged"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "FOUNDRY"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "AXIS SITE"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "ALLIED SITE"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "YOUR SITE"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "ENEMY SITE"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "%d : %d stages at the time limit"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "race wins Axis %d : %d Allies"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "THE AXIS WIN THE RACE"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "THE ALLIES WIN THE RACE"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c src/cgame/cg_vg_duel.c src/cgame/cg_vg_freezetag.c src/cgame/cg_vg_lms.c src/cgame/cg_vg_mode.c src/cgame/cg_vg_oitc.c
+msgid "DRAW"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "RACE CANCELLED"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c src/cgame/cg_vg_mode.c
+msgid "map ends in %d"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "next race in %d"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "no build sites on this map"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c src/cgame/cg_vg_hns.c src/cgame/cg_vg_juggernaut.c src/cgame/cg_vg_lms.c src/cgame/cg_vg_mode.c src/cgame/cg_vg_oitc.c
+msgid "waiting for players"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "race %d starts in %d"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c src/cgame/cg_vg_duel.c src/cgame/cg_vg_gungame.c
+msgid "next: %s"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "The Axis captured the Foundry"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "The Allies captured the Foundry"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "The Foundry is neutral"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "%s^7 delivered %d salvage"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "Axis: %s complete (%d/%d) - %s"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "Allies: %s complete (%d/%d) - %s"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "Axis: %s sabotaged! (%d/%d)"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "Allies: %s sabotaged! (%d/%d)"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "Axis: build work sabotaged!"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "Allies: build work sabotaged!"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "Dynamite planted at the Axis build site!"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "Dynamite planted at the Allied build site!"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "Dynamite defused at the Axis build site"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "Dynamite defused at the Allied build site"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "Powering up - defend your build site for %d seconds!"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "The Axis are powering up: %d seconds"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "The Allies are powering up: %d seconds"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "^1The Axis are powering up!^7 %d seconds to stop them"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "^1The Allies are powering up!^7 %d seconds to stop them"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "Axis: power-up aborted!"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "Allies: power-up aborted!"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "%s^7 supplied the build site: +%d%% build speed"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "Catch-up: your Foundry produces +%d%%"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "%s^7 took %d salvage from an enemy pile"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "Catch-up salvage: your kill dropped %d salvage - the enemy leads in stages"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "Your team leads in stages - your body dropped catch-up salvage"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c src/cgame/cg_vg_mode.c
+msgid "the Axis win the map"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c src/cgame/cg_vg_mode.c
+msgid "the Allies win the map"
+msgstr ""
+
+#: src/cgame/cg_vg_blueprint.c
+msgid "race wins tied"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "powered on at %s"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_blueprint.c
+msgid "^3Built: ^7%s   ^3Hauled: ^7%3d   ^3Sabotages: ^7%3d\n"
 msgstr ""
 
 #: src/cgame/cg_vg_chat.c
@@ -8605,11 +10091,6 @@ msgstr ""
 msgid "/duel to join the queue"
 msgstr ""
 
-#, c-format
-#: src/cgame/cg_vg_duel.c src/cgame/cg_vg_gungame.c
-msgid "next: %s"
-msgstr ""
-
 #: src/cgame/cg_vg_duel.c
 msgid "waiting for a second player"
 msgstr ""
@@ -8639,10 +10120,6 @@ msgstr ""
 msgid "%s^7 WINS THE ROUND"
 msgstr ""
 
-#: src/cgame/cg_vg_duel.c src/cgame/cg_vg_lms.c src/cgame/cg_vg_mode.c src/cgame/cg_vg_oitc.c
-msgid "DRAW"
-msgstr ""
-
 #: src/cgame/cg_vg_duel.c src/cgame/cg_vg_hns.c src/cgame/cg_vg_lms.c src/cgame/cg_vg_mode.c src/cgame/cg_vg_oitc.c
 msgid "ROUND CANCELLED"
 msgstr ""
@@ -8654,6 +10131,72 @@ msgstr ""
 
 #: src/cgame/cg_vg_duel.c
 msgid "no duel was finished on this map"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_freezetag.c
+msgid "Axis %d/%d standing   Allies %d/%d standing"
+msgstr ""
+
+#: src/cgame/cg_vg_freezetag.c
+msgid "SUDDEN DEATH: no more thawing"
+msgstr ""
+
+#: src/cgame/cg_vg_freezetag.c src/cgame/cg_vg_oitc.c
+msgid "You join the next round"
+msgstr ""
+
+#: src/cgame/cg_vg_freezetag.c
+msgid "all Allies frozen"
+msgstr ""
+
+#: src/cgame/cg_vg_freezetag.c
+msgid "all Axis frozen"
+msgstr ""
+
+#: src/cgame/cg_vg_freezetag.c
+msgid "both teams frozen at once"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_freezetag.c
+msgid "time is up: Axis %d : %d Allies standing"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_freezetag.c src/cgame/cg_vg_lms.c src/cgame/cg_vg_mode.c
+msgid "round wins Axis %d : %d Allies"
+msgstr ""
+
+#: src/cgame/cg_vg_freezetag.c src/cgame/cg_vg_lms.c src/cgame/cg_vg_mode.c
+msgid "THE AXIS WIN THE ROUND"
+msgstr ""
+
+#: src/cgame/cg_vg_freezetag.c src/cgame/cg_vg_lms.c src/cgame/cg_vg_mode.c
+msgid "THE ALLIES WIN THE ROUND"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_freezetag.c
+msgid "Thawing %s^7 %d%%"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_freezetag.c
+msgid "Thawing %d%%"
+msgstr ""
+
+#: src/cgame/cg_vg_freezetag.c
+msgid "You are FROZEN - a team mate must stand next to you"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_freezetag.c
+msgid "thaws by itself in %d:%02d"
+msgstr ""
+
+#: src/cgame/cg_vg_freezetag.c
+msgid "mouse: turn the camera, wheel: zoom"
 msgstr ""
 
 #: src/cgame/cg_vg_funcams.c
@@ -8718,10 +10261,6 @@ msgstr ""
 #, c-format
 #: src/cgame/cg_vg_hns.c src/cgame/cg_vg_mode.c
 msgid "next round in %d"
-msgstr ""
-
-#: src/cgame/cg_vg_hns.c src/cgame/cg_vg_lms.c src/cgame/cg_vg_mode.c src/cgame/cg_vg_oitc.c
-msgid "waiting for players"
 msgstr ""
 
 #, c-format
@@ -8829,6 +10368,32 @@ msgstr ""
 msgid "Visibility: unknown (no light data)"
 msgstr ""
 
+#: src/cgame/cg_vg_juggernaut.c
+msgid "standard loadout"
+msgstr ""
+
+#: src/cgame/cg_vg_juggernaut.c
+msgid "machine gun"
+msgstr ""
+
+#: src/cgame/cg_vg_juggernaut.c
+msgid "Venom gun"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_juggernaut.c
+msgid "leader %s^7 %d"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_juggernaut.c
+msgid "%s^7 wins the map with %d"
+msgstr ""
+
+#: src/cgame/cg_vg_juggernaut.c src/cgame/cg_vg_lms.c src/cgame/cg_vg_oitc.c
+msgid "no single winner on this map"
+msgstr ""
+
 #: src/cgame/cg_vg_lms.c
 msgid "The last team with a player standing wins the round"
 msgstr ""
@@ -8866,25 +10431,8 @@ msgstr ""
 msgid "%s^7 IS THE LAST MAN STANDING"
 msgstr ""
 
-#: src/cgame/cg_vg_lms.c src/cgame/cg_vg_mode.c
-msgid "THE AXIS WIN THE ROUND"
-msgstr ""
-
-#, c-format
-#: src/cgame/cg_vg_lms.c src/cgame/cg_vg_mode.c
-msgid "round wins Axis %d : %d Allies"
-msgstr ""
-
-#: src/cgame/cg_vg_lms.c src/cgame/cg_vg_mode.c
-msgid "THE ALLIES WIN THE ROUND"
-msgstr ""
-
 #: src/cgame/cg_vg_lms.c src/cgame/cg_vg_oitc.c
 msgid "nobody was the last one standing"
-msgstr ""
-
-#: src/cgame/cg_vg_lms.c src/cgame/cg_vg_oitc.c
-msgid "no single winner on this map"
 msgstr ""
 
 #: src/cgame/cg_vg_loading.c
@@ -8903,19 +10451,6 @@ msgstr ""
 #, c-format
 #: src/cgame/cg_vg_loading.c
 msgid "map %i of %i"
-msgstr ""
-
-#, c-format
-#: src/cgame/cg_vg_mode.c
-msgid "map ends in %d"
-msgstr ""
-
-#: src/cgame/cg_vg_mode.c
-msgid "the Axis win the map"
-msgstr ""
-
-#: src/cgame/cg_vg_mode.c
-msgid "the Allies win the map"
 msgstr ""
 
 #: src/cgame/cg_vg_mode.c src/cgame/cg_vg_zombie.c
@@ -8954,10 +10489,6 @@ msgstr ""
 #, c-format
 #: src/cgame/cg_vg_oitc.c
 msgid "Lives %d   Kills %d"
-msgstr ""
-
-#: src/cgame/cg_vg_oitc.c
-msgid "You join the next round"
 msgstr ""
 
 #: src/cgame/cg_vg_trickjump.c
@@ -9133,6 +10664,15 @@ msgstr ""
 
 #: src/ui/ui_menuitem.c
 msgid "not bound"
+msgstr ""
+
+#, c-format
+#: src/ui/ui_vg_admin.c
+msgid "Bots frozen: %s"
+msgstr ""
+
+#: src/ui/ui_vg_admin.c
+msgid "Off: bots move and fight normally"
 msgstr ""
 
 #: src/ui/ui_vg_admin.c
@@ -10101,10 +11641,6 @@ msgstr ""
 msgid "Join a Fireteam?"
 msgstr ""
 
-#: src/cgame/cg_debriefing.c
-msgid "Kills"
-msgstr ""
-
 #, c-format
 #: src/cgame/cg_servercmds.c
 msgid "Kills:  %3d    Team Kills: %3d    Accuracy:  %5.1f%%"
@@ -10441,10 +11977,6 @@ msgstr ""
 
 #: etmain/ui/options_customise_hud_2.menu
 msgid "White Color"
-msgstr ""
-
-#: src/cgame/cg_info.c
-msgid "XP (Total / Next Level)"
 msgstr ""
 
 #: etmain/ui/options_customise_hud.menu

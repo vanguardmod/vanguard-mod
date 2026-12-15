@@ -1,0 +1,335 @@
+// VanguardMod admin pages, BOT FREEZE (v0.25.0-dev4): the bot freeze
+// switch (cvar vg_bot_freeze, src/game/g_vg_botfreeze.c) as a page of
+// its own - the owner's request: "It has to be in its own menu with a
+// GUI". A TEST / PRACTICE tool: bots that stand still, hold fire and /
+// or keep their view, as targets for aim and weapon tests. Under the
+// freeze the bots stay ordinary players - they take damage, die and
+// respawn (frozen again); humans are never affected.
+//
+// Opened with the BOT FREEZE tab of every admin page (ui/vg_adminpage.h)
+// or "/vg_adminmenu freeze"; "uiScript vgAdmin botfreezeopen" checks
+// the gate, presets the selectors to the server's current values and
+// opens this page. ESC returns to the admin menu.
+//
+// What a click sends (src/ui/ui_vg_admin.c, "uiScript vgAdmin bot
+// freeze ..."), always one !bot command that the server checks again:
+//   * the three toggles: "!bot freeze move|fire|turn on|off" - the
+//     EXPLICIT state, the opposite of what the toggle shows, so a click
+//     does what its frame promised even if another admin or rcon just
+//     changed the mask;
+//   * the presets: "!bot freeze 0" (OFF), "3" (STANDING TARGETS: no
+//     movement + hold fire, they still turn to look at you) and "7"
+//     (STATUES: nothing at all);
+//   * the BOTS block: the same !bot minbots / maxbots / difficulty /
+//     add / kickall as the BOTS page, with the same selector cvars -
+//     the basics an aim test needs, without a tab change (owner: "if it
+//     is simple and fits"). No new bot logic.
+// Every change is announced to all players (English / German) and goes
+// into the server log and the admin log (src/game/g_vg_admin_bot.c).
+//
+// Live state (UI_VgAdmin_FreezeCvars, from the 14th field of vgadm_bot,
+// pushed within a frame of every change, whoever made it):
+//   ui_vg_admbot_frzmove / _frzfire / _frzturn  "1" = that bit is on:
+//                       green frame on the toggle and an ON chip
+//   ui_vg_admbot_frz    the mask: green frame on the preset it matches
+//   ui_vg_admbot_frzon  "1" while any bit is on (status column)
+//   ui_vg_admbot_frzst  the state as a sentence (status line)
+//
+// Gate: like the BOTS page, cvar "ui_vg_admb_any" = the admin's level
+// holds the "bot" permission AND Omni-bot runs (!bot refuses without
+// it; rcon "set vg_bot_freeze" works always). Otherwise every button
+// shows its greyed twin, whose click says which gate is closed. Purely
+// cosmetic like every admin menu button.
+//
+// No "^_" hotkey letters on this page: every letter here is already a
+// rail entry's or a tab's (B = BOTS), and a toggle must not flip by a
+// stray key press during a test.
+//
+// The menuDef covers the whole screen (stage 3), so every item is
+// inside its rect (Menus_HandleOOBClick drops clicks outside it).
+//
+// Labels: English here, German from assets/locale/de.po (cl_lang); see
+// the top of ui/vg_admin.menu for the upstream-msgid rule.
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#include "ui/vg_shell.h"
+#include "ui/vg_adminpage.h"
+
+// Two panels side by side: FREEZE left (45 %), BOTS right (55 %). All
+// fractions of the content width (4:3: 486 units, 16:9: 673). Not the
+// BOTS page's 50 / 50: the rig showed the difficulty selector's longest
+// value ("6 (am schwersten)", "0 (am leichtesten)") running over its
+// arrows and into SET at 4:3 - the right panel needs the room, the
+// toggles on the left do not (the longest, "BOTS BEWEGEN SICH NICHT",
+// still has ~70 px to spare at 1024x768).
+#define PWL				(VG_CW*.45-5)
+#define PWR				(VG_CW*.55-5)
+#define P0X				VG_CX
+#define P1X				(VG_CX+VG_CW*.45+5)
+#define P_Y				184
+#define P_B				326
+// Right panel: label column (24 %: "Schwierigkeit:" still fits with
+// room) and the selector + SET pairs (SET 48 wide: "SETZEN" fits). At
+// 4:3 the selector is 126 units = 202 px at 1024x768 - the text area
+// left of the arrows takes "0 (am leichtesten)".
+#define LW				(PWR*.24)
+#define F1X				(P1X+10+LW)
+#define FW				(PWR-20-LW)
+#define APW				48
+#define SELW			(FW-APW-5)
+#define APX				(F1X+SELW+5)
+// Left panel: a toggle is the wide button plus a 34-unit ON / OFF chip
+// at its right ("AUS" / "OFF" / "AN" / "ON" all fit at .15).
+#define CHW				34
+#define TGW				(PWL-25-CHW)
+#define CHX				(P0X+15+TGW)
+// Presets: OFF narrow (three letters), the two named presets share the
+// rest ("STANDING TARGETS" is the longest label; at 4:3 it gets 75
+// units, UI_VgIg_FitMenu shrinks it a little if a font needs more).
+#define PR0W			((PWL-30)*.18)
+#define PR1W			((PWL-30)*.41)
+#define PR1X			(P0X+15+PR0W)
+#define PR2X			(P0X+20+PR0W+PR1W)
+// Green "on" look of the FUN page's state buttons (vg_adminfun.menu
+// VGSTATEBTN), so "on" looks the same on every admin page.
+#define FRZ_ONFILL		.10 .30 .08 .55
+#define FRZ_ONLINE		.40 .84 .35 1
+#define FRZ_ONTEXT		.72 .94 .69 1
+
+// A panel button with its greyed twin (VGA_PBTN), the BOTS page's gate
+// and denial (botsdenied says which gate is closed).
+#define VGFRZBTN(NAME, X, Y, WD, TEXT, ACTION, TIP) \
+	VGA_PBTN(NAME, X, Y, WD, VGA_BTN_H, TEXT, VGA_SC, ACTION, "ui_vg_admb_any", TIP, _("Not available: Omni-bot is off here, or not allowed at your level"), uiScript vgAdmin botsdenied)
+
+// The green "on" overlay of a button: drawn after it (a decoration, so
+// it never takes the mouse), translucent so the button's hover face
+// still shows through, with the label repeated in green on top. Shown
+// while STATE is VALUE.
+#define VGFRZON(NAME, X, Y, WD, TEXT, STATE, VALUE) \
+	itemDef { \
+		name		"vgfon" ## NAME \
+		rect		$evalfloat(X) $evalfloat(Y) $evalfloat(WD) VGA_BTN_H \
+		type		ITEM_TYPE_TEXT \
+		text		TEXT \
+		textfont	UI_FONT_ARIBLK_16 \
+		textscale	VGA_SC \
+		textalign	ITEM_ALIGN_CENTER \
+		textalignx	$evalfloat((WD)*.5) \
+		textaligny	$evalfloat(VGA_BTN_H*.5+VGA_SC*21) \
+		style		WINDOW_STYLE_FILLED \
+		backcolor	FRZ_ONFILL \
+		border		WINDOW_BORDER_FULL \
+		bordercolor	FRZ_ONLINE \
+		forecolor	FRZ_ONTEXT \
+		visible		1 \
+		cvarTest	STATE \
+		showCvar	{ VALUE } \
+		decoration \
+	}
+
+// The ON / OFF chip right of a toggle: green "ON" while STATE is "1",
+// a dim "OFF" otherwise (also before the first vgadm_bot arrives - an
+// unset cvar is not "1"). Two decorations on one rect, never both shown.
+#define VGFRZCHIP(NAME, Y, STATE) \
+	itemDef { \
+		name		"vgfchon" ## NAME \
+		rect		$evalfloat(CHX) $evalfloat(Y) CHW VGA_BTN_H \
+		type		ITEM_TYPE_TEXT \
+		text		_("ON") \
+		textfont	UI_FONT_ARIBLK_16 \
+		textscale	VGA_SC \
+		textalign	ITEM_ALIGN_CENTER \
+		textalignx	$evalfloat(CHW*.5) \
+		textaligny	$evalfloat(VGA_BTN_H*.5+VGA_SC*21) \
+		style		WINDOW_STYLE_FILLED \
+		backcolor	FRZ_ONFILL \
+		border		WINDOW_BORDER_FULL \
+		bordercolor	FRZ_ONLINE \
+		forecolor	FRZ_ONTEXT \
+		visible		1 \
+		cvarTest	STATE \
+		showCvar	{ "1" } \
+		decoration \
+	} \
+	itemDef { \
+		name		"vgfchoff" ## NAME \
+		rect		$evalfloat(CHX) $evalfloat(Y) CHW VGA_BTN_H \
+		type		ITEM_TYPE_TEXT \
+		text		_("OFF") \
+		textfont	UI_FONT_ARIBLK_16 \
+		textscale	VGA_SC \
+		textalign	ITEM_ALIGN_CENTER \
+		textalignx	$evalfloat(CHW*.5) \
+		textaligny	$evalfloat(VGA_BTN_H*.5+VGA_SC*21) \
+		style		WINDOW_STYLE_FILLED \
+		backcolor	.04 .035 .03 1 \
+		border		WINDOW_BORDER_FULL \
+		bordercolor	VG_COL_BORDER \
+		forecolor	VG_COL_DIM \
+		visible		1 \
+		cvarTest	STATE \
+		hideCvar	{ "1" } \
+		decoration \
+	}
+
+// One toggle row: button (+ twin), its green overlay, its chip.
+#define VGFRZTOGGLE(NAME, Y, TEXT, WORD, STATE, TIP) \
+	VGFRZBTN(NAME, P0X+10, Y, TGW, TEXT, uiScript vgAdmin bot freeze WORD, TIP) \
+	VGFRZON(NAME, P0X+10, Y, TGW, TEXT, STATE, "1") \
+	VGFRZCHIP(NAME, Y, STATE)
+
+// One preset button: button (+ twin) and the green frame while the mask
+// is exactly its value. The value twice - as the action's word and as
+// the string the cvar is compared with - because the menu preprocessor
+// is not asked to stringize (no "#" tricks in the menu files).
+#define VGFRZPRESET(NAME, X, WD, TEXT, WORD, VALUE, TIP) \
+	VGFRZBTN(NAME, X, P_Y+103, WD, TEXT, uiScript vgAdmin bot freeze WORD, TIP) \
+	VGFRZON(NAME, X, P_Y+103, WD, TEXT, "ui_vg_admbot_frz", VALUE)
+
+// Bot count values: the BOTS page's list (Off = -1 and the counts
+// admins actually use; maxbots counts humans too).
+#define VGBOT_COUNTS { _("Off"); "-1"; "0"; "0"; "1"; "1"; "2"; "2"; "3"; "3"; "4"; "4"; "5"; "5"; "6"; "6"; "7"; "7"; "8"; "8"; "9"; "9"; "10"; "10"; "12"; "12"; "14"; "14"; "16"; "16"; "18"; "18"; "20"; "20"; "24"; "24"; "28"; "28"; "32"; "32" }
+
+// One stat column of the status panel: small head, big value (the BOTS
+// page's BOTSTAT, same cvars).
+#define FRZSTAT(N, HEAD, CVAR) \
+	VGA_HEAD(VG_CX+10+(N)*VG_CW*.17, 142, VG_CW*.17, HEAD) \
+	itemDef { \
+		name		"vgc" ## CVAR \
+		rect		$evalfloat(VG_CX+10+(N)*VG_CW*.17) 151 $evalfloat(VG_CW*.17) 14 \
+		type		ITEM_TYPE_TEXT \
+		textfont	UI_FONT_ARIBLK_16 \
+		textscale	.2 \
+		textaligny	12 \
+		forecolor	VG_COL_TEXT \
+		cvar		CVAR \
+		visible		1 \
+		decoration \
+		cvarTest	"ui_vg_admbot_on" \
+		hideCvar	{ "0" } \
+	}
+
+// The freeze column's big value: "ON" green / "OFF" muted.
+#define FRZSTATE(N, NAME, TEXT, COLOR, KEY) \
+	itemDef { \
+		name		NAME \
+		rect		$evalfloat(VG_CX+10+(N)*VG_CW*.17) 151 $evalfloat(VG_CW*.3) 14 \
+		type		ITEM_TYPE_TEXT \
+		text		TEXT \
+		textfont	UI_FONT_ARIBLK_16 \
+		textscale	.2 \
+		textaligny	12 \
+		forecolor	COLOR \
+		visible		1 \
+		decoration \
+		cvarTest	"ui_vg_admbot_frzon" \
+		KEY			{ "1" } \
+	}
+
+menuDef {
+	name		"vg_adminbotfreeze"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	// ESC goes back to the admin menu, like every other admin page.
+	onEsc {
+		close vg_adminbotfreeze ;
+		open vg_admin
+	}
+
+	VGA_PAGE(vg_adminbotfreeze, _("ADMIN ^1//^9 BOT FREEZE"), _("BOT FREEZE"), 3)
+	VGA_TABS(vg_adminbotfreeze)
+	VGA_TABON_FREEZE
+
+// Status: the bot counts (as on the BOTS page), the freeze column, and
+// the freeze state as a sentence under them - green while it is on. //
+	VG_PANEL(VG_CX, 137, VG_CW, 42)
+	FRZSTAT(0, _("BOTS"), "ui_vg_admbot_nbots")
+	FRZSTAT(1, _("AXIS / ALLIES"), "ui_vg_admbot_nteams")
+	FRZSTAT(2, _("HUMAN PLAYERS"), "ui_vg_admbot_nhumans")
+	VGA_HEAD(VG_CX+10+3*VG_CW*.17, 142, VG_CW*.3, _("BOT FREEZE"))
+	FRZSTATE(3, "vgFrzStOn", _("ON"), FRZ_ONTEXT, showCvar)
+	FRZSTATE(3, "vgFrzStOff", _("OFF"), VG_COL_MUTED, hideCvar)
+	// Omni-bot stopped while the page is open: the BOTS page's sentence
+	// over the count columns (the freeze state line below stays).
+	itemDef {
+		name		"vgFrzSt1"
+		rect		$evalfloat(VG_CX+10) 145 $evalfloat(VG_CW*.5) 14
+		type		ITEM_TYPE_TEXT
+		textfont	UI_FONT_COURBD_21
+		textscale	.16
+		textaligny	11
+		forecolor	VG_COL_TEXT
+		cvar		"ui_vg_admbot_st1"
+		visible		1
+		decoration
+		cvarTest	"ui_vg_admbot_on"
+		showCvar	{ "0" }
+	}
+	itemDef {
+		name		"vgFrzStOnLine"
+		rect		$evalfloat(VG_CX+10) 166 $evalfloat(VG_CW-20) 10
+		type		ITEM_TYPE_TEXT
+		textfont	UI_FONT_COURBD_21
+		textscale	.12
+		textaligny	8
+		forecolor	FRZ_ONTEXT
+		cvar		"ui_vg_admbot_frzst"
+		visible		1
+		decoration
+		cvarTest	"ui_vg_admbot_frzon"
+		showCvar	{ "1" }
+	}
+	itemDef {
+		name		"vgFrzStOffLine"
+		rect		$evalfloat(VG_CX+10) 166 $evalfloat(VG_CW-20) 10
+		type		ITEM_TYPE_TEXT
+		textfont	UI_FONT_COURBD_21
+		textscale	.12
+		textaligny	8
+		forecolor	VG_COL_MUTED
+		cvar		"ui_vg_admbot_frzst"
+		visible		1
+		decoration
+		cvarTest	"ui_vg_admbot_frzon"
+		hideCvar	{ "1" }
+	}
+
+// Freeze (left panel): the three bits as toggles, then the presets //
+	VG_PANEL(P0X, P_Y, PWL, P_B-P_Y)
+	VG_SECTION(P0X+10, P_Y+2, PWL-20, _("FREEZE BOTS (TEST / PRACTICE)"))
+	VGFRZTOGGLE("vgFrzMove", P_Y+23, _("BOTS DON'T MOVE"), move, "ui_vg_admbot_frzmove", _("vg_bot_freeze 1: no walking, jumping, crouching, prone, sprinting or leaning; bots on a gun get off it"))
+	VGFRZTOGGLE("vgFrzFire", P_Y+43, _("BOTS HOLD FIRE"), fire, "ui_vg_admbot_frzfire", _("vg_bot_freeze 2: no shooting, throwing, planting or reloading; a shot already on its way is cancelled"))
+	VGFRZTOGGLE("vgFrzTurn", P_Y+63, _("BOTS DON'T TURN"), turn, "ui_vg_admbot_frzturn", _("vg_bot_freeze 4: every bot keeps the view it had when the freeze began (a respawned bot: its spawn view)"))
+	VG_SECTION(P0X+10, P_Y+84, PWL-20, _("PRESETS"))
+	VGFRZPRESET("vgFrzP0", P0X+10, PR0W, _("OFF"), 0, "0", _("vg_bot_freeze 0: bots move and fight normally again"))
+	VGFRZPRESET("vgFrzP3", PR1X, PR1W, _("STANDING TARGETS"), 3, "3", _("vg_bot_freeze 3: bots stand still and hold fire, but still turn"))
+	VGFRZPRESET("vgFrzP7", PR2X, PR1W, _("STATUES"), 7, "7", _("vg_bot_freeze 7: bots do not move, shoot or turn"))
+
+// Bots (right panel): the basics of the BOTS page, same commands and
+// selector cvars; every row is one !bot command //
+	VG_PANEL(P1X, P_Y, PWR, P_B-P_Y)
+	VG_SECTION(P1X+10, P_Y+2, PWR-20, _("BOTS"))
+	VGA_LABEL(P1X+10, P_Y+23, LW, _("Min bots:"))
+	VGA_SEL("vgFrzMin", F1X, P_Y+23, SELW, "ui_vg_admbot_min", VGBOT_COUNTS, _("Omni-bot adds bots until at least this many bots play (off: no minimum)"))
+	VGFRZBTN("vgFrzMinApply", APX, P_Y+22, APW, _("SET"), uiScript vgAdmin bot minbots, _("!bot minbots with the chosen value"))
+	VGA_LABEL(P1X+10, P_Y+42, LW, _("Max bots:"))
+	VGA_SEL("vgFrzMax", F1X, P_Y+42, SELW, "ui_vg_admbot_max", VGBOT_COUNTS, _("Omni-bot fills up to this many players, humans included (off: no fill)"))
+	VGFRZBTN("vgFrzMaxApply", APX, P_Y+41, APW, _("SET"), uiScript vgAdmin bot maxbots, _("!bot maxbots with the chosen value"))
+	VGA_LABEL(P1X+10, P_Y+61, LW, _("Difficulty:"))
+	VGA_SEL("vgFrzDiff", F1X, P_Y+61, SELW, "ui_vg_admbot_diff", { _("Random"); "-1"; _("0 (easiest)"); "0"; "1"; "1"; "2"; "2"; "3"; "3"; "4"; "4"; "5"; "5"; _("6 (hardest)"); "6" }, _("Bot aim and reaction; random gives every bot its own"))
+	VGFRZBTN("vgFrzDiffApply", APX, P_Y+60, APW, _("SET"), uiScript vgAdmin bot difficulty, _("!bot difficulty with the chosen value"))
+	VGA_LABEL(P1X+10, P_Y+80, LW, _("Team:"))
+	VGA_SEL("vgFrzTeam", F1X, P_Y+80, FW, "ui_vg_admbot_team", { _("Auto team"); "auto"; _("Axis"); "axis"; _("Allies"); "allies" }, _("Team of the new bot - auto lets Omni-bot fill the smaller team"))
+	VGA_LABEL(P1X+10, P_Y+99, LW, _("Class:"))
+	VGA_SEL("vgFrzClass", F1X, P_Y+99, FW, "ui_vg_admbot_class", { _("Any class"); "any"; _("Soldier"); "soldier"; _("Medic"); "medic"; _("Engineer"); "engineer"; _("Field Ops"); "fieldops"; _("Covert Ops"); "covertops" }, _("Class of the new bot - any lets Omni-bot choose"))
+	VGFRZBTN("vgFrzAdd", P1X+10, P_Y+119, (PWR-25)*.5, _("ADD BOT"), uiScript vgAdmin bot add, _("!bot add: one more bot with this team and class"))
+	VGFRZBTN("vgFrzKickAll", P1X+15+(PWR-25)*.5, P_Y+119, (PWR-25)*.5, _("KICK ALL BOTS"), uiScript vgAdmin bot kickall, _("!bot kickall: minbots and maxbots off, then every bot leaves"))
+
+	VGA_NOTE(VG_CX, P_B+3, VG_CW, 20, _("Test / practice: frozen bots still take damage, die and respawn frozen; humans are never affected. Every change is announced to all players and logged. Console: rcon set vg_bot_freeze 0-7."))
+
+// Results //
+	VGA_RESULTS("vgFrzResults", VG_CX, 350, VG_CW, 446-350)
+}

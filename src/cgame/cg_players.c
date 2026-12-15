@@ -36,6 +36,8 @@
 #include "cg_local.h"
 #include "cg_vg_venom.h"   /* VanguardMod: fun-mode Venom spin + sounds */
 #include "cg_vg_mode.h"    /* VanguardMod: Zombie tint (cg_vg_zombie.c) */
+#include "cg_vg_freezetag.h" /* VanguardMod: Freeze Tag ice tint + markers for every class */
+#include "cg_vg_blueprint.h" /* VanguardMod: Blueprint carrier crate on the back + team-mate sprite */
 
 #define SWING_RIGHT 1.f
 #define SWING_LEFT  2.f
@@ -1389,7 +1391,12 @@ static void CG_PlayerAnimation(centity_t *cent, refEntity_t *body)
 	{
 		CG_RunLerpFrameRateCorpse(ci, &cent->pe.legs, animIndex, cent, 0);
 	}
-	else
+	/* VanguardMod game mode Freeze Tag (cg_vg_freezetag.c): a frozen
+	 * body stays on the last frame of its fall instead of the stock
+	 * wounded loop; qtrue = the frame is held (or just set to the lying
+	 * frame), nothing to run. qfalse for living players and other modes
+	 * (animIndex untouched). */
+	else if (!CG_VG_FT_Pose(cent, &cent->pe.legs, &animIndex))
 	{
 		CG_RunLerpFrameRate(ci, &cent->pe.legs, animIndex, cent, 0);
 	}
@@ -1406,7 +1413,14 @@ static void CG_PlayerAnimation(centity_t *cent, refEntity_t *body)
 	}
 	else
 	{
-		CG_RunLerpFrameRate(ci, &cent->pe.torso, cent->currentState.torsoAnim, cent, 0);
+		/* Freeze Tag frozen pose for the torso too (the death
+		 * animations move both parts; see the legs above). */
+		int torsoAnim = cent->currentState.torsoAnim;
+
+		if (!CG_VG_FT_Pose(cent, &cent->pe.torso, &torsoAnim))
+		{
+			CG_RunLerpFrameRate(ci, &cent->pe.torso, torsoAnim, cent, 0);
+		}
 	}
 
 	body->oldTorsoFrame      = cent->pe.torso.oldFrame;
@@ -1901,9 +1915,18 @@ static void CG_PlayerAngles(centity_t *cent, vec3_t legs[3], vec3_t torso[3], ve
 		legsAngles[PITCH] += side;
 	}
 
+	/* VanguardMod game mode Freeze Tag (cg_vg_freezetag.c): no bend for
+	 * a frozen body, ice is rigid. The bend takes the height change since
+	 * the body was last DRAWN (lastLerpOrigin) as one frame's movement,
+	 * 9 degrees per unit, and eases back at most a few degrees per drawn
+	 * frame. A frozen body lies for minutes and often comes into view
+	 * again, or is moved by the hazard rule: rig QA on e1101a3 saw it
+	 * flip legs-up (a 20-unit gap = 180 degrees) and turn back for many
+	 * seconds. Stock wounded bodies have the same flaw but last seconds. */
 	if (
 		(cent->currentState.eFlags & EF_DEAD || cent->currentState.eType == ET_CORPSE /* downed or corpses */) &&
-		(cent->currentState.pos.trType != TR_LINEAR /* don't bend bodies that are sinking into the ground */)
+		(cent->currentState.pos.trType != TR_LINEAR /* don't bend bodies that are sinking into the ground */) &&
+		!CG_VG_FT_Rigid(cent)
 		)
 	{
 		float upVelocity = cent->lerpOrigin[2] - cent->lastLerpOrigin[2];
@@ -2271,9 +2294,14 @@ static void CG_PlayerSprites(centity_t *cent)
 
 	// If this client is a medic, draw a 'revive' icon over
 	// dead players that are not in limbo yet.
+	/* VanguardMod game mode Freeze Tag (cg_vg_freezetag.c): every class
+	 * thaws team mates by standing next to them, so every class gets the
+	 * icon over a frozen team mate (vg_mode_ft_markers 1). Without the
+	 * mode CG_VG_FT_Marker answers qfalse and the stock medic rule is
+	 * unchanged. */
 	if ((cent->currentState.eFlags & EF_DEAD)
 	    && cent->currentState.number == cent->currentState.clientNum
-	    && cgs.clientinfo[cg.snap->ps.clientNum].cls == PC_MEDIC
+	    && (cgs.clientinfo[cg.snap->ps.clientNum].cls == PC_MEDIC || CG_VG_FT_Marker(cent))
 	    && cg.snap->ps.stats[STAT_HEALTH] > 0
 	    && sameTeam)
 	{
@@ -2283,6 +2311,15 @@ static void CG_PlayerSprites(centity_t *cent)
 	if (cent->currentState.eFlags & EF_CONNECTION)
 	{
 		CG_PlayerFloatSprite(cent, cgs.media.disconnectIcon, height, numIcons++, NULL);
+	}
+
+	/* VanguardMod game mode Blueprint (cg_vg_blueprint.c): the stock
+	 * construction sprite over a team mate who carries salvage, so the
+	 * team can escort its haulers. Never over an enemy (the crate on
+	 * his back is the enemy's cue). No-op without the mode. */
+	if (CG_VG_BP_CarrierSprite(cent))
+	{
+		CG_PlayerFloatSprite(cent, cgs.media.constructShader, height, numIcons++, NULL);
 	}
 
 	// show voice chat signal so players know who's talking
@@ -2661,6 +2698,11 @@ void CG_AddRefEntityWithPowerups(refEntity_t *ent, int powerups, int team, entit
 	 * second pass of every zombie model part (body, head, accessories).
 	 * Works on a copy; no-op without a running Zombie round. */
 	CG_VG_Zombie_Tint(ent, team, es);
+	/* VanguardMod game mode Freeze Tag (cg_vg_freezetag.c): the ice look
+	 * of a frozen body, a multiplied pale-blue pass plus a faint frost
+	 * shimmer. Works on copies; no-op for living players and without a
+	 * running Freeze Tag round. */
+	CG_VG_FT_Tint(ent, es);
 
 	if (onFire)
 	{
@@ -3249,6 +3291,13 @@ void CG_Player(centity_t *cent)
 			CG_AddRefEntityWithPowerups(&acc, cent->currentState.powerups, ci->team, &cent->currentState, cent->fireRiseDir);
 		}
 	}
+
+	/* VanguardMod game mode Blueprint (cg_vg_blueprint.c): a player who
+	 * carries salvage wears a small stock crate on tag_back, seen by
+	 * whom the server's vg_mode_bp_carriervisible says (counter-play:
+	 * kill the hauler). Same light, shadow and first-person flag as the
+	 * accessories above (acc). No-op without the mode or a load. */
+	CG_VG_BP_CarrierCrate(cent, &body, &acc);
 
 	// g_realhead like hitboxes
 	if (cg_debugPlayerHitboxes.integer && cent->currentState.eType != ET_CORPSE)

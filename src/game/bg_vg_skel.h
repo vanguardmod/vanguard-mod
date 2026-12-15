@@ -13,7 +13,7 @@
  * --------------------
  * The multi-region hitbox places its capsules on the skeleton bones. The
  * server (src/game/g_mdx.c, Zinx's port) and the cgame dev overlay
- * (src/cgame/cg_vanguard_mdx.c, a port of the server code) used to
+ * (src/cgame/cg_vanguard_mdx_dev.c, a port of the server code) used to
  * APPROXIMATE three steps that the engine renderer
  * (src/renderer/tr_animation_mdm.c, R_CalcBone / R_CalcBoneLerp) does
  * differently, so capsules could leave the mesh the shooter sees:

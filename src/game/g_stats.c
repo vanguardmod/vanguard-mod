@@ -1485,6 +1485,12 @@ void G_BuildEndgameStats(void)
 	 * "Welcome Newbie" on purpose: that award checks hasaward, and a dog
 	 * tag win must not take it away from a newcomer. */
 	vg_FunDT_AppendEndgameAward(buffer, sizeof(buffer));
+	/* VanguardMod game mode Blueprint: three more triples after the dog
+	 * tag one (Master Builder, Pack Mule, Saboteur), only while the mode
+	 * is selected - otherwise the string stays exactly as before. It
+	 * writes the dog-tag placeholder itself when that award is off, so
+	 * the cgame finds our triples at a fixed position. */
+	vg_ModeBlueprint_AppendEndgameAwards(buffer, sizeof(buffer));
 
 	trap_SetConfigstring(CS_ENDGAME_STATS, buffer);
 }

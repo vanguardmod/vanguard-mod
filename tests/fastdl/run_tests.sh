@@ -69,11 +69,19 @@ SSHD="${SSHD:-$(command -v sshd || echo /usr/sbin/sshd)}"
 [ -x "${SSHD}" ] || { echo "SKIP: sshd not found (install openssh-server)"; exit 0; }
 
 T="$(mktemp -d)"
-# Case 12 needs a web space inside the login folder ($HOME), because that
-# is what a relative FASTDL_PATH (the owner's real setup:
+# The login folder sshd puts the test user in: the home directory from
+# the passwd database, NOT $HOME. They differ on the self-hosted CI
+# runners (2026-12-13), which give jobs their own HOME so that they
+# cannot see the machine owner's git/gh/ssh credentials; with $HOME,
+# case 12 looked for the uploads in the wrong folder. Same value as
+# $HOME everywhere else (GitHub-hosted runners, a developer's shell).
+LOGIN_HOME="$(getent passwd "$(id -un)" | cut -d: -f6)"
+[ -n "${LOGIN_HOME}" ] && [ -d "${LOGIN_HOME}" ] || LOGIN_HOME="${HOME}"
+# Case 12 needs a web space inside the login folder, because that is
+# what a relative FASTDL_PATH (the owner's real setup:
 # "dl.vanguardmod.com") resolves against. A unique hidden name, removed
 # again on exit.
-HOMEWEB="$(mktemp -d "${HOME}/.fastdl-test.XXXXXX")"
+HOMEWEB="$(mktemp -d "${LOGIN_HOME}/.fastdl-test.XXXXXX")"
 SSHD_PIDS=()
 cleanup() {
 	local p
@@ -397,7 +405,7 @@ suite() {
 	# No name from the server was ever run as a command: neither in the
 	# web space, nor in the login folder (where remote commands start),
 	# nor in the test's working directory.
-	check "no injected command ran" test -z "$(find "${W}" "${HOME}" "${PWD}" -maxdepth 1 -name 'pwned*' 2>/dev/null)"
+	check "no injected command ran" test -z "$(find "${W}" "${LOGIN_HOME}" "${PWD}" -maxdepth 1 -name 'pwned*' 2>/dev/null)"
 }
 
 suite sftp good sftp sftp
@@ -409,7 +417,7 @@ echo "== 12. relative and ~/ FASTDL_PATH resolve against the login folder"
 # Both transports must land in the same folder for the same FASTDL_PATH,
 # or switching transports would upload to a second, unseen web space.
 use_server good
-rel="${HOMEWEB#"${HOME}/"}"
+rel="${HOMEWEB#"${LOGIN_HOME}/"}"
 for tp in sftp shell; do
 	# Literal "~/": it is the script that must handle it, not this shell.
 	# shellcheck disable=SC2088
@@ -417,7 +425,7 @@ for tp in sftp shell; do
 		run env FASTDL_TRANSPORT="${tp}" FASTDL_PATH="${fp}" bash "${SCRIPT}" mod "${REL}" v0.3.0
 		check "${tp}, FASTDL_PATH ${fp%%/*}/...: exit 0" test "${RC}" -eq 0
 		check "${tp}, FASTDL_PATH ${fp%%/*}/...: pk3 under the login folder" \
-			cmp -s "${REL}/vanguard_v0.3.0.pk3" "${HOME}/${fp#"~/"}/vanguard/vanguard_v0.3.0.pk3"
+			cmp -s "${REL}/vanguard_v0.3.0.pk3" "${LOGIN_HOME}/${fp#"~/"}/vanguard/vanguard_v0.3.0.pk3"
 	done
 done
 

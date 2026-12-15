@@ -106,19 +106,25 @@ static qboolean CG_VgDT_ReadTail(int *iArg, int *collected, int *denied)
 	return CG_VgDT_On();
 }
 
-void CG_VgDT_GameStatsTail(int *iArg, char *out, int size)
+qboolean CG_VgDT_GameStatsTail(int *iArg, char *out, int size, int *outCollected, int *outDenied)
 {
 	int collected, denied;
 
-	out[0] = '\0';
+	out[0]        = '\0';
+	*outCollected = 0;
+	*outDenied    = 0;
 	if (!CG_VgDT_ReadTail(iArg, &collected, &denied))
 	{
-		return;
+		return qfalse;
 	}
+	/* v0.25.0-dev2: the numbers for the redesigned +stats window */
+	*outCollected = collected;
+	*outDenied    = denied;
 	/* Plain text like the panel's stock rows (they carry no colour
 	 * codes, the panel colours them itself); its own msgid because the
 	 * coloured console variant below is a different string. */
 	Q_strncpyz(out, va(__("Dog tags: %3d    Denied: %3d"), collected, denied), size);   /* __() = CG_TranslateString, extractor form */
+	return qtrue;
 }
 
 void CG_VgDT_WeaponStatsTail(unsigned int *iArg, void (*txt_dump)(const char *))

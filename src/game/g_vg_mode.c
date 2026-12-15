@@ -43,7 +43,9 @@
  * answers (only one mode can be active at a time, but a deselected one
  * may still be finishing while the next one waits for players):
  *   spawnRule          first answer other than VG_MODE_SPAWN_STOCK
- *   damageAllowed      every mode must allow the hit (AND)
+ *   damageAllowed      every mode must allow the hit (AND); a FORCE
+ *                      answer (no refusal) skips the stock friendly-fire
+ *                      gate (Freeze Tag _teamdamage 1)
  *   spawnWeapons       first mode that handled the loadout
  *   canPickupWeapon    AND
  *   teamCommand        AND, in order (each may rewrite *team); one
@@ -56,6 +58,22 @@
  *   damageFinal        chained like damageScale (v0.22.0)
  *   botWeapon          chained: each mode gets the previous request
  *                      (v0.22.0, vg_Mode_BotCmdWeapon)
+ *   holdDown           OR: any mode keeps the downed player's body
+ *                      (Freeze Tag)
+ *   reviveRule         first answer other than VG_MODE_REVIVE_STOCK
+ *                      (Freeze Tag)
+ *   pliers             first mode that answers 1 (Blueprint)
+ *   explosion          every mode is told (no answer) (Blueprint)
+ *   spawnPoint         first mode that answers 1 (Blueprint)
+ *   cursorHint         every mode is told, only when no stock hint was
+ *                      set; a later mode sees an earlier one's hint
+ *                      (Blueprint)
+ *   botQuery           first mode that answers 1 (Blueprint)
+ *   intermissionPoint  first mode that answers 1 (Blueprint)
+ *   voteCheck          asked of the TARGET mode only (the one a vote /
+ *                      !mode switches to): every other mode has no say
+ *                      in a switch to it, so the concept's "any refusal
+ *                      wins" is that one answer (Blueprint)
  *
  * Cup mode: vg_mode is read through vg_Fun_GetString, which yields ""
  * while vg_fun is 0, and the selection is "none" before anything else
@@ -101,7 +119,10 @@ static const vg_mode_accessor_t s_vg_modeTable[] =
 	vg_ModeTrickjump_Def,   /* "trickjump": timed jump courses (g_vg_mode_trickjump.c)    */
 	vg_ModeLms_Def,        /* "lms": Last Man Standing (g_vg_mode_lms.c)                  */
 	vg_ModeDuel_Def,       /* "duel": 1v1 Duel with a queue (g_vg_mode_duel.c)            */
-	vg_ModeOitc_Def        /* "oitc": One in the Chamber (g_vg_mode_oitc.c, v0.22.0)      */
+	vg_ModeOitc_Def,       /* "oitc": One in the Chamber (g_vg_mode_oitc.c, v0.22.0)      */
+	vg_ModeJuggernaut_Def, /* "juggernaut": one buffed player, the killer inherits the crown (g_vg_mode_juggernaut.c) */
+	vg_ModeFreezeTag_Def,  /* "freezetag": downed = frozen, team mates thaw (g_vg_mode_freezetag.c) */
+	vg_ModeBlueprint_Def   /* "blueprint": a race to build a structure from salvage (g_vg_mode_blueprint.c) */
 };
 
 /* The built-in modes: fixed, in table order. */
@@ -681,6 +702,13 @@ void vg_Mode_Frame(void)
 		            s_vgm.sel >= 0 ? vg_Mode_At(s_vgm.sel)->name : "none",
 		            prev >= 0 ? vg_Mode_At(prev)->name : "none", s_vgm.why);
 		s_vgm.announcedSel = s_vgm.sel;
+		/* CS_VG_MODE (bg_public.h) belongs to the selected mode only:
+		 * empty it on every change, so a cgame never draws the last
+		 * mode's state under the next mode (or the normal game). The
+		 * new mode writes it again from its own frame (step 2 below,
+		 * the same frame). The engine skips the send when the slot is
+		 * empty already. */
+		trap_SetConfigstring(CS_VG_MODE, "");
 		if (prev >= 0 && vg_Mode_At(prev)->deselected)
 		{
 			vg_Mode_At(prev)->deselected();
@@ -781,16 +809,206 @@ void vg_Mode_ClientDisconnect(int clientNum)
 
 int vg_Mode_DamageAllowed(gentity_t *targ, gentity_t *attacker)
 {
-	int i;
+	int i, r, force = 0;
 
+	/* Any refusal wins (AND, as before). FORCE (Freeze Tag's
+	 * _teamdamage 1) is remembered and returned only when nobody
+	 * refused; an older hook's 1 is plain OK. */
 	for (i = 0; i < VG_MODE_COUNT; i++)
 	{
-		if (vg_Mode_At(i)->damageAllowed && !vg_Mode_At(i)->damageAllowed(targ, attacker))
+		if (!vg_Mode_At(i)->damageAllowed)
 		{
-			return 0;
+			continue;
+		}
+		r = vg_Mode_At(i)->damageAllowed(targ, attacker);
+		if (r == VG_MODE_DAMAGE_REFUSE)
+		{
+			return VG_MODE_DAMAGE_REFUSE;
+		}
+		if (r == VG_MODE_DAMAGE_FORCE)
+		{
+			force = 1;
 		}
 	}
-	return 1;
+	return force ? VG_MODE_DAMAGE_FORCE : VG_MODE_DAMAGE_OK;
+}
+
+int vg_Mode_HoldDown(gentity_t *ent, int why)
+{
+	int i;
+
+	/* Any mode may hold (OR). Cheap on a normal server: every idle hook
+	 * is one integer test, and the stock sites only ask for a downed
+	 * player. */
+	if (!ent || !ent->client)
+	{
+		return 0;
+	}
+	for (i = 0; i < VG_MODE_COUNT; i++)
+	{
+		if (vg_Mode_At(i)->holdDown && vg_Mode_At(i)->holdDown(ent, why))
+		{
+			return 1;
+		}
+	}
+	return 0;
+}
+
+int vg_Mode_ReviveRule(gentity_t *medic, gentity_t *target)
+{
+	int i, r;
+
+	/* The first opinion decides, like spawnRule: two modes never run at
+	 * once, and an idle mode always answers STOCK. */
+	if (!medic || !target || !medic->client || !target->client)
+	{
+		return VG_MODE_REVIVE_STOCK;
+	}
+	for (i = 0; i < VG_MODE_COUNT; i++)
+	{
+		if (vg_Mode_At(i)->reviveRule)
+		{
+			r = vg_Mode_At(i)->reviveRule(medic, target);
+			if (r != VG_MODE_REVIVE_STOCK)
+			{
+				return r;
+			}
+		}
+	}
+	return VG_MODE_REVIVE_STOCK;
+}
+
+/*
+ * The seven Blueprint hooks. Each loop costs one NULL test per mode on a
+ * normal server (every older mode lists NULL for them) and one integer
+ * test in an idle Blueprint, so the stock paths they sit in (pliers,
+ * every missile explosion, every spawn, every cursor-hint frame) stay as
+ * cheap as before.
+ */
+
+int vg_Mode_Pliers(gentity_t *ent)
+{
+	int i;
+
+	/* First "used it" wins, like spawnRule: two modes never run at
+	 * once, and an idle mode always answers 0. */
+	if (!ent || !ent->client)
+	{
+		return 0;
+	}
+	for (i = 0; i < VG_MODE_COUNT; i++)
+	{
+		if (vg_Mode_At(i)->pliers && vg_Mode_At(i)->pliers(ent))
+		{
+			return 1;
+		}
+	}
+	return 0;
+}
+
+void vg_Mode_Explosion(gentity_t *missile, gentity_t *attacker, const float *origin, int mod)
+{
+	int i;
+
+	/* Every mode is told: an explosion is a fact, not a question. */
+	if (!missile || !origin)
+	{
+		return;
+	}
+	for (i = 0; i < VG_MODE_COUNT; i++)
+	{
+		if (vg_Mode_At(i)->explosion)
+		{
+			vg_Mode_At(i)->explosion(missile, attacker, origin, mod);
+		}
+	}
+}
+
+int vg_Mode_SpawnPoint(gentity_t *ent, float *origin, float *angles)
+{
+	int i;
+
+	if (!ent || !ent->client || !origin || !angles)
+	{
+		return 0;
+	}
+	for (i = 0; i < VG_MODE_COUNT; i++)
+	{
+		if (vg_Mode_At(i)->spawnPoint && vg_Mode_At(i)->spawnPoint(ent, origin, angles))
+		{
+			return 1;
+		}
+	}
+	return 0;
+}
+
+void vg_Mode_CursorHint(gentity_t *ent, int *hint, int *val)
+{
+	int i;
+
+	/* Every mode is told; the caller only asks while no stock hint is
+	 * set, so a mode never hides a mine, dynamite or a revive hint. */
+	if (!ent || !ent->client || !hint || !val)
+	{
+		return;
+	}
+	for (i = 0; i < VG_MODE_COUNT; i++)
+	{
+		if (vg_Mode_At(i)->cursorHint)
+		{
+			vg_Mode_At(i)->cursorHint(ent, hint, val);
+		}
+	}
+}
+
+int vg_Mode_BotQuery(int what, gentity_t *bot, gentity_t *target, int *answer)
+{
+	int i;
+
+	if (!answer)
+	{
+		return 0;
+	}
+	for (i = 0; i < VG_MODE_COUNT; i++)
+	{
+		if (vg_Mode_At(i)->botQuery && vg_Mode_At(i)->botQuery(what, bot, target, answer))
+		{
+			return 1;
+		}
+	}
+	return 0;
+}
+
+int vg_Mode_IntermissionPoint(float *origin, float *angles)
+{
+	int i;
+
+	if (!origin || !angles)
+	{
+		return 0;
+	}
+	for (i = 0; i < VG_MODE_COUNT; i++)
+	{
+		if (vg_Mode_At(i)->intermissionPoint && vg_Mode_At(i)->intermissionPoint(origin, angles))
+		{
+			return 1;
+		}
+	}
+	return 0;
+}
+
+int vg_Mode_CheckSwitch(const vg_mode_def_t *m, char *why, int size)
+{
+	if (why && size > 0)
+	{
+		why[0] = '\0';
+	}
+	/* The normal game, or a mode without an opinion: always allowed. */
+	if (!m || !m->voteCheck || !why || size <= 0)
+	{
+		return 1;
+	}
+	return m->voteCheck(why, size) ? 1 : 0;
 }
 
 int vg_Mode_DamageScale(gentity_t *targ, gentity_t *attacker, int mod, int take)
@@ -1165,6 +1383,20 @@ int vg_Mode_Vote(gentity_t *ent, unsigned int dwVoteIndex, char *arg, char *arg2
 		{
 			vg_Mode_RefPrint(ent, vg_Tr("That game mode is already running."));
 			return G_INVALID;
+		}
+		/* The target mode's own check (voteCheck, added with Blueprint:
+		 * "this map has no build sites"). Asked before the vote starts,
+		 * like every check above: a vote for a mode that cannot run on
+		 * this map would only waste everybody's time. The reason is a
+		 * vg_Tr text; vg_Mode_RefPrint renders it per player. */
+		{
+			char why[MAX_STRING_CHARS];
+
+			if (!vg_Mode_CheckSwitch(m, why, sizeof(why)))
+			{
+				vg_Mode_RefPrint(ent, why);
+				return G_INVALID;
+			}
 		}
 		/* vote_value = the canonical word the pass action applies; arg2
 		 * is what the vote screen shows next to "Game mode". */

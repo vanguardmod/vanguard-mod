@@ -30,6 +30,85 @@ files (`cmake/Toolchain-cross-mingw-x64-linux.cmake`,
 lives in `scripts/ci/mod-platforms.sh` (see `docs/BUILDING.md`
 "Platform matrix").
 
+## Self-hosted runner (private dev repo, since 2026-12-13)
+
+**Why.** GitHub refuses hosted-runner jobs in this **private** repo
+("recent account payments have failed or your spending limit needs to be
+increased"). The owner approved a self-hosted runner on the dev server.
+
+**What.** Runners `vgm-dev-1`/`vgm-dev-2` (Debian 13 x86_64, labels
+`self-hosted`, `Linux`, `X64`, `vgm-self`) in the org runner group `vgm-private`, which
+lists only the org's private repos. Public repos are never allowed on them,
+because a fork PR could run code on the box. Each runs one job at a time
+at low priority (nice 10, idle I/O), so a full CI run (build-linux,
+fastdl, five build legs, package, leak guard) runs one job after the
+other.
+
+**Two instances (since 2026-12-13).** `vgm-dev-1` and `vgm-dev-2` both
+carry `vgm-self`. `vgm-dev-2` also carries `vgm-bulk`, and this repo's
+variable is `VG_RUNS_ON = ["self-hosted","vgm-bulk"]`. The long mod
+pipeline therefore always runs on `vgm-dev-2`, one job after the other,
+and `vgm-dev-1` stays free for the short website / FastDL / release jobs
+of the other private repos. Without `vgm-dev-2`, set the variable to
+`["self-hosted","vgm-self"]`; otherwise the jobs queue forever.
+
+**How a job picks it.** Every Linux job says
+`runs-on: ${{ fromJSON(vars.VG_RUNS_ON || '"<hosted image>"') }}` (the
+build matrix: `vars.VG_RUNS_ON && fromJSON(vars.VG_RUNS_ON) ||
+matrix.runner`). The **repository variable** `VG_RUNS_ON` (here
+`["self-hosted","vgm-bulk"]`, see above) selects the runner. It has to be a repo
+variable: on GitHub Free, org-level variables are not visible to private
+repos. Without the variable, for example in the public `vanguard-mod`
+repo, every job runs on its hosted image exactly as before.
+Switch back: `gh variable delete VG_RUNS_ON -R vanguardmod/vanguard-dev`.
+
+**Differences on the self-hosted runner:**
+
+- **No sudo.** `apt-get` steps are skipped
+  (`runner.environment != 'self-hosted'`). The host already has gcc/g++
+  with multilib, the armhf and aarch64 cross gcc/g++, MinGW-w64, cmake,
+  pkg-config, `file`, shellcheck, python3 and `/usr/sbin/sshd` (FastDL
+  tests). There is **no llvm and no docker**.
+- **linux-aarch64 is cross-compiled** (`cmake/Toolchain-cross-aarch64-linux.cmake`)
+  whenever the build host is not aarch64. `scripts/ci/strip-mod-libs.sh`
+  then uses `aarch64-linux-gnu-strip`.
+- **macOS is skipped in private repos.** `ci.yml` and `release.yml` gate
+  the `macos` job with `if: !github.event.repository.private`, and the
+  package job does not wait for it. Dev releases say
+  "macOS: not included yet". The public repo still builds macOS.
+- **glibc.** Modules built on the self-hosted runner link against Debian
+  13's glibc (2.41; the hosted `ubuntu-22.04` has 2.35). Measured on the
+  first runner build (2026-12-13): x86_64 qagame needs GLIBC_2.34 and
+  cgame GLIBC_2.35, i386 qagame needs GLIBC_2.34 (the same floor as the
+  hosted build), and armv7 qagame needs **GLIBC_2.38** (Debian's armhf
+  cross glibc). The official servers run the `debian:trixie` image (2.41),
+  so they are fine. A dev build's armv7 server modules need a 2023+ distro.
+  Public stable releases are built on hosted `ubuntu-22.04` in
+  `vanguard-mod`, so they are not affected.
+- **Artifacts: local hand-off.** GitHub refuses new artifacts in the
+  private repos ("Artifact storage quota has been hit", billing), but
+  build-all passes the modules between jobs as artifacts. Both runners
+  live on one machine and their runner `.env` sets
+  `VG_HANDOFF_DIR=/home/wahke/actions-runner-handoff`. On them the build
+  legs copy `mod-<platform>/` (tag runs also `debug-<platform>/`) to
+  `$VG_HANDOFF_DIR/<owner/repo>/<run id>/`. The package job takes them
+  from there, and it hands `release-zips/` + `manual/` to release.yml's
+  publish job the same way. The `release-zips` / `debug-symbols`
+  artifacts are still attempted with 3-day retention and
+  `continue-on-error`, because a quota refusal must not fail the run. CI
+  runs upload no debug symbols. A successful CI run deletes its hand-off
+  dir, and the package job sweeps dirs older than 3 days. Release debug
+  symbols stay on the runner host under
+  `$VG_HANDOFF_DIR/debug-symbols/<owner/repo>/<tag>/`. Hosted runners,
+  and a self-hosted runner without `VG_HANDOFF_DIR`, use artifacts exactly
+  as before.
+- **No duplicate runs.** `ci.yml` and the leak-guard workflow cancel a
+  superseded run of the same branch/PR. Release and FastDL workflows
+  queue and never cancel.
+
+The runner itself (service, stop/remove): `/home/wahke/actions-runner/VGM-RUNNER.md`
+on the dev server.
+
 ## Releasing
 
 Cutting a release is a two-step manual process:
@@ -47,12 +126,18 @@ git push origin v0.4.4
 The tag-push triggers `release.yml`. Within ~6–7 minutes (at most ~35
 if the macOS runner is slow to start, see below) a draft release will
 appear at
-`https://github.com/${REPO}/releases/tag/v0.4.4` with two assets:
+`https://github.com/${REPO}/releases/tag/v0.4.4` with these assets:
 
 - `vanguard-v0.4.4-server.zip` — `qagame`/`tvgame` for all 7
   platforms plus the multi-platform `vanguard_v0.4.4.pk3` and the
   Omni-bot runtime.
 - `vanguard-v0.4.4-client.zip` — client `.pk3` only.
+- the same pk3 on its own (the name it has inside the ZIPs; zero-padded
+  since v0.16.0, e.g. `vanguard_v000.016.000.pk3`, see
+  `scripts/ci/pk3-name.sh`) and `SHA256SUMS` (sha256 of that pk3 and of
+  both ZIPs). Both are written and checked by `scripts/ci/release-assets.sh`
+  right before the release is created (see "Release assets" below);
+  until v0.24.1 they were attached by hand.
 
 Since v0.10.0 the server ZIP also carries `manual/`
 (the English and German PDF of the manual release pinned in
@@ -78,10 +163,12 @@ the env var to `"false"` to publish straight away.
    ├─ all-platforms ─────────┐        ├─ build ─────────────┐ (build-all)
    └─ macos ··········┐      │        ├─ macos ···········┐ │ (build-macos)
                       ·      │        ├─ publish (needs build; changelog
+                      ·      │        │   + release-assets.sh generate/check
                       ·      │        │   + GitHub Release, macOS note)
                       ·      │        └─ complete (needs publish + macos;
                       ·      │            only if macOS missed packaging:
-                      ·      │            scripts/ci/backfill-macos.sh)
+                      ·      │            scripts/ci/backfill-macos.sh,
+                      ·      │            re-cut ZIPs + assets re-checked)
                       ·      ▼
                       · build-all.yml (reusable)
    build matrix, parallel, fail-fast off (REQUIRED platforms):
@@ -125,6 +212,65 @@ the env var to `"false"` to publish straight away.
 `tag`) is the **macOS backfill**: `plan` (tag and release must exist) →
 `macos` (built at `refs/tags/<tag>`) → `complete`. Details and the pk3
 reasoning: `docs/RELEASE_PROCESS.md` "macOS backfill".
+
+### Release assets: standalone pk3 + SHA256SUMS
+
+`scripts/ci/release-assets.sh` owns the two assets that are not ZIPs or
+manual PDFs:
+
+- `generate <dir> <tag>` cuts `vanguard/<main pk3>` out of
+  `vanguard-<tag>-server.zip` into `<dir>/<main pk3>` and writes
+  `<dir>/SHA256SUMS` over that pk3 and every `vanguard-<tag>-<kind>.zip`
+  in `<dir>` (`<kind>` = letters/digits, so another tag's
+  `vanguard-<tag>-dev2-server.zip` is ignored), then runs `check`.
+- `check <dir> <tag>` fails unless the main pk3 in the server ZIP, in
+  every other ZIP (client ZIP; a local dev release's
+  `-multiplatform.zip`), the standalone pk3 and every line of
+  `SHA256SUMS` agree: one well-formed line per payload file, hashes
+  match, no line for a file that is missing or is not the pk3 / a ZIP
+  (manual PDFs stay out, why: `docs/RELEASE_PROCESS.md` "Release
+  assets"), plus `sha256sum -c --strict`. A macOS backfill modules pk3
+  must be identical in every ZIP once one ZIP has it. The server ZIP
+  must also carry the Omni-bot runtime: `vanguard/omni-bot/<library>`
+  of every platform `vg_has_omnibot` names (`scripts/ci/mod-platforms.sh`)
+  and files in `vanguard/omni-bot/global_scripts/` and `.../et/nav/`
+  (presence only; types: `verify-release-layout.sh`, overlay bytes:
+  `verify-omnibot-nav.sh`). Why: v0.25.0-dev1 to -dev3 were packaged
+  locally without it and the eggs replaced servers' working runtime
+  with nothing. The same ZIPs also lacked the files of
+  `scripts/ci/release-layout.sh`, so `check` also requires: in the
+  server ZIP a plain `vanguard/lua/modes/<name>` for every
+  `VG_LUA_EXAMPLES` script the main pk3 carries, byte-identical to the
+  pk3's (the engine prefers the plain file); in **every** ZIP the legal
+  files of `VG_LEGAL_FILES` (`LICENSE`, `COPYING.txt`, `COPYRIGHT`,
+  `NOTICE`, `ACKNOWLEDGEMENTS.md`) at the top level, because every ZIP
+  ships GPL binaries. `verify-release-layout.sh` requires the legal
+  files in the server and client ZIP too, and `build-all.yml` packs
+  from the same two lists.
+
+Where it runs:
+
+- `release.yml` `publish`: the ZIPs are downloaded into `release-assets/`
+  (not the checkout root, so nothing else can be taken for an asset),
+  `generate` runs as the step directly before `Create GitHub Release`,
+  and the release gets the ZIPs, the standalone pk3 and `SHA256SUMS`. A
+  failed check means no release.
+- `scripts/ci/backfill-macos.sh` (job `complete`): after re-cutting the
+  ZIPs it runs `generate` on the new ZIPs (in `--dry-run` too), then
+  uploads ZIPs + pk3 with `--clobber` and `SHA256SUMS` last. A release
+  that had no standalone pk3 / `SHA256SUMS` gets both.
+- a local dev release: `scripts/ci/package-dev-local.sh` (see
+  `docs/RELEASE_PROCESS.md` "Local dev releases") assembles the ZIPs in
+  the CI server ZIP layout, runs `verify-release-layout.sh server-zip`
+  (the same check as `build-all.yml`) and then `generate`.
+- Tests: `tests/releaseassets/run_tests.sh` in the `fastdl` job of
+  `ci.yml` (fake ZIPs; every kind of disagreement must fail, a server ZIP
+  without Omni-bot, without the Lua examples or with a changed one, and
+  a ZIP without a legal file too; the real backfill script with stubbed
+  binary verifiers and a fake `gh` must refresh and check both files
+  before any upload; `stage-omnibot.sh` and `package-dev-local.sh`
+  offline; the legal-file part of `verify-release-layout.sh`; the
+  `build-all.yml` wiring to `release-layout.sh`).
 
 ### Debug info stripping and the `debug-symbols` artifact
 
@@ -238,7 +384,14 @@ The package job downloads the Omni-bot runtime tarball (~20 MB) in CI
 and release runs alike, because the server ZIP ships it. It is cached
 with `actions/cache@v4` keyed on the `scripts/bootstrap.sh` content
 hash, so normally only the first run after a bootstrap.sh change hits
-the mirror.
+the mirror. "Assemble server ZIP" then calls
+`scripts/ci/stage-omnibot.sh`, which copies the package unchanged into
+`vanguard/omni-bot/`, puts our nav overlay (`assets/omni-bot/nav/`) on
+top, normalises the permissions (644/755) and refuses an incomplete
+tree. The local dev packaging (`scripts/ci/package-dev-local.sh`) runs
+the same script, which downloads into the same cache path
+(`vendor/omnibot-runtime/extracted`) on a miss, so a local server ZIP
+carries the same Omni-bot payload as a CI one.
 
 ## Pre-flight checklist (before pushing a tag)
 
@@ -342,7 +495,10 @@ subsequent runs after a successful one don't hit the mirror.
 
 **Permanent fallback:** flip `FEATURE_OMNIBOT=ON` to `OFF` in
 `build-all.yml` (and teach `vg_has_omnibot` in
-`scripts/ci/mod-platforms.sh` the same, or the Omni-bot check fails). The release pk3 will be
+`scripts/ci/mod-platforms.sh` the same, or the Omni-bot check fails;
+`scripts/ci/release-assets.sh` follows `vg_has_omnibot` too and then
+requires no Omni-bot files; remove the `scripts/ci/stage-omnibot.sh` call
+in "Assemble server ZIP" as well, it always needs the package). The release pk3 will be
 produced without the runtime; servers running with bots won't have
 botting until the next release. Document the change in the release
 notes so admins know to keep their previous omni-bot/ tree.
@@ -394,7 +550,8 @@ note.
 ### Release shows up empty / no assets
 
 **Symptom:** the workflow finishes green but the GitHub Release
-page is missing one or both ZIP files.
+page is missing one or both ZIP files, the standalone pk3 or
+`SHA256SUMS`.
 
 **Fix:** check the `Create GitHub Release` step's logs — the
 `fail_on_unmatched_files: true` setting in `release.yml` should

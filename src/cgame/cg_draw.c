@@ -40,6 +40,9 @@
 #include "cg_vg_hns.h"       /* VanguardMod Hide 'n Seek blindfold, countdown, banner (v0.16.0) */
 #include "cg_vg_mode.h"      /* VanguardMod game-mode framework: shared round HUD + map result (v0.18.0) */
 #include "cg_vg_chat.h"      /* VanguardMod chat makeover: looks A / B / C + typing view */
+#include "cg_vg_ads.h"       /* VanguardMod fun aim down sights: the sights replace the crosshair */
+#include "cg_vg_freezetag.h" /* VanguardMod Freeze Tag: thaw bar, frost veil, frozen text */
+#include "cg_vg_blueprint.h" /* VanguardMod Blueprint: top bars, own line, markers, limbo countdown */
 
 char *Binding_FromName(const char *cvar);
 void Controls_GetConfig(void);
@@ -1836,6 +1839,14 @@ void CG_DrawCrosshair(hudComponent_t *comp)
 		return;
 	}
 
+	/* VanguardMod fun aim down sights: once the sights are half way up
+	 * they are the crosshair (cg_vgAdsCrosshair 0, the default; 1 keeps
+	 * it). Never true while not aiming, i.e. always false in cup mode. */
+	if (CG_VgAds_HideCrosshair())
+	{
+		return;
+	}
+
 	// using binoculars
 	if (cg.zoomedBinoc)
 	{
@@ -3144,6 +3155,17 @@ void CG_DrawLimboMessage(hudComponent_t *comp)
 		return;
 	}
 
+	/* VanguardMod game mode Freeze Tag (cg_vg_freezetag.c): a frozen
+	 * player cannot tap out and no reinforcement wave comes, so the
+	 * stock "waiting for a medic / Press JUMP / Deploying in" text would
+	 * be wrong; the mode's frozen text replaces it. Not in the HUD
+	 * editor preview (generatingNoiseHud), which must show the stock
+	 * component. */
+	if (CG_VG_FT_HideStockWounded() && !cg.generatingNoiseHud)
+	{
+		return;
+	}
+
 	if (!(comp->style & 1))
 	{
 		if (cgs.gametype == GT_WOLF_LMS)
@@ -3267,7 +3289,13 @@ void CG_DrawFollow(hudComponent_t *comp)
 	{
 		char deploytime[128] = { 0 };
 
-		if (cgs.gametype != GT_WOLF_LMS && !(comp->style & FOLLOW_NO_COUNTDOWN))
+		/* VanguardMod game mode Freeze Tag (cg_vg_freezetag.c): inside
+		 * a round no reinforcement wave comes, so the stock countdown
+		 * is skipped like in Last Man Standing; the mode's team line
+		 * says "You join the next round" where that is the truth. The
+		 * HUD editor preview (generatingNoiseHud) keeps the stock line. */
+		if (cgs.gametype != GT_WOLF_LMS && !(comp->style & FOLLOW_NO_COUNTDOWN)
+		    && !(CG_VG_FT_HideStockDeploy() && !cg.generatingNoiseHud))
 		{
 			if (cg.snap->ps.persistant[PERS_RESPAWNS_LEFT] == 0)
 			{
@@ -3292,7 +3320,18 @@ void CG_DrawFollow(hudComponent_t *comp)
 			}
 			else
 			{
-				int reinfTime = CG_CalculateReinfTime(cgs.clientinfo[cg.snap->ps.clientNum].team);
+				/* VanguardMod game mode Blueprint (cg_vg_blueprint.c): with
+				 * vg_mode_bp_respawn >= 0 the server spawns a player that
+				 * many seconds after he went down, no reinforcement waves;
+				 * the same stock text then counts the mode's own delay.
+				 * -1 = the stock wave time (mode off, map waves, outside
+				 * a race). */
+				int reinfTime = CG_VG_BP_DeploySecs();
+
+				if (reinfTime < 0)
+				{
+					reinfTime = CG_CalculateReinfTime(cgs.clientinfo[cg.snap->ps.clientNum].team);
+				}
 
 				// coloured respawn counter when deployment is close to bring attention to next respawn
 				if (reinfTime > 1)
@@ -3896,6 +3935,11 @@ static void CG_DrawFlashBlendBehindHUD(void)
 	 * stays readable as "poisoned" and the red still shows through the
 	 * translucent green, so a tick still reads as a hit. */
 	CG_VG_DrawPoisonVignette();
+	/* VanguardMod game mode Freeze Tag: the light-blue frost veil while
+	 * the shown player is frozen (cg_vg_freezetag.c, cg_vgFtHud bit 2).
+	 * Here for the same reason as the poison vignette: over the 3D view,
+	 * under the HUD, so the thaw bar and the texts stay readable. */
+	CG_VG_FT_DrawVeil();
 }
 
 /**
@@ -4480,6 +4524,16 @@ static void CG_Draw2D(void)
 			 * game modes without their own HUD (cg_vg_mode.c); returns at
 			 * once for Hide 'n Seek and on normal maps. */
 			CG_VG_Mode_Draw2D();
+			/* VanguardMod game mode Freeze Tag: thaw bar and frozen text
+			 * (cg_vg_freezetag.c). Outside CG_VG_Mode_Draw2D on purpose:
+			 * cg_vgModeHud 0 hides the shared mode line, but these are
+			 * gameplay information and stay (cg_vgFtHud decides). */
+			CG_VG_FT_Draw2D();
+			/* VanguardMod game mode Blueprint: top bars, own line, world
+			 * markers, round banner (cg_vg_blueprint.c). The mode sets
+			 * the framework's OWNHUD flag, so the shared line above drew
+			 * nothing for it; returns at once for every other mode. */
+			CG_VG_BP_Draw2D();
 			/* VanguardMod game mode Trickjump: run timer, speed meter,
 			 * splits (cg_vg_trickjump.c); returns at once otherwise. */
 			CG_VG_Trickjump_Draw2D();

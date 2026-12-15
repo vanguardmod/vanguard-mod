@@ -2191,6 +2191,43 @@ typedef struct
 	int fadeTime;
 	int show;
 	int requestTime;
+	/* VanguardMod v0.25.0-dev2: the same numbers as the strings above,
+	 * kept as numbers for the redesigned +stats window (cg_info.c,
+	 * CG_GameStatsDraw): one font, right-aligned columns that line up in
+	 * every language, which preformatted fixed-width strings cannot do
+	 * (German labels are longer, and the proportional heads never
+	 * matched the monospaced values). Filled by CG_parseWeaponStatsGS_cmd
+	 * next to the strings; the strings stay because the shoutcaster
+	 * overlay (cg_shoutcastoverlay.c) still parses strExtra. */
+	struct
+	{
+		int weapon;             /* WS_* index (aWeaponInfo[] name)        */
+		int hits, shots;        /* both 0 = never fired (no accuracy)      */
+		int kills, deaths, headshots;
+		qboolean hasHeadshots;  /* aWeaponInfo[].fHasHeadShots            */
+		qboolean hasKillsDeaths;/* qfalse for the syringe (stock rule)     */
+	} vgWS[WS_MAX];
+	int vgDmgGiven, vgDmgRcvd, vgTeamDmgGiven, vgTeamDmgRcvd;
+	int vgKills, vgDeaths, vgGibs, vgAssists, vgSelfKills, vgTeamKills, vgTeamGibs;
+	float vgAccuracy;           /* % of hits over shots (headshot weapons) */
+	float vgHeadshots;          /* % of headshots over those hits          */
+	float vgAlive;              /* % of the time in a team spent alive     */
+	int vgXP;                   /* sum of the skill XP (as strRank)        */
+	qboolean vgDogTags;         /* dog tag tail present (fun feature on)   */
+	int vgDogTagsCollected, vgDogTagsDenied;
+	qboolean vgBp;              /* Blueprint tail present (mode selected)  */
+	int vgBpBuilt;              /* per-mille stage shares (1000 = 1 stage)  */
+	int vgBpHauled, vgBpSabotages;
+	struct
+	{
+		int skill;              /* SK_* index                              */
+		int level;              /* 0..NUM_SKILL_LEVELS-1                   */
+		int points;             /* skill XP (prestige: the total)          */
+		int next;               /* XP of the next level, -1 = at max level */
+		int delta;              /* prestige mode: XP gained this time      */
+		int medals;             /* ci->medals[skill]                       */
+	} vgSkill[SK_NUM_SKILLS];
+	qboolean vgPrestigeXP;      /* skill XP shown as delta (total / next)  */
 } gameStats_t;
 
 /**
@@ -2393,16 +2430,25 @@ typedef struct
  * (cg_debriefing.c). The server appends its triple to CS_ENDGAME_STATS
  * only while vg_fun_dogtags is on; without it the parser reads an empty
  * token there, which yields team 0 (TEAM_FREE) = hidden, so stock
- * servers and old demos show exactly the stock list. */
+ * servers and old demos show exactly the stock list.
+ * Game mode Blueprint: three more after it ("Master Builder", "Pack
+ * Mule", "Saboteur"), appended by the server only while Blueprint is
+ * the selected mode, and then always after a Soul Collector triple (a
+ * "-1 0 0" placeholder when dog tags are off), so the positions never
+ * shift. Absent triples read as hidden, the same rule as above. */
+#define VG_NUM_BP_AWARDS       3    ///< Blueprint's end awards, the last three entries
 #if defined(FEATURE_RATING) && defined(FEATURE_PRESTIGE)
-#define NUM_ENDGAME_AWARDS     24   ///< total number of endgame awards (23 stock + Soul Collector)
+#define NUM_ENDGAME_AWARDS     (24 + VG_NUM_BP_AWARDS)   ///< total number of endgame awards (23 stock + Soul Collector + Blueprint)
 #else
 #if defined(FEATURE_RATING) || defined(FEATURE_PRESTIGE)
-#define NUM_ENDGAME_AWARDS     23   ///< total number of endgame awards (22 stock + Soul Collector)
+#define NUM_ENDGAME_AWARDS     (23 + VG_NUM_BP_AWARDS)   ///< total number of endgame awards (22 stock + Soul Collector + Blueprint)
 #else
-#define NUM_ENDGAME_AWARDS     22   ///< total number of endgame awards (21 stock + Soul Collector)
+#define NUM_ENDGAME_AWARDS     (22 + VG_NUM_BP_AWARDS)   ///< total number of endgame awards (21 stock + Soul Collector + Blueprint)
 #endif
 #endif
+/** Index of "Master Builder": its value is per-mille stage shares,
+ *  shown as stages ("2.70"). */
+#define VG_AWARD_BP_BUILDER    (NUM_ENDGAME_AWARDS - VG_NUM_BP_AWARDS)
 #define NUMSHOW_ENDGAME_AWARDS 14   ///< number of awards to display that will fit on screen
 
 #ifdef FEATURE_EDV
@@ -2564,7 +2610,6 @@ typedef struct cgs_s
 	// parsed from serverinfo
 	gametype_t gametype;
 	int antilag;
-	int vanguardDev;                                ///< VanguardMod dev mode flag (vanguard_dev cvar from server)
 
 	float timelimit;                                ///< EFFECTIVE map timelimit (min): the serverinfo value or a game mode's map clock
 	float vgServerTimelimit;                        ///< VanguardMod v0.22.0: the serverinfo "timelimit" as sent (CG_VgMapClockApply)
@@ -2751,7 +2796,10 @@ typedef struct cgs_s
 	qboolean dbAwardsParsed;
 	char *dbAwardNames[NUM_ENDGAME_AWARDS];
 	team_t dbAwardTeams[NUM_ENDGAME_AWARDS];
-	char dbAwardNamesBuffer[1024];
+	/* VanguardMod: 1536 instead of 1024 - with the Soul Collector and
+	 * Blueprint's three awards 27 names of up to ~37 characters each
+	 * (a 32-character name plus " (value)") come close to 1 KB. */
+	char dbAwardNamesBuffer[1536];
 	int dbAwardsListOffset;
 	int dbLastRequestTime;
 	int dbPlayerListOffset;
@@ -3990,6 +4038,10 @@ void CG_DrawCompassIcon(float x, float y, float w, float h, vec3_t origin, vec3_
 void CG_TransformToCommandMapCoord(float *coord_x, float *coord_y);
 
 void CG_DrawExpandedAutoMap(void);
+/* VanguardMod: the expanded map's rectangle with border, qtrue only when
+ * it was drawn in this frame (cg_commandmap.c; used by cg_vg_mode.c to
+ * keep the centred mode lines clear of it). */
+qboolean CG_ExpandedAutoMapRect(float *left, float *top, float *bottom);
 void CG_DrawAutoMap(float basex, float basey, float basew, float baseh, int style);
 
 #define LIMBO_3D_X  287 //% 280

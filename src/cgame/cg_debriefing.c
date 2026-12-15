@@ -102,6 +102,17 @@ static panel_button_text_t debriefPlayerHeadingSmallerFont =
  * the text first (German in assets/locale/de.po, upstream overrides). */
 static void CG_Debriefing_RenderTextTr(panel_button_t *button);
 
+/* VanguardMod (v0.25.0-dev3, German STATISTIK tab overlaps): the weapon
+ * table's Shots / Hits / Kills headers sat at fixed x 78 / 118 / 148,
+ * left-aligned, 40 / 30 units apart - "Schuesse" and "Treffer" are wider
+ * than that and ran into each other and into "Kills". The three headers
+ * now share one column layout with the numbers below them
+ * (CG_VgDb_WeaponCols): every column is as wide as its translated header
+ * (or four digits), right-aligned, packed against the list's right edge.
+ * button->data[0] says which column a header is (0 Shots, 1 Hits,
+ * 2 Kills); the rect x of these three buttons is no longer used. */
+static void CG_VgDb_WeaponHeader_Draw(panel_button_t *button);
+
 static panel_button_t debriefPlayerWeaponStatsHeader =
 {
 	NULL,
@@ -135,11 +146,11 @@ static panel_button_t debriefPlayerWeaponStatsShotsHeader =
 	NULL,
 	"Shots",
 	{ 78,                      262,0, 0 },
-	{ 0,                       0,  0, 0, 0, 0, 0, 0},
+	{ 0,                       0,  0, 0, 0, 0, 0, 0},   /* data[0]: column (CG_VgDb_WeaponHeader_Draw) */
 	&debriefPlayerHeadingSmallerFont,// font
 	NULL,                      // keyDown
 	NULL,                      // keyUp
-	CG_Debriefing_RenderTextTr,
+	CG_VgDb_WeaponHeader_Draw,   /* VanguardMod v0.25.0-dev3: shared columns */
 	NULL,
 	0
 };
@@ -149,11 +160,11 @@ static panel_button_t debriefPlayerWeaponStatsHitsHeader =
 	NULL,
 	"Hits",
 	{ 118,                     262, 0, 0 },
-	{ 0,                       0,   0, 0, 0, 0, 0, 0},
+	{ 1,                       0,   0, 0, 0, 0, 0, 0},   /* data[0]: column (CG_VgDb_WeaponHeader_Draw) */
 	&debriefPlayerHeadingSmallerFont,// font
 	NULL,                      // keyDown
 	NULL,                      // keyUp
-	CG_Debriefing_RenderTextTr,
+	CG_VgDb_WeaponHeader_Draw,   /* VanguardMod v0.25.0-dev3: shared columns */
 	NULL,
 	0
 };
@@ -163,11 +174,11 @@ static panel_button_t debriefPlayerWeaponStatsKillsHeader =
 	NULL,
 	"Kills",
 	{ 148,                     262,0, 0 },
-	{ 0,                       0,  0, 0, 0, 0, 0, 0},
+	{ 2,                       0,  0, 0, 0, 0, 0, 0},   /* data[0]: column (CG_VgDb_WeaponHeader_Draw) */
 	&debriefPlayerHeadingSmallerFont,// font
 	NULL,                      // keyDown
 	NULL,                      // keyUp
-	CG_Debriefing_RenderTextTr,
+	CG_VgDb_WeaponHeader_Draw,   /* VanguardMod v0.25.0-dev3: shared columns */
 	NULL,
 	0
 };
@@ -1632,17 +1643,50 @@ void CG_Debriefing_ChatBox_Draw(panel_button_t *button)
 	if (cgs.teamLastChatPos != cgs.teamChatPos)
 	{
 		vec4_t hcolor;
-		float  lineHeight = 9.f;
-		int    i;
+		/* VanguardMod v0.25.0-dev2: 8.5 instead of 9 units per line, so
+		 * one more line fits under the content on 4:3 / 16:10 (see
+		 * below); the .2 text and the flags still fit inside a line. */
+		float  lineHeight = 8.5f;
+		int    i, first;
 		int    chatWidth  = button->rect.w;
 		int    chatHeight = button->rect.h;
+
+		/* VanguardMod v0.25.0-dev2 (owner report, AWARDS tab): the chat
+		 * lines grow upwards from just above the bottom button row
+		 * (CG_VgDb_Layout), up to 8 lines (TEAMCHAT_INTERMISSION_CHAR_
+		 * HEIGHT). Since the stage 3 redesign moved the panels down under
+		 * the top bar (vg_dbDY), 8 lines reach up into the content: on the
+		 * AWARDS tab they covered the Allies / Axis rows of MISSION STATS,
+		 * on the other tabs the lowest rows of the panels. Only as many of
+		 * the NEWEST lines are drawn as fit between the content's bottom
+		 * edge (CG_VgDebriefing_ContentRect, the same rect on every tab)
+		 * and the button row, with 2 units of air: 5 lines on 16:9 and
+		 * wider, 4 on 4:3 and 16:10 (the tab row there pushes the content
+		 * 14 units lower). Older lines are not lost: the console and the
+		 * next map's chat still have them. */
+		{
+			float cx, cy, cw, ch;
+			int   fit;
+
+			CG_VgDebriefing_ContentRect(&cx, &cy, &cw, &ch);
+			fit = (int)((button->rect.y - (cy + ch) - 2.f) / lineHeight);
+			if (fit < 1)
+			{
+				fit = 1;   /* never hide the newest line completely */
+			}
+			first = cgs.teamChatPos - fit;
+			if (first < cgs.teamLastChatPos)
+			{
+				first = cgs.teamLastChatPos;
+			}
+		}
 
 		for (i = cgs.teamLastChatPos; i < cgs.teamChatPos; i++)
 		{
 			CG_Text_Width_Ext(cgs.teamChatMsgs[i % chatHeight], 0.2f, 0, &cgs.media.limboFont2);
 		}
 
-		for (i = cgs.teamChatPos - 1; i >= cgs.teamLastChatPos; i--)
+		for (i = cgs.teamChatPos - 1; i >= first; i--)
 		{
 			if (cg.snap->ps.persistant[PERS_TEAM] == TEAM_AXIS)
 			{
@@ -2023,6 +2067,94 @@ static void CG_Debriefing_RenderTextTr(panel_button_t *button)
 	BG_PanelButtonsRender_TextExt(button, CG_TranslateString(button->text));
 }
 
+/*
+ * VanguardMod (v0.25.0-dev3): the weapon table's column layout, shared by
+ * the three headers and the numbers (see the declaration at the top).
+ *
+ * right[i] is the right edge of column i (0 Shots, 1 Hits, 2 Kills),
+ * *scale the text scale for the headers. Columns are packed from the
+ * list's right edge (the scrollbar starts there) to the left; each one
+ * is as wide as the wider of its translated header and "8888" (no
+ * player fires 10000 rounds of one weapon in a map), plus a gap. If the
+ * three columns would leave the weapon names less room than the "Name"
+ * header needs, the header scale shrinks until they fit - with English
+ * and German they fit at the stock scale, the shrink only guards a
+ * future language with longer words. Everything is in the stock
+ * 640-unit panel space, the same at 4:3, 16:10 and 16:9 (the layout
+ * only moves the panels, CG_VgDb_Layout).
+ */
+#define VG_DB_WCOL_GAP 5.f
+
+static const char *vg_dbWeaponHeads[3] = { "Shots", "Hits", "Kills" };
+
+static void CG_VgDb_WeaponCols(float right[3], float *scale)
+{
+	const panel_button_t *list   = &debriefPlayerWeaponStatsList;
+	fontHelper_t         *font   = list->font->font;
+	float                s       = list->font->scalex;
+	float                digits  = CG_Text_Width_Ext_Float("8888", s, 0, font);
+	float                minName = CG_Text_Width_Ext_Float(va("%s ", CG_TranslateString("Name")), s, 0, font);
+	float                avail   = list->rect.w - 2.f - minName;
+	float                w[3], total = 0.f;
+	int                  i;
+
+	for (i = 0; i < 3; i++)
+	{
+		w[i]   = CG_Text_Width_Ext_Float(CG_TranslateString(vg_dbWeaponHeads[i]), s, 0, font);
+		w[i]   = w[i] > digits ? w[i] : digits;
+		total += w[i] + (i ? VG_DB_WCOL_GAP : 0.f);
+	}
+	if (total > avail && total > 0.f)
+	{
+		/* shrink the headers (not the digits: they stay readable) */
+		float f = avail / total;
+
+		s *= f;
+		for (i = 0; i < 3; i++)
+		{
+			w[i] *= f;
+		}
+	}
+	right[2] = list->rect.x + list->rect.w - 2.f;
+	right[1] = right[2] - w[2] - VG_DB_WCOL_GAP;
+	right[0] = right[1] - w[1] - VG_DB_WCOL_GAP;
+	if (scale)
+	{
+		*scale = s;
+	}
+}
+
+/**
+ * @brief One of the Shots / Hits / Kills headers, translated and
+ *        right-aligned over its column (CG_VgDb_WeaponCols).
+ */
+static void CG_VgDb_WeaponHeader_Draw(panel_button_t *button)
+{
+	float       right[3], scale, w;
+	int         col  = button->data[0];
+	const char *text;
+
+	if (col < 0 || col > 2)
+	{
+		return;
+	}
+	CG_VgDb_WeaponCols(right, &scale);
+	text = CG_TranslateString(vg_dbWeaponHeads[col]);
+	w    = CG_Text_Width_Ext_Float(text, scale, 0, button->font->font);
+	CG_Text_Paint_Ext(right[col] - w, button->rect.y, scale, scale, button->font->colour, text, 0, 0, 0, button->font->font);
+}
+
+/**
+ * @brief Paint a number right-aligned at x (weapon table columns).
+ */
+static void CG_VgDb_PaintRight(panel_button_t *button, float x, float y, int value)
+{
+	const char *num = va("%i", value);
+	float       w   = CG_Text_Width_Ext_Float(num, button->font->scalex, 0, button->font->font);
+
+	CG_Text_Paint_Ext(x - w, y, button->font->scalex, button->font->scaley, button->font->colour, num, 0, 0, 0, button->font->font);
+}
+
 /**
  * @brief CG_DebriefingPlayerWeaponStats_Draw
  * @param[in] button
@@ -2032,6 +2164,7 @@ void CG_DebriefingPlayerWeaponStats_Draw(panel_button_t *button)
 	int   i;
 	float y = button->rect.y + 12;
 	int   pos;
+	float right[3];
 
 	if (!cgs.dbWeaponStatsReceived)
 	{
@@ -2044,15 +2177,19 @@ void CG_DebriefingPlayerWeaponStats_Draw(panel_button_t *button)
 		pos = CG_Debriefing_GetNextWeaponStat(pos);
 	}
 
+	/* VanguardMod v0.25.0-dev3: the numbers right-aligned under their
+	 * headers (CG_VgDb_WeaponCols) instead of at fixed x +62/+102/+132,
+	 * so they stay under the translated headers in every language. */
+	CG_VgDb_WeaponCols(right, NULL);
 	for (i = 0; i < 7 && pos != -1; i++, pos = CG_Debriefing_GetNextWeaponStat(pos))
 	{
 		CG_Text_Paint_Ext(button->rect.x, y, button->font->scalex, button->font->scaley, button->font->colour, aWeaponInfo[pos].pszName, 0, 0, 0, button->font->font);
-		CG_Text_Paint_Ext(button->rect.x + 62, y, button->font->scalex, button->font->scaley, button->font->colour, va("%i", cgs.dbWeaponStats[pos].numShots), 0, 0, 0, button->font->font);
-		CG_Text_Paint_Ext(button->rect.x + 102, y, button->font->scalex, button->font->scaley, button->font->colour, va("%i", cgs.dbWeaponStats[pos].numHits), 0, 0, 0, button->font->font);
+		CG_VgDb_PaintRight(button, right[0], y, cgs.dbWeaponStats[pos].numShots);
+		CG_VgDb_PaintRight(button, right[1], y, cgs.dbWeaponStats[pos].numHits);
 		// syringe doesn't have kill stats
 		if (pos != WS_SYRINGE)
 		{
-			CG_Text_Paint_Ext(button->rect.x + 132, y, button->font->scalex, button->font->scaley, button->font->colour, va("%i", cgs.dbWeaponStats[pos].numKills), 0, 0, 0, button->font->font);
+			CG_VgDb_PaintRight(button, right[2], y, cgs.dbWeaponStats[pos].numKills);
 		}
 
 		y += 12;
@@ -2474,6 +2611,12 @@ void CG_Debriefing_ParseAwards(void)
 		// value
 		token = COM_Parse(&cs);
 		value = Q_atof(token);
+		/* VanguardMod Blueprint: "Master Builder" counts per-mille stage
+		 * shares (1000 = one whole stage); shown as stages, "(2.70)". */
+		if (i == VG_AWARD_BP_BUILDER)
+		{
+			value /= 1000.f;
+		}
 
 		if (value > 0)
 		{
@@ -2918,6 +3061,41 @@ static qhandle_t imgL;
 /**
  * @brief
  */
+/**
+ * @brief VanguardMod (v0.25.0-dev3): one hit-region label (already
+ *        translated), right-aligned so it ends one space before its
+ *        value - the colons line up whatever the word lengths (see the
+ *        comment in CG_Debriefing_PlayerHitRegions_Draw).
+ */
+static void CG_VgDb_RegionLabel(panel_button_t *button, const char *text, int row, float fit)
+{
+	float tw = CG_Text_Width_Ext_Float(va("%s ", text), button->font->scalex * fit, 0, button->font->font);
+
+	CG_Text_Paint_Ext(button->rect.x - tw, button->rect.y + row * 12, button->font->scalex * fit, button->font->scaley * fit, button->font->colour, text, 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
+}
+
+/*
+ * VanguardMod (v0.25.0-dev3, rig check of the German STATISTIK tab at
+ * 16:10): the right-aligned region labels grow to the LEFT, and the
+ * widest German one ("Koerper:") ended about 2 units right of the skill
+ * stars beside it - it read as one word with the last star. The labels
+ * (and the heading, which starts where they start) now keep
+ * VG_DB_REGION_GAP units clear of the stars' right edge and are painted
+ * a little smaller when they would not (German: a few percent; English
+ * fits at full size). The star column's right edge is computed from the
+ * skill buttons exactly as CG_Debriefing_PlayerSkills_Draw lays them
+ * out (icon, 8 units, then the stars w + 2 apart), so it follows the
+ * panel when the layout moves it.
+ */
+#define VG_DB_REGION_GAP 6.f
+
+static float CG_VgDb_SkillStarsRight(void)
+{
+	const rectDef_t *r = &debriefPlayerInfoSkills0.rect;
+
+	return r->x + r->w + 8.f + (NUM_SKILL_LEVELS - 1) * (r->w + 2.f) - 2.f;
+}
+
 void CG_Debriefing_PlayerHitRegions_Draw(panel_button_t *button)
 {
 	int    totalHits = cgs.dbHitRegions[HR_HEAD] + cgs.dbHitRegions[HR_ARMS] + cgs.dbHitRegions[HR_BODY] + cgs.dbHitRegions[HR_LEGS];
@@ -2930,9 +3108,42 @@ void CG_Debriefing_PlayerHitRegions_Draw(panel_button_t *button)
 	float  alphaB    = hitsBody > 0.f ? (hitsBody * 0.8f) + 0.2f : 0.0f;
 	float  alphaL    = hitsLegs > 0.f ? (hitsLegs * 0.8f) + 0.2f : 0.0f;
 	float  w;
+	float  fit;   /* VanguardMod v0.25.0-dev3: label scale, <= 1 (see CG_VgDb_SkillStarsRight) */
 	vec4_t colorH, colorA, colorB, colorL;
 
-	w = CG_Text_Width_Ext("Head: ", button->font->scalex, 0, button->font->font);
+	/* VanguardMod (v0.25.0-dev3, German STATISTIK tab): the hit-region
+	 * texts were painted untranslated ("Region Hits:", "Head:" ... on the
+	 * German tab). They are translated now; each label is right-aligned
+	 * to the value by its own translated width (CG_VgDb_RegionLabel;
+	 * upstream measured the English word), and the heading starts where
+	 * the widest label starts (w), as before. */
+	{
+		const char *labels[4];
+		int        li;
+
+		labels[0] = __("Head:");
+		labels[1] = __("Arms:");
+		labels[2] = __("Body:");
+		labels[3] = __("Legs:");
+		w         = 0.f;
+		for (li = 0; li < 4; li++)
+		{
+			float lw = CG_Text_Width_Ext_Float(va("%s ", labels[li]), button->font->scalex, 0, button->font->font);
+
+			w = lw > w ? lw : w;
+		}
+		/* keep clear of the skill stars (see CG_VgDb_SkillStarsRight) */
+		{
+			float room = button->rect.x - (CG_VgDb_SkillStarsRight() + VG_DB_REGION_GAP);
+
+			fit = 1.f;
+			if (w > room && w > 0.f && room > 0.f)
+			{
+				fit = room / w;
+				w   = room;
+			}
+		}
+	}
 
 	// register hitregions only once (when required)
 	if (img == 0)
@@ -2956,21 +3167,18 @@ void CG_Debriefing_PlayerHitRegions_Draw(panel_button_t *button)
 		imgL = trap_R_RegisterShaderNoMip("gfx/misc/hitregion_legs.tga");
 	}
 
-	CG_Text_Paint_Ext(button->rect.x - w, button->rect.y + 8, button->font->scalex, button->font->scaley, button->font->colour, "Region Hits:", 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
+	CG_Text_Paint_Ext(button->rect.x - w, button->rect.y + 8, button->font->scalex * fit, button->font->scaley * fit, button->font->colour, __("Region Hits:"), 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
 
-	CG_Text_Paint_Ext(button->rect.x - w, button->rect.y + 2 * 12, button->font->scalex, button->font->scaley, button->font->colour, "Head:", 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
+	CG_VgDb_RegionLabel(button, __("Head:"), 2, fit);
 	CG_Text_Paint_Ext(button->rect.x, button->rect.y + 2 * 12, button->font->scalex, button->font->scaley, button->font->colour, va("%2.0f%%", hitsHead * 100), 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
 
-	w = CG_Text_Width_Ext("Arms: ", button->font->scalex, 0, button->font->font);
-	CG_Text_Paint_Ext(button->rect.x - w, button->rect.y + 3 * 12, button->font->scalex, button->font->scaley, button->font->colour, "Arms:", 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
+	CG_VgDb_RegionLabel(button, __("Arms:"), 3, fit);
 	CG_Text_Paint_Ext(button->rect.x, button->rect.y + 3 * 12, button->font->scalex, button->font->scaley, button->font->colour, va("%2.0f%%", hitsArms * 100), 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
 
-	w = CG_Text_Width_Ext("Body: ", button->font->scalex, 0, button->font->font);
-	CG_Text_Paint_Ext(button->rect.x - w, button->rect.y + 4 * 12, button->font->scalex, button->font->scaley, button->font->colour, "Body:", 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
+	CG_VgDb_RegionLabel(button, __("Body:"), 4, fit);
 	CG_Text_Paint_Ext(button->rect.x, button->rect.y + 4 * 12, button->font->scalex, button->font->scaley, button->font->colour, va("%2.0f%%", hitsBody * 100), 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
 
-	w = CG_Text_Width_Ext("Legs: ", button->font->scalex, 0, button->font->font);
-	CG_Text_Paint_Ext(button->rect.x - w, button->rect.y + 5 * 12, button->font->scalex, button->font->scaley, button->font->colour, "Legs:", 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
+	CG_VgDb_RegionLabel(button, __("Legs:"), 5, fit);
 	CG_Text_Paint_Ext(button->rect.x, button->rect.y + 5 * 12, button->font->scalex, button->font->scaley, button->font->colour, va("%2.0f%%", hitsLegs * 100), 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
 
 	// draw the image of a puppet, indicating red++ colors for higher hit-ratios per region
@@ -3009,6 +3217,44 @@ void CG_Debriefing_PlayerHitRegions_Draw(panel_button_t *button)
 	}
 }
 
+/*
+ * VanguardMod (v0.25.0-dev3, German STATISTIK tab): the PLAYER STATS
+ * labels ("Rank:", "Medals:", "Time:", "XP:", "SR:", "ACC:", "HS:",
+ * "Prestige:") are right-aligned so that they end one space before the
+ * value at button->rect.x. Upstream measured the ENGLISH text
+ * ("Medals: ") but painted the translated one, so "Medaillen:" was
+ * longer than the gap and ran into the medal icons. The width is now
+ * that of the text actually painted. A label that would still cross
+ * minX (the panel's inner edge, or the value of the column to its left)
+ * is painted smaller instead of overlapping (a long German label such
+ * as "Medaillen:" may lose a few percent of its size, it never covers
+ * a value again). Same units at 4:3, 16:10 and 16:9: the panels only
+ * move (CG_VgDb_Layout), so one rule fits all three.
+ */
+static void CG_VgDb_InfoLabel(panel_button_t *button, const char *msgid, float minX)
+{
+	const char *text   = CG_TranslateString(msgid);
+	float      scalex  = button->font->scalex;
+	float      scaley  = button->font->scaley;
+	float      w       = CG_Text_Width_Ext_Float(va("%s ", text), scalex, 0, button->font->font);
+	float      room    = button->rect.x - minX;
+
+	if (w > room && w > 0.f && room > 0.f)
+	{
+		scalex *= room / w;
+		scaley *= room / w;
+		w       = room;
+	}
+	CG_Text_Paint_Ext(button->rect.x - w, button->rect.y, scalex, scaley, button->font->colour, text, 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
+}
+
+/* Left edge for the left label column: the PLAYER STATS window's
+ * inner edge (its rect moves with the layout like the labels). */
+#define VG_DB_INFO_MINX_LEFT   (debriefPlayerInfoWindow.rect.x + 2.f)
+/* Left edge for the labels of the middle column (SR, HS): right of
+ * the widest left-column value ("100.00%" at ACC). */
+#define VG_DB_INFO_MINX_MID    (debriefPlayerInfoACC.rect.x + 40.f)
+
 #ifdef FEATURE_PRESTIGE
 /**
  * @brief CG_Debriefing_PlayerPrestige_Draw
@@ -3017,7 +3263,6 @@ void CG_Debriefing_PlayerHitRegions_Draw(panel_button_t *button)
 void CG_Debriefing_PlayerPrestige_Draw(panel_button_t *button)
 {
 	clientInfo_t *ci;
-	float        w;
 
 	if (!cgs.prestige || cgs.gametype == GT_WOLF_STOPWATCH || cgs.gametype == GT_WOLF_LMS || cgs.gametype == GT_WOLF_CAMPAIGN)
 	{
@@ -3025,9 +3270,9 @@ void CG_Debriefing_PlayerPrestige_Draw(panel_button_t *button)
 	}
 
 	ci = CG_Debriefing_GetSelectedClientInfo();
-	w  = CG_Text_Width_Ext("Prestige: ", button->font->scalex, 0, button->font->font);
-
-	CG_Text_Paint_Ext(button->rect.x - w, button->rect.y, button->font->scalex, button->font->scaley, button->font->colour, CG_TranslateString("Prestige:"), 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
+	/* VanguardMod v0.25.0-dev3: measured label (CG_VgDb_InfoLabel);
+	 * left of it are only the skill stars (they end ~64 units left). */
+	CG_VgDb_InfoLabel(button, "Prestige:", button->rect.x - 64.f);
 	CG_Text_Paint_Ext(button->rect.x, button->rect.y, button->font->scalex, button->font->scaley, button->font->colour, va("^2%i", ci->prestige), 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
 }
 
@@ -3040,12 +3285,9 @@ void CG_Debriefing_PlayerPrestige_Draw(panel_button_t *button)
 void CG_Debriefing_PlayerACC_Draw(panel_button_t *button)
 {
 	clientInfo_t *ci;
-	float        w;
 
 	ci = CG_Debriefing_GetSelectedClientInfo();
-	w  = CG_Text_Width_Ext("ACC: ", button->font->scalex, 0, button->font->font);
-
-	CG_Text_Paint_Ext(button->rect.x - w, button->rect.y, button->font->scalex, button->font->scaley, button->font->colour, CG_TranslateString("ACC:"), 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
+	CG_VgDb_InfoLabel(button, "ACC:", VG_DB_INFO_MINX_LEFT);   /* VanguardMod v0.25.0-dev3: measured label */
 	CG_Text_Paint_Ext(button->rect.x, button->rect.y, button->font->scalex, button->font->scaley, button->font->colour, va("%.2f%%", ci->totalWeapAcc), 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
 }
 
@@ -3056,12 +3298,9 @@ void CG_Debriefing_PlayerACC_Draw(panel_button_t *button)
 void CG_Debriefing_PlayerHS_Draw(panel_button_t *button)
 {
 	clientInfo_t *ci;
-	float        w;
 
 	ci = CG_Debriefing_GetSelectedClientInfo();
-	w  = CG_Text_Width_Ext("HS: ", button->font->scalex, 0, button->font->font);
-
-	CG_Text_Paint_Ext(button->rect.x - w, button->rect.y, button->font->scalex, button->font->scaley, button->font->colour, CG_TranslateString("HS:"), 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
+	CG_VgDb_InfoLabel(button, "HS:", VG_DB_INFO_MINX_MID);   /* VanguardMod v0.25.0-dev3: measured label */
 	CG_Text_Paint_Ext(button->rect.x, button->rect.y, button->font->scalex, button->font->scaley, button->font->colour, va("%.2f%%", ci->totalWeapHSpct), 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
 }
 
@@ -3072,12 +3311,9 @@ void CG_Debriefing_PlayerHS_Draw(panel_button_t *button)
 void CG_Debriefing_PlayerXP_Draw(panel_button_t *button)
 {
 	clientInfo_t *ci;
-	float        w;
 
 	ci = CG_Debriefing_GetSelectedClientInfo();
-	w  = CG_Text_Width_Ext("XP: ", button->font->scalex, 0, button->font->font);
-
-	CG_Text_Paint_Ext(button->rect.x - w, button->rect.y, button->font->scalex, button->font->scaley, button->font->colour, "XP:", 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
+	CG_VgDb_InfoLabel(button, "XP:", VG_DB_INFO_MINX_LEFT);   /* VanguardMod v0.25.0-dev3: measured label */
 
 	CG_Text_Paint_Ext(button->rect.x, button->rect.y, button->font->scalex, button->font->scaley, button->font->colour, va("%i", ci->score), 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
 }
@@ -3092,12 +3328,9 @@ void CG_Debriefing_PlayerSR_Draw(panel_button_t *button)
 	if (cgs.skillRating && cgs.gametype != GT_WOLF_STOPWATCH && cgs.gametype != GT_WOLF_LMS)
 	{
 		clientInfo_t *ci;
-		float        w;
 
 		ci = CG_Debriefing_GetSelectedClientInfo();
-		w  = CG_Text_Width_Ext("SR: ", button->font->scalex, 0, button->font->font);
-
-		CG_Text_Paint_Ext(button->rect.x - w, button->rect.y, button->font->scalex, button->font->scaley, button->font->colour, CG_TranslateString("SR:"), 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
+		CG_VgDb_InfoLabel(button, "SR:", VG_DB_INFO_MINX_MID);   /* VanguardMod v0.25.0-dev3: measured label */
 
 		CG_Text_Paint_Ext(button->rect.x, button->rect.y, button->font->scalex, button->font->scaley, button->font->colour, va("%.2f ^5%+.2f^9", Com_RoundFloatWithNDecimal(ci->rating, 2), ci->deltaRating), 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
 	}
@@ -3113,7 +3346,6 @@ void CG_Debriefing_PlayerTime_Draw(panel_button_t *button)
 	clientInfo_t *ci;
 	score_t      *score = NULL;
 	int          i;
-	float        w;
 
 	ci = CG_Debriefing_GetSelectedClientInfo();
 
@@ -3130,10 +3362,12 @@ void CG_Debriefing_PlayerTime_Draw(panel_button_t *button)
 		return;
 	}
 
-	w = CG_Text_Width_Ext("Time: ", button->font->scalex, 0, button->font->font);
-	CG_Text_Paint_Ext(button->rect.x - w, button->rect.y, button->font->scalex, button->font->scaley, button->font->colour, CG_TranslateString("Time:"), 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
+	CG_VgDb_InfoLabel(button, "Time:", VG_DB_INFO_MINX_LEFT);   /* VanguardMod v0.25.0-dev3: measured label */
 
-	CG_Text_Paint_Ext(button->rect.x, button->rect.y, button->font->scalex, button->font->scaley, button->font->colour, va("%i^9/^1%i^9/^$%i^9  %.0f%% played", score->time, ci->timeAxis / 60000, ci->timeAllies / 60000, (ci->timeAxis + ci->timeAllies) > 0 ? 100.f * ci->timePlayed / (ci->timeAxis + ci->timeAllies) : 0), 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
+	/* VanguardMod v0.25.0-dev3: "played" is translated ("gespielt"); the
+	 * German tab showed the English word. The format stays a literal (the
+	 * word goes in as %s), so no translation can inject a conversion. */
+	CG_Text_Paint_Ext(button->rect.x, button->rect.y, button->font->scalex, button->font->scaley, button->font->colour, va("%i^9/^1%i^9/^$%i^9  %.0f%% %s", score->time, ci->timeAxis / 60000, ci->timeAllies / 60000, (ci->timeAxis + ci->timeAllies) > 0 ? 100.f * ci->timePlayed / (ci->timeAxis + ci->timeAllies) : 0, __("played")), 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
 }
 
 /**
@@ -3143,13 +3377,11 @@ void CG_Debriefing_PlayerTime_Draw(panel_button_t *button)
 void CG_Debriefing_PlayerMedals_Draw(panel_button_t *button)
 {
 	clientInfo_t *ci;
-	float        w, x;
+	float        x;
 	int          i;
 
 	ci = CG_Debriefing_GetSelectedClientInfo();
-	w  = CG_Text_Width_Ext("Medals: ", button->font->scalex, 0, button->font->font);
-
-	CG_Text_Paint_Ext(button->rect.x - w, button->rect.y, button->font->scalex, button->font->scaley, button->font->colour, CG_TranslateString("Medals:"), 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
+	CG_VgDb_InfoLabel(button, "Medals:", VG_DB_INFO_MINX_LEFT);   /* VanguardMod v0.25.0-dev3: measured label */
 
 	x = button->rect.x;
 	for (i = 0; i < SK_NUM_SKILLS; i++)
@@ -3170,12 +3402,9 @@ void CG_Debriefing_PlayerMedals_Draw(panel_button_t *button)
 void CG_Debriefing_PlayerRank_Draw(panel_button_t *button)
 {
 	clientInfo_t *ci;
-	float        w;
 
 	ci = CG_Debriefing_GetSelectedClientInfo();
-	w  = CG_Text_Width_Ext("Rank: ", button->font->scalex, 0, button->font->font);
-
-	CG_Text_Paint_Ext(button->rect.x - w, button->rect.y, button->font->scalex, button->font->scaley, button->font->colour, CG_TranslateString("Rank:"), 0, 0, ITEM_TEXTSTYLE_SHADOWED, button->font->font);
+	CG_VgDb_InfoLabel(button, "Rank:", VG_DB_INFO_MINX_LEFT);   /* VanguardMod v0.25.0-dev3: measured label */
 
 	if (ci->rank > 0 && ci->team != TEAM_SPECTATOR)
 	{
@@ -4030,6 +4259,12 @@ const char *awardNames[NUM_ENDGAME_AWARDS] =
 	 * _() so tools/vg_i18n_extract.py puts it into our catalogue; the
 	 * draw code below translates every name with CG_TranslateString. */
 	_("Soul Collector"),
+	/* Game mode Blueprint (cg_vg_blueprint.c, bg_vg_blueprint.h): the
+	 * most built stage shares, the most delivered salvage, the most
+	 * successful sabotages of the map; VG_NUM_BP_AWARDS in cg_local.h. */
+	_("Master Builder"),
+	_("Pack Mule"),
+	_("Saboteur"),
 };
 
 /**

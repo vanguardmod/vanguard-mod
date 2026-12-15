@@ -131,12 +131,13 @@ static void test_status(void)
 	{
 		const char *legacy = "\\gamename\\legacy\\mod_url\\www.etlegacy.com\\mod_version\\v2.82.1\\"
 		                     "\\0 0 \"[BOT]Alpha\"";
-		const char *vgDev  = "\\gamename\\legacy\\vanguard_dev\\0\\mod_version\\v0.18.0\\";
 		const char *vgFun  = "\\vg_fun\\1\\mod_version\\v0.18.0\\";
 		const char *inList = "\\mod_version\\v2.82.1\\\\0 0 \"vanguard_dev\"";
 
 		check(!vg_HubIsVanguardStatus(legacy), "legacy mod server is not VanguardMod");
-		check(vg_HubIsVanguardStatus(vgDev), "vanguard_dev 0 marks VanguardMod (presence, not value)");
+		/* v0.25.0: the "vanguard_dev" key no longer marks a VanguardMod
+		 * server (that cvar was a dev function and is gone from stable);
+		 * vg_fun, which every VanguardMod server sends, is the marker. */
 		check(vg_HubIsVanguardStatus(vgFun), "vg_fun marks VanguardMod");
 		check(!vg_HubIsVanguardStatus(inList), "a player named like the key does not count");
 		check(!vg_HubIsVanguardStatus("") && !vg_HubIsVanguardStatus(NULL), "empty / NULL status");

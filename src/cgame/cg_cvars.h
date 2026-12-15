@@ -213,6 +213,14 @@ extern vmCvar_t demo_nopitch;
 extern vmCvar_t demo_pvshint;
 extern vmCvar_t cg_predefineddemokeys;
 #endif
+
+/* VanguardMod game mode Freeze Tag (cg_vg_freezetag.c); outside the
+ * FEATURE_EDV block above, they belong to every cgame build. */
+extern vmCvar_t cg_vgFtHud;         /* HUD bits: 1 thaw bar, 2 frozen overlay + text, 4 team line */
+extern vmCvar_t cg_vgFtCam;         /* while frozen: 0 body view, 1 orbit around the own body */
+/* VanguardMod game mode Blueprint (cg_vg_blueprint.c), every cgame build. */
+extern vmCvar_t cg_vgBpHud;         /* HUD bits: 1 top bars, 2 own line, 4 markers, 8 outlines, 16 feed, 32 victory cam */
+
 // engine mappings
 extern vmCvar_t int_cl_maxpackets;
 extern vmCvar_t int_cl_timenudge;
@@ -280,13 +288,11 @@ extern vmCvar_t cg_optimizePrediction;
 extern vmCvar_t cg_debugPlayerHitboxes;
 extern vmCvar_t cg_debugBullets;
 
-// VanguardMod dev mode — render-side filters for the hitbox / bullet
-// railtrails the server emits when vanguard_dev=1. Client cvars are
-// passive: they can only down-filter what the server already broadcasts.
-extern vmCvar_t cg_vanguardDevHitboxes;  ///< 0 off, 1 boxes only, 2 boxes + bullet lines
-extern vmCvar_t cg_vanguardDevAlpha;     ///< 0.0..1.0 alpha for railtrail rendering
-extern vmCvar_t cg_vanguardDevMultibox;  ///< 0 off, 1 render the 10 multi-region capsules
 extern vmCvar_t cg_vg_poisonVignette;    ///< VanguardMod fun: poison vignette strength 0..1 (0 = off)
+extern vmCvar_t cg_vgAdsToggle;          ///< VanguardMod fun aim down sights: 0 hold, 1 toggle (cg_vg_ads.c)
+extern vmCvar_t cg_vgAdsSensitivity;     ///< 0 automatic, > 0 own mouse factor at full aim
+extern vmCvar_t cg_vgAdsCrosshair;       ///< 0 crosshair fades out while aiming, 1 keep it
+extern vmCvar_t cg_vgAdsOnAlt;           ///< 1 weapalt aims down sights on weapons without a usable alt (fun servers), 0 stock
 
 // scoreboard
 extern vmCvar_t cg_scoreboard;

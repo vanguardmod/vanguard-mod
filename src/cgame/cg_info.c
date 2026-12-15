@@ -35,6 +35,7 @@
 
 #include "cg_local.h"
 #include "cg_vg_look.h"   /* VanguardMod stage 3: occupied areas for popup windows */
+#include "cg_vg_blueprint_core.h"   /* VanguardMod Blueprint: built stages as "2.7" in the +stats window */
 
 // Color/font info used for all overlays
 #define COLOR_BG            { 0.0f, 0.0f, 0.0f, 0.6f }
@@ -1056,298 +1057,495 @@ qboolean CG_ViewingDraw()
 }
 #endif
 
-//#define GS_X    166
-#define GS_Y    10
-#define GS_W    298
+/*
+ * VanguardMod v0.25.0-dev2: the +stats window, redesigned (owner,
+ * 2026-12-13: "prettier PLAYER STATS window").
+ *
+ * Why: the stock window printed preformatted fixed-width strings
+ * ("Kills:  %3d    Team Kills: %3d    Accuracy: %5.1f%%") under heads in
+ * a second, proportional font. The heads never lined up with the
+ * values, the German labels are longer and shifted every column, and
+ * "Playtime: 42.5%" did not say what it measures (the share of the time
+ * in a team spent ALIVE, g_active.c time_played / time_axis+allies).
+ *
+ * Now it is drawn like the debriefing's STATS panel and the other
+ * redesigned cards (cg_vg_look.c):
+ *   - ONE font, Courier bold (limboFont2), for heads, labels and values;
+ *   - red small-caps section heads (WEAPONS, COMBAT, RANK, SKILLS) with
+ *     a line under them;
+ *   - every number right-aligned at a fixed column edge, every label
+ *     shrinks (CG_VgLook_Text) instead of pushing its value away, so
+ *     the columns line up in English and German alike;
+ *   - the skills with their icon, the level stars, the XP and the medal
+ *     ICON with the medal count (CG_VgLook_Medal, the same picture as on
+ *     the scoreboard since v0.25.0-dev2);
+ *   - "Time alive" instead of "Playtime".
+ * The numbers come from the gameStats_t vg* fields that
+ * CG_parseWeaponStatsGS_cmd fills next to the stock strings (cg_local.h).
+ * Same data, same toggles (+stats, the LMS rule without rank/skills),
+ * same fade and the same CG_VgLook_Place spot as before.
+ */
+#define GS_Y        10
+#define GS_W        320
+#define GS_PAD      6.f     /* inner margin left / right                 */
+#define GS_TITLE_H  16.f    /* title band                                */
+#define GS_GAP      4.f     /* air above a section                       */
+#define GS_SEC_H    13.f    /* red section head + its line               */
+#define GS_HEAD_H   9.f     /* small-caps column heads                   */
+#define GS_ROW_H    9.f     /* one text row                              */
+#define GS_SKILL_H  11.f    /* one skill row (the medal icon is 11 high) */
+#define GS_VAL      .17f    /* value text                                */
+#define GS_LBL      .16f    /* label text                                */
+#define GS_CAPS     .11f    /* column heads                              */
+#define GS_SEC      .13f    /* section heads                             */
+#define GS_PAIRS    14      /* most label/value pairs of one section     */
+
+/* label / value pair of the COMBAT and RANK grids. label is the
+ * UNTRANSLATED msgid (marked _() for the extractor): CG_TranslateString
+ * hands out a small ring of static buffers, so a translated pointer kept
+ * while 13 more labels are translated points at another label's text by
+ * the time it is drawn (rig, 2026-12-13: every COMBAT label read
+ * HEADSHOTS / WEAPONS / ...). CG_VgGS_Pairs translates right before
+ * drawing. */
+typedef struct
+{
+	const char *label;
+	char value[48];
+	const float *color;     /* value colour (unfaded palette entry)      */
+} vgGsPair_t;
 
 /**
- * @brief CG_GameStatsDraw
+ * @brief A palette colour with the window's fade applied (ring of
+ * buffers, one call per colour argument is safe).
+ */
+static float *CG_VgGS_Fade(const float *src, float fade)
+{
+	static vec4_t ring[12];
+	static int    idx;
+	float         *c = ring[idx++ % 12];
+
+	Vector4Copy(src, c);
+	c[3] *= fade;
+	return c;
+}
+
+/**
+ * @brief Red section head with a line under it at (x, y) = the window's
+ * left edge and the top of the section. Returns the y under it.
+ */
+static float CG_VgGS_Section(float x, float y, const char *title, float fade)
+{
+	y += GS_GAP;
+	CG_VgLook_Text(x + GS_PAD, y + 9.f, title, GS_SEC, CG_VgGS_Fade(vg_lookRed, fade), ITEM_ALIGN_LEFT,
+	               GS_W - 2 * GS_PAD, GS_SEC * 4.f, &cgs.media.limboFont2);
+	CG_FillRect(x + GS_PAD, y + 11.5f, GS_W - 2 * GS_PAD, .5f, CG_VgGS_Fade(vg_lookBorder, fade));
+	return y + GS_SEC_H;
+}
+
+/**
+ * @brief One small-caps column head, aligned at x like its values,
+ * shrunk to maxW (German heads are longer).
+ */
+static void CG_VgGS_Head(float x, float y, const char *text, int align, float maxW, float fade)
+{
+	CG_VgLook_Text(x, y + 6.5f, text, GS_CAPS, CG_VgGS_Fade(vg_lookMuted, fade), align, maxW, GS_CAPS * 4.f,
+	               &cgs.media.limboFont2);
+}
+
+/**
+ * @brief One value in a column: right-aligned at the column's edge.
+ * "-" (dimmed) stands for "does not apply" (no shots, no headshot
+ * weapon, the syringe's kills).
+ */
+static void CG_VgGS_Value(float right, float y, const char *text, float maxW, float fade)
+{
+	const float *c = (text[0] == '-' && !text[1]) ? vg_lookDim : vg_lookText;
+
+	CG_VgLook_Text(right, y + 7.f, text, GS_VAL, CG_VgGS_Fade(c, fade), ITEM_ALIGN_RIGHT, maxW, 0.f, &cgs.media.limboFont2);
+}
+
+/**
+ * @brief The label / value grid: two pairs per row, the label left in
+ * its half, the value right-aligned at the half's right edge. Returns
+ * the y under the last row.
+ */
+static float CG_VgGS_Pairs(float x, float y, const vgGsPair_t *pair, int n, float fade)
+{
+	float half = (GS_W - 2 * GS_PAD - 12.f) * .5f;
+	int   i;
+
+	for (i = 0; i < n; i++)
+	{
+		float px = x + GS_PAD + ((i & 1) ? half + 12.f : 0.f);
+		float vw;
+
+		vw = CG_VgLook_Text(px + half, y + 7.f, pair[i].value, GS_VAL, CG_VgGS_Fade(pair[i].color, fade), ITEM_ALIGN_RIGHT,
+		                    half * .6f, 0.f, &cgs.media.limboFont2);
+		if (pair[i].label[0])   /* "" = an empty cell (the empty msgid is the catalogue header) */
+		{
+			CG_VgLook_Text(px, y + 7.f, CG_TranslateString(pair[i].label), GS_LBL, CG_VgGS_Fade(vg_lookLabel, fade),
+			               ITEM_ALIGN_LEFT, half - vw - 4.f, 0.f, &cgs.media.limboFont2);
+		}
+		if (i & 1)
+		{
+			y += GS_ROW_H;
+		}
+	}
+	if (n & 1)
+	{
+		y += GS_ROW_H;
+	}
+	return y;
+}
+
+/**
+ * @brief A count for a column, or "-" when it does not apply. Literal
+ * formats only (a "%d"-or-"-" format chosen at run time trips
+ * -Wformat-nonliteral / -Wformat-security on stricter compilers).
+ */
+static void CG_VgGS_Count(char *buf, int size, qboolean applies, int value)
+{
+	if (applies)
+	{
+		Com_sprintf(buf, size, "%d", value);
+	}
+	else
+	{
+		Q_strncpyz(buf, "-", size);
+	}
+}
+
+/**
+ * @brief Add a pair. label = the msgid, translated when drawn (see
+ * vgGsPair_t).
+ */
+static void CG_VgGS_AddPair(vgGsPair_t *pair, int *n, const char *label, const float *color, const char *fmt, ...)
+{
+	va_list argptr;
+
+	if (*n >= GS_PAIRS)
+	{
+		return;
+	}
+	pair[*n].label = label;
+	pair[*n].color = color;
+	va_start(argptr, fmt);
+	Q_vsnprintf(pair[*n].value, sizeof(pair[*n].value), fmt, argptr);
+	va_end(argptr);
+	(*n)++;
+}
+
+/**
+ * @brief CG_GameStatsDraw - the +stats window (see above).
  */
 void CG_GameStatsDraw(void)
 {
-	if (cgs.gamestats.show == SHOW_OFF)
+	gameStats_t  *gs = &cgs.gamestats;
+	clientInfo_t *ci;
+	vgGsPair_t   combat[GS_PAIRS], rank[GS_PAIRS];
+	int          nCombat = 0, nRank = 0, i;
+	qboolean     showRank;
+	float        x, y, h, fade = 1.f, diff;
+	vec4_t       bgColor     = VG_COLOR_BG;
+	vec4_t       borderColor = VG_COLOR_BORDER;
+	vec4_t       titleColor  = VG_COLOR_BG_TITLE;
+	vec4_t       accent      = VG_COLOR_ACCENT;
+	char         buf[64];
+
+	if (gs->show == SHOW_OFF)
 	{
+		return;
+	}
+
+	ci       = &cgs.clientinfo[gs->nClientID];
+	showRank = (cgs.gametype == GT_WOLF_LMS) ? qfalse : qtrue;   /* stock: no rank/XP/skills in LMS */
+
+	/* --- the grids' contents first: the height depends on them --- */
+	if (gs->cWeapons > 0 && gs->fHasStats)
+	{
+		CG_VgGS_AddPair(combat, &nCombat, _("Kills"), vg_lookText, "%d", gs->vgKills);
+		CG_VgGS_AddPair(combat, &nCombat, _("Team kills"), vg_lookText, "%d", gs->vgTeamKills);
+		CG_VgGS_AddPair(combat, &nCombat, _("Deaths"), vg_lookText, "%d", gs->vgDeaths);
+		CG_VgGS_AddPair(combat, &nCombat, _("Self kills"), vg_lookText, "%d", gs->vgSelfKills);
+		CG_VgGS_AddPair(combat, &nCombat, _("Gibs"), vg_lookText, "%d", gs->vgGibs);
+		CG_VgGS_AddPair(combat, &nCombat, _("Team gibs"), vg_lookText, "%d", gs->vgTeamGibs);
+		CG_VgGS_AddPair(combat, &nCombat, _("Assists"), vg_lookText, "%d", gs->vgAssists);
+		/* the share of the time in a team spent alive (stock "Playtime") */
+		CG_VgGS_AddPair(combat, &nCombat, _("Time alive"), vg_lookText, "%.1f%%", (double)gs->vgAlive);
+		CG_VgGS_AddPair(combat, &nCombat, _("Accuracy"), vg_lookText, "%.1f%%", (double)gs->vgAccuracy);
+		CG_VgGS_AddPair(combat, &nCombat, _("Headshots"), vg_lookText, "%.1f%%", (double)gs->vgHeadshots);
+		CG_VgGS_AddPair(combat, &nCombat, _("Damage given"), vg_lookText, "%d", gs->vgDmgGiven);
+		CG_VgGS_AddPair(combat, &nCombat, _("Team damage given"), vg_lookText, "%d", gs->vgTeamDmgGiven);
+		CG_VgGS_AddPair(combat, &nCombat, _("Damage received"), vg_lookText, "%d", gs->vgDmgRcvd);
+		CG_VgGS_AddPair(combat, &nCombat, _("Team damage received"), vg_lookText, "%d", gs->vgTeamDmgRcvd);
+	}
+	if (showRank)
+	{
+		/* rank names come from the rank table as they are (bg_misc.c:
+		 * "Schütze" on the Axis side), like everywhere else */
+		CG_VgGS_AddPair(rank, &nRank, _("Rank"), vg_lookText, "%s", GetRankTableData(ci->team, ci->rank)->names);
+		CG_VgGS_AddPair(rank, &nRank, "XP", vg_lookText, "%d", gs->vgXP);
+#ifdef FEATURE_RATING
+		if (cgs.skillRating && cgs.gametype != GT_WOLF_STOPWATCH)
+		{
+			CG_VgGS_AddPair(rank, &nRank, _("Skill rating"), vg_lookText, "%.2f", (double)Com_RoundFloatWithNDecimal(ci->rating, 2));
+		}
+#endif
+#ifdef FEATURE_PRESTIGE
+		if (cgs.prestige && cgs.gametype != GT_WOLF_STOPWATCH && cgs.gametype != GT_WOLF_CAMPAIGN)
+		{
+			CG_VgGS_AddPair(rank, &nRank, _("Prestige"), vg_lookText, "%d", ci->prestige);
+		}
+#endif
+		/* v0.15.0 dog tags (fun feature), only while the server sends them */
+		if (gs->vgDogTags)
+		{
+			if (nRank & 1)
+			{
+				/* start them on a row of their own */
+				CG_VgGS_AddPair(rank, &nRank, "", vg_lookText, "%s", "");
+			}
+			CG_VgGS_AddPair(rank, &nRank, _("Dog tags"), vg_lookBot, "%d", gs->vgDogTagsCollected);
+			CG_VgGS_AddPair(rank, &nRank, _("Denied"), vg_lookText, "%d", gs->vgDogTagsDenied);
+		}
+		/* VanguardMod game mode Blueprint: the player's map totals, only
+		 * while the server sends them (the mode is selected). Built
+		 * stages as "2.7" (his per-mille shares of completed stages). */
+		if (gs->vgBp)
+		{
+			char built[16];
+
+			if (nRank & 1)
+			{
+				CG_VgGS_AddPair(rank, &nRank, "", vg_lookText, "%s", "");
+			}
+			CG_VGBpCore_BuiltText(gs->vgBpBuilt, built, sizeof(built));
+			CG_VgGS_AddPair(rank, &nRank, _("Built"), vg_lookBot, "%s", built);
+			CG_VgGS_AddPair(rank, &nRank, _("Hauled"), vg_lookText, "%d", gs->vgBpHauled);
+			CG_VgGS_AddPair(rank, &nRank, _("Sabotages"), vg_lookText, "%d", gs->vgBpSabotages);
+		}
+	}
+
+	h = GS_TITLE_H
+	    + GS_GAP + GS_SEC_H + (gs->cWeapons > 0 ? GS_HEAD_H : 0.f) + GS_ROW_H * (gs->cWeapons > 0 ? gs->cWeapons : 1)
+	    + (nCombat ? GS_GAP + GS_SEC_H + GS_ROW_H * ((nCombat + 1) / 2) : 0.f)
+	    + (showRank ? GS_GAP + GS_SEC_H + GS_ROW_H * ((nRank + 1) / 2)
+	       + GS_GAP + GS_SEC_H + (gs->cSkills > 0 ? GS_HEAD_H : 0.f) + GS_SKILL_H * (gs->cSkills > 0 ? gs->cSkills : 1) : 0.f)
+	    + 5.f;
+
+	/* VanguardMod stage 3 (owner review): the stock spot is top centre,
+	 * where the banner print, the fireteam overlay (wide ones) and on
+	 * 4:3 the vote line can sit. Move the window off whatever of them
+	 * is on screen (CG_VgLook_Place, cg_vg_look.c). */
+	x = Ccg_WideX(SCREEN_WIDTH) * .5f - GS_W * .5f;
+	y = GS_Y;
+	CG_VgLook_Place(&x, &y, GS_W, h);
+
+	/* fade in / out, and slide in from the top while fading in (stock) */
+	diff = gs->fadeTime - cg.time;
+	if (diff > 0.0f)
+	{
+		fade = diff / STATS_FADE_TIME;
+		if (gs->show == SHOW_ON)
+		{
+			fade = 1.0f - fade;
+		}
+		y -= h * (1.0f - fade);
+	}
+	else if (gs->show == SHOW_SHUTDOWN)
+	{
+		gs->show = SHOW_OFF;
+		return;
+	}
+	bgColor[3]     *= fade;
+	borderColor[3] *= fade;
+	titleColor[3]  *= fade;
+	accent[3]      *= fade;
+
+	/* --- the card: face, 1 px border, red line on top, title band --- */
+	CG_FillRect(x, y, GS_W, h, bgColor);
+	CG_DrawRect_FixedBorder(x, y, GS_W, h, 1, borderColor);   /* 1 real pixel like the menus */
+	CG_FillRect(x, y, GS_W, 1.2f, accent);
+	CG_FillRect(x + 1, y + 1.2f, GS_W - 2, GS_TITLE_H - 2.f, titleColor);
+	CG_VgLook_Text(x + GS_PAD, y + 11.f, CG_TranslateString("PLAYER STATS"), .15f, CG_VgGS_Fade(vg_lookText, fade),
+	               ITEM_ALIGN_LEFT, GS_W * .45f, .15f * 4.f, &cgs.media.limboFont2);
+	/* whose numbers these are: the stats follow the spectated player */
+	CG_VgLook_Text(x + GS_W - GS_PAD, y + 11.f, ci->name, GS_VAL, CG_VgGS_Fade(vg_lookText, fade), ITEM_ALIGN_RIGHT,
+	               GS_W * .5f, 0.f, &cgs.media.limboFont2);
+	y += GS_TITLE_H;
+
+	/* --- WEAPONS: one row per weapon used --- */
+	y = CG_VgGS_Section(x, y, CG_TranslateString("WEAPONS"), fade);
+	if (gs->cWeapons == 0)
+	{
+		CG_VgLook_Text(x + GS_PAD, y + 7.f, __("No weapon info available."), GS_LBL, CG_VgGS_Fade(vg_lookMuted, fade),
+		               ITEM_ALIGN_LEFT, GS_W - 2 * GS_PAD, 0.f, &cgs.media.limboFont2);
+		y += GS_ROW_H;
+	}
+	else
+	{
+		/* right edges of the number columns, from the window's left */
+		const float cAcc = 148.f, cHit = 206.f, cKill = 240.f, cDeath = 276.f, cHs = GS_W - GS_PAD;
+
+		CG_VgGS_Head(x + GS_PAD, y, __("WEAPON"), ITEM_ALIGN_LEFT, cAcc - 46.f - GS_PAD, fade);
+		CG_VgGS_Head(x + cAcc, y, __("ACCURACY"), ITEM_ALIGN_RIGHT, 42.f, fade);
+		CG_VgGS_Head(x + cHit, y, __("HITS / SHOTS"), ITEM_ALIGN_RIGHT, cHit - cAcc - 4.f, fade);
+		CG_VgGS_Head(x + cKill, y, __("KILLS"), ITEM_ALIGN_RIGHT, cKill - cHit - 4.f, fade);
+		CG_VgGS_Head(x + cDeath, y, __("DEATHS"), ITEM_ALIGN_RIGHT, cDeath - cKill - 4.f, fade);
+		CG_VgGS_Head(x + cHs, y, __("HEADSHOTS"), ITEM_ALIGN_RIGHT, cHs - cDeath - 4.f, fade);
+		y += GS_HEAD_H;
+
+		for (i = 0; i < gs->cWeapons; i++)
+		{
+			const qboolean fired = (gs->vgWS[i].shots > 0 || gs->vgWS[i].hits > 0) ? qtrue : qfalse;
+
+			CG_VgLook_Text(x + GS_PAD, y + 7.f, aWeaponInfo[gs->vgWS[i].weapon].pszName, GS_VAL, CG_VgGS_Fade(vg_lookText, fade),
+			               ITEM_ALIGN_LEFT, cAcc - 46.f - GS_PAD, 0.f, &cgs.media.limboFont2);
+
+			if (fired)
+			{
+				Com_sprintf(buf, sizeof(buf), "%.1f%%", gs->vgWS[i].shots > 0 ? (double)(gs->vgWS[i].hits * 100.0f / gs->vgWS[i].shots) : 0.0);
+			}
+			else
+			{
+				Q_strncpyz(buf, "-", sizeof(buf));
+			}
+			CG_VgGS_Value(x + cAcc, y, buf, 42.f, fade);
+
+			if (fired)
+			{
+				Com_sprintf(buf, sizeof(buf), "%d/%d", gs->vgWS[i].hits, gs->vgWS[i].shots);
+			}
+			else
+			{
+				Q_strncpyz(buf, "-", sizeof(buf));
+			}
+			CG_VgGS_Value(x + cHit, y, buf, cHit - cAcc - 4.f, fade);
+
+			/* the syringe has no kills / deaths (stock rule) */
+			CG_VgGS_Count(buf, sizeof(buf), gs->vgWS[i].hasKillsDeaths, gs->vgWS[i].kills);
+			CG_VgGS_Value(x + cKill, y, buf, cKill - cHit - 4.f, fade);
+			CG_VgGS_Count(buf, sizeof(buf), gs->vgWS[i].hasKillsDeaths, gs->vgWS[i].deaths);
+			CG_VgGS_Value(x + cDeath, y, buf, cDeath - cKill - 4.f, fade);
+			CG_VgGS_Count(buf, sizeof(buf), gs->vgWS[i].hasKillsDeaths && gs->vgWS[i].hasHeadshots, gs->vgWS[i].headshots);
+			CG_VgGS_Value(x + cHs, y, buf, cHs - cDeath - 4.f, fade);
+
+			y += GS_ROW_H;
+		}
+	}
+
+	/* --- COMBAT: the totals (stock "extra" lines) --- */
+	if (nCombat)
+	{
+		y = CG_VgGS_Section(x, y, __("COMBAT"), fade);
+		y = CG_VgGS_Pairs(x, y, combat, nCombat, fade);
+	}
+
+	if (!showRank)
+	{
+		return;
+	}
+
+	/* --- RANK: rank, XP, skill rating, prestige, dog tags --- */
+	y = CG_VgGS_Section(x, y, __("RANK"), fade);
+	y = CG_VgGS_Pairs(x, y, rank, nRank, fade);
+
+	/* --- SKILLS: icon, name, level stars, XP, medals --- */
+	y = CG_VgGS_Section(x, y, __("SKILLS"), fade);
+	if (gs->cSkills == 0)
+	{
+		CG_VgLook_Text(x + GS_PAD, y + 7.f, CG_TranslateString("No skills acquired!"), GS_LBL, CG_VgGS_Fade(vg_lookMuted, fade),
+		               ITEM_ALIGN_LEFT, GS_W - 2 * GS_PAD, 0.f, &cgs.media.limboFont2);
 		return;
 	}
 	else
 	{
-		int         i, x = (Ccg_WideX(SCREEN_WIDTH) / 2) - (GS_W / 2), y = GS_Y, h, gsX;
-		gameStats_t *gs = &cgs.gamestats;
+		const float cName = GS_PAD + 11.f, cStars = 112.f, cXP = 266.f, cMedal = GS_W - GS_PAD;
+		/* medal 11 units (rig check: 9 was too small to tell the
+		 * ribbons apart at 1080p) */
+		const float star  = 8.5f, medal = 11.f;
 
-		vec4_t bgColor     = VG_COLOR_BG;      // window
-		vec4_t borderColor = VG_COLOR_BORDER;  // window
+		CG_VgGS_Head(x + cName, y, __("SKILL"), ITEM_ALIGN_LEFT, cStars - cName - 4.f, fade);
+		CG_VgGS_Head(x + cStars, y, __("LEVEL"), ITEM_ALIGN_LEFT, 4 * star + 6.f, fade);
+		CG_VgGS_Head(x + cXP, y, gs->vgPrestigeXP ? __("XP (TOTAL / NEXT LEVEL)") : __("XP / NEXT LEVEL"), ITEM_ALIGN_RIGHT,
+		             cXP - cStars - 4 * star - 6.f, fade);
+		CG_VgGS_Head(x + cMedal, y, __("MEDALS"), ITEM_ALIGN_RIGHT, cMedal - cXP - 4.f, fade);
+		y += GS_HEAD_H;
 
-		vec4_t bgColorTitle     = VG_COLOR_BG_TITLE;       // titlebar
-		vec4_t borderColorTitle = VG_COLOR_BORDER_TITLE;   // titlebar
-
-		// Main header
-		int          hStyle  = 0;
-		float        hScale  = 0.19f;
-		float        hScaleY = 0.19f;
-		fontHelper_t *hFont  = FONT_HEADER;
-
-		// Sub header
-		int          hStyle2  = 0;
-		float        hScale2  = 0.16f;
-		float        hScaleY2 = 0.20f;
-		fontHelper_t *hFont2  = FONT_SUBHEADER;
-		vec4_t       hdrColor = VG_COLOR_HEAD;    // text
-
-		// Text settings
-		int          tStyle   = ITEM_TEXTSTYLE_SHADOWED;
-		int          tSpacing = 9;      // TODO: Should derive from CG_Text_Height_Ext
-		float        tScale   = 0.19f;
-		fontHelper_t *tFont   = FONT_TEXT;
-		vec4_t       tColor   = VG_COLOR_TEXT; // text
-
-		float diff = cgs.gamestats.fadeTime - cg.time;
-
-
-		// FIXME: Should compute this beforehand
-		h = 2 + tSpacing + 2 +                              // Header
-		    2 + 2 + tSpacing + 2 +                          // Stats columns
-		    1 +                                             // Stats + extra
-		    tSpacing * ((gs->cWeapons > 0) ? gs->cWeapons : 1) +
-		    tSpacing * ((gs->fHasStats) ? ARRAY_LEN(gs->strExtra) + 1 : 0) +
-		    ((cgs.gametype == GT_WOLF_LMS) ? 0 :
-			 (
-				 4 + 2 * tSpacing +                                 // Rank/XP/Skill Rating
-				 1 + tSpacing +
-				 (gs->strVgDogTags[0] ? tSpacing : 0) +             // VanguardMod: dog tag row
-				 4 + 2 * tSpacing +                                 // Skill columns
-				 1 +                                                // Skillz
-				 tSpacing * ((gs->cSkills > 0) ? gs->cSkills : 1)
-		     )
-		    ) +
-		    5;
-
-		/* VanguardMod stage 3 (owner review): the stock spot is top centre,
-		 * where the banner print, the fireteam overlay (wide ones) and on
-		 * 4:3 the vote line can sit. Move the window off whatever of them
-		 * is on screen (CG_VgLook_Place, cg_vg_look.c); every row below
-		 * starts at gsX instead of the screen centre. */
+		for (i = 0; i < gs->cSkills; i++)
 		{
-			float fx = (float)x, fy = (float)y;
+			const int skill = gs->vgSkill[i].skill;
+			vec4_t    white = { 1.f, 1.f, 1.f, 1.f };
+			int       j;
 
-			CG_VgLook_Place(&fx, &fy, GS_W, h);
-			x   = (int)fx;
-			y   = (int)fy;
-			gsX = x;
-		}
-
-		// Fade-in effects
-		if (diff > 0.0f)
-		{
-			float scale = (diff / STATS_FADE_TIME);
-
-			if (cgs.gamestats.show == SHOW_ON)
-			{
-				scale = 1.0f - scale;
-			}
-
-			bgColor[3]          *= scale;
-			bgColorTitle[3]     *= scale;
-			borderColor[3]      *= scale;
-			borderColorTitle[3] *= scale;
-			hdrColor[3]         *= scale;
-			tColor[3]           *= scale;
-
-			y -= h * (1.0f - scale);
-
-		}
-		else if (cgs.gamestats.show == SHOW_SHUTDOWN)
-		{
-			cgs.gamestats.show = SHOW_OFF;
-			return;
-		}
-
-		CG_FillRect(x, y, GS_W, h, bgColor);
-		CG_DrawRect_FixedBorder(x, y, GS_W, h, 1, borderColor);   /* VanguardMod: 1 real pixel like the menus */
-		{
-			/* VanguardMod stage 3: the red line on top of the card, faded with it */
-			vec4_t accent = VG_COLOR_ACCENT;
-
-			accent[3] = borderColor[3];
-			CG_FillRect(x, y, GS_W, 1.2f, accent);
-		}
-
-		y += 1;
-
-		// Header
-		CG_FillRect(x + 1, y, GS_W - 2, tSpacing + 4, bgColorTitle);
-		CG_DrawRect(x + 1, y, GS_W - 2, tSpacing + 4, 1, borderColorTitle);
-
-		y += 1 + tSpacing;
-		CG_Text_Paint_Ext(x + 4, y, hScale, hScaleY, hdrColor, CG_TranslateString("PLAYER STATS"), 0.0f, 0, hStyle, hFont);
-		y += 5;
-
-		// Weapon stats
-		CG_FillRect(x + 1, y, GS_W - 2, tSpacing + 3, bgColorTitle);
-		CG_DrawRect(x + 1, y, GS_W - 2, tSpacing + 3, 1, borderColorTitle);
-
-		y += 1 + tSpacing;
-		CG_Text_Paint_Ext(x + 4, y, hScale2, hScaleY2, hdrColor, CG_TranslateString("Weapon"), 0.0f, 0, hStyle2, hFont2);
-		x += 72;
-		CG_Text_Paint_Ext(x + 4, y, hScale2, hScaleY2, hdrColor, __("Accuracy"), 0.0f, 0, hStyle2, hFont2);
-		x += 49;
-		CG_Text_Paint_Ext(x + 4, y, hScale2, hScaleY2, hdrColor, __("Hits / Shots"), 0.0f, 0, hStyle2, hFont2);
-		x += 59;
-		CG_Text_Paint_Ext(x + 4, y, hScale2, hScaleY2, hdrColor, CG_TranslateString("Kills"), 0.0f, 0, hStyle2, hFont2);
-		x += 31;
-		CG_Text_Paint_Ext(x + 4, y, hScale2, hScaleY2, hdrColor, CG_TranslateString("Deaths"), 0.0f, 0, hStyle2, hFont2);
-		x += 37;
-		CG_Text_Paint_Ext(x + 4, y, hScale2, hScaleY2, hdrColor, __("Headshots"), 0.0f, 0, hStyle2, hFont2);
-
-		x  = gsX;
-		y += 2;
-
-		if (gs->cWeapons == 0)
-		{
-			y += tSpacing;
-			CG_Text_Paint_Ext(x + 4, y, tScale, tScale, tColor, __("No weapon info available."), 0.0f, 0, tStyle, tFont);
-		}
-		else
-		{
-			for (i = 0; i < gs->cWeapons; i++)
-			{
-				y += tSpacing;
-				CG_Text_Paint_Ext(x + 4, y, tScale, tScale, tColor, gs->strWS[i], 0.0f, 0, tStyle, tFont);
-			}
-
-			if (gs->fHasStats)
-			{
-				y += tSpacing;
-				for (i = 0; i < ARRAY_LEN(gs->strExtra); i++)
-				{
-					y += tSpacing;
-					CG_Text_Paint_Ext(x + 4, y, tScale, tScale, tColor, gs->strExtra[i], 0.0f, 0, tStyle, tFont);
-				}
-			}
-		}
-
-		// No rank/xp/skill info for LMS
-		if (cgs.gametype == GT_WOLF_LMS)
-		{
-			return;
-		}
-
-		// Rank/XP info
-		y += 2 + tSpacing;
-		CG_FillRect(x + 1, y, GS_W - 2, tSpacing + 3, bgColorTitle);
-		CG_DrawRect(x + 1, y, GS_W - 2, tSpacing + 3, 1, borderColorTitle);
-
-		y += 1 + tSpacing;
-		CG_Text_Paint_Ext(x + 4, y, hScale2, hScaleY2, hdrColor, CG_TranslateString("Rank"), 0.0f, 0, hStyle2, hFont2);
-		x += 120;
-		CG_Text_Paint_Ext(x + 4, y, hScale2, hScaleY2, hdrColor, "XP", 0.0f, 0, hStyle2, hFont2);
-#ifdef FEATURE_RATING
-		if (cgs.skillRating && cgs.gametype != GT_WOLF_STOPWATCH && cgs.gametype != GT_WOLF_LMS)
-		{
-			x += 52;
-			CG_Text_Paint_Ext(x + 4, y, hScale2, hScaleY2, hdrColor, "Skill Rating", 0.0f, 0, hStyle2, hFont2);
-		}
-#endif
-#ifdef FEATURE_PRESTIGE
-		if (cgs.prestige && cgs.gametype != GT_WOLF_STOPWATCH && cgs.gametype != GT_WOLF_LMS && cgs.gametype != GT_WOLF_CAMPAIGN)
-		{
-			x += 85;
-			CG_Text_Paint_Ext(x + 4, y, hScale2, hScaleY2, hdrColor, "Prestige", 0.0f, 0, hStyle2, hFont2);
-		}
-#endif
-
-		x  = gsX;
-		y += 1 + tSpacing;
-		CG_Text_Paint_Ext(x + 4, y, tScale, tScale, tColor, gs->strRank, 0.0f, 0, tStyle, tFont);
-
-		/* VanguardMod v0.15.0: dog tags collected / denied this map, one
-		 * row under rank/XP (empty string = feature off, no row; the
-		 * height above counts the row the same way). */
-		if (gs->strVgDogTags[0])
-		{
-			y += tSpacing;
-			CG_Text_Paint_Ext(x + 4, y, tScale, tScale, tColor, gs->strVgDogTags, 0.0f, 0, tStyle, tFont);
-		}
-
-		// Skill info
-		y += 2 + tSpacing;
-		CG_FillRect(x + 1, y, GS_W - 2, tSpacing + 3, bgColorTitle);
-		CG_DrawRect(x + 1, y, GS_W - 2, tSpacing + 3, 1, borderColorTitle);
-
-		y += 1 + tSpacing;
-		CG_Text_Paint_Ext(x + 4, y, hScale2, hScaleY2, hdrColor, CG_TranslateString("Skills"), 0.0f, 0, hStyle2, hFont2);
-		x += 86;
-		CG_Text_Paint_Ext(x + 4, y, hScale2, hScaleY2, hdrColor, CG_TranslateString("Level"), 0.0f, 0, hStyle2, hFont2);
-		x += 74;
-#ifdef FEATURE_PRESTIGE
-		if (cgs.prestige && cgs.gametype != GT_WOLF_CAMPAIGN && cgs.gametype != GT_WOLF_STOPWATCH && cgs.gametype != GT_WOLF_LMS)
-		{
-			CG_Text_Paint_Ext(x + 4, y, hScale2, hScaleY2, hdrColor, CG_TranslateString("XP (Total / Next Level)"), 0.0f, 0, hStyle2, hFont2);
-		}
-		else
-#endif
-		{
-			CG_Text_Paint_Ext(x + 4, y, hScale2, hScaleY2, hdrColor, CG_TranslateString("XP / Next Level"), 0.0f, 0, hStyle2, hFont2);
-		}
-		if (cgs.gametype == GT_WOLF_CAMPAIGN)
-		{
-			x += 102;
-			CG_Text_Paint_Ext(x + 4, y, hScale2, hScaleY2, hdrColor, CG_TranslateString("Medals"), 0.0f, 0, hStyle2, hFont2);
-		}
-
-		x  = gsX;
-		y += 1;
-
-		if (gs->cSkills == 0)
-		{
-			y += tSpacing;
-			CG_Text_Paint_Ext(x + 4, y, tScale, tScale, tColor, CG_TranslateString("No skills acquired!"), 0.0f, 0, tStyle, tFont);
-		}
-		else
-		{
-			for (i = 0; i < gs->cSkills; i++)
-			{
-				int  j, index;
-				char skill;
-
-				// get skill levels from game stats string
-				// this have to be the first number occurrence in the string to work
-				index = strcspn(gs->strSkillz[i], "0123456789");
-				skill = gs->strSkillz[i][index];
-
-				x += 90;
-
-				for (j = 1; j < NUM_SKILL_LEVELS; ++j)
-				{
-					vec4_t clr;
-
-					if (GetSkillTableData(i)->skillLevels[j] < 0)
-					{
-						Vector4Set(clr, 1.f, 0.f, 0.f, 0.2f);
-					}
-					else if (skill - '0' >= j)
-					{
-						Vector4Set(clr, 1.f, 1.f, 1.f, 1.0f);
-					}
-					else
-					{
-						Vector4Set(clr, 1.f, 1.f, 1.f, 0.2f);
-					}
-
-					trap_R_SetColor(clr);
-					CG_DrawPicST(x, y, 12, 12, 0, 0, 1.f, 0.5f, cgs.media.limboStar_roll);
-
-					x += 12;
-				}
-
-				x  = gsX;
-				y += tSpacing;
-
-				gs->strSkillz[i][index] = ' ';  // trick to not display the skill level char
-				CG_Text_Paint_Ext(x + 4, y, tScale, tScale, tColor, gs->strSkillz[i], 0.0f, 0, tStyle, tFont);
-				gs->strSkillz[i][index] = skill;    // add the char back to ensure we could parse it next time
-			}
-
+			white[3] = fade;
+			trap_R_SetColor(white);
+			CG_DrawPic(x + GS_PAD, y + 1.5f, 8.f, 8.f, cgs.media.skillPics[skill]);
 			trap_R_SetColor(NULL);
+			CG_VgLook_Text(x + cName, y + 8.f, CG_TranslateString(GetSkillTableData(skill)->skillNames), GS_LBL,
+			               CG_VgGS_Fade(vg_lookLabel, fade), ITEM_ALIGN_LEFT, cStars - cName - 4.f, 0.f, &cgs.media.limboFont2);
+
+			/* level stars as before (stock: lit = reached, dim = not yet,
+			 * red = a level this server's skill table switched off). The
+			 * stock code looked the table up by the ROW number, which is
+			 * the wrong skill once a skill without XP is skipped. */
+			for (j = 1; j < NUM_SKILL_LEVELS; ++j)
+			{
+				vec4_t clr;
+
+				if (GetSkillTableData(skill)->skillLevels[j] < 0)
+				{
+					Vector4Set(clr, 1.f, 0.f, 0.f, 0.2f);
+				}
+				else if (gs->vgSkill[i].level >= j)
+				{
+					Vector4Set(clr, 1.f, 1.f, 1.f, 1.0f);
+				}
+				else
+				{
+					Vector4Set(clr, 1.f, 1.f, 1.f, 0.2f);
+				}
+				clr[3] *= fade;
+				trap_R_SetColor(clr);
+				CG_DrawPicST(x + cStars + (j - 1) * star, y + 1.25f, star, star, 0, 0, 1.f, 0.5f, cgs.media.limboStar_roll);
+			}
+			trap_R_SetColor(NULL);
+
+			if (gs->vgPrestigeXP)
+			{
+				if (gs->vgSkill[i].next >= 0)
+				{
+					Com_sprintf(buf, sizeof(buf), "%d (%d/%d)", gs->vgSkill[i].delta, gs->vgSkill[i].points, gs->vgSkill[i].next);
+				}
+				else
+				{
+					Com_sprintf(buf, sizeof(buf), "%d (%d)", gs->vgSkill[i].delta, gs->vgSkill[i].points);
+				}
+			}
+			else if (gs->vgSkill[i].next >= 0)
+			{
+				Com_sprintf(buf, sizeof(buf), "%d / %d", gs->vgSkill[i].points, gs->vgSkill[i].next);
+			}
+			else
+			{
+				Com_sprintf(buf, sizeof(buf), "%d", gs->vgSkill[i].points);
+			}
+			CG_VgLook_Text(x + cXP, y + 8.f, buf, GS_VAL, CG_VgGS_Fade(vg_lookText, fade), ITEM_ALIGN_RIGHT,
+			               cXP - cStars - 4 * star - 6.f, 0.f, &cgs.media.limboFont2);
+
+			/* the medal icon with the count, or a dim "-" */
+			if (gs->vgSkill[i].medals > 0)
+			{
+				CG_VgLook_Medal(x + cMedal - CG_VgLook_MedalWidth(medal, gs->vgSkill[i].medals), y, medal, skill,
+				                gs->vgSkill[i].medals, fade);
+			}
+			else
+			{
+				CG_VgLook_Text(x + cMedal, y + 8.f, "-", GS_VAL, CG_VgGS_Fade(vg_lookDim, fade), ITEM_ALIGN_RIGHT, 0.f, 0.f,
+				               &cgs.media.limboFont2);
+			}
+
+			y += GS_SKILL_H;
 		}
 	}
 }
@@ -2204,7 +2402,12 @@ void CG_DemoHelpDraw(void)
 			y += DH_Y - h;
 		}
 
-		if (cg.etLegacyClient && cg.demoinfo)
+		/* VanguardMod v0.25.0-dev4: this branch was dead until the
+		 * etLegacyClient fix (bg_vg_etlclient.h). The demo ticker divides
+		 * by lastTime - firstTime (CG_DrawDemoTicker), so a demo without a
+		 * time span gets no controls - the same guard newer upstream
+		 * ET: Legacy has in its CG_DemoControlsAvailable(). */
+		if (cg.etLegacyClient && cg.demoinfo && cg.demoinfo->lastTime > cg.demoinfo->firstTime)
 		{
 			CG_DrawDemoControls(x, y - 62, w, borderColor, bgColor, tSpacing, bgColorTitle, borderColorTitle, hScale, hScaleY, hdrColor, hStyle, hFont);
 			y += 10;

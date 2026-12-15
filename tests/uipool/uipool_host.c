@@ -32,6 +32,11 @@
  *   keys, servers - only cvars, files, the precompiler and the console
  *   command "ui_report" (vmMain(UI_CONSOLE_COMMAND) after init, so also
  *   OLD ui builds without UI_MemoryReport print their pool usage).
+ *   Environment (v0.25.0-dev4, the i18n load check): UIPOOL_LANG sets
+ *   cl_lang before UI_Init, UIPOOL_CMD runs one more console command
+ *   after "ui_report". UIPOOL_CLIENT=etl makes the host an ET: Legacy
+ *   2.86.2 client (etVersion + version integer), anything else a 2.60b
+ *   client (see main()).
  *   Exit status: 0 ui initialised, 2 the ui called trap_Error,
  *   3 load / setup problems.
  */
@@ -560,17 +565,66 @@ int main(int argc, char **argv)
 		fprintf(stderr, "uipool_host: dllEntry / vmMain missing\n");
 		return 3;
 	}
+	/* v0.25.0-dev4, the i18n load check of run_tests.sh: UIPOOL_LANG
+	 * presets cl_lang (the ui reads it latched, like the engine's
+	 * profile language), so UI_Init loads locale/mod/<lang>.po from the
+	 * roots through the ui's own catalogue code (src/qcommon/i18n.c,
+	 * compiled into the ui with MODLIB=1) - exactly what a player's
+	 * client does. */
+	{
+		const char *lang = getenv("UIPOOL_LANG");
+
+		if (lang && *lang)
+		{
+			CvarFind("cl_lang", lang);
+		}
+	}
 	entry(HostSyscall);
 	if (vmMain(UI_GETAPIVERSION, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0) != UI_API_VERSION)
 	{
 		fprintf(stderr, "uipool_host: ui API version mismatch\n");
 		return 3;
 	}
-	/* like CL_InitUI: not in-game, an ET: Legacy client, a client
-	 * version new enough for every feature check (2.86.x) */
-	vmMain(UI_INIT, 0, 1, 2860200, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+	/* Which client engine the ui sees (v0.25.0-dev4, UIPOOL_CLIENT):
+	 * since the etLegacyClient fix (src/game/bg_vg_etlclient.h) an
+	 * ET: Legacy client parses the menus WITH the ETLEGACY define (more
+	 * items: language and window-mode combos, replay chips, ...) and a
+	 * 2.60b client without it. Before the fix every client took the
+	 * 2.60b path, so only that one was ever measured; run_tests.sh now
+	 * runs both and both must fit the pool.
+	 *   etl     - like CL_InitUI of ET: Legacy 2.86.2: not in-game, the
+	 *             etVersion cvar and the engine's version integer
+	 *             (286020000; the 2860200 this host passed before was
+	 *             not the engine's packing).
+	 *   vanilla - 2.60b: no etVersion cvar, no ETL arguments. */
+	{
+		const char *client = getenv("UIPOOL_CLIENT");
+		int        etl     = client && !strcmp(client, "etl");
+
+		if (etl)
+		{
+			CvarSet("etVersion", "ET Legacy v2.86.2 linux-x86_64 Oct 11 2026");
+		}
+		vmMain(UI_INIT, 0, etl ? 1 : 0, etl ? 286020000 : 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+		/* proof that the ui took the intended path: it registers
+		 * cg_customFont1 only for an ET: Legacy client (UI_Init) */
+		printf("uipool_host: client %s, ui detected ET: Legacy: %s\n", etl ? "etl" : "vanilla",
+		       CvarFind("cg_customFont1", NULL) ? "yes" : "no");
+	}
 	consoleCmd = "ui_report";
 	vmMain(UI_CONSOLE_COMMAND, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+	/* v0.25.0-dev4: one more console command (UIPOOL_CMD), e.g.
+	 * "vg_adminmenu": not connected, it prints a translated sentence,
+	 * which shows whether the catalogue was loaded. */
+	{
+		const char *extra = getenv("UIPOOL_CMD");
+
+		if (extra && *extra)
+		{
+			consoleCmd = extra;
+			vmMain(UI_CONSOLE_COMMAND, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+		}
+	}
 	printf("uipool_host: ui initialised (%d-bit host)\n", (int)(sizeof(void *) * 8));
 	return errors ? 2 : 0;
 }

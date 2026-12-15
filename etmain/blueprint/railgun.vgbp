@@ -1,0 +1,38 @@
+// VanguardMod Blueprint layout for railgun (vgbp 1)
+// foundry x y z radius | site axis|allies x y z yaw radius | base axis|allies x y z
+// spawn axis|allies x y z yaw (max 16 per team) | camera axis|allies x y z pitch yaw
+foundry 4131 5123 219 320
+site axis 1900 4450 258 16 192
+site allies 6300 5420 124 183 192
+base axis 742 5224 264
+base allies 7519 5020 128
+spawn axis 800 5264 281 0
+spawn axis 792 5160 282 0
+spawn axis 600 5168 318 0
+spawn axis 896 5248 288 0
+spawn axis 888 5152 288 0
+spawn axis 616 5064 304 0
+spawn axis 688 5008 291 0
+spawn axis 824 5440 296 0
+spawn axis 608 5440 288 0
+spawn axis 720 5480 290 0
+spawn axis 816 4928 296 0
+spawn axis 608 5528 286 0
+spawn axis 744 5592 294 0
+spawn axis 816 4816 296 0
+spawn axis 816 4672 282 0
+spawn allies 7552 5056 146 180
+spawn allies 7456 4968 149 180
+spawn allies 7560 4944 147 180
+spawn allies 7408 5032 146 180
+spawn allies 7632 5024 148 180
+spawn allies 7488 5136 152 180
+spawn allies 7504 4872 149 180
+spawn allies 7631 5127 165 180
+spawn allies 7656 4928 148 180
+spawn allies 7352 4960 146 180
+spawn allies 7624 4856 148 180
+spawn allies 7703 5087 173 180
+spawn allies 7384 4856 146 180
+spawn allies 7296 5048 137 180
+spawn allies 7496 5264 136 180

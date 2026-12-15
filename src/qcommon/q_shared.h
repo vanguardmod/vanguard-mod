@@ -111,18 +111,22 @@
 #define MOD_CHECK_ETLEGACY(isETLegacy, versionNum, outputValue) outputValue = (isETLegacy == qtrue ? qtrue : qfalse); \
 		if (outputValue) { outputValue = versionNum; }
 #else
+/* VanguardMod fix: upstream compared etVersion with PRODUCT_LABEL " "
+ * ETLEGACY_VERSION over 13 characters ("ET Legacy v2."). That only works
+ * while the mod and the engine share one version line; VanguardMod's own
+ * v0.x numbering made it "ET Legacy v0.2...", so etLegacyClient stayed 0
+ * for every ET: Legacy player and every ETL-only feature ran its 2.60b
+ * fallback. The engine string is now parsed on its own and cross-checked
+ * with the engine's VM argument (src/game/bg_vg_etlclient.h has the rules
+ * and why, tests/etlclient pins them). Defined in bg_vg_etlclient.c,
+ * which cgame (bg_*.c glob) and ui (cmake/ETLSources.cmake) link. */
+int BG_VG_EtlClientVersion(const char *etVersion, int clientVersion);
 #define MOD_CHECK_ETLEGACY(clientVersion, outVersion) \
 		{ \
 			char versionString[128]; \
-			char versionStringCmp[128]; \
 \
 			trap_Cvar_VariableStringBuffer("etVersion", versionString, sizeof(versionString)); \
-			Com_sprintf(versionStringCmp, sizeof(versionStringCmp), "%s %s", PRODUCT_LABEL, ETLEGACY_VERSION); \
-\
-			if (!Q_stricmpn(versionString, versionStringCmp, 13)) /* "ET Legacy v2." */ \
-			{ \
-				outVersion = clientVersion; \
-			} \
+			outVersion = BG_VG_EtlClientVersion(versionString, clientVersion); \
 		}
 #endif
 

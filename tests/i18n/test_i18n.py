@@ -172,8 +172,12 @@ class Catalogue(unittest.TestCase):
             for po in ([upstream] if os.path.exists(upstream) else []) + [path]:
                 stored.update(e["msgid"] for e in ex.parse_po(po) if e["msgid"] and e["msgstr"])
             count = len(stored)
-            # The engine loads the file into a fixed buffer and refuses
-            # the whole catalogue when it overflows: keep a margin.
+            # cgame and ui load the file into a fixed buffer and table
+            # (src/qcommon/i18n.c, compiled into both with MODLIB=1) and
+            # refuse the whole catalogue when it overflows: keep a margin.
+            # v0.25.0-dev4: the limits were raised there (8192 entries,
+            # 768 KiB) when the catalogue reached 3670 / 4096; the margin
+            # stays 10 %.
             self.assertLess(size, max_bytes * 0.9, lang)
             self.assertLess(count, max_entries * 0.9, lang)
 

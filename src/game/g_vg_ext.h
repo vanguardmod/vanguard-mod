@@ -52,9 +52,10 @@
 #ifndef VANGUARD_GAME_G_VG_EXT_H
 #define VANGUARD_GAME_G_VG_EXT_H
 
-/* G_InitGame startup banner. The no-op provider prints nothing; an
- * add-on may print its own banner here. Called right before
- * VG_Ext_Init so the banner (if any) precedes runtime init in the log. */
+/* G_InitGame startup banner. The no-op provider prints a neutral
+ * banner (mod name + version, website, cup/fun mode; since
+ * v0.25.0-dev2); an add-on replaces it with its own. Called right
+ * before VG_Ext_Init so the banner precedes runtime init in the log. */
 void VG_Ext_PrintStartupBanner(void);
 
 /* G_InitGame, after the startup banner. Brings the extension up for the

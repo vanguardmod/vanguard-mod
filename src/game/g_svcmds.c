@@ -2889,6 +2889,7 @@ qboolean ConsoleCommand(void)
 		return qtrue;
 	}
 
+
 	for (i = 0; i < sizeof(consoleCommandTable) / sizeof(consoleCommandTable_t); i++)
 	{
 		if (!Q_stricmp(cmd, consoleCommandTable[i].name))

@@ -3,16 +3,152 @@
 User-visible changes per published version. For build / release
 mechanics, see `docs/RELEASE_PROCESS.md`.
 
-## Unreleased
+## v0.25.0 — Juggernaut, Freeze Tag and Blueprint (2026-12-15)
 
-- **`/vg_drop`: the self-pickup grace is now the cvar
-  `vg_fun_drop_self_grace` (ms, default `3000`).** After dropping a
-  grenade or clip, the dropper could not re-take it by simply touching it
-  for a fixed 3 seconds (he could always take it back on purpose with
-  `+activate`). That window is now configurable per server, and settable
-  per map like the other `vg_fun_drop_*` cvars; `0` turns the grace off so
-  touch hands the drop straight back. Default keeps the old behaviour.
+> **Three new game modes, aim down sights and a cleaner stable build.**
+> Fun servers get **Juggernaut** (one buffed player wears the crown,
+> everybody hunts him), **Freeze Tag** (killed players freeze, team
+> mates thaw them) and **Blueprint** (two teams race to build a
+> structure from salvage of the contested Foundry). Vote them with
+> `/callvote mode juggernaut|freezetag|blueprint`, ESC → VOTE → MISC →
+> GAME MODE or `!mode`. New fun option **aim down sights**
+> (`vg_fun_ads`, off by default): the Alt Weapon key raises the iron
+> sights on weapons without an alt function. Admins get a **bot freeze**
+> for aim practice, more fire support with no charge cost, and the
+> scoreboard shows medal icons. ET: Legacy clients are recognised again
+> (Unicode fonts, demo timeline). **Dev functions removed:** this stable
+> build no longer contains the debug and diagnostic functions of the
+> development line (`vanguard_dev`, the hitbox debug overlay and its
+> cvars). Supported clients: ET: Legacy 2.83.x to 2.86.2, 32- and 64-bit.
+> **Server admins:** the pk3 is `vanguard_v000.025.000.pk3`; keep only
+> one mod pk3 in `vanguard/`. Every new feature is off or only votable
+> on fun servers (`vg_fun 1`); cup servers play as before. Delete
+> `set vanguard_dev ...`, `vanguard_hitbox_debug` and `vanguard_diag_dump`
+> lines from old configs (now unknown cvars). The bundled manual is
+> v0.23.0 (English and German).
 
+<!-- NEWS panel of the main menu (tools/gen_changelogs.py -> etmain/changelogs/news.txt): "Title | Text", newest first. -->
+<!-- news: Juggernaut, Freeze Tag, Blueprint | Three new game modes for fun servers: hunt the Juggernaut, thaw frozen team mates, race to build. Vote: /callvote mode <name> -->
+<!-- news: Aim down sights | New fun option: the Alt Weapon key raises the iron sights. Admins: !insanity ads. Bot freeze for aim practice: !bot freeze -->
+<!-- news-de: Juggernaut, Freeze Tag, Blueprint | Drei neue Spielmodi für Fun-Server: den Juggernaut jagen, Teamkameraden auftauen, um die Wette bauen. Abstimmung: /callvote mode <Name> -->
+<!-- news-de: Über Kimme und Korn | Neue Fun-Option: die Alt-Waffe-Taste hebt die Visierung ans Auge. Admins: !insanity ads. Bots einfrieren zum Zielen üben: !bot freeze -->
+
+### Added
+
+- **New game mode: Juggernaut (`juggernaut`, fun servers).** One player
+  is the Juggernaut: more health (`vg_mode_jug_health` 250), takes less
+  damage (`_dmg_taken` 70 %), deals more (`_dmg_dealt` 150 %), moves a
+  little faster (`_speed` 110 %) and carries his own weapon (`_weapon`,
+  default the flamethrower). Everybody else hunts him; whoever kills him
+  takes the crown and a bounty (`_bounty`). Points for every second
+  with the crown (`_score_sec`) and per kill (`_score_kill`); the first
+  to `_winscore` (100) or the best when the map time ends wins. Settings
+  `vg_mode_jug_*` (12, all clamped, settable per map), HUD, `VG_Jug:`
+  lines in `games.log`. Details: `docs/GAME_MODES.md`, "Juggernaut".
+- **New game mode: Freeze Tag (`freezetag`, fun servers).** Team rounds:
+  a killed player is not dead but **frozen** where he fell. A team mate
+  next to the body thaws him in 3 s (faster with more team mates; the
+  bar drops when nobody is near), a medic's syringe adds 50 %, and
+  nobody stays frozen longer than 90 s. Freeze the whole enemy team to
+  win the round; in the last 60 s nobody thaws any more, so every round
+  ends. Best of 9. Frozen players cannot tap out, take no damage and are
+  never gibbed; they get a pale ice tint, team mates see them on the
+  screen and the command map, a thaw bar shows the progress, and the
+  camera can circle the own body (`cg_vgFtCam`). A body in a death
+  zone, under water or in a pit is moved to a dry team spawn after 3 s.
+  Late joiners play from the next round (`vg_mode_ft_latejoin 1`: join
+  frozen at the spawn). 35 settings `vg_mode_ft_*`, HUD switch
+  `cg_vgFtHud`, `VG_FT:` lines in `games.log`. Details:
+  `docs/GAME_MODES.md`, "Freeze Tag".
+- **New game mode: Blueprint (`blueprint`, fun servers).** A race to
+  **build** instead of destroy. Both teams build the same structure in
+  five stages (Frame, Walls, Power coupling, Antenna, Power-on) at their
+  own build site. Stages cost **salvage**, which only the contested
+  **Foundry** in the middle produces (capture 6 s; while held, 1 salvage
+  every 10 s, up to 6 waiting); killing a player of the leading team
+  drops one more (catch-up, `vg_mode_bp_killdropmode`). Salvage is
+  carried on foot (3 at most) to the own site; engineers build with the
+  pliers (stage costs 3/4/5/6), faster with more engineers and with a
+  field op's ammo packs. An enemy satchel or dynamite in a site knocks
+  it back exactly one stage (then a 30 s shield). When all stages
+  stand, an engineer arms the power-on (5 s); if it survives a 30 s
+  countdown, that team wins at once. Otherwise after 20 minutes more
+  stages win, then more salvage, then the longer Foundry hold. Built
+  from stock ET models with ET's construction look; HUD bars, world
+  markers, zone outlines and a victory camera. Layouts ship for
+  **oasis, radar, railgun and goldrush**; admins place one on any other
+  map in game with `/vg_bp_place` (permission `mode`); `/vg_bp_drop`
+  hands your salvage to a team mate. 65 settings `vg_mode_bp_*`, HUD
+  switch `cg_vgBpHud`, `VG_BP:` lines in `games.log`; Omni-bots take the
+  Foundry, haul, build, sabotage and defuse. Details:
+  `docs/GAME_MODES.md`, "Blueprint".
+- **Vote menu and admin menu: JUGGERNAUT, FREEZE TAG and BLUEPRINT.**
+  The vote page's GAME MODE grid gets a third row with the three new
+  modes; the admin menu's FUN page gets their buttons (NORMAL GAME is
+  the last button of the first row, BLUEPRINT starts a second GAME MODE
+  row) and its LAST RESULTS box shows the newest line. All three modes
+  also work with `!mode <name>`, `/callvote mode <name>` and a map's
+  `.vgfun`; cup servers (`vg_fun 0`) never run them.
+- **Fun mode: aim down sights (`vg_fun_ads`, default off).** The weapon
+  comes up to the eye, the view zooms in a little (`vg_fun_ads_zoom`
+  1.2), the shots spread less (`vg_fun_ads_spread` 0.6), you walk slower
+  (`vg_fun_ads_speed` 0.6) and cannot sprint; raising the sights takes
+  `vg_fun_ads_time` 200 ms. The stock **Alt Weapon key** (`weapalt`,
+  MOUSE2) aims on weapons without an alt function you can use; scope,
+  rifle grenade, silencer, MG bipod, knife throw and binoculars stay
+  exactly stock (`cg_vgAdsOnAlt`, default on; option "Aim: Also on Alt
+  Weapon Key"). `+vg_ads` is an optional key of its own; hold, or toggle
+  with `cg_vgAdsToggle 1`. Player options `cg_vgAdsSensitivity` and
+  `cg_vgAdsCrosshair`. Weapon groups `vg_fun_ads_weapons` (default `23`:
+  pistols, SMGs, Kar98 / Carbine, carried MGs; `32` adds the sniper
+  rifles K43 / Garand, `64` the FG42, `119` = all; bit `8` is unused).
+  Every weapon's sight picture is solved from its own rear and front
+  sight, so both sit on the screen centre at every `cg_fov`, aspect
+  ratio and view angle; the sleeve fades while the sights come up.
+  Client-predicted; bots never aim down sights; off in Trickjump.
+  Admins: `!insanity ads` or AIM DOWN SIGHTS on the admin menu's FUN
+  page; maps can set it. Details: `docs/VG_FUN_MODE.md`.
+- **Bot freeze for tests and practice (`vg_bot_freeze`, default off).**
+  Turns the bots into targets: `1` they don't move, `2` they hold fire,
+  `4` they don't turn (`3` = standing targets, `7` = statues). Frozen
+  bots still take damage, die and respawn frozen; humans are never
+  affected; `0` resumes normal play at once. By rcon, with `!bot freeze
+  ...` (permission `bot`) or on the admin menu's new **BOT FREEZE** page
+  (toggles, presets and the bot basics). Every change is announced and
+  logged; not saved, a server restart turns it off.
+- **Fun mode: more fire support with no charge cost
+  (`vg_fun_nocharge_firesupport`, default `30`).** While
+  `vg_fun_nocharge` is on, each team gets at least this many airstrikes
+  and artillery strikes per minute (`0` = the stock budget, `-1` = no
+  limit, up to `600`); it never lowers a higher stock budget and falls
+  back to the stock budget while entity slots are short. Admins:
+  `!insanity firesupport <default|1-600|nolimit>` or the FIRE SUPPORT
+  buttons on the admin menu's FUN page.
+- **`/vg_drop`: the self-pickup grace is the cvar
+  `vg_fun_drop_self_grace`** (ms, default `3000` = the old fixed value,
+  `0` = off), settable per server and per map.
+- **Startup banner on plain servers:** the server console shows
+  `VANGUARDMOD <version>`, the website and `cup` / `fun` when a map
+  starts.
+
+### Changed
+
+- **Scoreboard medals are icons:** one medal picture per skill with the
+  medal count instead of one coloured letter per medal, on the
+  scoreboard and the debriefing's SCOREBOARD tab.
+- **New PLAYER STATS window (`+stats`):** one font, red section heads,
+  aligned columns in English and German, skills with icon, stars, XP and
+  medal, the player's name in the title, and "Time alive" instead of
+  "Playtime".
+- **Global ban list: new bans apply within a minute, without a map
+  change.** The server checks `<fs_homepath>/<fs_game>/vanguardmod/banlist.txt`
+  once a minute; a changed list is verified as before (signature,
+  expiry, rollback serial) and listed players already on the server are
+  dropped. A missing, broken, older or expired file never unbans
+  anybody: the server keeps its own copy of the last valid list
+  (`banlist.good`). The mod still downloads nothing itself (the
+  Pterodactyl egg or `banlist/fetch-banlist.sh` from vanguard-tools
+  fetch the file); `vg_banlist_refresh` still applies a file at once.
 - **Public build: ban list now loads from disk; some older cvars
   removed (breaking for some server.cfg).** This public build ships a
   neutral no-op extension hook (an optional add-on can plug in) and the
@@ -36,12 +172,98 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
     `<fs_homepath>/<fs_game>/vanguardmod/`.
   - No gameplay change: the ban list is enforced exactly as before, only
     its source (a signed file on disk) differs.
+- **Cup configs turn on wallhack culling:** `configs/vanguard6.config`
+  and `configs/vanguard_competitive.cfg` set `sv_wh_active 1`.
+- **Translations:** the mod's catalogue limits were raised (8192
+  entries, 768 KiB), with a load check.
+- **Release downloads:** the server ZIP always carries the Omni-bot
+  runtime, and the standalone pk3 and `SHA256SUMS` are generated and
+  checked by the release tooling, so they can no longer differ from the
+  pk3 inside the ZIPs (the cause of the v0.24.1 FastDL mismatch).
 
-- **Cup configs turn on wallhack culling.** `configs/vanguard6.config`
-  and `configs/vanguard_competitive.cfg` now set `sv_wh_active 1`: the
-  engine no longer sends players a client cannot see, so a wallhack has
-  nothing to draw. Until now both left it at the engine default `0`.
-  Recommended on every competitive server.
+### Removed
+
+- **Dev functions removed.** The stable mod no longer contains the
+  development line's debug and diagnostic functions: the server cvars
+  `vanguard_dev`, `vanguard_hitbox_debug` and `vanguard_diag_dump`, the
+  client hitbox debug overlay (`cg_vanguardDevHitboxes`,
+  `cg_vanguardDevMultibox`) and `configs/vanguard_dev.cfg`. Gameplay and
+  hitboxes are unchanged. Old `set vanguard_dev 0` lines in a
+  `server.cfg` are harmless but can be deleted.
+
+### Fixed
+
+- **Server crash on `ref referee <player>` from the server console /
+  rcon.** `ref referee`, `ref unreferee` and, in a running match,
+  `ref surrender` from the console crashed the server. The console now
+  counts as a referee: `ref referee` / `ref unreferee <name|slot>` work,
+  `ref surrender` is refused with a message.
+- **ET: Legacy clients are recognised again.** The client compared the
+  engine's version with VanguardMod's own version number, so every
+  player was treated like a 2.60b client. ET: Legacy clients (2.77 or
+  newer) get Unicode fonts, the demo player's timeline, the engine's
+  aspect ratio, `cg_customFont1` / `cg_customFont2` and the ET: Legacy
+  menu items again; 2.60b clients are unchanged.
+- **German debriefing STATISTIK tab fits:** columns and labels are sized
+  from the translated texts (4:3, 16:10, 16:9).
+- **Debriefing chat no longer covers the panels:** it shows only the
+  newest lines that fit above the bottom row.
+
+### Deutsch (Kurzfassung)
+
+- **Neuer Spielmodus Juggernaut (`juggernaut`, Fun-Server):** ein
+  Spieler ist der Juggernaut (mehr Leben, nimmt weniger und macht mehr
+  Schaden, etwas schneller, eigene Waffe), alle jagen ihn; wer ihn
+  tötet, übernimmt die Krone und ein Kopfgeld. Punkte pro Sekunde mit
+  Krone und pro Kill. 12 Einstellungen `vg_mode_jug_*`.
+- **Neuer Spielmodus Freeze Tag (`freezetag`, Fun-Server):** wer
+  getötet wird, bleibt eingefroren liegen, bis ein Teamkamerad ihn
+  auftaut (3 s neben dem Körper, Sanitäter-Spritze +50 %, höchstens
+  90 s); wer alle Gegner einfriert, gewinnt die Runde, Best of 9.
+  35 Einstellungen `vg_mode_ft_*`, HUD-Schalter `cg_vgFtHud`, Kamera
+  `cg_vgFtCam`.
+- **Neuer Spielmodus Blueprint (`blueprint`, Fun-Server):** beide Teams
+  bauen um die Wette ein Bauwerk in fünf Stufen aus Schrott, den nur
+  die umkämpfte Foundry erzeugt; Schrott wird zu Fuß getragen, Pioniere
+  bauen mit der Zange, Sprengladung oder Dynamit werfen eine Baustelle
+  um eine Stufe zurück, ein Einschalten, das 30 s übersteht, gewinnt.
+  Layouts für oasis, radar, railgun und goldrush; Admins platzieren
+  weitere mit `/vg_bp_place`. 65 Einstellungen `vg_mode_bp_*`,
+  HUD-Schalter `cg_vgBpHud`.
+- **Abstimmungs- und Admin-Menü:** Knöpfe JUGGERNAUT, FREEZE TAG und
+  BLUEPRINT; alle drei auch mit `!mode`, `/callvote mode` und `.vgfun`.
+  Cup-Server spielen sie nie.
+- **Fun-Modus: Zielen über Kimme und Korn (`vg_fun_ads`, Standard
+  aus):** die normale Alt-Waffe-Taste zielt bei Waffen ohne nutzbare
+  Alt-Funktion (`cg_vgAdsOnAlt`), `+vg_ads` ist eine optionale eigene
+  Taste; leichter Zoom, weniger Streuung, langsamer, kein Sprint.
+  Waffengruppen `vg_fun_ads_weapons` (Standard 23, ohne
+  Scharfschützengewehre und FG42). Kimme und Korn liegen bei jeder
+  Waffe auf der Bildmitte. Admins: `!insanity ads`.
+- **Bots einfrieren für Tests und Training (`vg_bot_freeze`):** `1`
+  bewegen sich nicht, `2` schießen nicht, `4` drehen sich nicht; per
+  rcon, `!bot freeze` oder die neue Admin-Seite EINFRIEREN; nicht
+  gespeichert.
+- **Mehr Feuerunterstützung ohne Ladebalken
+  (`vg_fun_nocharge_firesupport`, Standard 30)** pro Team und Minute;
+  `!insanity firesupport` und Knöpfe auf der FUN-Seite.
+- **`vg_fun_drop_self_grace`:** die Sperrzeit fürs Selbst-Aufheben nach
+  `/vg_drop` ist einstellbar (Standard 3000 ms).
+- **Startbanner** auf Servern ohne Zusatzmodul; **Orden als Bilder** im
+  Scoreboard; **neues Fenster SPIELER STATS** (`+stats`).
+- **Globale Sperrliste:** neue Sperren greifen innerhalb einer Minute
+  ohne Kartenwechsel; eine fehlende oder kaputte Datei entsperrt
+  niemanden.
+- **Cup-Configs** setzen `sv_wh_active 1`.
+- **Dev-Funktionen entfernt:** die stabile Mod enthält die Debug- und
+  Diagnosefunktionen der Entwicklungslinie nicht mehr (`vanguard_dev`,
+  `vanguard_hitbox_debug`, `vanguard_diag_dump`, das Hitbox-Overlay und
+  `configs/vanguard_dev.cfg`). Spiel und Hitboxen bleiben gleich.
+- **Behoben:** Serverabsturz bei `ref referee` / `ref unreferee` /
+  `ref surrender` aus der Serverkonsole; ET:-Legacy-Clients werden
+  wieder erkannt (Unicode-Schriften, Demo-Zeitleiste); der deutsche
+  STATISTIK-Tab passt; der Chat der Auswertung verdeckt keine Panels
+  mehr.
 
 ## v0.24.1 — Map veto and knife round texts (2026-12-09)
 

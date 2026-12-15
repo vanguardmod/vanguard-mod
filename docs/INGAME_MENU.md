@@ -96,13 +96,21 @@ game type). The DEVELOPMENT BUILD banner sits under the match chip.
   GAME MODE: one button per game mode (`callvote mode none` / `hns` /
   `gungame` / `zombie` / `trickjump` / `lms` / `duel` (since v0.21.0,
   the second row: TRICKJUMP, LAST MAN STANDING, 1V1 DUEL) / `oitc`
-  (since v0.22.0: ONE IN THE CHAMBER, the last cell of the second row),
-  `docs/GAME_MODES.md`), greyed when the server refuses mode votes
-  (`vg_vote_allow_mode 0` or a cup server, vote flag `CV_SVF_MODE`).
-  The two grid rows hold 8 buttons and are full now: a further
-  built-in mode needs a third row (`MODE_Y` layout in
-  `tools/menu-gen/gen_vote.py`). Lua modes have no button (voted with
-  `/callvote mode <name>`).
+  (since v0.22.0: ONE IN THE CHAMBER, the last cell of the second row) /
+  since v0.25.0 `juggernaut` and `freezetag` (JUGGERNAUT and FREEZE
+  TAG, the first two cells of a third row; Juggernaut had no button
+  before) and `blueprint` (BLUEPRINT, the third cell of the third row,
+  since v0.25.0), `docs/GAME_MODES.md`), greyed
+  when the server refuses mode votes (`vg_vote_allow_mode 0` or a cup
+  server, vote flag `CV_SVF_MODE`). BLUEPRINT is not greyed on a map
+  without a Blueprint layout: the server refuses that vote with a reason
+  ("admins place them with /vg_bp_place"), which the page cannot know in
+  advance. The rows sit at y 367, 389 and 411 (`MODE_Y` + 20 + row * 22
+  in `tools/menu-gen/gen_vote.py`); the third row ends at 429, above the
+  footer (450). One cell of the third row is free (the 12th button); a
+  13th button would need a fourth row, which touches the footer, so the
+  layout must change then (smaller rows or a second page). Lua modes
+  have no button (voted with `/callvote mode <name>`).
 - **MAPS**: maps / campaigns list with a levelshot preview and OK (a map
   without a levelshot of its own shows its command map or the "NO
   PREVIEW" placeholder, see MAIN_MENU.md "Map pictures").
@@ -144,7 +152,22 @@ class letter, background, lines, fade time, window tab. The chat
 itself and the typing view: [`CHAT.md`](CHAT.md).
 
 CONTROLS -> VANGUARDMOD lists VanguardMod's own binds, among them the
-Hide 'n Seek **hider cam** (`vg_hidecam`, default key **F5**).
+Hide 'n Seek **hider cam** (`vg_hidecam`, default key **F5**) and, since
+v0.25.0, **Aim Down Sights** (`+vg_ads`, no default key: the right
+mouse button is the stock `weapalt`) with the YES / NO row **Aim: Toggle
+Instead of Hold** (`cg_vgAdsToggle`). To keep the page on one screen the
+notes under the rows were shortened: the line pointing to the manual's
+suggested free keys is gone (the manual's chapter Key bindings and
+`docs/INSTALL_CLIENT.md` still list them). Since the owner's decision of
+2026-12-13 the stock Alt Weapon key (MOUSE2) aims down the sights too on
+weapons without an alt function; the YES / NO row **Aim: Also on Alt
+Weapon Key** (`cg_vgAdsOnAlt`, default yes) under the toggle row is the
+hint that it does and the way back to a fully stock `weapalt`. To keep
+the page on one screen the **Hider Cam** line moved from FUN MODE:
+ACTIONS to INFO AND CAMERAS, next to the killer and missile cams (same
+command, same F5 default). The page is generated: edit
+`tools/menu-gen/orig/options_controls_vanguard.menu` and run
+`tools/menu-gen/run_all.py`.
 
 The gamma calibration page (`options_system_gamma`) keeps its old look.
 
@@ -175,6 +198,14 @@ shrinks to fit, key cap), so every cgame screen gets the same look.
   ready / dead / disguised status, medals) and the dog-tag column of the
   fun dog tags stay; the cards grow with the player count. The double-TAB
   switch between XP, SR and prestige views is unchanged.
+  **Medals (v0.25.0):** instead of the stock coloured letters (one
+  letter per medal level: B E F S L H C) every skill with medals shows
+  its medal picture (`gfx/limbo/medals0N`, the one limbo and the
+  debriefing use) with the medal count as a small number at its lower
+  right corner (`CG_VgLook_Medal`, `cg_vg_look.c`). The icons get their
+  room next to the name first, the name shrinks for them but keeps at
+  least 55 % of the column; the column widths are unchanged. Same rows
+  on the debriefing's SCOREBOARD tab.
 - **Debriefing** (intermission): a top bar (AUSWERTUNG / DEBRIEFING with
   panel and map, the winner big in the team colour, mission time and the
   time to the next map, the player with XP and rank), a PANELS rail on
@@ -189,11 +220,35 @@ shrinks to fit, key cap), so every cgame screen gets the same look.
   - STATS and MAP VOTE are the stock panels in the card look.
   - The game mode's map result (`cg_vg_mode.c`) sits in the strip
     between top bar and panels (`CG_VgDebriefing_ModeBarY`).
+  - The chat above the bottom row (v0.25.0) shows only as many of
+    the newest lines as fit between the panels and the button row: 5 on
+    16:9 and wider, 4 on 4:3 and 16:10 (8.5 units per line). Before, up
+    to 8 lines grew upwards into the panels and covered the Allies /
+    Axis rows of MISSION STATS on the AWARDS tab.
   - New console command `vg_dbpanel <scoreboard|awards|stats|mapvote>`
     switches the panel without the mouse (binds, keyboard, test rigs).
     MAP VOTE only exists on map-voting servers.
 - **`+stats` / `+topshots`**: the windows are cards with a red line on
-  top; contents and columns are unchanged.
+  top. `+topshots` keeps its stock contents and columns.
+- **`+stats` (PLAYER STATS), redesigned in v0.25.0**: one font
+  (Courier bold) for everything, the player's name in the title band,
+  red small-caps section heads with a line under them:
+  - WEAPONS: weapon, accuracy, hits / shots, kills, deaths, headshots,
+    every number right-aligned under its head ("-" where a value does
+    not apply: never fired, no headshot weapon, the syringe's kills);
+  - COMBAT: kills, team kills, deaths, self kills, gibs, team gibs,
+    assists, **time alive** (the share of the time in a team spent
+    alive - the stock "Playtime"), accuracy, headshots, damage given /
+    received, team damage given / received, as a two-column label /
+    value grid;
+  - RANK: rank, XP, skill rating and prestige (when the server uses
+    them), dog tags collected / denied (fun dog tags);
+  - SKILLS: skill icon and name, the level stars, XP / next level
+    (prestige: gained (total / next)) and the medal icon with the count.
+  The labels shrink to their column instead of shifting it, so English
+  and German line up the same. Numbers come from `gameStats_t`'s `vg*`
+  fields (`cg_local.h`), filled by `CG_parseWeaponStatsGS_cmd` next to
+  the stock strings (the shoutcaster overlay still reads those).
 
 ## Limits
 

@@ -36,6 +36,10 @@
 extern "C"
 {
 #include "../g_etbot_interface.h"
+/* VanguardMod Blueprint: VG_BP_BOT_TAG_PREFIX for the goal priority
+ * snippet (Bot_Vg_FocusGoals), so the patterns cannot drift from the
+ * tags g_vg_mode_blueprint_bots.c gives. SDK-free plain C header. */
+#include "../bg_vg_blueprint.h"
 qboolean G_IsOnFireteam(int entityNum, fireteamData_t **teamNum);
 /* VanguardMod fun mode (g_vg_fun_playdead.c): play-dead players are
  * reported as dead to the bots. Declared here instead of including
@@ -69,7 +73,37 @@ int vg_Mode_FfaTeammate(gentity_t *a, gentity_t *b);
  * free-for-all game a downed player of the bot's ET team is a rival,
  * not a team mate a medic bot should walk to and revive. */
 int vg_Mode_FreeForAll(void);
+/* VanguardMod Freeze Tag (g_vg_mode.c, vg_Mode_HoldDown): 1 while the
+ * running mode holds a downed player in his body (a frozen player). A
+ * bot taps out at every reinforcement wave with ET_MSG_GOTOLIMBO, which
+ * called limbo() directly and so went round the hold that stops a
+ * human's jump tap-out: every frozen bot body left its spot at the next
+ * wave (rig finding on 95cdf7c). 0 while no mode runs: stock. */
+int vg_Mode_HoldDown(gentity_t *ent, int why);
+/* VanguardMod v0.25.0-dev4 (g_vg_botfreeze.c): 1 if a client command
+ * Omni-bot issues for a bot must be dropped while vg_bot_freeze holds
+ * the bots - its CheckStuck goal sends "kill" for a bot that wants to
+ * walk but has not moved for ~5 s, which every move-frozen bot is. See
+ * BotCommand below. Declared here, not via g_vg_botfreeze.h, like the
+ * other VanguardMod hooks of this C++ file. */
+int vg_BotFreeze_BotCommand(gentity_t *bot, const char *cmd);
+/* VanguardMod game modes (g_vg_mode.c, framework hook botQuery; first
+ * used by Blueprint, g_vg_mode_blueprint_bots.c): the running mode may
+ * answer one of Omni-bot's state questions (VG_BOTQ_* in
+ * g_etbot_interface.h) for its own entities. Returns 1 and sets
+ * *answer when it does, 0 = the stock answer below runs. bot is the
+ * asking bot (NULL for VG_BOTQ_CTRLTEAM, which Omni-bot asks about the
+ * goal entity only), target the goal entity. Asked by the five
+ * handlers ET_MSG_GHASFLAG, ET_MSG_GCANBEGRABBED, ET_MSG_GCONSTRUCTABLE,
+ * ET_MSG_GDYNDESTROYABLE and GEN_MSG_GETCONTROLLINGTEAM, so the stock
+ * goal scripts (flag, cappoint, build, plant, checkpoint) work on a
+ * mode's runtime entities without a script of our own. */
+int vg_Mode_BotQuery(int what, gentity_t *bot, gentity_t *target, int *answer);
 };
+
+/* VG_MODE_HOLD_TAPOUT of g_vg_mode.h (C header, not included here):
+ * the bot's wave tap-out is the same request as a human's jump. */
+#define VG_BOT_HOLD_TAPOUT 1
 
 #include "../../../vendor/Omnibot/Common/BotExports.h"
 #include "../../../vendor/Omnibot/ET/ET_Config.h"
@@ -2710,6 +2744,13 @@ public:
 
 	void BotCommand(int _client, const char *_cmd) override
 	{
+		/* VanguardMod v0.25.0-dev4: bot freeze - a frozen bot that
+		 * Omni-bot believes stuck must not "kill" itself (see the
+		 * declaration above); every other command passes. */
+		if (_client >= 0 && _client < MAX_CLIENTS && vg_BotFreeze_BotCommand(&g_entities[_client], _cmd))
+		{
+			return;
+		}
 		trap_EA_Command(_client, (char *)_cmd);
 	}
 
@@ -4973,6 +5014,18 @@ public:
 			auto *pMsg = _data.Get<ControllingTeam>();
 			if (pMsg)
 			{
+				int vgAnswer = 0;
+
+				/* VanguardMod game modes (vg_Mode_BotQuery): the team
+				 * holding a mode's checkpoint (Blueprint: the Foundry's
+				 * owner, so its bots skip the goal - the checkpoint
+				 * mapgoal sets DisableForControllingTeam). The answer is
+				 * a game team; TEAM_FREE = nobody (ET_TEAM_NONE). */
+				if (pEnt && vg_Mode_BotQuery(VG_BOTQ_CTRLTEAM, nullptr, pEnt, &vgAnswer))
+				{
+					pMsg->m_ControllingTeam = Bot_TeamGameToBot(vgAnswer);
+					break;
+				}
 				if (pEnt && pEnt->s.eType == ET_TRAP)
 				{
 					pMsg->m_ControllingTeam = Bot_TeamGameToBot(pEnt->count);
@@ -5131,7 +5184,11 @@ public:
 				// this check prevenst extra bodies and weird spectator behaviour
 				int limbo_health = GIB_HEALTH;
 				if (pEnt && pEnt->inuse && pEnt->client && pEnt->health > limbo_health &&
-				    pEnt->client->ps.pm_type == PM_DEAD && !(pEnt->client->ps.pm_flags & PMF_LIMBO))
+				    pEnt->client->ps.pm_type == PM_DEAD && !(pEnt->client->ps.pm_flags & PMF_LIMBO)
+				    /* VanguardMod Freeze Tag: a frozen bot stays in his
+				     * body like a frozen human (the "not in limbo" answer
+				     * below; the bot asks again at the next wave). */
+				    && !vg_Mode_HoldDown(pEnt, VG_BOT_HOLD_TAPOUT))
 				{
 					limbo(pEnt, qtrue);
 					pMsg->m_GoLimbo = True;
@@ -5435,6 +5492,17 @@ public:
 			OB_GETMSG(ET_HasFlag);
 			if (pMsg)
 			{
+				int vgAnswer = 0;
+
+				/* VanguardMod game modes (vg_Mode_BotQuery): a mode's own
+				 * "flag" (Blueprint: carried salvage) sends the stock
+				 * flag goal to the mode's CAPPOINT, like a carried
+				 * objective. 1 = carrying. */
+				if (pEnt && pEnt->inuse && pEnt->client && vg_Mode_BotQuery(VG_BOTQ_HASFLAG, pEnt, nullptr, &vgAnswer))
+				{
+					pMsg->m_HasFlag = vgAnswer ? True : False;
+					break;
+				}
 				if (pEnt && pEnt->inuse && pEnt->client && (pEnt->health >= 0))
 				{
 					if (pEnt->client->ps.powerups[PW_REDFLAG] || pEnt->client->ps.powerups[PW_BLUEFLAG])
@@ -5451,6 +5519,21 @@ public:
 			if (pMsg)
 			{
 				gentity_t *pConstructable = EntityFromHandle(pMsg->m_Constructable);
+				int vgAnswer              = 0;
+
+				/* VanguardMod game modes (vg_Mode_BotQuery): a mode's own
+				 * build spot (Blueprint: the bot's build site). 1 = there
+				 * is something to build now (CONST_UNBUILT: the build
+				 * goal holds the pliers), 0 = nothing right now
+				 * (CONST_BUILT: the goal ends; the stock loop runs while
+				 * the state is != 0, so never -1 for a spot the bot may
+				 * build), -1 = not the bot's to build (CONST_INVALID). */
+				if (pEnt && pEnt->inuse && pEnt->client && pConstructable && pConstructable->inuse
+				    && vg_Mode_BotQuery(VG_BOTQ_CONSTRUCT, pEnt, pConstructable, &vgAnswer))
+				{
+					pMsg->m_State = vgAnswer > 0 ? CONST_UNBUILT : (vgAnswer == 0 ? CONST_BUILT : CONST_INVALID);
+					break;
+				}
 				if (pEnt && pEnt->inuse && pConstructable && pConstructable->inuse)
 				{
 					if (G_IsConstructible(pEnt->client->sess.sessionTeam, pConstructable))
@@ -5480,6 +5563,20 @@ public:
 			if (pMsg)
 			{
 				gentity_t *pDestroyable = EntityFromHandle(pMsg->m_Entity);
+				int vgAnswer            = 0;
+
+				/* VanguardMod game modes (vg_Mode_BotQuery): a mode's own
+				 * target (Blueprint: an enemy build site worth a satchel
+				 * or dynamite). 1 = CONST_DESTROYABLE (the plant goal
+				 * goes), else CONST_NOTDESTROYABLE. Asked before the
+				 * ET_OID_TRIGGER substitution: a mode's entity is no
+				 * objective trigger. */
+				if (pEnt && pEnt->inuse && pEnt->client && pDestroyable && pDestroyable->inuse
+				    && vg_Mode_BotQuery(VG_BOTQ_DESTROY, pEnt, pDestroyable, &vgAnswer))
+				{
+					pMsg->m_State = vgAnswer > 0 ? CONST_DESTROYABLE : CONST_NOTDESTROYABLE;
+					break;
+				}
 				if (pEnt && pEnt->inuse && pDestroyable && pDestroyable->inuse)
 				{
 					if (pDestroyable->s.eType == ET_OID_TRIGGER)
@@ -5582,6 +5679,17 @@ public:
 
 
 				gentity_t *pFlagEnt = EntityFromHandle(pMsg->m_Entity);
+				int vgAnswer        = 0;
+
+				/* VanguardMod game modes (vg_Mode_BotQuery): a mode's own
+				 * pickup (Blueprint: the Foundry's stock, a salvage pile).
+				 * Asked before the item-index check below, which calls
+				 * every non-item entity Invalid. 1 = True. */
+				if (pEnt && pEnt->client && pFlagEnt && vg_Mode_BotQuery(VG_BOTQ_CANGRAB, pEnt, pFlagEnt, &vgAnswer))
+				{
+					pMsg->m_CanBeGrabbed = vgAnswer ? True : False;
+					break;
+				}
 				if (pEnt && pEnt->client && pFlagEnt)
 				{
 					// DUPLICATE ERROR CHECK, so BG_CanItemBeGrabbed doesn't screw up.
@@ -7039,6 +7147,340 @@ void Bot_AddDynamiteGoal(gentity_t *_ent, int _team, const char *_tag)
 	{
 		Bot_Util_AddGoal("defuse", _ent, (1 << ET_TEAM_AXIS), _tag);
 	}
+}
+
+/* ------------------------------------------------------------------ */
+/* VanguardMod game modes: runtime goals (Blueprint, concept 2.10)     */
+/* ------------------------------------------------------------------ */
+
+/* Bot_Util_AddGoal above is C++ with default arguments and takes
+ * Omni-bot's team bits; these two are the C entry points a mode uses
+ * (declared in g_etbot_interface.h). The goal types are the stock ones
+ * ("flag", "cappoint", "build", "plant", "checkpoint", "defuse"), so the
+ * stock goal scripts drive the bots and the mode answers their state
+ * questions through vg_Mode_BotQuery. Omni-bot names such a goal
+ * "<TYPE>_<tag>" (upper-case type), the name Bot_Vg_DeleteGoal builds. */
+
+extern "C" qboolean Bot_Vg_AddGoal(const char *type, gentity_t *ent, int teamMask, const char *tag)
+{
+	int obTeams = 0;
+
+	/* g_GoalSubmitReady: Omni-bot asked for the map's goals (GetGoals),
+	 * so its goal manager exists; a goal sent earlier would be lost.
+	 * qfalse tells the mode to try again on a later frame. */
+	if (!IsOmnibotLoaded() || !g_GoalSubmitReady || !type || !type[0] || !tag || !tag[0] || !ent || !ent->inuse)
+	{
+		return qfalse;
+	}
+	if (teamMask & (1 << TEAM_AXIS))
+	{
+		obTeams |= (1 << ET_TEAM_AXIS);
+	}
+	if (teamMask & (1 << TEAM_ALLIES))
+	{
+		obTeams |= (1 << ET_TEAM_ALLIES);
+	}
+	if (!obTeams)
+	{
+		return qfalse;
+	}
+	if (!Q_stricmp(type, "plant"))
+	{
+		/* Rig PR #38 run C: without "ExplosiveType" the stock PLANT
+		 * mapgoal (mapgoal_blowuptarget.gm) makes the goal dynamite-only
+		 * and goal_plant.gm never lets a covert op use it, so no satchel
+		 * was ever laid at a Blueprint site. Both bits, the way the stock
+		 * code above registers a target that takes both (see
+		 * VG_BP_BOT_PLANT_XPLO in bg_vg_blueprint.h for the why). */
+		obUserData xplo(VG_BP_BOT_PLANT_XPLO);
+
+		Bot_Util_AddGoal(type, ent, obTeams, tag, "ExplosiveType", &xplo);
+		return qtrue;
+	}
+	Bot_Util_AddGoal(type, ent, obTeams, tag);
+	return qtrue;
+}
+
+/* The mode's explosive bits are the SDK's (and the PLANT script's). */
+static_assert(VG_BP_BOT_XPLO_DYNAMITE == XPLO_TYPE_DYNAMITE && VG_BP_BOT_XPLO_SATCHEL == XPLO_TYPE_SATCHEL,
+              "bg_vg_blueprint.h VG_BP_BOT_XPLO_* must match ET_Config.h XPLO_TYPE_*");
+
+extern "C" qboolean Bot_Vg_AddCampGoal(const char *type, gentity_t *ent, int teamMask, const char *tag, const float *facing)
+{
+	int        obTeams = 0;
+	obUserData face;
+
+	/* Same checks as Bot_Vg_AddGoal. The facing is the one goal
+	 * property a camp goal needs from the game: the stock camp mapgoal
+	 * builds its aim directions from the "Facing" of an interface goal
+	 * (mapgoal_camp.gm UpgradeVersion), and the camp loop aims at one of
+	 * them every second; a zero facing is dropped there. */
+	if (!IsOmnibotLoaded() || !g_GoalSubmitReady || !type || !type[0] || !tag || !tag[0] || !ent || !ent->inuse || !facing)
+	{
+		return qfalse;
+	}
+	if (teamMask & (1 << TEAM_AXIS))
+	{
+		obTeams |= (1 << ET_TEAM_AXIS);
+	}
+	if (teamMask & (1 << TEAM_ALLIES))
+	{
+		obTeams |= (1 << ET_TEAM_ALLIES);
+	}
+	if (!obTeams)
+	{
+		return qfalse;
+	}
+	face = obUserData(facing[0], facing[1], facing[2]);
+	Bot_Util_AddGoal(type, ent, obTeams, tag, "Facing", &face);
+	return qtrue;
+}
+
+/* Why the mode raises its goals' priority (concept 2.10 "MVP fallback",
+ * taken from the start for one case found by reading the stock
+ * scripts): goal_flag sends a bot that carries a "flag" to the FIRST
+ * CAPPOINT goal its team may use, and the goal query sorts by priority.
+ * goldrush and radar have their own CAPPOINT goals (the gold / radar
+ * drop-offs) with the same default priority as ours, so a salvage
+ * carrier could walk to the map's drop-off instead of his build site.
+ * The same holds for the map's BUILD / PLANT / FLAG / CHECKPOINT goals,
+ * which would pull engineers and covert ops to objectives that do not
+ * count in Blueprint.
+ *
+ * So the mode's goals get a higher priority than the stock defaults
+ * (CapPoint 1.1, defuse 1.0, build 0.9, flag 0.8, checkpoint 0.7) and
+ * than the map scripts' own raised goals (rig batch 1 on railgun: 0.9 -
+ * 1.0, which kept the Axis bots away from the Foundry; so CHECKPOINT
+ * went from 1.0 to 1.2). This
+ * only matters while one of our goals is usable: our state answers
+ * already keep each goal out of the query while there is nothing to do
+ * (no salvage to build, a shielded site, a Foundry the team owns ...),
+ * and then the map's goals and the stock roaming take over as before.
+ * The map's goals are NOT switched off: that would need restoring the
+ * map script's own availability state afterwards.
+ *
+ * Same technique as Bot_Vg_QueryState: a FIXED snippet through
+ * script_run, nothing from players, admins or cvars is ever part of
+ * it; each argument stays below Arguments::MaxArgLength (127). The 5th
+ * argument "true" makes the priority persistent: it also applies to the
+ * goals given later (piles, dynamite) and to bots that join later, the
+ * way the stock et_utilities.gm SetPrimaryGoals uses it. Every pattern
+ * is a goal type plus VG_BP_BOT_TAG_PREFIX ("vgbp_", bg_vg_blueprint.h),
+ * so only the mode's own goals are touched; Omni-bot forgets them with
+ * the map. */
+typedef struct
+{
+	const char *type;       /* upper-case goal type                              */
+	const char *sub;        /* the rest of the pattern after "<type>_vgbp_"       */
+	const char *priority;   /* written into the snippet as is                    */
+	const char *cls;        /* "0" = every class, else the CLASS.* script name    */
+} vg_bot_focus_t;
+
+/* No two general entries of the same type may match the same goal: the
+ * snippet runs in this order, but Omni-bot does not apply its persistent
+ * list in a fixed order (rig, PR #38: the strike read 1.2 at first). A
+ * class entry (DEFEND for engineers) is more specific than the general
+ * one and wins either way. */
+static const vg_bot_focus_t s_vgBotFocus[] =
+{
+	{ "CAPPOINT",   ".*",          "1.5",  "0"              },
+	{ "DEFUSE",     ".*",          "1.3",  "0"              },
+	{ "BUILD",      ".*",          "1.25", "0"              },
+	/* "_site" only: the fixed PLANT goals (vgbp_<team>_site). With ".*"
+	 * it also matched the strike, and Omni-bot does not apply its
+	 * persistent list in a fixed order: a new strike goal read 1.2 for
+	 * up to the next re-apply in half the rig runs (PR #38 run C). The
+	 * two PLANT patterns are disjoint now. */
+	{ "PLANT",      ".*_site",     "1.2",  "0"              },
+	{ "FLAG",       ".*",          "1.15", "0"              },
+	{ "CHECKPOINT", ".*",          "1.2",  "0"              },
+	/* Phase 2, the power-up camp goals (g_vg_mode_blueprint_bots.c):
+	 * ATTACK at a powering enemy site beats everything but the strike,
+	 * a lost race is worse than an undelivered load; DEFEND at the own
+	 * powering site comes after delivering (carriers bring their load
+	 * first, the site is where they defend anyway). Engineers defend
+	 * lower: they should DEFUSE (1.3) instead of only standing there.
+	 *
+	 * Phase 3 (raiders stalled ~1000 units out, no power-up was ever
+	 * interrupted): only a sabotage aborts a power-up, so the STRIKE
+	 * PLANT goal on the powering site (tag vgbp_<side>_strike_N, see
+	 * VG_BP_BOT_STRIKE_SLOTS) is the highest of all; its answer already
+	 * keeps out every bot whose charge is not ready or cannot go off in
+	 * time (vg_BP_BotChargeInTime). ATTACK no longer has the lower class
+	 * entries for engineers and covert ops (1.1 in phase 2, "plant
+	 * instead"): with stock dynamite their plant can never beat the
+	 * countdown, and a covert op without a charge has nothing better to
+	 * do than to help clear the defenders. */
+	{ "PLANT",      ".*_strike_.*", "1.7", "0"              },
+	{ "ATTACK",     ".*",          "1.6",  "0"              },
+	{ "DEFEND",     ".*",          "1.4",  "0"              },
+	{ "DEFEND",     ".*",          "1.0",  "CLASS.ENGINEER" }
+};
+
+/* Why there are two ways to send it (rig, railgun, fresh map load): the
+ * mode gives its goals and this snippet BEFORE Omni-bot runs the map
+ * script's OnMapLoad, and railgun.gm's OnMapLoad then runs
+ * SetGoalPriority("CHECKPOINT_.*", 0.82) - not persistent, so it only
+ * rewrites the goals that exist at that moment, ours included: the
+ * Foundry checkpoint fell from 1.2 to 0.82 for every team and class
+ * (the same ordering problem as the availability, Bot_Vg_EnableGoal).
+ * Any map script may do the same by pattern on its own triggers later
+ * (et_utilities.gm SetPrimaryGoals is such a helper).
+ *
+ * So the mode sends the persistent form once (it covers the goals
+ * given later: piles, dynamite, camp goals) and then re-applies the
+ * same priorities to the existing goals with the non-persistent form
+ * every few seconds, together with the availability re-assert. The
+ * repeats are deliberately not persistent: Omni-bot keeps persistent
+ * priorities in a list for later goals, and repeating them would only
+ * stack duplicate entries there. */
+extern "C" void Bot_Vg_FocusGoals(qboolean persistent)
+{
+	Arguments args;
+	size_t    i;
+
+	if (!IsOmnibotLoaded())
+	{
+		return;
+	}
+	Q_strncpyz(args.m_Args[args.m_NumArgs++], "bot", Arguments::MaxArgLength);
+	Q_strncpyz(args.m_Args[args.m_NumArgs++], "script_run", Arguments::MaxArgLength);
+	for (i = 0; i < sizeof(s_vgBotFocus) / sizeof(s_vgBotFocus[0]); ++i)
+	{
+		/* The longest line (DEFEND, CLASS.ENGINEER, "false") is about 70
+		 * characters, well below MaxArgLength (128); Com_sprintf cuts
+		 * anyway rather than overflow. */
+		Com_sprintf(args.m_Args[args.m_NumArgs++], Arguments::MaxArgLength,
+		            "SetGoalPriority(\"%s_" VG_BP_BOT_TAG_PREFIX "%s\", %s, 0, %s, %s);",
+		            s_vgBotFocus[i].type, s_vgBotFocus[i].sub, s_vgBotFocus[i].priority, s_vgBotFocus[i].cls,
+		            persistent ? "true" : "false");
+	}
+	g_BotFunctions.pfnConsoleCommand(args);
+}
+
+/* Why the mode makes its goals available again and again (rig, fresh
+ * map load): the stock nav scripts of all four Blueprint maps run
+ * Util.DisableGoal(".*", true) in OnMapLoad, i.e. SetAvailableMapGoals
+ * (0, false, ".*") - every goal off for both teams, the map script then
+ * enables its own as the objectives progress. On a fresh map load the
+ * mode gives its goals BEFORE Omni-bot runs OnMapLoad, so the map script
+ * switched all of them off (team mask 0000) and the bots ignored the
+ * mode for the whole map; a map_restart hid it (then the order is the
+ * other way round). Map scripts may also disable goals by pattern on
+ * their own triggers later. So the mode re-asserts the availability of
+ * its fixed goals every few seconds (g_vg_mode_blueprint_bots.c).
+ *
+ * The goal name goes into a script_run snippet, so only a name made of
+ * [A-Za-z0-9_] is accepted: the mode's names are compile-time tags plus
+ * the upper-case type; nothing from players or admins can reach it, and
+ * the character check keeps it that way should that ever change. */
+/** "<TYPE>_<tag>" with the type upper-cased into name; qfalse (name
+ *  unusable) unless every character is [A-Za-z0-9_] - the name goes
+ *  into a script_run snippet (Bot_Vg_EnableGoal, Bot_Vg_SetGoalUsers). */
+static qboolean Bot_Vg_GoalName(const char *type, const char *tag, char *name, int size)
+{
+	int i;
+
+	if (!type || !type[0] || !tag || !tag[0])
+	{
+		return qfalse;
+	}
+	Com_sprintf(name, size, "%s_%s", type, tag);
+	for (i = 0; name[i]; ++i)
+	{
+		const unsigned char c = (unsigned char)name[i];
+
+		if (!(isalnum(c) || c == '_'))
+		{
+			return qfalse;
+		}
+		if (i < (int)strlen(type))
+		{
+			name[i] = (char)toupper(c);
+		}
+	}
+	return qtrue;
+}
+
+extern "C" void Bot_Vg_EnableGoal(const char *type, int teamMask, const char *tag)
+{
+	char      name[MAX_QPATH * 2];
+	char      code[Arguments::MaxArgLength];
+	Arguments args;
+
+	if (!IsOmnibotLoaded() || !Bot_Vg_GoalName(type, tag, name, sizeof(name)))
+	{
+		return;
+	}
+	for (int t = TEAM_AXIS; t <= TEAM_ALLIES; ++t)
+	{
+		/* Both teams every time: on for a team in the mask, off for the
+		 * other. Off is what the goal was given with for a team outside
+		 * its mask anyway; a mask of 0 switches the goal off for both,
+		 * which the mode uses outside the race (PREP: the bots stand
+		 * frozen and must not burn a goal on a walk they cannot make,
+		 * see g_vg_mode_blueprint_bots.c).
+		 * ^ and $: exactly this goal, not every goal that starts with
+		 * its name (vgbp_axis_site must not match a longer name). */
+		Com_sprintf(code, sizeof(code), "SetAvailableMapGoals(%s, %s, \"^%s$\");", t == TEAM_AXIS ? "TEAM.AXIS" : "TEAM.ALLIES",
+		            (teamMask & (1 << t)) ? "true" : "false", name);
+		args = Arguments();
+		Q_strncpyz(args.m_Args[args.m_NumArgs++], "bot", Arguments::MaxArgLength);
+		Q_strncpyz(args.m_Args[args.m_NumArgs++], "script_run", Arguments::MaxArgLength);
+		Q_strncpyz(args.m_Args[args.m_NumArgs++], code, Arguments::MaxArgLength);
+		g_BotFunctions.pfnConsoleCommand(args);
+	}
+}
+
+/* Why the mode sets a goal's user limits itself (defender cap, see
+ * VG_BP_BOT_DEFEND_MIN in bg_vg_blueprint.h): the stock camp mapgoal
+ * lets 2 bots take a goal on the way and 1 camp at it, so the limit of
+ * a DEFEND goal is not the number of bots it pulls. Both limits get the
+ * same value: a bot walking to the site counts as a defender already.
+ * Exact name via GetGoal (no pattern), "if (g)" because Omni-bot may not
+ * have created the goal yet right after it was given - the mode repeats
+ * the call every few seconds anyway. users is an int the mode computes
+ * (0 .. 99), the name passes the same character check as above. */
+extern "C" void Bot_Vg_SetGoalUsers(const char *type, const char *tag, int users)
+{
+	char      name[MAX_QPATH * 2];
+	char      code[Arguments::MaxArgLength];
+	Arguments args;
+
+	if (!IsOmnibotLoaded() || users < 0 || users > 99 || !Bot_Vg_GoalName(type, tag, name, sizeof(name)))
+	{
+		return;
+	}
+	/* About 95 characters for the longest tag (DEFEND_vgbp_allied_hold_3),
+	 * below MaxArgLength (128); a longer name is refused, not cut. */
+	if (Com_sprintf(code, sizeof(code), "g=GetGoal(\"%s\");if(g){g.MaxUsers_InUse(%d);g.MaxUsers_InProgress(%d);}", name, users, users)
+	    >= (int)sizeof(code))
+	{
+		return;
+	}
+	Q_strncpyz(args.m_Args[args.m_NumArgs++], "bot", Arguments::MaxArgLength);
+	Q_strncpyz(args.m_Args[args.m_NumArgs++], "script_run", Arguments::MaxArgLength);
+	Q_strncpyz(args.m_Args[args.m_NumArgs++], code, Arguments::MaxArgLength);
+	g_BotFunctions.pfnConsoleCommand(args);
+}
+
+extern "C" void Bot_Vg_DeleteGoal(const char *type, const char *tag)
+{
+	char name[MAX_QPATH * 2];
+	int  i;
+
+	if (!IsOmnibotLoaded() || !type || !type[0] || !tag || !tag[0])
+	{
+		return;
+	}
+	/* "<TYPE>_<tag>": the upper-case goal type, the way Omni-bot names
+	 * every goal (e.g. FLAG_radarbox1 in the stock map scripts). */
+	Com_sprintf(name, sizeof(name), "%s_%s", type, tag);
+	for (i = 0; name[i] && name[i] != '_'; ++i)
+	{
+		name[i] = (char)toupper((unsigned char)name[i]);
+	}
+	g_BotFunctions.pfnDeleteGoal(name);
 }
 
 void Bot_AddFallenTeammateGoals(gentity_t *_teammate, int _team)

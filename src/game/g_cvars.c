@@ -191,6 +191,16 @@ vmCvar_t vg_veto_pool;
 vmCvar_t vg_veto_format;
 vmCvar_t vg_veto_time;
 vmCvar_t vg_veto_first;
+/* VanguardMod v0.25.0-dev4: bot freeze, a TEST / PRACTICE switch for aim tests
+ * (g_vg_botfreeze.c, decisions in g_vg_botfreeze_core.h). Bit mask:
+ * 1 = bots do not move, 2 = bots hold fire, 4 = bots do not turn
+ * (3 = standing targets, 7 = statues); 0 (default) = off. Not archived
+ * (a server restart clears it - a forgotten test switch must not
+ * survive into the next match day), no trackChange (the module
+ * announces every change itself, in English and German, and logs it),
+ * no fConfigReset (loading a .config must not silently unfreeze a test
+ * that is running). */
+vmCvar_t vg_bot_freeze;
 vmCvar_t match_warmupDamage;
 vmCvar_t team_maxplayers;
 vmCvar_t team_nocontrols;
@@ -636,6 +646,8 @@ cvarTable_t gameCvarTable[] =
 	{ NULL,                               "vg_veto_series",                    "",                           CVAR_ROM,                                        0, qfalse, qfalse },
 	{ NULL,                               "vg_veto_seriespos",                 "",                           CVAR_ROM,                                        0, qfalse, qfalse },
 	{ NULL,                               "vg_veto_savednext",                 "",                           CVAR_ROM,                                        0, qfalse, qfalse },
+	/* VanguardMod v0.25.0-dev4: bot freeze - see the storage comment above. */
+	{ &vg_bot_freeze,                     "vg_bot_freeze",                     "0",                          0,                                               0, qfalse, qfalse },
 	{ &match_warmupDamage,                "match_warmupDamage",                "1",                          0,                                               0, qfalse, qfalse },
 	{ &server_motd0,                      "server_motd0",                      " ^NEnemy Territory ^7MOTD ", 0,                                               0, qfalse, qfalse },
 	{ &server_motd1,                      "server_motd1",                      "",                           0,                                               0, qfalse, qfalse },

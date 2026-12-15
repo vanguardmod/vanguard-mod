@@ -244,6 +244,13 @@ static const cmd_reference_t aCommandInfo[] =
 	 * course (admin permission "mode", checked inside). */
 	{ "vg_tj_sync",     CMD_USAGE_ANY_TIME,          qtrue,       qfalse, vg_ModeTrickjump_SyncCmd,            ""                                                                                           },
 	{ "vg_tj_zone",     CMD_USAGE_NO_INTERMISSION,   qtrue,       qtrue,  vg_ModeTrickjump_ZoneCmd,            " <start|finish|cp n> [size|box] | mark | del | list | reload:^7 Trickjump: place the course (admins)" },
+	/* VanguardMod game mode Blueprint (g_vg_mode_blueprint.c):
+	 * /vg_bp_place places the map's layout (admin permission "mode" or
+	 * referee, checked inside), /vg_bp_drop drops the carried salvage
+	 * as a pile. Flood protected: both print an answer, and a bound
+	 * drop key can be hammered (the drop has its own 1 s cooldown too). */
+	{ "vg_bp_place",    CMD_USAGE_NO_INTERMISSION,   qtrue,       qtrue,  vg_ModeBlueprint_PlaceCmd,           " <foundry|site|base|spawn|camera|del|list|reload|check> ... [force]:^7 Blueprint: place the layout (admins)" },
+	{ "vg_bp_drop",     CMD_USAGE_NO_INTERMISSION,   qtrue,       qtrue,  vg_ModeBlueprint_DropCmd,            ":^7 Blueprint: drop your salvage as a pile for a team mate"                               },
 	{ "vg_link",        CMD_USAGE_ANY_TIME,          qtrue,       qtrue,  vg_Link_Cmd,                         " <code>:^7 Links you to your vanguardmod.com account"                                       },
 	/* VanguardMod v0.24.0 cup tools (g_vg_cup.c): /veto <map> bans or
 	 * picks in the map veto, /veto start asks for one, /veto alone
@@ -1463,8 +1470,10 @@ void G_statsall_cmd(gentity_t *ent, unsigned int dwCommand, int fDump)
 		{
 			continue;
 		}
-		/* VanguardMod v0.15.0: dog tag tail ("" while the feature is off) */
-		CP(va("ws %s%s\n", G_createStats(player), vg_FunDT_WsTail(player)));
+		/* VanguardMod v0.15.0: dog tag tail ("" while the feature is off),
+		 * then Blueprint's " vgbp b h s" ("" while the mode is not
+		 * selected) - the order the cgame reads them in. */
+		CP(va("ws %s%s%s\n", G_createStats(player), vg_FunDT_WsTail(player), vg_ModeBlueprint_WsTail(player)));
 	}
 }
 

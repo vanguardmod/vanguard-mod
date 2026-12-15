@@ -28,9 +28,14 @@
  *   !war <mode|off>         set vg_fun_weaponwar (next spawn)
  *   !insanity               list the switchable fun features + state
  *   !insanity <feat> <0|1>  switch one of them
+ *   !insanity firesupport <default|1-600|nolimit>
+ *                           strikes per team per minute while no
+ *                           charge cost is on (v0.25.0-dev2)
  *
  * What they may touch: ONLY the cvars in the tables of bg_vg_funwar.c
- * (the war modes and the !insanity feature whitelist). The command
+ * (the war modes, the !insanity feature whitelist and, since
+ * v0.25.0-dev2, the one fire-support cvar VG_FS_CVAR, whose values are
+ * whitelisted by vg_FS_Parse: a word or a number 1..600). The command
  * never takes a cvar name from the player, so it cannot be abused to
  * set anything else (rcon passwords, g_* settings, other vg_fun_*
  * tunables). tests/funwar pins the whitelist.
@@ -407,7 +412,19 @@ void vg_admin_cmdMode(vg_admin_ctx_t *ctx)
 	}
 	if (m)
 	{
+		char why[MAX_STRING_CHARS];
+
 		vg_Admin_Announce("^3mode:^7 %s^7 switched the game mode to %s", ctx->name, vg_TrStr(vg_Mode_DisplayName(m)));
+		/* The mode's own switch check (voteCheck, added with Blueprint):
+		 * a vote is refused on it, but an admin may still switch - he is
+		 * the one who can fix it (Blueprint: select the mode, then place
+		 * the layout with /vg_bp_place). So only a warning here. The
+		 * reason is a vg_Tr text; as an argument it is translated as a
+		 * nested segment. */
+		if (!vg_Mode_CheckSwitch(m, why, sizeof(why)))
+		{
+			vg_Admin_Reply(ctx, VG_ADMIN_PFX "note: %s", ctx->args.argv[0], why);
+		}
 	}
 	else
 	{
@@ -435,6 +452,101 @@ static void vg_FW_InsanityLine(vg_admin_ctx_t *ctx, const vg_ins_feature_t *f)
 	vg_Admin_Reply(ctx, "  %-13s %s^7  (%s %d)", f->name, vg_FW_SwitchOn(f) ? "^2on " : "^1off", f->cvar, v);
 }
 
+/**
+ * @brief v0.25.0-dev2: the !insanity listing line of the fire-support
+ *        budget (vg_fun_nocharge_firesupport). Its own line because it
+ *        is a number, not an on/off switch. Sentences (letters outside
+ *        the conversions), so vg_Admin_Reply sends them as translatable
+ *        segments; German admins read "Standardbudget" etc.
+ */
+static void vg_FW_FireSupportLine(vg_admin_ctx_t *ctx)
+{
+	int v = vg_FS_Clamp(vg_Fun_GetInt(VG_FS_CVAR, VG_FS_STOCK));
+
+	if (v == VG_FS_STOCK)
+	{
+		vg_Admin_Reply(ctx, "  %-13s ^7standard budget^7  (%s %d, only with nocharge)", VG_FS_WORD, VG_FS_CVAR, v);
+	}
+	else if (v == VG_FS_NOLIMIT)
+	{
+		vg_Admin_Reply(ctx, "  %-13s ^2no limit^7  (%s %d, only with nocharge)", VG_FS_WORD, VG_FS_CVAR, v);
+	}
+	else
+	{
+		vg_Admin_Reply(ctx, "  %-13s ^2%d per team and minute^7  (%s %d, only with nocharge)", VG_FS_WORD, v, VG_FS_CVAR, v);
+	}
+}
+
+/**
+ * @brief v0.25.0-dev2: "!insanity firesupport [value]".
+ *
+ * Sets vg_fun_nocharge_firesupport, the team's airstrike / artillery
+ * budget per minute while no charge cost is on (g_weapon.c,
+ * G_VG_FunFireSupport). The value is whitelisted by vg_FS_Parse
+ * (bg_vg_funwar.c): default/standard = 0 (stock budget), a number
+ * 1..600, nolimit = -1. Same gates as the switches (permission
+ * "insanity", fun mode, not in the intermission), same announcement and
+ * admin log, same map-setting check.
+ */
+static void vg_FW_FireSupport(vg_admin_ctx_t *ctx)
+{
+	int        nv, cur, now;
+	const char *what;
+
+	if (ctx->args.argc < 3)
+	{
+		vg_FW_FireSupportLine(ctx);
+		vg_Admin_Reply(ctx, "^3usage:^7 !insanity firesupport <default|1-600|nolimit>");
+		return;
+	}
+	if (!vg_FS_Parse(ctx->args.argv[2], &nv))
+	{
+		vg_Admin_Reply(ctx, "^3usage:^7 !insanity firesupport <default|1-600|nolimit>");
+		return;
+	}
+	if (!vg_FW_Ready(ctx))
+	{
+		return;
+	}
+
+	cur = vg_FS_Clamp(vg_Fun_GetInt(VG_FS_CVAR, VG_FS_STOCK));
+	trap_Cvar_Set(VG_FS_CVAR, va("%d", nv));
+	now = vg_FS_Clamp(vg_Fun_GetInt(VG_FS_CVAR, VG_FS_STOCK));
+	if (now != nv)
+	{
+		/* A map setting (.vgfun / worldspawn) beats the cvar for the
+		 * rest of the map, as for every switch (see the file comment). */
+		vg_Admin_Reply(ctx, VG_ADMIN_PFX "this map's settings keep %s as it is", ctx->args.argv[0], vg_TrStr(VG_N_("fire support")));
+		vg_Admin_Log(ctx, "overridden", -1, va("insanity firesupport %d", nv));
+		vg_FW_PushState(ctx);
+		return;
+	}
+
+	/* The new budget in words, as a nested segment (translated by each
+	 * player's cgame, like the switch labels). */
+	if (nv == VG_FS_STOCK)
+	{
+		what = vg_TrStr(VG_N_("the standard budget"));
+	}
+	else if (nv == VG_FS_NOLIMIT)
+	{
+		what = vg_TrStr(VG_N_("no limit"));
+	}
+	else
+	{
+		what = vg_Tr("%d strikes per team and minute", nv);
+	}
+	vg_Admin_Announce("^3insanity:^7 %s^7 set the fire support to: %s", ctx->name, what);
+	/* The value only counts while no charge cost is on; tell the admin
+	 * instead of letting him wonder why nothing changed. */
+	if (nv != VG_FS_STOCK && !vg_Fun_GetInt("vg_fun_nocharge", 0))
+	{
+		vg_Admin_Reply(ctx, VG_ADMIN_PFX "fire support only counts while no charge cost is on (!insanity nocharge 1)", ctx->args.argv[0]);
+	}
+	vg_Admin_Log(ctx, "ok", -1, va("insanity firesupport (%s %d -> %d)", VG_FS_CVAR, cur, nv));
+	vg_FW_PushState(ctx);
+}
+
 /*
  * !insanity [feature 0|1]
  *
@@ -456,6 +568,16 @@ void vg_admin_cmdInsanity(vg_admin_ctx_t *ctx)
 		{
 			vg_FW_InsanityLine(ctx, vg_INS_Get(i));
 		}
+		/* v0.25.0-dev2: the fire-support budget (a value, not a switch) */
+		vg_FW_FireSupportLine(ctx);
+		return;
+	}
+
+	/* v0.25.0-dev2: "!insanity firesupport <value>" has its own value
+	 * words (vg_FS_Parse), so it is handled before the switch table. */
+	if (vg_FS_IsWord(ctx->args.argv[1]))
+	{
+		vg_FW_FireSupport(ctx);
 		return;
 	}
 
@@ -534,7 +656,8 @@ void vg_admin_cmdInsanity(vg_admin_ctx_t *ctx)
 }
 
 /*
- * vgadm_war <funmode 0|1> <mode index> <insanity bits> (v0.14.0)
+ * vgadm_war <funmode 0|1> <mode index> <insanity bits> <firesupport>
+ *           (v0.14.0; the fourth field since v0.25.0-dev2)
  *
  * State line for the WEAPON WAR / INSANITY rows of the admin menu's FUN
  * panel (etmain/ui/vg_adminfun.menu). Sent by g_vg_admin.c right after
@@ -547,7 +670,11 @@ void vg_admin_cmdInsanity(vg_admin_ctx_t *ctx)
  *             an index, not the word, so cgame can range-check it
  *             against VG_WW_COUNT and the UI never sees server text;
  *   bits      bit i = !insanity feature i (vg_INS_Get order) is on,
- *             from the effective values (map settings included).
+ *             from the effective values (map settings included);
+ *   firesupport  the effective vg_fun_nocharge_firesupport, -1..600
+ *             (vg_FS_Clamp), so the panel can frame the matching
+ *             STANDARD / 30 / 60 / NO LIMIT button. Appended last: a
+ *             cgame that reads three fields still parses the line.
  *
  * Purely cosmetic like every vgadm_* line: the commands check all gates
  * again. Only sent to clients that announced the panel protocol
@@ -570,6 +697,7 @@ void vg_FunWar_SendState(int slot)
 			bits |= 1 << i;
 		}
 	}
-	trap_SendServerCommand(slot, va("vgadm_war %d %d %d", vg_fun.integer ? 1 : 0,
-	                                (int)vg_WW_Parse(cur, NULL), bits));
+	trap_SendServerCommand(slot, va("vgadm_war %d %d %d %d", vg_fun.integer ? 1 : 0,
+	                                (int)vg_WW_Parse(cur, NULL), bits,
+	                                vg_FS_Clamp(vg_Fun_GetInt(VG_FS_CVAR, VG_FS_STOCK))));
 }

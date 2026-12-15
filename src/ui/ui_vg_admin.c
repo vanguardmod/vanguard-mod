@@ -80,6 +80,10 @@ static struct
 	qboolean     warFun;
 	int          warMode;
 	int          warBits;
+	/* v0.25.0-dev2: the fire-support budget (vgadm_war field 4,
+	 * vg_fun_nocharge_firesupport: 0 standard, -1 no limit, 1..600) for
+	 * the green frame of the FIRE SUPPORT buttons */
+	int          warFire;
 	qboolean     warPerm;
 	qboolean     insPerm;
 	/* menu redesign stage 3: the level holds "mode" (!mode, letter g):
@@ -111,8 +115,18 @@ static void UI_VgAdmin_BotCvars(void);
 enum
 {
 	UIVGB_ON = 0, UIVGB_BOTS, UIVGB_AXIS, UIVGB_ALLIES, UIVGB_HUMANS, UIVGB_SLOTS,
-	UIVGB_MIN, UIVGB_MAX, UIVGB_DIFF, UIVGB_MOVE, UIVGB_BALANCE, UIVGB_VERSUS, UIVGB_RATIO
+	UIVGB_MIN, UIVGB_MAX, UIVGB_DIFF, UIVGB_MOVE, UIVGB_BALANCE, UIVGB_VERSUS, UIVGB_RATIO,
+	/* v0.25.0-dev4: the vg_bot_freeze mask (1 no movement, 2 hold fire,
+	 * 4 no turning), for the BOT FREEZE page and the BOTS page marker */
+	UIVGB_FREEZE
 };
+
+/* v0.25.0-dev4: the bits of vg_bot_freeze as the server defines them
+ * (src/game/g_vg_botfreeze_core.h: VG_BF_MOVE / _FIRE / _TURN; that
+ * header is qagame-side, the three numbers are the protocol). */
+#define UIVGB_FRZ_MOVE  1
+#define UIVGB_FRZ_FIRE  2
+#define UIVGB_FRZ_TURN  4
 
 /* ------------------------------------------------------------------ */
 /* Admin panel state (v0.12.0)                                         */
@@ -271,6 +285,10 @@ static void UI_VgAdmin_FunCvars(void)
 		{
 			trap_Cvar_Set(va("ui_vg_admi_%s", vg_INS_Get(i)->name), (uiVgAdm.warBits & (1 << i)) ? "1" : "0");
 		}
+		/* v0.25.0-dev2: the budget as its number; the menu's four
+		 * buttons compare it with "0", "30", "60" and "-1" (another
+		 * value, e.g. 45 from rcon, frames none of them). */
+		trap_Cvar_Set("ui_vg_admi_firesupport", va("%d", uiVgAdm.warFire));
 		if (warLive || insLive)
 		{
 			any = qtrue;
@@ -301,6 +319,8 @@ void UI_VgAdmin_War_f(void)
 	uiVgAdm.warFun  = Q_atoi(UI_Argv(1)) == 1 ? qtrue : qfalse;
 	uiVgAdm.warMode = (mode > VG_WW_NONE && mode < VG_WW_COUNT) ? mode : VG_WW_NONE;
 	uiVgAdm.warBits = (bits > 0) ? (bits & ((1 << vg_INS_Count()) - 1)) : 0;
+	/* v0.25.0-dev2: fire-support budget, clamped like the server does */
+	uiVgAdm.warFire = vg_FS_Clamp(Q_atoi(UI_Argv(4)));
 	UI_VgAdmin_FunCvars();
 }
 
@@ -341,12 +361,90 @@ static const char *UI_VgAdmin_BotCount(int v)
  *   ui_vg_admbot_st1/2 the two status lines, already translated.
  * A fixed set of non-archived cvars; the texts are built here from the
  * validated integers, nothing of the server text is copied. */
+/* v0.25.0-dev4: the BOT FREEZE cvars, from the validated mask only:
+ *   ui_vg_admbot_frz       the mask "0".."7" (green frame of the preset
+ *                          button that matches: OFF 0, TARGETS 3,
+ *                          STATUES 7 - another mask frames none)
+ *   ui_vg_admbot_frzon     "1" while any bit is set (BOTS page marker)
+ *   ui_vg_admbot_frzmove / _frzfire / _frzturn   "1" = that bit is on
+ *                          (green frame + ON chip of the three toggles)
+ *   ui_vg_admbot_frzst     the state as a sentence in the player's
+ *                          language
+ * Like every admin menu cvar they only change what is drawn; the
+ * server checks every !bot freeze again. */
+static void UI_VgAdmin_FreezeCvars(int mask)
+{
+	/* The same seven whole phrases as the server's announcement
+	 * (vg_BotFreeze_Phrase), so the catalogue has one German text per
+	 * phrase and page and chat say the same thing. */
+	static const char *const phrases[8] =
+	{
+		"",
+		_("no movement"),
+		_("hold fire"),
+		_("no movement, hold fire"),
+		_("no turning"),
+		_("no movement, no turning"),
+		_("hold fire, no turning"),
+		_("no movement, hold fire, no turning")
+	};
+
+	if (mask < 0 || mask > 7)
+	{
+		mask = 0;
+	}
+	trap_Cvar_Set("ui_vg_admbot_frz", va("%d", mask));
+	trap_Cvar_Set("ui_vg_admbot_frzon", mask ? "1" : "0");
+	trap_Cvar_Set("ui_vg_admbot_frzmove", (mask & UIVGB_FRZ_MOVE) ? "1" : "0");
+	trap_Cvar_Set("ui_vg_admbot_frzfire", (mask & UIVGB_FRZ_FIRE) ? "1" : "0");
+	trap_Cvar_Set("ui_vg_admbot_frzturn", (mask & UIVGB_FRZ_TURN) ? "1" : "0");
+	if (mask)
+	{
+		trap_Cvar_Set("ui_vg_admbot_frzst", va(__("Bots frozen: %s"), __(phrases[mask])));
+	}
+	else
+	{
+		trap_Cvar_Set("ui_vg_admbot_frzst", __("Off: bots move and fight normally"));
+	}
+}
+
+/* The selector cvars of the BOTS page and the BOT FREEZE page's BOTS
+ * block (the same cvars), set when either page opens: min / max bots
+ * and difficulty start at what the server runs now, so SET without
+ * touching a selector changes nothing; team and class keep the admin's
+ * last choice (default auto / any). Shared since v0.25.0-dev4 (was a
+ * block of botsopen). */
+static void UI_VgAdmin_BotSelectors(void)
+{
+	char v[16];
+
+	if (uiVgAdm.bot[UIVGB_ON] == 2)
+	{
+		trap_Cvar_Set("ui_vg_admbot_min", va("%d", uiVgAdm.bot[UIVGB_MIN]));
+		trap_Cvar_Set("ui_vg_admbot_max", va("%d", uiVgAdm.bot[UIVGB_MAX]));
+		trap_Cvar_Set("ui_vg_admbot_diff", va("%d", uiVgAdm.bot[UIVGB_DIFF]));
+	}
+	trap_Cvar_VariableStringBuffer("ui_vg_admbot_team", v, sizeof(v));
+	if (!v[0])
+	{
+		trap_Cvar_Set("ui_vg_admbot_team", "auto");
+	}
+	trap_Cvar_VariableStringBuffer("ui_vg_admbot_class", v, sizeof(v));
+	if (!v[0])
+	{
+		trap_Cvar_Set("ui_vg_admbot_class", "any");
+	}
+}
+
 static void UI_VgAdmin_BotCvars(void)
 {
 	const int *b = uiVgAdm.bot;
 
 	trap_Cvar_Set("ui_vg_admb_any", UI_VgAdmin_BotLive() ? "1" : "0");
 	trap_Cvar_Set("ui_vg_admbot_on", va("%d", uiVgAdm.botValid ? b[UIVGB_ON] : 0));
+	/* Before the "Omni-bot not running" return below: the freeze is
+	 * the game's own switch and its state is valid either way. */
+	UI_VgAdmin_FreezeCvars(uiVgAdm.botValid ? b[UIVGB_FREEZE] : 0);
 
 	/* Stage 3: the BOTS page shows the counts as four stat columns
 	 * (mockup adm-bots: BOTS / AXIS / ALLIES / HUMAN PLAYERS / SLOTS)
@@ -804,6 +902,7 @@ static void UI_VgAdmin_OutChanged(void)
 	UI_VgAdmin_ScrollEnd("vg_adminpanel_results", "vgPanelResults", uiVgPanel.out.count);
 	UI_VgAdmin_ScrollEnd("vg_adminfun", "vgFunResults", uiVgPanel.out.count);
 	UI_VgAdmin_ScrollEnd("vg_adminbots", "vgBotResults", uiVgPanel.out.count);
+	UI_VgAdmin_ScrollEnd("vg_adminbotfreeze", "vgFrzResults", uiVgPanel.out.count);   /* v0.25.0-dev4 */
 	/* v0.16.0: the BANNERS and LEVELS pages show the same results; their
 	 * strips are short (4 rows), so without this the answer to a SAVE
 	 * would land below the visible rows. */
@@ -1109,6 +1208,18 @@ void UI_VgAdmin_OpenMenu_f(void)
 	{
 		UI_VgAdmin_FunOpen();
 		UI_VgAdmin_Open("vg_adminfun");
+		return;
+	}
+	/* v0.25.0-dev4: "/vg_adminmenu freeze" opens the BOT FREEZE page
+	 * directly (bindable, e.g. bind F11 "vg_adminmenu freeze"), for
+	 * aim tests without a detour through the admin menu. Through
+	 * UI_VgAdmin_Open for the level check and the cursor / key setup;
+	 * the page's buttons are greyed where the server would refuse. */
+	if (!Q_stricmp(UI_Argv(1), "freeze"))
+	{
+		UI_VgAdmin_BotSelectors();
+		UI_VgAdmin_Send("vgadm_perms");
+		UI_VgAdmin_Open("vg_adminbotfreeze");
 		return;
 	}
 	/* v0.16.0: "/vg_adminmenu banners" and "/vg_adminmenu levels" open
@@ -1547,6 +1658,30 @@ void UI_VgAdmin_Script(char **args)
 		}
 		return;
 	}
+	if (!Q_stricmp(action, "fire"))
+	{
+		/* v0.25.0-dev2 "uiScript vgAdmin fire <value>" from the FIRE
+		 * SUPPORT buttons of the FUN page (default / 30 / 60 / nolimit).
+		 * The value goes through the server's own parser (vg_FS_Parse,
+		 * bg_vg_funwar.c) and only the parsed number is sent, never the
+		 * menu text; the server parses and checks it again. */
+		const char *what;
+		int        value;
+
+		if (!String_Parse(args, &what) || !vg_FS_Parse(what, &value))
+		{
+			return;
+		}
+		Q_strncpyz(raw, va("!insanity %s %s", VG_FS_WORD, value == VG_FS_STOCK ? "default"
+		                   : (value == VG_FS_NOLIMIT ? "nolimit" : va("%d", value))), sizeof(raw));
+		UI_VgAdmin_Send(raw);
+		/* Echo under LAST RESULTS, like the war / insanity buttons */
+		UI_VgAdmin_AddOut(va("^5> %s", raw));
+		Q_strncpyz(uiVgPanel.lastCmd, "insanity", sizeof(uiVgPanel.lastCmd));
+		uiVgPanel.lastOutTime = uiInfo.uiDC.realTime;
+		UI_VgAdmin_OutChanged();
+		return;
+	}
 	if (!Q_stricmp(action, "war") || !Q_stricmp(action, "ins"))
 	{
 		/* v0.14.0 "uiScript vgAdmin war <mode>" / "ins <switch>": the
@@ -1605,8 +1740,15 @@ void UI_VgAdmin_Script(char **args)
 		 * "trickjump": the TRICKJUMP button (g_vg_mode_trickjump.c);
 		 * "lms" / "duel": LAST MAN and 1V1 DUEL (g_vg_mode_lms.c,
 		 * g_vg_mode_duel.c); "oitc": ONE IN CHAMBER (g_vg_mode_oitc.c,
-		 * v0.22.0). */
-		static const char *const modes[] = { "gungame", "hns", "zombie", "trickjump", "lms", "duel", "oitc", "none" };
+		 * v0.22.0); "juggernaut": JUGGERNAUT (g_vg_mode_juggernaut.c,
+		 * dev-first since v0.25.0-dev1, button added with Freeze Tag);
+		 * "freezetag": FREEZE TAG (g_vg_mode_freezetag.c);
+		 * "blueprint": BLUEPRINT (g_vg_mode_blueprint.c, v0.25.0-dev,
+		 * the first cell of the second GAME MODE row). A word
+		 * missing here makes its button silently do nothing, so every
+		 * GAME MODE button of vg_adminfun.menu needs its word in this
+		 * list. */
+		static const char *const modes[] = { "gungame", "hns", "zombie", "trickjump", "lms", "duel", "oitc", "juggernaut", "freezetag", "blueprint", "none" };
 		const char               *what;
 		size_t                   m;
 
@@ -1721,29 +1863,7 @@ void UI_VgAdmin_Script(char **args)
 			{
 				trap_Cvar_Set("ui_vg_adm_bottarget", __("no player selected"));
 			}
-			/* Selectors start at what the server runs now, so APPLY
-			 * without touching them changes nothing. Team/class keep
-			 * the admin's last choice (default auto / any). */
-			if (uiVgAdm.bot[UIVGB_ON] == 2)
-			{
-				trap_Cvar_Set("ui_vg_admbot_min", va("%d", uiVgAdm.bot[UIVGB_MIN]));
-				trap_Cvar_Set("ui_vg_admbot_max", va("%d", uiVgAdm.bot[UIVGB_MAX]));
-				trap_Cvar_Set("ui_vg_admbot_diff", va("%d", uiVgAdm.bot[UIVGB_DIFF]));
-			}
-			{
-				char v[16];
-
-				trap_Cvar_VariableStringBuffer("ui_vg_admbot_team", v, sizeof(v));
-				if (!v[0])
-				{
-					trap_Cvar_Set("ui_vg_admbot_team", "auto");
-				}
-				trap_Cvar_VariableStringBuffer("ui_vg_admbot_class", v, sizeof(v));
-				if (!v[0])
-				{
-					trap_Cvar_Set("ui_vg_admbot_class", "any");
-				}
-			}
+			UI_VgAdmin_BotSelectors();
 			/* Fresh state (and permissions) while the panel opens. */
 			UI_VgAdmin_Send("vgadm_perms");
 			/* Stage 3 (admin pages in the in-game shell): BOTS is a tab
@@ -1764,6 +1884,29 @@ void UI_VgAdmin_Script(char **args)
 		{
 			UI_VgAdmin_Note(__("Omni-bot is not running on this server."));
 		}
+		return;
+	}
+	/* ---- v0.25.0-dev4 BOT FREEZE page (vg_adminbotfreeze.menu) ---- */
+	if (!Q_stricmp(action, "botfreezeopen"))
+	{
+		/* The BOT FREEZE tab of every admin page. Same gate as the
+		 * BOTS tab (permission "bot" + Omni-bot running), checked here
+		 * as well because the tab's live item is declared after its
+		 * greyed twin (see botsopen) - and a stale cvar must not open
+		 * a page whose every button the server would refuse. */
+		if (!UI_VgAdmin_BotLive())
+		{
+			UI_VgAdmin_Note(uiVgAdm.botPerm ? __("Omni-bot is not running on this server.") : __("Not allowed at your admin level."));
+			return;
+		}
+		/* The BOTS block of the page uses the BOTS page's selector
+		 * cvars: start them at the server's values the same way. */
+		UI_VgAdmin_BotSelectors();
+		/* Fresh state and permissions while the page opens. */
+		UI_VgAdmin_Send("vgadm_perms");
+		/* Every admin page is one full-screen menu (see botsopen). */
+		Menus_CloseAll();
+		Menus_ActivateByName("vg_adminbotfreeze", qtrue);
 		return;
 	}
 	if (!Q_stricmp(action, "bot"))
@@ -1881,6 +2024,47 @@ void UI_VgAdmin_Script(char **args)
 				return;
 			}
 			Q_strncpyz(raw, va("!bot %s %s", versus ? "versus" : "balance", word), sizeof(raw));
+		}
+		else if (!Q_stricmp(what, "freeze"))
+		{
+			/* v0.25.0-dev4, BOT FREEZE page:
+			 *   "freeze move|fire|turn"  toggle: sends the EXPLICIT
+			 *       "!bot freeze <bit> on|off" for the state the page
+			 *       shows, so a click does what its frame promised
+			 *       even if someone else changed the mask a moment
+			 *       ago (the server never flips blindly for the page);
+			 *   "freeze 0|3|7"  the presets OFF / STANDING TARGETS /
+			 *       STATUES.
+			 * Fixed words and three fixed numbers only. */
+			static const char *const bits[] = { "move", "fire", "turn" };
+			const int               cur     = uiVgAdm.bot[UIVGB_FREEZE];
+			size_t                  i;
+
+			if (!String_Parse(args, &word))
+			{
+				return;
+			}
+			for (i = 0; i < ARRAY_LEN(bits); i++)
+			{
+				if (!Q_stricmp(word, bits[i]))
+				{
+					int bit = 1 << i;   /* move 1, fire 2, turn 4 */
+
+					Q_strncpyz(raw, va("!bot freeze %s %s", bits[i], (cur & bit) ? "off" : "on"), sizeof(raw));
+					break;
+				}
+			}
+			if (!raw[0])
+			{
+				if (!Q_stricmp(word, "0") || !Q_stricmp(word, "3") || !Q_stricmp(word, "7"))
+				{
+					Q_strncpyz(raw, va("!bot freeze %d", Q_atoi(word)), sizeof(raw));
+				}
+				else
+				{
+					return;
+				}
+			}
 		}
 		else
 		{

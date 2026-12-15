@@ -9015,6 +9015,10 @@ void UI_Init(int etLegacyClient, int clientVersion)
 	}
 
 	MOD_CHECK_ETLEGACY(clientVersion, uiInfo.etLegacyClient);
+	/* VanguardMod: same developer line as cgame's (CG_Init), see there;
+	 * Com_DPrintf reads the developer cvar itself, so it works this early */
+	Com_DPrintf("ui: etLegacyClient=%d (engine version %d)\n",
+	            uiInfo.etLegacyClient > 0 ? 1 : 0, uiInfo.etLegacyClient);
 
 	uiInfo.uiDC.etLegacyClient = uiInfo.etLegacyClient;
 

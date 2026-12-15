@@ -2788,6 +2788,8 @@ static const vg_admin_botword_t vg_admin_botSubs[] =
 	{ "balanceteams", VG_BOT_BALANCE    },
 	{ "versus",       VG_BOT_VERSUS     },
 	{ "vs",           VG_BOT_VERSUS     },
+	/* v0.25.0-dev4: bot freeze (test / practice targets) */
+	{ "freeze",       VG_BOT_FREEZE     },
 	{ NULL,           0                 }
 };
 
@@ -2847,6 +2849,33 @@ static const vg_admin_botword_t vg_admin_botOnOff[] =
 	{ "0",     0 },
 	{ "no",    0 },
 	{ "false", 0 },
+	{ NULL,    0 }
+};
+
+/* v0.25.0-dev4: !bot freeze. Whole masks by name; "on" is the owner's
+ * case (bots that neither move nor shoot), "statues" adds the frozen
+ * view. Numbers are NOT in this table: "1" is the mask 1, not "on". */
+static const vg_admin_botword_t vg_admin_botFreezeWords[] =
+{
+	{ "off",     0                  },
+	{ "none",    0                  },
+	{ "on",      VG_BOT_FREEZE_ON   },
+	{ "targets", VG_BOT_FREEZE_ON   },
+	{ "statues", VG_BOT_FREEZE_MAX  },
+	{ "all",     VG_BOT_FREEZE_MAX  },
+	{ NULL,      0                  }
+};
+
+/* One bit by name (vg_bot_freeze: 1 move, 2 fire, 4 turn), with the
+ * words admins are likely to type for each. */
+static const vg_admin_botword_t vg_admin_botFreezeBits[] =
+{
+	{ "move",  1 },
+	{ "stand", 1 },
+	{ "fire",  2 },
+	{ "shoot", 2 },
+	{ "turn",  4 },
+	{ "look",  4 },
 	{ NULL,    0 }
 };
 
@@ -3023,6 +3052,47 @@ int vg_Admin_BotParse(const vg_admin_args_t *a, int first, int maxClients, vg_ad
 		break;
 	}
 
+	case VG_BOT_FREEZE:
+		/* Alone: show the state (like "!bot" alone shows the status). */
+		r->value = VG_BOT_FREEZE_SHOW;
+		r->cls   = 0;
+		if (i >= a->argc)
+		{
+			break;
+		}
+		if (vg_admin_botWord(vg_admin_botFreezeWords, a->argv[i], &r->value) == 0)
+		{
+			r->requested = r->value;
+			i++;
+			break;
+		}
+		if (vg_admin_botWord(vg_admin_botFreezeBits, a->argv[i], &r->cls) == 0)
+		{
+			i++;
+			r->value = VG_BOT_FREEZE_TOGGLE;
+			if (i < a->argc)
+			{
+				int on;
+
+				if (vg_admin_botWord(vg_admin_botOnOff, a->argv[i], &on) != 0)
+				{
+					return VG_BOTERR_ONOFF;
+				}
+				r->value = on;
+				i++;
+			}
+			break;
+		}
+		/* A whole mask as a number; out of 0..7 it is clamped and the
+		 * reply says so, like every other !bot number. A word that is
+		 * no mask, bit or number is "not a number". */
+		err = vg_admin_botNumber(a, i++, 0, VG_BOT_FREEZE_MAX, r);
+		if (err != VG_BOTERR_OK)
+		{
+			return err;
+		}
+		break;
+
 	default:
 		r->sub = VG_BOT_INVALID;
 		return VG_BOTERR_SUB;
@@ -3035,6 +3105,42 @@ int vg_Admin_BotParse(const vg_admin_args_t *a, int first, int maxClients, vg_ad
 		return VG_BOTERR_EXTRA;
 	}
 	return VG_BOTERR_OK;
+}
+
+int vg_Admin_BotFreezeMask(const vg_admin_botreq_t *r, int cur)
+{
+	if (cur < 0)
+	{
+		cur = 0;
+	}
+	if (cur > VG_BOT_FREEZE_MAX)
+	{
+		cur = VG_BOT_FREEZE_MAX;
+	}
+	if (!r || r->sub != VG_BOT_FREEZE || r->value == VG_BOT_FREEZE_SHOW)
+	{
+		return VG_BOT_FREEZE_SHOW;
+	}
+	/* One bit: only 1, 2 or 4 may come from the parser; anything else
+	 * (a hand-made request) shows the state instead of guessing. */
+	if (r->cls)
+	{
+		if (r->cls != 1 && r->cls != 2 && r->cls != 4)
+		{
+			return VG_BOT_FREEZE_SHOW;
+		}
+		if (r->value == VG_BOT_FREEZE_TOGGLE)
+		{
+			return cur ^ r->cls;
+		}
+		return r->value ? (cur | r->cls) : (cur & ~r->cls);
+	}
+	/* A whole mask, range-checked again like vg_Admin_BotConsole does. */
+	if (r->value < 0 || r->value > VG_BOT_FREEZE_MAX)
+	{
+		return VG_BOT_FREEZE_SHOW;
+	}
+	return r->value;
 }
 
 /* One console line "bot <word> [n ...]\n" from a word and up to three
@@ -3162,7 +3268,9 @@ int vg_Admin_BotConsole(const vg_admin_botreq_t *r, char *out, int size)
 		return 0;
 
 	default:
-		return -1;   /* STATUS needs no console command; INVALID none */
+		return -1;   /* STATUS needs no console command; INVALID none;
+		              * FREEZE (v0.25.0-dev4) sets a cvar, no Omni-bot
+		              * command (vg_BotFreeze_Set) */
 	}
 }
 

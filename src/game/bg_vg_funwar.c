@@ -311,6 +311,11 @@ int vg_WW_ChargeShift(int percent, int frameMs, int *carry)
  *               older ui talking to a newer server keeps every earlier
  *               button right. Their strengths stay as configured.
  *
+ *   ads         vg_fun_ads 1 (v0.25.0-dev3): aim down sights
+ *               (g_vg_ads.c). Appended at the END for the same reason
+ *               as aircontrol / slide; spread, speed, zoom, time and the
+ *               weapon list stay as configured.
+ *
  *   hns         vg_fun_hns 1 (v0.16.0): Hide 'n Seek rounds start after
  *               a short countdown; 0 ends the running round and restores
  *               the teams (g_vg_fun_hns.c). Also reachable as !hns
@@ -344,7 +349,8 @@ static const vg_ins_feature_t vg_ins_features[] =
 	{ "tripmines",    "vg_fun_tripmines",    VG_INS_BOOL,  1, VG_N_("trip mines") },
 	{ "hns",          "vg_fun_hns",          VG_INS_BOOL,  1, VG_N_("Hide 'n Seek") },
 	{ "aircontrol",   "vg_fun_aircontrol",   VG_INS_BOOL,  1, VG_N_("air control") },
-	{ "slide",        "vg_fun_slide",        VG_INS_BOOL,  1, VG_N_("crouch slide") }
+	{ "slide",        "vg_fun_slide",        VG_INS_BOOL,  1, VG_N_("crouch slide") },
+	{ "ads",          "vg_fun_ads",          VG_INS_BOOL,  1, VG_N_("aim down sights") }
 };
 
 #define VG_INS_N ((int)(sizeof(vg_ins_features) / sizeof(vg_ins_features[0])))
@@ -376,6 +382,9 @@ static const struct
 	{ "airaccel",       "aircontrol"   },
 	{ "crouchslide",    "slide"        },
 	{ "sliding",        "slide"        },
+	{ "aimdownsights",  "ads"          },
+	{ "ironsights",     "ads"          },
+	{ "sights",         "ads"          },
 	{ NULL,             NULL           }
 };
 
@@ -477,6 +486,116 @@ int vg_INS_ParseSwitch(const char *s)
 		return 0;
 	}
 	return -1;
+}
+
+/* ------------------------------------------------------------------ */
+/* !insanity firesupport (v0.25.0-dev2, see bg_vg_funwar.h)           */
+/* ------------------------------------------------------------------ */
+
+/* Words that name the setting. "fire" and "strikes" because admins type
+ * short words; "airstrikes" / "artillery" / "arty" because that is what
+ * they want more of - the one value covers both kinds of strike (one
+ * budget is what the owner asked for; the stock counters stay separate,
+ * so airstrikes never use up the artillery budget or the other way). */
+static const char *const vg_fs_words[] =
+{
+	VG_FS_WORD, "fire", "strikes", "airstrikes", "airstrike", "artillery", "arty", NULL
+};
+
+int vg_FS_IsWord(const char *s)
+{
+	int i;
+
+	for (i = 0; vg_fs_words[i]; i++)
+	{
+		if (vg_fw_eq(s, vg_fs_words[i]))
+		{
+			return 1;
+		}
+	}
+	return 0;
+}
+
+int vg_FS_Parse(const char *s, int *out)
+{
+	int v = 0, digits = 0;
+
+	if (!s)
+	{
+		return 0;
+	}
+	/* The named values first. German "unbegrenzt" next to the English
+	 * words, like vg_INS_ParseSwitch accepts an/aus. "off" means the
+	 * SETTING is off (stock budget), not "no budget". */
+	if (vg_fw_eq(s, "default") || vg_fw_eq(s, "standard") || vg_fw_eq(s, "stock")
+	    || vg_fw_eq(s, "normal") || vg_fw_eq(s, "std") || vg_fw_eq(s, "off") || vg_fw_eq(s, "0"))
+	{
+		if (out)
+		{
+			*out = VG_FS_STOCK;
+		}
+		return 1;
+	}
+	if (vg_fw_eq(s, "nolimit") || vg_fw_eq(s, "unlimited") || vg_fw_eq(s, "unbegrenzt")
+	    || vg_fw_eq(s, "infinite") || vg_fw_eq(s, "max") || vg_fw_eq(s, "-1"))
+	{
+		if (out)
+		{
+			*out = VG_FS_NOLIMIT;
+		}
+		return 1;
+	}
+	/* A plain number: digits only (one leading '+' allowed). Gives up
+	 * after four digits so a very long string cannot overflow v; a
+	 * number that long is out of range anyway. */
+	if (*s == '+')
+	{
+		s++;
+	}
+	for ( ; *s; s++)
+	{
+		if (*s < '0' || *s > '9' || digits >= 4)
+		{
+			return 0;
+		}
+		v = v * 10 + (*s - '0');
+		digits++;
+	}
+	if (!digits || v < 1 || v > VG_FS_MAX)
+	{
+		return 0;
+	}
+	if (out)
+	{
+		*out = v;
+	}
+	return 1;
+}
+
+int vg_FS_Clamp(int v)
+{
+	/* Below -1 has no meaning of its own; reading it as "no limit"
+	 * (instead of the stock budget) follows what an operator who
+	 * writes a negative "unlimited" value evidently wants. */
+	if (v < VG_FS_NOLIMIT)
+	{
+		return VG_FS_NOLIMIT;
+	}
+	return v > VG_FS_MAX ? VG_FS_MAX : v;
+}
+
+int vg_FS_Step(float stockPerMinute, int funPerMinute)
+{
+	float perMinute;
+
+	/* "no limit", or a stock rule that has no limit itself (raise only:
+	 * the fun value never adds a limit that was not there). */
+	if (funPerMinute < 0 || stockPerMinute <= 0.0f)
+	{
+		return 0;
+	}
+	perMinute = (float)funPerMinute > stockPerMinute ? (float)funPerMinute : stockPerMinute;
+	return (int)(60000.0f / perMinute);
 }
 
 /* ------------------------------------------------------------------ */

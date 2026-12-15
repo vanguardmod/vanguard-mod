@@ -15,8 +15,10 @@
 #   <workdir>   scratch directory (default: a mktemp dir)
 #   --from-dir  take vanguard-<tag>-{server,client}.zip from <dir> instead
 #               of downloading them from the release (local testing)
-#   --dry-run   build and verify everything, but do not upload or edit
-#               the release; the finished ZIPs stay in <workdir>/out/
+#   --dry-run   build and verify everything (including the release-asset
+#               check of step 6), but do not upload or edit the release;
+#               the finished ZIPs, standalone pk3 and SHA256SUMS stay in
+#               <workdir>/out/
 #
 # Called by release.yml, job "complete": either the macOS job of the tag
 # run finished after packaging had stopped waiting for it, or a manual
@@ -36,10 +38,32 @@
 #   4. Adds that pk3 to both ZIPs and qagame_mac/tvgame_mac to the server
 #      ZIP. The main vanguard_<tag>.pk3 inside the ZIPs is NOT touched:
 #      the script asserts it is byte-identical (sha256) before and after.
-#   5. Verifies everything strictly (all 7 platforms), then replaces the
-#      two ZIP assets (--clobber) and rewrites the macOS paragraph of the
-#      release body (between the <!-- vg-macos --> markers that
-#      release.yml writes).
+#   5. Verifies everything strictly (all 7 platforms).
+#   6. Re-extracts the standalone main pk3 from the NEW server ZIP and
+#      regenerates SHA256SUMS over it and the new ZIPs
+#      (scripts/ci/release-assets.sh generate, which ends with its
+#      consistency check: pk3 in both ZIPs = standalone pk3 = SHA256SUMS).
+#      Runs in --dry-run too, so a dry run proves the whole asset set.
+#   7. Replaces the two ZIPs, the standalone pk3 and SHA256SUMS on the
+#      release (--clobber; SHA256SUMS last) and rewrites the macOS
+#      paragraph of the release body (between the <!-- vg-macos -->
+#      markers that release.yml writes).
+#
+# WHY STEP 6 (v0.24.1): re-cut ZIPs have new checksums. Until this step
+# existed the standalone pk3 and SHA256SUMS were attached by hand and no
+# tool refreshed them, so on v0.24.1 both described the old build after
+# its ZIPs were re-cut, until fixed by hand. The release tooling owns
+# both files now (release.yml writes them at publish time, this script
+# rewrites them whenever it re-cuts the ZIPs).
+# A release published before that, with no standalone pk3 and/or no
+# SHA256SUMS, GETS both here (they are added, not only refreshed when
+# present): a re-cut changes the ZIP checksums anyway, so a fresh
+# SHA256SUMS is what users of that release need, and one rule ("after
+# any tooling run the release has the full, consistent set") keeps the
+# check strict instead of "check only what happens to be there".
+# SHA256SUMS then covers the standalone pk3 + the server and client ZIP,
+# which is every ZIP a release.yml release has; manual PDFs stay out
+# (reason in the release-assets.sh header).
 #
 # WHY A SEPARATE PK3 INSTEAD OF REBUILDING vanguard_<tag>.pk3
 # (full reasoning: docs/RELEASE_PROCESS.md "macOS backfill")
@@ -204,16 +228,35 @@ for z in "${SERVER_ZIP}" "${CLIENT_ZIP}"; do
 done
 echo "== backfill ${TAG}: ZIPs complete, ${MAIN_PK3} unchanged (sha256 ${MAIN_SHA})"
 
-# --- 6. publish ----------------------------------------------------------
-NOTE="**macOS: included** (added after the release by the macOS backfill, $(date -u +%Y-%m-%d)). The server and client ZIPs now also contain \`vanguard/${MODS_PK3}\` (cgame + ui for every platform) and the server ZIP \`vanguard/qagame_mac\` + \`vanguard/tvgame_mac\`. \`${MAIN_PK3}\` is unchanged (same checksum), so clients do not re-download it. Already running this release? Unzip the new server ZIP over your install (it only adds files), or copy those three files into \`vanguard/\`; Mac players can then join, including on \`sv_pure 1\`."
+# --- 6. standalone pk3 + SHA256SUMS ---------------------------------------
+# Cut from the NEW ZIPs in out/ (see "WHY STEP 6" in the header), then
+# checked: generate always ends with release-assets.sh check, so a stale
+# or inconsistent set stops the script here, BEFORE anything is uploaded,
+# and a --dry-run exercises exactly the same check. The pk3 bytes are the
+# ones step 5 just proved unchanged; the release-assets check repeats the
+# comparison against the standalone file and the checksum file.
+"${SCRIPT_DIR}/release-assets.sh" generate "${WORK}/out" "${TAG}"
+# Same naming rule as above (padded or plain, from the ZIP), so the name
+# in out/ is the one generate wrote.
+test -f "${WORK}/out/${MAIN_PK3}" || { echo "::error::release-assets.sh wrote no ${MAIN_PK3}"; exit 1; }
+
+# --- 7. publish ----------------------------------------------------------
+NOTE="**macOS: included** (added after the release by the macOS backfill, $(date -u +%Y-%m-%d)). The server and client ZIPs now also contain \`vanguard/${MODS_PK3}\` (cgame + ui for every platform) and the server ZIP \`vanguard/qagame_mac\` + \`vanguard/tvgame_mac\`. \`${MAIN_PK3}\` is unchanged (same checksum), so clients do not re-download it. Already running this release? Unzip the new server ZIP over your install (it only adds files), or copy those three files into \`vanguard/\`; Mac players can then join, including on \`sv_pure 1\`. The standalone \`${MAIN_PK3}\` asset (same bytes as before) and \`SHA256SUMS\` were regenerated from the new ZIPs; check a download with \`sha256sum -c SHA256SUMS\`."
 
 if [ "${DRY_RUN}" -eq 1 ]; then
-	echo "dry run: not uploading. Files in ${WORK}/out/. Release note would be:"
+	echo "dry run: not uploading. Files in ${WORK}/out/ (ZIPs, ${MAIN_PK3}, SHA256SUMS; all checked). Release note would be:"
 	echo "${NOTE}"
 	exit 0
 fi
 
-gh release upload "${TAG}" "${WORK}/out/${SERVER_ZIP}" "${WORK}/out/${CLIENT_ZIP}" --clobber
+# gh uploads the files of one call in parallel, so SHA256SUMS gets its
+# own, LAST call: whenever the new SHA256SUMS is on the release, every
+# file it describes is already there. The standalone pk3 is re-uploaded
+# although its bytes did not change: it may be missing on an older
+# release, or a hand-attached copy may be stale (both happened before
+# the tooling owned it).
+gh release upload "${TAG}" "${WORK}/out/${SERVER_ZIP}" "${WORK}/out/${CLIENT_ZIP}" "${WORK}/out/${MAIN_PK3}" --clobber
+gh release upload "${TAG}" "${WORK}/out/SHA256SUMS" --clobber
 
 # Replace the paragraph between the markers release.yml writes; append it
 # if the body has none (e.g. edited by hand).

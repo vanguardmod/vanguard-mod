@@ -36,6 +36,8 @@
  */
 
 #include "cg_local.h"
+#include "cg_vg_freezetag_core.h"   /* VanguardMod Freeze Tag: CG_VGFT_HUD_DEFAULT, the one place of the cg_vgFtHud default */
+#include "cg_vg_blueprint_core.h"   /* VanguardMod Blueprint: CG_VGBP_HUD_DEFAULT, the one place of the cg_vgBpHud default */
 
 vmCvar_t cg_centertime;
 vmCvar_t cg_bobbing;
@@ -212,6 +214,13 @@ vmCvar_t demo_teamonlymissilecam;
 vmCvar_t cg_predefineddemokeys;
 #endif
 
+/* VanguardMod game mode Freeze Tag (cg_vg_freezetag.c). Declared outside
+ * the FEATURE_EDV block above on purpose: they have nothing to do with
+ * the demo editor and must exist in every build of the cgame. */
+vmCvar_t cg_vgFtHud;         /* HUD bits: 1 thaw bar, 2 frozen overlay + text, 4 team line */
+vmCvar_t cg_vgFtCam;         /* while frozen: 0 stock body view, 1 orbit around the own body */
+vmCvar_t cg_vgBpHud;         /* Blueprint HUD bits: 1 top bars, 2 own line, 4 markers, 8 outlines, 16 feed, 32 victory cam */
+
 vmCvar_t int_cl_maxpackets;
 vmCvar_t int_cl_timenudge;
 vmCvar_t int_m_pitch;
@@ -282,15 +291,14 @@ vmCvar_t cg_optimizePrediction;
 vmCvar_t cg_debugPlayerHitboxes;
 vmCvar_t cg_debugBullets;
 
-// VanguardMod dev mode — see cg_cvars.h. Not CHEAT: these are pure
-// render-side filters that can only suppress what the server already
-// chose to broadcast via vanguard_dev=1.
-vmCvar_t cg_vanguardDevHitboxes;
-vmCvar_t cg_vanguardDevAlpha;
-vmCvar_t cg_vanguardDevMultibox;
 /* VanguardMod fun mode: strength of the poison screen vignette
  * (cg_vg_poison.c), 0 = off, 1 = full; the player's own choice. */
 vmCvar_t cg_vg_poisonVignette;
+/* VanguardMod fun mode, aim down sights (cg_vg_ads.c): see the table. */
+vmCvar_t cg_vgAdsToggle;
+vmCvar_t cg_vgAdsSensitivity;
+vmCvar_t cg_vgAdsCrosshair;
+vmCvar_t cg_vgAdsOnAlt;
 
 #if defined(FEATURE_RATING) || defined(FEATURE_PRESTIGE)
 // ratings scoreboard
@@ -465,6 +473,27 @@ static cvarTable_t cvarTable[] =
 	 * results, 8 zone outlines; 15 = all, 0 = none. The player's own
 	 * choice, archived (a speed meter is personal taste). */
 	{ &cg_vgTjHud,                            "cg_vgTjHud",                            "15",          CVAR_ARCHIVE,                 0 },
+	/* VanguardMod game mode Freeze Tag (cg_vg_freezetag.c): what of its
+	 * HUD to show, bits 1 thaw bar, 2 frost veil and frozen text, 4 team
+	 * line ("Axis 4/6 standing ..."); 7 = all, 0 = none. Archived, the
+	 * player's own taste. The ice tint and the markers are server
+	 * settings (vg_mode_ft_tint / _markers), not part of this cvar:
+	 * everybody sees the same bodies. cg_vgFtCam: while frozen, 1 =
+	 * orbit around the own body (mouse turns, wheel zooms) when the
+	 * server allows it (vg_mode_ft_frozenview >= 1), 0 = the stock
+	 * wounded view. */
+	{ &cg_vgFtHud,                            "cg_vgFtHud",                            CG_VGFT_HUD_DEFAULT, CVAR_ARCHIVE,           0 },
+	{ &cg_vgFtCam,                            "cg_vgFtCam",                            "1",           CVAR_ARCHIVE,                 0 },
+	/* VanguardMod game mode Blueprint (cg_vg_blueprint.c): what of its
+	 * HUD to show, bits 1 top bars (structures, Foundry, clock), 2 own
+	 * line (carrying / capturing / building hints), 4 world markers and
+	 * the edge arrow, 8 zone outlines, 16 event feed (chat-area lines
+	 * and the HQ voice), 32 victory camera; 63 = all, 0 = none.
+	 * Archived, the player's own taste. The server's
+	 * vg_mode_bp_markers 0 / _victorycam 0 switch markers, outlines and
+	 * the camera off for everybody, whatever this says. cg_vgModeHud 0
+	 * still hides the top bars and the banners like every mode's. */
+	{ &cg_vgBpHud,                            "cg_vgBpHud",                            CG_VGBP_HUD_DEFAULT, CVAR_ARCHIVE,           0 },
 	/* VanguardMod chat makeover (cg_vg_chat.c, docs/CHAT.md). All are
 	 * the player's own choice (owner: "man soll es einstellen koennen"),
 	 * archived, offered in Options -> View -> CHAT. Styles: 0 classic
@@ -495,10 +524,30 @@ static cvarTable_t cvarTable[] =
 	 * still keeps 6 B lines in a fifth of the screen height
 	 * (docs/CHAT.md "Text size"). */
 	{ &cg_vgChatFontScale,                    "cg_vgChatFontScale",                    "1.25",        CVAR_ARCHIVE,                 0 },
-	{ &cg_vanguardDevHitboxes,                "cg_vanguardDevHitboxes",                "1",           CVAR_ARCHIVE,                 0 },
-	{ &cg_vanguardDevAlpha,                   "cg_vanguardDevAlpha",                   "0.4",         CVAR_ARCHIVE,                 0 },
-	{ &cg_vanguardDevMultibox,                "cg_vanguardDevMultibox",                "1",           CVAR_ARCHIVE,                 0 },
 	{ &cg_vg_poisonVignette,                  "cg_vg_poisonVignette",                  "1",           CVAR_ARCHIVE,                 0 },
+	/* VanguardMod fun mode, aim down sights (cg_vg_ads.c, v0.25.0-dev3).
+	 * The player's own choices, archived; the server decides whether
+	 * ADS exists at all (vg_fun_ads) and how strong it is.
+	 *   cg_vgAdsToggle      0 = aim while +vg_ads is held (default: what
+	 *                       most shooters do), 1 = one press up, one down.
+	 *   cg_vgAdsSensitivity 0 = automatic: the mouse is slowed by the
+	 *                       zoom so the aim crosses the screen at the
+	 *                       same speed as from the hip; > 0 = own factor
+	 *                       at full aim (0.1 .. 2 sensible).
+	 *   cg_vgAdsCrosshair   0 = the crosshair hides once the sights are
+	 *                       half way up (the sights ARE the crosshair),
+	 *                       1 = keep it. */
+	{ &cg_vgAdsToggle,                        "cg_vgAdsToggle",                        "0",           CVAR_ARCHIVE,                 0 },
+	{ &cg_vgAdsSensitivity,                   "cg_vgAdsSensitivity",                   "0",           CVAR_ARCHIVE,                 0 },
+	{ &cg_vgAdsCrosshair,                     "cg_vgAdsCrosshair",                     "0",           CVAR_ARCHIVE,                 0 },
+	/* Aim down sights on the stock Alt Weapon key (cg_vg_adsalt.c, owner
+	 * decision 2026-12-13): 1 (default) = weapalt (MOUSE2) aims down the
+	 * sights on weapons WITHOUT a usable alt function (SMGs, the pistols
+	 * of every class but covert ops, ...) where the server enables
+	 * vg_fun_ads; scope, rifle grenade, silencer and MG bipod stay alt.
+	 * 0 = weapalt fully stock (then only a +vg_ads key aims). Archived:
+	 * the player's own choice, like the other cg_vgAds* options. */
+	{ &cg_vgAdsOnAlt,                         "cg_vgAdsOnAlt",                         "1",           CVAR_ARCHIVE,                 0 },
 	{ &cg_errorDecay,                         "cg_errordecay",                         "100",         CVAR_CHEAT,                   0 },
 	{ &cg_nopredict,                          "cg_nopredict",                          "0",           CVAR_CHEAT,                   0 },
 	{ &cg_noPlayerAnims,                      "cg_noplayeranims",                      "0",           CVAR_CHEAT,                   0 },

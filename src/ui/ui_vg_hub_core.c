@@ -200,11 +200,10 @@ int vg_HubIsVanguardStatus(const char *status)
 {
 	char val[8];
 
-	/* presence is what counts, not the value: "vanguard_dev 0" is the
-	 * normal production setting (an empty value would remove the key,
-	 * so a present key always has one) */
-	return vg_HubInfoValue(status, "vanguard_dev", val, sizeof(val))
-	       || vg_HubInfoValue(status, "vg_fun", val, sizeof(val));
+	/* A server is "ours" if its serverinfo carries a VanguardMod key.
+	 * presence is what counts, not the value (an empty value would remove
+	 * the key, so a present key always has one). */
+	return vg_HubInfoValue(status, "vg_fun", val, sizeof(val));
 }
 
 int vg_HubCountPlayers(const char *status)

@@ -31,7 +31,10 @@
  *   - ClientConnect is always accepted (returns NULL),
  *   - every entity stays visible (SnapshotFilter returns qtrue),
  *   - no server-console command is claimed (ConsoleCommand qfalse),
- *   - no banner or status output is produced.
+ *   - no status output is produced,
+ *   - the startup banner is a neutral one: the mod name and version,
+ *     the website and the cup/fun mode (since v0.25.0-dev2, see
+ *     VG_Ext_PrintStartupBanner below).
  *
  * WHY a separate file (not empty inline stubs): the extension boundary
  * is selectable at build time. A separate add-on can replace THIS file
@@ -49,10 +52,45 @@
 
 #include "g_local.h"
 #include "g_vg_ext.h"
+#include "g_vanguard.h"   /* vg_Fun_ModeString: "cup" / "fun" for the banner */
 
+/*
+ * The default startup banner (v0.25.0-dev2).
+ *
+ * WHY: until the public split the server console opened every map with
+ * a big VanguardMod banner. That banner sat in the code an optional
+ * add-on now replaces, and the no-op provider printed nothing, so plain
+ * servers lost the one line that tells an operator at a glance which
+ * mod build is running. This prints a neutral banner instead: the mod
+ * name and version, a rule, the website, and the mode the server came
+ * up in.
+ *
+ * It stays a pure DEFAULT: an add-on built with VG_EXTENSION_DIR /
+ * VG_EXTENSION_SOURCE (cmake/ETLBuildMod.cmake) replaces this whole
+ * file, banner included, so nothing here may be needed by the rest of
+ * the mod. It only reads values that exist without any extension:
+ *   - ETLEGACY_VERSION_SHORT: inside the mod build this is the mod's own
+ *     release tag (cmake/ETLVersion.cmake: git describe or the
+ *     VANGUARD_VERSION file), e.g. "v0.25.0-dev2" - the same name the
+ *     mod pk3 carries;
+ *   - vg_Fun_ModeString(): "cup" or "fun" from the latched vg_fun.
+ *     G_InitGame registers the game cvars (G_RegisterCvars) long before
+ *     it calls this hook, so vg_fun already holds this map's value.
+ *
+ * G_Printf, not Com_Printf: the banner goes to the console AND, through
+ * the engine, into the server's console log like the other init lines.
+ * Plain ASCII and no colour codes, so log readers and panels (e.g. a
+ * Pterodactyl console) show it as written. 56 columns wide, the width
+ * of the old banner (docs/TESTING.md, "What working looks like").
+ */
 void VG_Ext_PrintStartupBanner(void)
 {
-	/* No extension linked: print nothing. */
+	G_Printf("========================================================\n");
+	G_Printf("  VANGUARDMOD %s\n", ETLEGACY_VERSION_SHORT);
+	G_Printf("--------------------------------------------------------\n");
+	G_Printf("  Info: https://vanguardmod.com\n");
+	G_Printf("  Mode: %s\n", vg_Fun_ModeString());
+	G_Printf("========================================================\n");
 }
 
 void VG_Ext_Init(int levelTime, int restart)

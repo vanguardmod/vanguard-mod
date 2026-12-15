@@ -59,7 +59,12 @@ jobs:
   # -------------------------------------------------------------------
   build-linux:
     name: Build Linux x86_64
-    runs-on: ubuntu-22.04
+    # Runner: the repository variable VG_RUNS_ON (= ["self-hosted","vgm-self"])
+    # sends this job to the org's self-hosted runner vgm-dev-1, because
+    # GitHub refuses hosted-runner jobs in this PRIVATE repo (billing,
+    # 2026-12-13). Without the variable (e.g. in the public vanguard-mod
+    # repo) it runs on ubuntu-22.04 as before. docs/CI.md "Self-hosted runner".
+    runs-on: ${{ fromJSON(vars.VG_RUNS_ON || '"ubuntu-22.04"') }}
     steps:
       - name: Checkout (full history for git describe)
         uses: actions/checkout@v4
@@ -92,7 +97,10 @@ jobs:
           set -euo pipefail
           scripts/ci/verify-vendored-libs.sh
 
+      # Hosted runners only: the self-hosted runner has no sudo, and its
+      # host already has gcc/g++ (incl. multilib), cmake and pkg-config.
       - name: Install build deps
+        if: runner.environment != 'self-hosted'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends \
@@ -132,8 +140,34 @@ jobs:
             exit 1
           fi
 
-      - name: UI memory pools (all menus, x86_64 + i386, >= 25 % headroom)
+      - name: Stable tree is free of dev functions
         run: |
+          # WHY (v0.25.0, the first stable cut from the dev line): this
+          # public repo ships the stable source with every dev-only
+          # function physically removed (diagnostics, the hitbox debug
+          # overlay, dev test commands, the dev server overlays). The
+          # tool that removes them lives in the private dev line only, so
+          # this gate re-checks its result here instead: no dev compile
+          # guard, no dev CMake region, no *_dev.c / *_dev.h module and no
+          # dev-only top-level directory may come back with a later
+          # promotion. The guard word is assembled from two halves so
+          # this file itself never contains it.
+          set -euo pipefail
+          tok='VG''_DEV'
+          hits="$(git grep -nI -E "\\b${tok}\\b|${tok}:(begin|end)" -- . || true)"
+          files="$(git ls-files | grep -E '(^|/)[^/]*_dev\.(c|h|cpp|hpp)$|^dev-profiles/' || true)"
+          if [ -n "${hits}${files}" ]; then
+            echo "::error::dev-only code or files in the stable tree (strip them in the dev line before promoting):"
+            printf '%s\n' "${hits}" "${files}" | sed '/^$/d' | cut -d: -f1,2
+            exit 1
+          fi
+          echo "OK: no dev guard, dev module or dev directory in the stable tree"
+
+      - name: UI memory pools (all menus, x86_64 + i386, ETL + 2.60b clients, >= 25 % headroom)
+        run: |
+          # (v0.25.0-dev4: each module is parsed as an ET: Legacy client,
+          # which loads the menus with the ETLEGACY define since the
+          # etLegacyClient fix, and as a 2.60b client; see run_tests.sh.)
           # v0.19.0's menus overflowed the 4 MB ui memory pool of the
           # 32-bit builds (the win-x86 client closed itself after
           # joining); every rig and this job were 64-bit, so nobody saw
@@ -141,8 +175,16 @@ jobs:
           # 32-bit module; tests/uipool/run_tests.sh loads both modules
           # headless, parses every menu through the real UI_Init and
           # fails if the memory or string pool is more than 75 % full.
+          # v0.25.0-dev4: the same run also loads the German catalogue
+          # as the pk3 ships it (plus a padded and an oversized copy)
+          # through the ui's own i18n code and checks a German sentence
+          # comes out - the catalogue limits of src/qcommon/i18n.c are
+          # the ui's own, an overflow turns every text English.
           set -euo pipefail
-          sudo apt-get install -y --no-install-recommends gcc-multilib
+          # Self-hosted runner: no sudo; gcc -m32 (multilib) is on the host.
+          if [ "${{ runner.environment }}" != self-hosted ]; then
+            sudo apt-get install -y --no-install-recommends gcc-multilib
+          fi
           cmake -B build32 \
             -DCROSS_COMPILE32=ON -DBUILD_MOD_PK3=OFF -DFEATURE_OMNIBOT=OFF \
             -DBUILD_CLIENT=OFF -DBUILD_SERVER=OFF -DBUILD_MOD=ON \
@@ -187,6 +229,44 @@ jobs:
           # and Omni-bot and is run by hand.
           set -euo pipefail
           tests/fun_d/run_tests.sh
+
+      - name: Freeze Tag cgame core tests (HUD bits, thaw bar, frost veil, markers, orbit camera)
+        run: |
+          # The client half of the game mode Freeze Tag keeps its
+          # decisions in the SDK-free src/cgame/cg_vg_freezetag_core.c:
+          # the cg_vgFtHud bits, the thaw bar decode of STAT_VG_FT /
+          # STAT_VG_FT_AUX (the client side of the playerState contract
+          # in src/game/bg_vg_freezetag.h: a wrong sign would hide the
+          # thawer's bar), percent and smoothing, the frost veil alpha,
+          # the marker rule (never an enemy body), the late-join "You
+          # join the next round" rule and the orbit maths
+          # (pitch wrap and clamp re-base, zoom, position, lift). The
+          # server rules core has its own step (tests/freezetag/).
+          # Pinned as C90, -pedantic -Werror, 64- and 32-bit.
+          set -euo pipefail
+          tests/freezetag_cg/run_tests.sh
+          if echo 'int main(void){return 0;}' | cc -m32 -x c - -o /dev/null 2>/dev/null; then
+            CC="cc -m32" tests/freezetag_cg/run_tests.sh
+          else
+            echo "no 32-bit toolchain on this runner: 64-bit only"
+          fi
+      - name: Game-mode HUD layout core tests (mode lines clear of the expanded command map)
+        run: |
+          # The shared game-mode HUD (cg_vg_mode.c) moves its centred
+          # lines into the free strip left of the expanded command map
+          # while the map is drawn (Freeze Tag rig QA on 005fc25: the
+          # lines ran into the map). The rule is SDK-free in
+          # src/cgame/cg_vg_mode_core.c; the test pins that every text
+          # stays exactly where it was with the map closed, clears the
+          # map on 4:3 and 16:9, and never leaves the screen.
+          # Pinned as C90, -pedantic -Werror, 64- and 32-bit.
+          set -euo pipefail
+          tests/modes_cg/run_tests.sh
+          if echo 'int main(void){return 0;}' | cc -m32 -x c - -o /dev/null 2>/dev/null; then
+            CC="cc -m32" tests/modes_cg/run_tests.sh
+          else
+            echo "no 32-bit toolchain on this runner: 64-bit only"
+          fi
       - name: Fun-mode explosives core tests (party pattern, steering, hit tests)
         run: |
           # The maths behind the explosives & projectiles fun group
@@ -313,6 +393,35 @@ jobs:
           set -euo pipefail
           tests/funmove/run_tests.sh
 
+      - name: Aim-down-sights core tests (settings, "vgads" configstring, ramp, spread/speed/zoom, cup gate, sight poses)
+        run: |
+          # Sight poses (test_vg_adspose.c, v0.25.0-dev4): every weapon's
+          # rear and front sight on the screen centre at every view angle,
+          # cg_fov and aspect ratio, the sight table's sanity, the recoil
+          # damping and the sleeve fade curve - on the very table cgame
+          # ships (src/cgame/cg_vg_adssights.h).
+          # The fun-mode feature "aim down sights" (vg_fun_ads*) keeps
+          # every number in the SDK-free src/game/bg_vg_ads.c: the
+          # settings table and clamps, the packed "vgads" key that
+          # bg_pmove.c decodes on the server and in cgame's prediction (a
+          # pack/unpack bug would be a prediction error), the aim ramp in
+          # stats[STAT_VG_ADS], the spread / speed / zoom / mouse maths
+          # and the cup gate (no key = stock numbers everywhere); plus
+          # test_vg_adsalt.c: ADS on the Alt Weapon key (weapalt) - the
+          # decision table weapon x class x server mask x opt-out, the
+          # sniper split (a stored 31 = the default 23), the hold-mode
+          # release polling - with its weapon fixture checked against
+          # bg_pmove.c / bg_misc.c (python3). Pinned
+          # as C90, -pedantic -Werror, 64- and 32-bit (the 32-bit modules
+          # share the code). Docs: docs/VG_FUN_MODE.md "Aim down sights".
+          set -euo pipefail
+          tests/ads/run_tests.sh
+          if echo 'int main(void){return 0;}' | cc -m32 -x c - -o /dev/null 2>/dev/null; then
+            CC="cc -m32" tests/ads/run_tests.sh
+          else
+            echo "no 32-bit toolchain on this runner: 64-bit only"
+          fi
+
       - name: Zombie core tests (settings, patient zero, rounds, last human, re-pick, jump, configstring)
         run: |
           # Zombie (vg_mode zombie, infection) keeps its rules in the
@@ -372,6 +481,90 @@ jobs:
             CC="cc -m32" tests/oitc/run_tests.sh
           fi
 
+      - name: Juggernaut core tests (settings, weapon word, buff arithmetic, scoring, win score, configstring)
+        run: |
+          # Juggernaut (vg_mode juggernaut) keeps its rules in the
+          # SDK-free src/game/bg_vg_juggernaut.c: the settings table and
+          # clamps, the heavy-weapon word, the buff arithmetic (tougher
+          # skin, harder hits, speed, time-held score, the clock-end
+          # winner) and the "vgj" configstring. Pinned as C90,
+          # -pedantic -Werror, 64 and 32 bit (the 32-bit run only where
+          # the runner has a multilib compiler).
+          # Rules: docs/GAME_MODES.md, "Juggernaut".
+          set -euo pipefail
+          tests/juggernaut/run_tests.sh
+          if echo 'int main(void){return 0;}' | cc -m32 -x c - -o /dev/null 2>/dev/null; then
+            CC="cc -m32" tests/juggernaut/run_tests.sh
+          fi
+
+      - name: Freeze Tag core tests (settings, thaw maths, syringe, sudden death, rounds, win limit, configstring)
+        run: |
+          # Freeze Tag (vg_mode freezetag) keeps its rules in the SDK-free
+          # src/game/bg_vg_freezetag.c: the settings table and clamps, the
+          # integer thaw maths at 20 and 40 Hz (stacking, thawmax, decay,
+          # the frame-time cap), auto-thaw / sudden-death / hazard timing,
+          # the syringe rule, the overkill clamp, the HUD stat helpers,
+          # the win limit and the "vgf" configstring (64 slots, garbage);
+          # the rounds run through Last Man Standing's machine with
+          # teams = 1. Pinned as C90, -pedantic -Werror, 64 and 32 bit
+          # (the 32-bit run only where the runner has a multilib compiler).
+          # Rules: docs/GAME_MODES.md, "Freeze Tag".
+          set -euo pipefail
+          tests/freezetag/run_tests.sh
+          if echo 'int main(void){return 0;}' | cc -m32 -x c - -o /dev/null 2>/dev/null; then
+            CC="cc -m32" tests/freezetag/run_tests.sh
+          fi
+
+      - name: Blueprint core tests (settings, Foundry, building, charge, sabotage, tiebreak, layout file, configstring)
+        run: |
+          # Blueprint (vg_mode blueprint) keeps its rules in the SDK-free
+          # src/game/bg_vg_blueprint.c: the settings table and clamps,
+          # costs / build times / stage names for 2..8 stages, the Foundry
+          # meter and production at 20 and 40 Hz (capture, flip,
+          # contested, decay, catch-up, stock cap), the pickup round
+          # robin, build progress with 1-3 engineers and supply, the
+          # drift-free charge share, the sabotage matrix, the tiebreak,
+          # kill drops, the "vgbp 1" layout parser / writer / hash, the
+          # "vgb" configstring (64 carriers, garbage), the "vgbps" score
+          # command, the integer bounds at the worst case of the
+          # ranges and the four shipped layouts (etmain/blueprint/*.vgbp:
+          # valid, canonical, the straight-line part of the in-game
+          # check; the repository root goes in as argv[1]). Every
+          # tests/blueprint/test_*.c is built and run.
+          # Pinned as C90, -pedantic -Werror, 64 and 32 bit (the 32-bit
+          # run only where the runner has a multilib compiler).
+          # Rules: docs/GAME_MODES.md, "Blueprint".
+          set -euo pipefail
+          tests/blueprint/run_tests.sh
+          if echo 'int main(void){return 0;}' | cc -m32 -x c - -o /dev/null 2>/dev/null; then
+            CC="cc -m32" tests/blueprint/run_tests.sh
+          fi
+
+      - name: Blueprint cgame core tests (HUD bits, clock, structure bar, own line, markers, victory camera, outlines)
+        run: |
+          # The client half of Blueprint keeps its decisions in the
+          # SDK-free src/cgame/cg_vg_blueprint_core.c: the cg_vgBpHud
+          # bits, the race clock and blink, the boxes of the structure
+          # bar (stages, building, the power-up countdown), the Foundry
+          # capture percent per team, the own-line rule (which hint a
+          # player gets where: an engineer hears about salvage before
+          # charge, a disguised covert never "captures", a medic is
+          # never told to plant), the world-marker projection and its
+          # edge arrow, the victory camera circle and lift, carrier
+          # visibility, the limbo countdown and the scoreboard column
+          # fit. The same script pins the shared zone outline geometry
+          # (src/cgame/cg_vg_outline_core.c: Trickjump's boxes and
+          # Blueprint's cylinders, level of detail inside the render
+          # budget). The server rules have their own step above.
+          # Pinned as C90, -pedantic -Werror, 64 and 32 bit.
+          set -euo pipefail
+          tests/blueprint_cg/run_tests.sh
+          if echo 'int main(void){return 0;}' | cc -m32 -x c - -o /dev/null 2>/dev/null; then
+            CC="cc -m32" tests/blueprint_cg/run_tests.sh
+          else
+            echo "no 32-bit toolchain on this runner: 64-bit only"
+          fi
+
       - name: Client address tests (IPv4 + IPv6 userinfo ip, strictness, ban filters, /64 default)
         run: |
           # IPv6 clients (v0.23.0): the SDK-free parser
@@ -386,6 +579,21 @@ jobs:
             CC="cc -m32" tests/ipaddr/run_tests.sh
           fi
 
+      - name: ET Legacy client detection tests (etVersion parser, VM cross-check, 2.60b)
+        run: |
+          # cg.etLegacyClient / uiInfo.etLegacyClient (v0.25.0-dev4): the
+          # SDK-free src/game/bg_vg_etlclient.c. Before the fix the
+          # detection compared the engine with the MOD version and was 0
+          # for every player. Pinned: real ETL 2.83 / 2.86.2 strings,
+          # vanilla 2.60b, ETPro-like and other engines, garbage, the
+          # VM-argument cross-check and the 2.77 minimum. C90, -pedantic
+          # -Werror, 64 and 32 bit (32 only with a multilib compiler).
+          set -euo pipefail
+          tests/etlclient/run_tests.sh
+          if echo 'int main(void){return 0;}' | cc -m32 -x c - -o /dev/null 2>/dev/null; then
+            CC="cc -m32" tests/etlclient/run_tests.sh
+          fi
+
       - name: Pause cooldown tests (vg_pause_cooldown off by default, rounding, clamp)
         run: |
           # vg_pause_cooldown (v0.23.0): the decision in the SDK-free
@@ -393,6 +601,23 @@ jobs:
           # Rules: docs/CUP_VS_PUBLIC.md, "Pause cooldown".
           set -euo pipefail
           tests/pause/run_tests.sh
+
+      - name: Bot freeze tests (vg_bot_freeze bits, bots only, released buttons, frozen view, turned movement)
+        run: |
+          # Bot freeze (v0.25.0-dev4, a test / practice switch): every
+          # decision in the SDK-free src/game/g_vg_botfreeze_core.c -
+          # each bit and combination, humans untouched, dead bots
+          # untouched, buttons released on freeze and unfreeze, the
+          # frozen view per life, the movement turned for a turn-only
+          # freeze, the dropped Omni-bot "kill", the inactivity
+          # exemption. Pinned as C90, -pedantic -Werror, 64 and 32 bit
+          # (32 only with a multilib compiler). Design: docs/ADMIN.md,
+          # "Bot freeze".
+          set -euo pipefail
+          tests/botfreeze/run_tests.sh
+          if echo 'int main(void){return 0;}' | cc -m32 -x c - -o /dev/null 2>/dev/null; then
+            CC="cc -m32" tests/botfreeze/run_tests.sh
+          fi
 
       - name: Cup tools tests (map veto state machine, knife round side and winner)
         run: |
@@ -406,6 +631,22 @@ jobs:
           tests/cup/run_tests.sh
           if echo 'int main(void){return 0;}' | cc -m32 -x c - -o /dev/null 2>/dev/null; then
             CC="cc -m32" tests/cup/run_tests.sh
+          fi
+
+      - name: Referee commands from the server console (no NULL caller crash, v0.24.1 regression)
+        run: |
+          # "rcon ref referee <name>" killed the server on stable v0.24.1
+          # (SIGSEGV: stock G_Referee_v / G_Unreferee_v / G_Surrender_v
+          # read ent->client with ent == NULL for the console). The test
+          # compiles the REAL src/game/g_vote.c with stubs, runs every vote
+          # of the table from the console in every shape and pins the
+          # fixed results (referee / unreferee work, surrender refused)
+          # and the unchanged player paths. gnu90 -Wall -Werror like
+          # qagame, 64 and 32 bit (32 only with a multilib compiler).
+          set -euo pipefail
+          tests/refconsole/run_tests.sh
+          if echo 'int main(void){return 0;}' | cc -m32 -x c - -o /dev/null 2>/dev/null; then
+            CC="cc -m32" tests/refconsole/run_tests.sh
           fi
 
       - name: Lua game-mode API tests (round machine, budget, register table, vg.tr, shipped scripts)
@@ -427,8 +668,10 @@ jobs:
           # GameMonkey map scripts that Omni-Bot executes on the server
           # (adlernest_hns, added in v0.17.1). The test pins them to the
           # reviewed bytes (nav.sha256 + PROVENANCE.md), scans every .gm
-          # for file / OS / network / exec APIs, checks build-all.yml
-          # copies them over the Omni-Bot package and exercises the
+          # for file / OS / network / exec APIs, checks that
+          # scripts/ci/stage-omnibot.sh (called by build-all.yml and the
+          # local dev packaging) copies them over the Omni-Bot package and
+          # exercises the
           # release check scripts/ci/verify-omnibot-nav.sh on good and
           # broken ZIPs. Seconds, no build needed.
           set -euo pipefail
@@ -524,7 +767,7 @@ jobs:
           set -euo pipefail
           tests/keybinds/run_tests.sh
 
-      - name: Global ban list tests (Ed25519, SHA-256/HMAC vectors, VGBANLIST 1 parser)
+      - name: Global ban list tests (Ed25519, SHA-256/HMAC vectors, VGBANLIST 1 parser, 60 s re-check)
         run: |
           # The signed global ban list (src/game/vg_banlist.c) plus the
           # shared crypto (src/game/vg_hash.c) are checked against the
@@ -533,7 +776,12 @@ jobs:
           # / keyid, expired key and list, the serial (rollback) rule,
           # oversized input, malformed files and the committed fixture
           # (TEST keys only). The disk I/O half (src/game/vg_banlist_io.c)
-          # is compile-checked as C90.
+          # is linked in (C90): the adoption rule (VG_Bl_Adopt), the
+          # on-disk change stamp and a file-based fetcher scenario through
+          # VG_BlIo_Load pin the live 60 s re-check and the last-good copy
+          # (banlist.good) - a broken, older, expired or deleted file must
+          # never unban anyone, not even across a map change or restart;
+          # a newer valid list must apply.
           set -euo pipefail
           tests/vg_banlist/run_tests.sh
 
@@ -607,19 +855,23 @@ jobs:
           # diag block; v0.7.2.3 added the VG_DJ[A] (airborne, throttled,
           # PMF_JUMP_HELD-independent) diag block alongside it. Both
           # gated by vanguard_dev=1 so they are quiet in production.
-          # Both server-side only (#ifndef CGAMEDLL) — cgame can't see
+          # Both server-side only (#ifndef CGAMEDLL) - cgame can't see
           # CVAR_SERVERINFO cvars via trap_Cvar_VariableStringBuffer
-          # and would always log zeros for the cvar fields. Threshold
-          # ≥2 = both format strings present. Both get removed once
-          # the failure mode is identified and the production fix lands.
+          # and would always log zeros for the cvar fields.
+          #
+          # Since v0.25.0 both blocks are dev-only and physically
+          # removed from this public stable tree (they stay in the private
+          # dev line, behind its dev compile switch). So the assertion
+          # here is the opposite of the old one: NO VG_DJ string may be in
+          # the qagame this job built. A hit means a dev diagnostic came
+          # back with a promotion and must be stripped in the dev line.
           set -euo pipefail
           BIN=$(find build -name 'qagame.mp.*.so' -print -quit)
           test -n "${BIN}"
           COUNT=$(strings -a "${BIN}" | grep -cE 'VG_DJ\[(S|A)\]' || true)
-          echo "Phase 13b/c diag string count in ${BIN}: ${COUNT}"
-          if [ "${COUNT}" -lt 2 ]; then
-            echo "::error::v0.7.2.3 PM_CheckJump diagnostic format strings missing in qagame binary (got ${COUNT}, expected >=2)."
-            echo "::error::Check that bg_pmove.c contains both #ifndef CGAMEDLL blocks: VG_DJ[S] press: ... and VG_DJ[A] air: ..."
+          echo "Phase 13b/c diag string count in ${BIN}: ${COUNT} (stable build, expected 0)"
+          if [ "${COUNT}" -ne 0 ]; then
+            echo "::error::dev-only PM_CheckJump diagnostics (VG_DJ) are in the stable qagame (got ${COUNT}, expected 0); strip them in the dev line before promoting."
             exit 1
           fi
 
@@ -692,6 +944,14 @@ jobs:
           QA=$(find build -name "qagame.mp.*.so" -print -quit)
           CG=$(find build -name "cgame.mp.*.so" -print -quit)
           test -n "${QA}" && test -n "${CG}"
+          # Same pattern as the fun movement step below (v0.25.0-dev3):
+          # strings dumped to files, names matched at the END of a line.
+          # "strings | grep -qx" under pipefail reported present cvars as
+          # missing whenever grep stopped early and strings died of
+          # SIGPIPE (seen locally for vg_fun_shove); the step never ran on
+          # CI while the VG_DJ step before it failed, so it went unnoticed.
+          strings -a "${QA}" > "${RUNNER_TEMP}/qa-strings.txt"
+          strings -a "${CG}" > "${RUNNER_TEMP}/cg-strings.txt"
           for CV in vg_fun_shove vg_fun_shove_strength vg_fun_shove_cooldown \
                     vg_fun_goomba vg_fun_goomba_damage vg_fun_weaponwar \
                     vg_fun_weaponwar_ammo_regen vg_fun_weaponwar_damage \
@@ -699,13 +959,13 @@ jobs:
                     vg_fun_infinitesprint vg_fun_lowgrav vg_fun_regen_health \
                     vg_fun_regen_health_delay vg_fun_regen_ammo vg_fun_knockback \
                     vg_fun_dragbodies vg_funinfo; do
-            if ! strings -a "${QA}" | grep -qx "${CV}"; then
+            if ! grep -q -- "${CV}\$" "${RUNNER_TEMP}/qa-strings.txt"; then
               echo "::error::${CV} missing from qagame"
               exit 1
             fi
           done
           for CV in vg_fun_infinitesprint vg_fun_weaponwar vg_fun_weaponwar_reload; do
-            if ! strings -a "${CG}" | grep -qx "${CV}"; then
+            if ! grep -q -- "${CV}\$" "${RUNNER_TEMP}/cg-strings.txt"; then
               echo "::error::${CV} missing from cgame (CS_VG_FUN prediction)"
               exit 1
             fi
@@ -744,6 +1004,26 @@ jobs:
             exit 1
           fi
           echo "fun movement cvars present in ${QA}, vgmv in ${CG}"
+          # Aim down sights (v0.25.0-dev3, g_vg_ads.c): the six cvars of
+          # the table in bg_vg_ads.c, the "vgads" key both pmove sides
+          # decode, and the cgame's +vg_ads command (the menu's bind
+          # line is dead without it).
+          for CV in vg_fun_ads vg_fun_ads_spread vg_fun_ads_speed vg_fun_ads_zoom \
+                    vg_fun_ads_time vg_fun_ads_weapons; do
+            if ! grep -q -- "${CV}\$" "${RUNNER_TEMP}/qa-strings.txt"; then
+              echo "::error::${CV} missing from qagame"
+              exit 1
+            fi
+          done
+          # cg_vgAdsOnAlt: the opt-out of ADS on the stock Alt Weapon key
+          # (cg_vg_adsalt.c); without it the menu's YES / NO line is dead.
+          for S in vgads +vg_ads cg_vgAdsToggle cg_vgAdsOnAlt; do
+            if ! grep -q -- "${S}\$" "${RUNNER_TEMP}/cg-strings.txt"; then
+              echo "::error::${S} missing from cgame (aim down sights)"
+              exit 1
+            fi
+          done
+          echo "aim down sights: cvars in ${QA}, vgads / +vg_ads in ${CG}"
 
       - name: Verify fun group D cvars and commands in qagame Linux SO
         run: |
@@ -754,6 +1034,9 @@ jobs:
           set -euo pipefail
           QA=$(find build -name "qagame.mp.*.so" -print -quit)
           test -n "${QA}"
+          # strings to a file, names matched at the end of a line: see
+          # the feature pack step above (SIGPIPE under pipefail).
+          strings -a "${QA}" > "${RUNNER_TEMP}/qa-strings-d.txt"
           for CV in vg_fun_playdead vg_fun_playdead_classes vg_fun_playdead_mintime \
                     vg_fun_playdead_maxtime vg_fun_playdead_cooldown vg_fun_playdead_getup \
                     vg_fun_playdead_objective vg_fun_playdead_bots \
@@ -766,7 +1049,7 @@ jobs:
                     vg_fun_dogtags_announce vg_fun_dogtags_anydeath \
                     vg_fun_hurtspeed vg_fun_hurtspeed_start vg_fun_hurtspeed_floor \
                     vg_fun_hurtspeed_classes vg_playdead vg_dogtags vg_fund_test; do
-            if ! strings -a "${QA}" | grep -qx "${CV}"; then
+            if ! grep -q -- "${CV}\$" "${RUNNER_TEMP}/qa-strings-d.txt"; then
               echo "::error::${CV} missing from qagame"
               exit 1
             fi
@@ -859,8 +1142,9 @@ jobs:
           fi
 
   # -------------------------------------------------------------------
-  # fastdl — scripts/ci/fastdl.sh (FastDL upload + maps manifest) and
-  # the pk3 naming (tests/pk3name/run_tests.sh), the former against
+  # fastdl — scripts/ci/fastdl.sh (FastDL upload + maps manifest), the
+  # pk3 naming (tests/pk3name/run_tests.sh) and the other small release
+  # scripts (fetch-manual.sh, release-assets.sh), the former against
   # two real OpenSSH servers started as the runner user on 127.0.0.1
   # (tests/fastdl/run_tests.sh), plus shellcheck. One server is normal,
   # the other has "Subsystem sftp /bin/false" like a Plesk chroot with a
@@ -869,11 +1153,18 @@ jobs:
   # -------------------------------------------------------------------
   fastdl:
     name: FastDL script tests
-    runs-on: ubuntu-24.04
+    # Runner: the repository variable VG_RUNS_ON (= ["self-hosted","vgm-self"])
+    # sends this job to the org's self-hosted runner vgm-dev-1, because
+    # GitHub refuses hosted-runner jobs in this PRIVATE repo (billing,
+    # 2026-12-13). Without the variable (e.g. in the public vanguard-mod
+    # repo) it runs on ubuntu-24.04 as before. docs/CI.md "Self-hosted runner".
+    runs-on: ${{ fromJSON(vars.VG_RUNS_ON || '"ubuntu-24.04"') }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       # sshd is not preinstalled on every runner image; the client is.
+      # (The self-hosted runner host has /usr/sbin/sshd, so the sudo branch
+      # never runs there.)
       - name: Install openssh-server
         run: |
           if [ ! -x /usr/sbin/sshd ]; then
@@ -881,7 +1172,7 @@ jobs:
             sudo apt-get install -y --no-install-recommends openssh-server
           fi
       - name: shellcheck
-        run: shellcheck -S warning scripts/ci/fastdl.sh scripts/ci/pk3-name.sh scripts/ci/backfill-macos.sh scripts/ci/fetch-manual.sh tests/fastdl/run_tests.sh tests/pk3name/run_tests.sh tests/fetchmanual/run_tests.sh
+        run: shellcheck -S warning scripts/ci/fastdl.sh scripts/ci/pk3-name.sh scripts/ci/backfill-macos.sh scripts/ci/fetch-manual.sh scripts/ci/release-assets.sh scripts/ci/stage-omnibot.sh scripts/ci/package-dev-local.sh scripts/ci/release-layout.sh scripts/ci/verify-release-layout.sh scripts/ci/dev-profiles.sh tests/fastdl/run_tests.sh tests/pk3name/run_tests.sh tests/fetchmanual/run_tests.sh tests/releaseassets/run_tests.sh
       # Also covers the landing page: scripts/ci/fastdl-index.py (python3,
       # preinstalled) and its upload as index.html at the web space root.
       - name: SFTP + shell transport tests (upload, prune, host key pinning, manifest, auto fallback, landing page)
@@ -898,6 +1189,24 @@ jobs:
       # other small release-script test; no build needed.
       - name: Manual bundling tests (fetch-manual.sh)
         run: tests/fetchmanual/run_tests.sh
+      # The standalone pk3 + SHA256SUMS that release.yml and
+      # backfill-macos.sh now write themselves (scripts/ci/release-assets.sh;
+      # until v0.24.1 they were attached by hand and went stale after a
+      # re-cut): generate + check pass, every kind of disagreement fails,
+      # and the real backfill script (binary verifiers stubbed, fake gh)
+      # refreshes both files and checks them before any upload. Fake ZIPs
+      # in a temp dir, offline, seconds; another small release-script
+      # test, so it lives in this job too. Since the v0.25.0-dev3 re-pack
+      # also: a server ZIP without the Omni-bot runtime fails, and
+      # stage-omnibot.sh + package-dev-local.sh (the shared Omni-bot step
+      # and the local dev-release packaging) run against a fake package.
+      # Since the second dev3 re-pack also: a ZIP without the legal files
+      # (scripts/ci/release-layout.sh) or a server ZIP without the plain
+      # Lua examples fails, package-dev-local.sh packs the CI server ZIP
+      # layout, verify-release-layout.sh's new legal-file check, and the
+      # build-all.yml wiring to the shared file lists.
+      - name: Release asset tests (release-assets.sh, backfill refresh)
+        run: tests/releaseassets/run_tests.sh
 
   # -------------------------------------------------------------------
   # all-platforms — the full release build (all platforms + pk3 + ZIPs
@@ -932,8 +1241,15 @@ jobs:
   # result with a real compile error must still be fixed before the
   # next release (it would ship without macOS otherwise).
   # -------------------------------------------------------------------
+  #
+  # Private repo (this dev repo): SKIPPED (2026-12-13). Hosted macOS
+  # minutes are the most expensive ones and GitHub refuses hosted jobs
+  # here anyway; the self-hosted runner is Linux-only. The package job
+  # then packages without macOS right away (build-all.yml, wait step).
+  # The public vanguard-mod repo still builds macOS on every run.
   macos:
     name: macOS
+    if: ${{ !github.event.repository.private }}
     uses: ./.github/workflows/build-macos.yml
     with:
       tag: ""

@@ -998,6 +998,18 @@ void player_die(gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int 
 #endif
 		limbo(self, qfalse);   // but no corpse
 	}
+	/* VanguardMod Freeze Tag (g_vg_mode.h vg_Mode_HoldDown): a /kill
+	 * during a round freezes the player like any other death, so the
+	 * stock "a suicide goes to limbo at once" must not take his body
+	 * away. 0 while no mode runs: the stock branch below is unchanged. */
+	else if (meansOfDeath == MOD_SUICIDE && vg_Mode_HoldDown(self, VG_MODE_HOLD_DEATH))
+	{
+		/* Held down: he stays a body (the mode tracks him as frozen),
+		 * with the death animation of a normal death (last branch). */
+#ifdef FEATURE_SERVERMDX
+		self->client->deathAnim = qtrue;    // add animation time
+#endif
+	}
 	else if (meansOfDeath == MOD_SUICIDE)
 	{
 #ifdef FEATURE_SERVERMDX
@@ -1520,6 +1532,7 @@ void G_DamageExt(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec
 	hitRegion_t hr           = HR_NUM_HITREGIONS;
 	int         hitEventType = HIT_NONE;
 	int         vgKnifeRule;   /* VanguardMod v0.24.0: knife round damage rule, see below */
+	int         vgDamageRule;  /* VanguardMod game modes: VG_MODE_DAMAGE_* of vg_Mode_DamageAllowed */
 
 	if (hitEventOut)
 	{
@@ -1723,13 +1736,18 @@ void G_DamageExt(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec
 	 * round whatever g_friendlyFire says (the cvar is never touched, so
 	 * nothing has to be restored). Self damage and the world (falls,
 	 * crushers) stay as they are. 1 = stock rules continue. */
-	if (!vg_Mode_DamageAllowed(targ, attacker))
+	vgDamageRule = vg_Mode_DamageAllowed(targ, attacker);
+	if (vgDamageRule == VG_MODE_DAMAGE_REFUSE)
 	{
 		return;
 	}
 
 	// check for completely getting out of the damage
-	if (!(dflags & DAMAGE_NO_PROTECTION))
+	/* VanguardMod game modes: VG_MODE_DAMAGE_FORCE (Freeze Tag
+	 * vg_mode_ft_teamdamage 1, "team mates always hurt each other")
+	 * skips this friendly-fire gate without touching g_friendlyFire.
+	 * Never set while no mode runs, so the stock gate is unchanged. */
+	if (!(dflags & DAMAGE_NO_PROTECTION) && vgDamageRule != VG_MODE_DAMAGE_FORCE)
 	{
 		// if TF_NO_FRIENDLY_FIRE is set, don't do damage to the target
 		// if the attacker was on the same team
@@ -1901,225 +1919,6 @@ void G_DamageExt(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec
 		mdx_gentity_to_grefEntity(targ, &refent,
 		    targ->timeShiftTime ? targ->timeShiftTime : level.time);
 
-		/* VANGUARDMOD-DIAG-DUMP: Phase 7.0.1 capsule-offset recon
-		 * (v0.5.2-rc1 first shipped, v0.5.2-rc3 fixed bone-lookup).
-		 * Live-test on v0.5.1 with vanguard_hitbox_debug 1 confirmed
-		 * Phase 6 multi-region capsules sit systematically lateral-
-		 * offset from the rendered player mesh — chest and shoulder
-		 * capsules drift too, ruling out the v0.4.2 HEAD-only
-		 * `offset 6.5 0 0` axis as the sole cause. The leading
-		 * hypothesis is a divergence between qagame's
-		 * mdx_bone_orientation (anchors capsules) and the engine's
-		 * R_CalcBones (renders the mesh).
-		 *
-		 * To localise the discrepancy without guessing, this block
-		 * resolves a representative set of .hit interntags (_vg_head
-		 * (since v0.11.1 tag_head + 0.5,0,6.5 in the head frame); _vg_neck, _vg_spine_mid,
-		 * _vg_pelvis, _vg_clav_l, _vg_clav_r with no offset) to
-		 * world-space coordinates via mdx_diag_resolve_tag_world —
-		 * the same cachetag + mdx_tag_orientation path mdx_hit_test
-		 * uses for capsule anchors at hit->tag[0]. Output is the
-		 * world-space anchor position for each tag plus the
-		 * grefEntity_t transform inputs (origin, axis[0..2],
-		 * frame state) so the v0.5.2 final fix targets actual
-		 * numbers instead of more guesswork.
-		 *
-		 * v0.5.2-rc2 used trap_R_LerpTag for the resolution, which
-		 * silently returns -1 for interntags (TAG_INTERNAL bit
-		 * triggers tagNum >= model->tag_count guard at g_mdx.c:1801)
-		 * and leaves the orientation_t at zeros. rc3 calls the
-		 * new mdx_diag_resolve_tag_world wrapper which routes
-		 * through the cachetag table mdx_tag_orientation expects.
-		 *
-		 * Trigger paths:
-		 *   1. vanguard_hitbox_debug 0->1 transition: dump fires
-		 *      once on the next damage event, latched until next
-		 *      0->1 toggle. Convenient for a single armed shot.
-		 *   2. rcon set vanguard_diag_dump 1: dump fires on next
-		 *      damage event regardless of debug state, cvar
-		 *      auto-resets. Use this for multi-pose tests in a
-		 *      single session — issue between each shot.
-		 *
-		 * The per-shot VG_DIAG: line below still fires every shot
-		 * when vanguard_hitbox_debug 1; VG_DIAG_DUMP: is the
-		 * once-per-arm block. Distinct prefix so logs grep cleanly.
-		 *
-		 * Diagnostic-only — removed in v0.5.2 final once the
-		 * empirical fix lands. */
-		{
-			static qboolean s_diag_dump_done  = qfalse;
-			static qboolean s_diag_prev_debug = qfalse;
-			qboolean        debug_active      = vg_Hitbox_DebugActive();
-			qboolean        manual_request    = vg_Hitbox_ConsumeDiagDumpRequest();
-			qboolean        should_dump       = qfalse;
-			const char     *trigger_label     = "(none)";
-
-			if (debug_active && !s_diag_prev_debug)
-			{
-				s_diag_dump_done = qfalse;
-			}
-			s_diag_prev_debug = debug_active;
-
-			if (manual_request)
-			{
-				should_dump   = qtrue;
-				trigger_label = "manual (vanguard_diag_dump 1)";
-			}
-			else if (debug_active && !s_diag_dump_done)
-			{
-				should_dump      = qtrue;
-				trigger_label    = "auto (vanguard_hitbox_debug 0->1 re-arm)";
-				s_diag_dump_done = qtrue;
-			}
-
-			if (should_dump && targ->client && attacker)
-			{
-				vec3_t o_head_pos,  o_neck_pos,  o_spine_mid_pos;
-				vec3_t o_pelvis_pos, o_clav_l_pos, o_clav_r_pos;
-				vec3_t head_axis[3];   /* world-frame bone axis for _vg_head */
-				vec3_t a_unused[3];
-				vec3_t delta_head_neck;
-				vec_t  delta_len;
-				int    rh, rn, rs, rp, rcl, rcr;
-
-				VectorClear(o_head_pos);
-				VectorClear(o_neck_pos);
-				VectorClear(o_spine_mid_pos);
-				VectorClear(o_pelvis_pos);
-				VectorClear(o_clav_l_pos);
-				VectorClear(o_clav_r_pos);
-				AxisClear(head_axis);
-
-				rh  = mdx_diag_resolve_tag_world(&refent, "_vg_head",      o_head_pos,      head_axis);
-				rn  = mdx_diag_resolve_tag_world(&refent, "_vg_neck",      o_neck_pos,      a_unused);
-				rs  = mdx_diag_resolve_tag_world(&refent, "_vg_spine_mid", o_spine_mid_pos, a_unused);
-				rp  = mdx_diag_resolve_tag_world(&refent, "_vg_pelvis",    o_pelvis_pos,    a_unused);
-				rcl = mdx_diag_resolve_tag_world(&refent, "_vg_clav_l",    o_clav_l_pos,    a_unused);
-				rcr = mdx_diag_resolve_tag_world(&refent, "_vg_clav_r",    o_clav_r_pos,    a_unused);
-
-				VectorSubtract(o_head_pos, o_neck_pos, delta_head_neck);
-				delta_len = VectorLength(delta_head_neck);
-
-				G_Printf("VG_DIAG_DUMP: capsule diagnostic (Phase 7.0.1 recon)\n");
-				G_Printf("VG_DIAG_DUMP:   trigger=%s\n", trigger_label);
-				G_Printf("VG_DIAG_DUMP:   resolve_status head=%d neck=%d spine_mid=%d pelvis=%d clav_l=%d clav_r=%d (0=ok, -1=tag not in model)\n",
-				         rh, rn, rs, rp, rcl, rcr);
-				G_Printf("VG_DIAG_DUMP:   attacker=%d target=%d weapon=%d mod=%d level.time=%d\n",
-				         (int)(attacker - g_entities), (int)(targ - g_entities),
-				         (int)attacker->s.weapon, (int)mod, level.time);
-				G_Printf("VG_DIAG_DUMP:   targ->r.currentOrigin = (%.2f, %.2f, %.2f)\n",
-				         (double)targ->r.currentOrigin[0],
-				         (double)targ->r.currentOrigin[1],
-				         (double)targ->r.currentOrigin[2]);
-				G_Printf("VG_DIAG_DUMP:   targ->client->ps.viewangles = (%.2f, %.2f, %.2f)\n",
-				         (double)targ->client->ps.viewangles[0],
-				         (double)targ->client->ps.viewangles[1],
-				         (double)targ->client->ps.viewangles[2]);
-				G_Printf("VG_DIAG_DUMP:   targ->timeShiftTime = %d (lagcomp %s)\n",
-				         targ->timeShiftTime,
-				         targ->timeShiftTime ? "ACTIVE" : "off");
-				G_Printf("VG_DIAG_DUMP:   refent.origin    = (%.2f, %.2f, %.2f)\n",
-				         (double)refent.origin[0],
-				         (double)refent.origin[1],
-				         (double)refent.origin[2]);
-				G_Printf("VG_DIAG_DUMP:   refent.axis[0] (fwd)  = (%.4f, %.4f, %.4f)\n",
-				         (double)refent.axis[0][0],
-				         (double)refent.axis[0][1],
-				         (double)refent.axis[0][2]);
-				G_Printf("VG_DIAG_DUMP:   refent.axis[1] (left) = (%.4f, %.4f, %.4f)\n",
-				         (double)refent.axis[1][0],
-				         (double)refent.axis[1][1],
-				         (double)refent.axis[1][2]);
-				G_Printf("VG_DIAG_DUMP:   refent.axis[2] (up)   = (%.4f, %.4f, %.4f)\n",
-				         (double)refent.axis[2][0],
-				         (double)refent.axis[2][1],
-				         (double)refent.axis[2][2]);
-
-				/* Head bone's WORLD-frame axis matrix — added in
-				 * v0.5.2.1 to make _vg_head offset tuning data-driven.
-				 * head_axis[0] is the direction `+X in tag->offset`
-				 * actually moves the capsule (= bone-local +X mapped
-				 * through tmpaxis * refent->axis to world). For
-				 * Bip01 Head this is "up the skull" — usually close
-				 * to world +Z because the bone stays vertical.
-				 * head_axis[1] / head_axis[2] are the two orthogonal
-				 * directions; if a future retune needs a forward or
-				 * sideways component, these tell us which world
-				 * direction each maps to. */
-				/* v0.11.1: _vg_head now hangs on tag_head with headangles, so
-				 * these are the HEAD frame axes (forward / left / up), the same
-				 * frame the visible head model is drawn in. */
-				G_Printf("VG_DIAG_DUMP:   head.axis[0] (head forward)                  = (%.4f, %.4f, %.4f)\n",
-				         (double)head_axis[0][0],
-				         (double)head_axis[0][1],
-				         (double)head_axis[0][2]);
-				G_Printf("VG_DIAG_DUMP:   head.axis[1] (head left)                     = (%.4f, %.4f, %.4f)\n",
-				         (double)head_axis[1][0],
-				         (double)head_axis[1][1],
-				         (double)head_axis[1][2]);
-				G_Printf("VG_DIAG_DUMP:   head.axis[2] (head up)                       = (%.4f, %.4f, %.4f)\n",
-				         (double)head_axis[2][0],
-				         (double)head_axis[2][1],
-				         (double)head_axis[2][2]);
-				G_Printf("VG_DIAG_DUMP:   refent.torsoFrameModel=%d torsoFrame=%d torsoOldFrame=%d torsoBacklerp=%.3f\n",
-				         (int)refent.torsoFrameModel, (int)refent.torsoFrame,
-				         (int)refent.oldTorsoFrame, (double)refent.torsoBacklerp);
-				G_Printf("VG_DIAG_DUMP:   refent.frameModel=%d frame=%d oldframe=%d backlerp=%.3f\n",
-				         (int)refent.frameModel, (int)refent.frame,
-				         (int)refent.oldframe, (double)refent.backlerp);
-				G_Printf("VG_DIAG_DUMP:   _vg_head      (tag_head + 0.5,0,6.5 head frame) = (%.2f, %.2f, %.2f)\n",
-				         (double)o_head_pos[0],
-				         (double)o_head_pos[1],
-				         (double)o_head_pos[2]);
-				/* v0.11.1: print ETLegacy's own skull centre for the same
-				 * refent (mdx_head_position = what the stock head box uses,
-				 * i.e. where the engine draws the head). With the tag_head
-				 * anchor the two must agree to a few hundredths of a unit;
-				 * a gap here means the HEAD sphere left the visible head. */
-				{
-					vec3_t stockHead;
-
-					mdx_head_position(targ, &refent, stockHead);
-					G_Printf("VG_DIAG_DUMP:   stock head    (mdx_head_position)      = (%.2f, %.2f, %.2f) gap=%.2f\n",
-					         (double)stockHead[0], (double)stockHead[1], (double)stockHead[2],
-					         (double)Distance(stockHead, o_head_pos));
-				}
-				G_Printf("VG_DIAG_DUMP:   _vg_neck      (Bip01 Neck, no offset)       = (%.2f, %.2f, %.2f)\n",
-				         (double)o_neck_pos[0],
-				         (double)o_neck_pos[1],
-				         (double)o_neck_pos[2]);
-				G_Printf("VG_DIAG_DUMP:   _vg_spine_mid (Bip01 Spine1, no offset)     = (%.2f, %.2f, %.2f)\n",
-				         (double)o_spine_mid_pos[0],
-				         (double)o_spine_mid_pos[1],
-				         (double)o_spine_mid_pos[2]);
-				G_Printf("VG_DIAG_DUMP:   _vg_pelvis    (Bip01 Pelvis, no offset)     = (%.2f, %.2f, %.2f)\n",
-				         (double)o_pelvis_pos[0],
-				         (double)o_pelvis_pos[1],
-				         (double)o_pelvis_pos[2]);
-				G_Printf("VG_DIAG_DUMP:   _vg_clav_l    (Bip01 L Clavicle, no offset) = (%.2f, %.2f, %.2f)\n",
-				         (double)o_clav_l_pos[0],
-				         (double)o_clav_l_pos[1],
-				         (double)o_clav_l_pos[2]);
-				G_Printf("VG_DIAG_DUMP:   _vg_clav_r    (Bip01 R Clavicle, no offset) = (%.2f, %.2f, %.2f)\n",
-				         (double)o_clav_r_pos[0],
-				         (double)o_clav_r_pos[1],
-				         (double)o_clav_r_pos[2]);
-				G_Printf("VG_DIAG_DUMP:   delta head-neck = (%.2f, %.2f, %.2f) |delta|=%.2f\n",
-				         (double)delta_head_neck[0],
-				         (double)delta_head_neck[1],
-				         (double)delta_head_neck[2],
-				         (double)delta_len);
-				G_Printf("VG_DIAG_DUMP:   muzzleTrace = (%.2f, %.2f, %.2f)\n",
-				         (double)muzzleTrace[0],
-				         (double)muzzleTrace[1],
-				         (double)muzzleTrace[2]);
-				G_Printf("VG_DIAG_DUMP:   trace endpoint (point) = (%.2f, %.2f, %.2f)\n",
-				         (double)point[0],
-				         (double)point[1],
-				         (double)point[2]);
-				G_Printf("VG_DIAG_DUMP: end of dump (re-arm: vanguard_hitbox_debug 0->1, OR set vanguard_diag_dump 1)\n");
-			}
-		}
 
 		/* v0.10.0 fix: test the capsules against the shot ray THROUGH
 		 * the player, not against the segment muzzle -> point.
@@ -2157,29 +1956,7 @@ void G_DamageExt(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec
 		{
 			float       mult;
 			hitRegion_t mapped_hr;
-			qboolean    vgHelmetPopped = qfalse; /* this hit knocked the helmet off */
 
-			/* VANGUARDMOD-DIAG: Phase 6.1.3 instrumentation.
-			 * Surfaces raw IMPACTPOINT values, hit_type,
-			 * fraction, and mod from mdx_hit_test for live
-			 * diagnosis. Cvar-gated on vanguard_hitbox_debug
-			 * (default 0) — admins enable when chasing
-			 * hit-rate regressions or .hit geometry tuning,
-			 * disable for normal play to keep the server log
-			 * clean. Reference enum (bg_public.h):
-			 * UNUSED=0 HEAD=1 CHEST=2 GUT=3 GROIN=4
-			 * SHOULDER_RIGHT=5 SHOULDER_LEFT=6 KNEE_RIGHT=7
-			 * KNEE_LEFT=8 LEGS=9 NUM=10. */
-			if (vg_Hitbox_DebugActive())
-			{
-				/* attacker/target added in v0.10.0 so the line can
-				 * be attributed in a log with several players. */
-				G_Printf("VG_DIAG: mdx_hit_test -> hit_type=%d "
-				         "impactpoint=%d fraction=%.3f mod=%d attacker=%d target=%d\n",
-				         mdx_hit_type, (int)mdx_ip,
-				         (double)mdx_fraction, (int)mod,
-				         (int)(attacker - g_entities), (int)(targ - g_entities));
-			}
 
 			/* v0.5.1: actual strict-hitbox reject. mdx_hit_test
 			 * always returns qtrue with `*impactpoint =
@@ -2218,29 +1995,10 @@ void G_DamageExt(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec
 				 * multi-region branch entry-gate (line 1781). */
 				if (vg_Hitbox_IsBypassMod(mod))
 				{
-					if (vg_Hitbox_DebugActive())
-					{
-						G_Printf("VG_DIAG: strict-hitbox BYPASS "
-						         "(splash/self mod=%d) "
-						         "attacker=%d target=%d weapon=%d\n",
-						         (int)mod,
-						         (int)(attacker - g_entities),
-						         (int)(targ - g_entities),
-						         (int)attacker->s.weapon);
-					}
 					/* fall through to multiplier path — do NOT return */
 				}
 				else
 				{
-					if (vg_Hitbox_DebugActive())
-					{
-						G_Printf("VG_DIAG: strict-hitbox reject "
-						         "(AABB hit but no capsule) "
-						         "attacker=%d target=%d weapon=%d mod=%d\n",
-						         (int)(attacker - g_entities),
-						         (int)(targ - g_entities),
-						         (int)attacker->s.weapon, (int)mod);
-					}
 					return;
 				}
 			}
@@ -2260,7 +2018,6 @@ void G_DamageExt(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec
 				if (!(targ->client->ps.eFlags & EF_HEADSHOT))
 				{
 					G_AddEvent(targ, EV_LOSE_HAT, DirToByte(dir));
-					vgHelmetPopped = qtrue; /* for the VG_DIAG hit line below */
 					if (mod != MOD_K43_SCOPE && mod != MOD_GARAND_SCOPE)
 					{
 						take = (int)(take * 0.8f);
@@ -2284,24 +2041,6 @@ void G_DamageExt(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec
 				}
 			}
 
-			/* Who hit whom, with what result: the mdx_hit_test line
-			 * above only has the region, so a server log with several
-			 * players could not be attributed (owner request,
-			 * v0.10.0). `take` is the damage after the region
-			 * multiplier and, for HEAD, after the helmet absorb;
-			 * `helmet` says whether this hit knocked the helmet off
-			 * (first head hit of the life: 0.8x absorb, except
-			 * scoped rifles) or it was already gone (full damage).
-			 * Same gate as the other VG_DIAG lines
-			 * (vanguard_hitbox_debug). */
-			if (vg_Hitbox_DebugActive())
-			{
-				G_Printf("VG_DIAG: hit attacker=%d target=%d region=%s mult=%.2f take=%d hp_before=%d helmet=%s mod=%d\n",
-				         (int)(attacker - g_entities), (int)(targ - g_entities),
-				         vg_Hitbox_RegionName(mdx_ip), (double)mult, take, targ->health,
-				         mdx_ip != IMPACTPOINT_HEAD ? "n/a" : (vgHelmetPopped ? "popped(first head hit)" : "already-off"),
-				         (int)mod);
-			}
 
 			if (mapped_hr != HR_NUM_HITREGIONS)
 			{

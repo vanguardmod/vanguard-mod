@@ -46,201 +46,10 @@
 #include "g_vg_fun_venom.h"   /* fun-mode Venom: cvars, asset check, CS_VG_FUN key */
 #include "g_vg_fun_tripmine.h"   /* fun-mode trip mine: cvars, asset summary (v0.15.0) */
 #include "g_vg_funmove.h"   /* fun-mode air control + crouch slide: cvars, "vgmv" key */
+#include "g_vg_ads.h"       /* fun-mode aim down sights: cvars, "vgads" key */
 #include "g_vg_fun_hns.h"        /* fun-mode Hide 'n Seek: cvars, round state key (v0.16.0) */
 #include "g_vg_mode.h"            /* VanguardMod v0.18.0: game-mode framework, forwards to Hide 'n Seek & later modes */
 
-/* ================================================================== */
-/* Dev mode                                                           */
-/* ================================================================== */
-
-/* Reminder cadence: how often (ms) to re-log "DEV MODE ACTIVE" while
- * the toggle is on. 5 minutes matches the requirement so a server
- * left running can't quietly drift in dev mode unnoticed. */
-#define VG_DEVMODE_REMINDER_MS  (5 * 60 * 1000)
-
-/* Engine-side master-list cvars probed for the "public server" check.
- * sv_master1..5 are the slots etlded honours for outbound heartbeats. */
-#define VG_DEVMODE_MASTER_CVAR_COUNT 5
-
-typedef struct
-{
-	vmCvar_t devCvar;       /* the vanguard_dev cvar itself */
-
-	qboolean active;        /* current latched state — mirrors devCvar.integer != 0 */
-	qboolean stateKnown;    /* false until first OnFrame, prevents bogus 0->? edge */
-
-	int      lastReminderTime;
-
-	/* Saved sv_cheats from the moment we flipped dev mode on, so a
-	 * 1->0 transition restores whatever the admin had set manually
-	 * before they enabled the master switch. */
-	int      savedSvCheats;
-} vg_devmode_state_t;
-
-static vg_devmode_state_t s_devmode;
-
-/* ------------------------------------------------------------------ */
-/* internal helpers                                                   */
-/* ------------------------------------------------------------------ */
-
-static int vg_DevMode_ReadCvarInt(const char *name)
-{
-	return trap_Cvar_VariableIntegerValue(name);
-}
-
-static void vg_DevMode_SetCvarInt(const char *name, int value)
-{
-	char buf[16];
-	Com_sprintf(buf, sizeof(buf), "%i", value);
-	trap_Cvar_Set(name, buf);
-}
-
-/**
- * @brief True if the server is publicly heartbeating to a master list.
- *        Requires both `dedicated >= 2` (the engine's "publish me"
- *        mode) and at least one populated sv_master* slot. A LAN
- *        dedicated server (`dedicated 1`) does not heartbeat even if
- *        sv_master1 is set to its engine default, so we don't warn on
- *        it — that would be noise on every dev box.
- */
-static qboolean vg_DevMode_LooksLikePublicServer(void)
-{
-	int  i;
-	int  dedicated;
-	char buf[MAX_CVAR_VALUE_STRING];
-
-	dedicated = vg_DevMode_ReadCvarInt("dedicated");
-	if (dedicated < 2)
-	{
-		return qfalse;
-	}
-
-	for (i = 1; i <= VG_DEVMODE_MASTER_CVAR_COUNT; i++)
-	{
-		char name[16];
-		Com_sprintf(name, sizeof(name), "sv_master%i", i);
-		trap_Cvar_VariableStringBuffer(name, buf, sizeof(buf));
-		if (buf[0] != '\0')
-		{
-			return qtrue;
-		}
-	}
-	return qfalse;
-}
-
-static void vg_DevMode_PrintBanner(qboolean publicServer)
-{
-	G_Printf(S_COLOR_RED "==========================================================\n");
-	G_Printf(S_COLOR_RED "VanguardMod: DEV MODE ACTIVE — do not run on public servers\n");
-	G_Printf(S_COLOR_RED "  every client is authorised to render hitbox overlays\n");
-	G_Printf(S_COLOR_RED "  set 'vanguard_dev 0' to disable\n");
-	if (publicServer)
-	{
-		G_Printf(S_COLOR_RED ">> WARNING: DEV MODE ON A PUBLIC SERVER, this is unsafe <<\n");
-		G_Printf(S_COLOR_RED "   sv_master* slots are populated; heartbeats are going\n");
-		G_Printf(S_COLOR_RED "   out to the master list. Disable dev mode immediately.\n");
-	}
-	G_Printf(S_COLOR_RED "==========================================================\n");
-}
-
-/**
- * @brief Capture sv_cheats and unlock it. Called only on the 0->1 edge
- *        of vanguard_dev. Hitbox visualisation itself is rendered
- *        client-side (cg_vanguard_dev.c) from snapshot data and
- *        requires no server cvars to be flipped — the only thing dev
- *        mode unlocks server-side is sv_cheats, so the engine's
- *        CVAR_CHEAT client tools (noclip, cg_thirdperson, give, ...)
- *        become available for inspecting player models from any
- *        angle. The PUBLIC SERVER warning in the banner covers the
- *        abuse surface.
- */
-static void vg_DevMode_Enable(void)
-{
-	s_devmode.savedSvCheats = vg_DevMode_ReadCvarInt("sv_cheats");
-
-	vg_DevMode_SetCvarInt("sv_cheats", 1);
-
-	s_devmode.active            = qtrue;
-	s_devmode.lastReminderTime  = level.time;
-
-	vg_DevMode_PrintBanner(vg_DevMode_LooksLikePublicServer());
-}
-
-/**
- * @brief Restore sv_cheats to its pre-toggle value. Called on the
- *        1->0 edge. A no-op restore is safe on hosts that lock the
- *        cvar (Pterodactyl) — the engine just refuses the set.
- */
-static void vg_DevMode_Disable(void)
-{
-	vg_DevMode_SetCvarInt("sv_cheats", s_devmode.savedSvCheats);
-
-	s_devmode.active = qfalse;
-
-	G_Printf(S_COLOR_GREEN "VanguardMod: dev mode disabled (sv_cheats restored)\n");
-}
-
-/* ------------------------------------------------------------------ */
-/* public entry points                                                */
-/* ------------------------------------------------------------------ */
-
-void vg_DevMode_Init(void)
-{
-	memset(&s_devmode, 0, sizeof(s_devmode));
-
-	/* CVAR_SERVERINFO so cgame sees vanguard_dev via CS_SERVERINFO.
-	 * Not CVAR_LATCH — we want runtime toggling, not map-bound state.
-	 * Default 0 — competitive / production servers stay clean. */
-	trap_Cvar_Register(&s_devmode.devCvar, "vanguard_dev", "0", CVAR_SERVERINFO);
-	trap_Cvar_Update(&s_devmode.devCvar);
-}
-
-void vg_DevMode_Shutdown(void)
-{
-	if (s_devmode.active)
-	{
-		vg_DevMode_Disable();
-	}
-	memset(&s_devmode, 0, sizeof(s_devmode));
-}
-
-void vg_DevMode_OnFrame(int leveltime)
-{
-	qboolean wantActive;
-
-	trap_Cvar_Update(&s_devmode.devCvar);
-	wantActive = (s_devmode.devCvar.integer != 0) ? qtrue : qfalse;
-
-	/* First call after Init: latch the current state without firing
-	 * a transition (so a map restart with vanguard_dev already 1 does
-	 * not double-print the banner from Enable + the previous run's
-	 * residual cvar values). */
-	if (!s_devmode.stateKnown)
-	{
-		s_devmode.stateKnown = qtrue;
-		if (wantActive)
-		{
-			vg_DevMode_Enable();
-		}
-		return;
-	}
-
-	if (wantActive && !s_devmode.active)
-	{
-		vg_DevMode_Enable();
-	}
-	else if (!wantActive && s_devmode.active)
-	{
-		vg_DevMode_Disable();
-	}
-
-	if (s_devmode.active &&
-	    (leveltime - s_devmode.lastReminderTime) >= VG_DEVMODE_REMINDER_MS)
-	{
-		s_devmode.lastReminderTime = leveltime;
-		vg_DevMode_PrintBanner(vg_DevMode_LooksLikePublicServer());
-	}
-}
 
 /* ================================================================== */
 /* Multi-box hitbox                                                   */
@@ -271,11 +80,6 @@ typedef struct
 	 * impactpoint or on a region the .hit file doesn't cover yet). */
 	vmCvar_t dmg_default;
 
-	/* Diagnostic-print toggle. Gates the VG_DIAG server-log line that
-	 * surfaces raw IMPACTPOINT values from mdx_hit_test (g_combat.c).
-	 * Default 0 — admins enable live without rebuilding when tuning
-	 * the .hit geometry or chasing hit-rate regressions. */
-	vmCvar_t debug;
 
 	/* Strict-hitbox toggle. When enabled (default in v0.4.3) the
 	 * G_Damage multi-region branch rejects hits that pass the engine's
@@ -286,13 +90,6 @@ typedef struct
 	 * the casual portion of an event. */
 	vmCvar_t strict;
 
-	/* VG_DIAG_DUMP manual-trigger (Phase 7.0.1, v0.5.2-rc3+). Set to
-	 * 1 by an rcon admin to fire the diagnostic dump on the NEXT
-	 * damage event regardless of vanguard_hitbox_debug state; the
-	 * server-side handler auto-resets the cvar to 0 after consuming
-	 * the request. Not ARCHIVE — transient control cvar, doesn't
-	 * persist across map changes (would defeat the "fire once" UX). */
-	vmCvar_t diag_dump;
 } vg_hitbox_state_t;
 
 static vg_hitbox_state_t s_hitbox;
@@ -323,17 +120,11 @@ void vg_Hitbox_Init(void)
 	trap_Cvar_Register(&s_hitbox.dmg_legs,       "vanguard_dmg_legs",       "0.7", CVAR_ARCHIVE);
 	trap_Cvar_Register(&s_hitbox.dmg_default,    "vanguard_dmg_default",    "1.0", CVAR_ARCHIVE);
 
-	/* Diagnostic toggle — default off, ARCHIVE so an admin who flips
-	 * it on for a debugging session keeps it across map changes
-	 * without re-typing. */
-	trap_Cvar_Register(&s_hitbox.debug,          "vanguard_hitbox_debug",   "0",   CVAR_ARCHIVE);
 
 	/* Strict-hitbox toggle — default 1 (reject AABB-only hits).
 	 * CVAR_ARCHIVE so admin choice persists across map changes. */
 	trap_Cvar_Register(&s_hitbox.strict,         "vanguard_hitbox_strict",  "1",   CVAR_ARCHIVE);
 
-	/* VG_DIAG_DUMP manual-trigger — transient, not ARCHIVE. */
-	trap_Cvar_Register(&s_hitbox.diag_dump,      "vanguard_diag_dump",      "0",   0);
 
 	G_Printf("VG_Hitbox: initialized (mode=%d, strict=%d)\n",
 	         s_hitbox.mode.integer, s_hitbox.strict.integer);
@@ -353,14 +144,6 @@ qboolean vg_Hitbox_IsActive(void)
 	return (s_hitbox.mode.integer >= 1) ? qtrue : qfalse;
 }
 
-qboolean vg_Hitbox_DebugActive(void)
-{
-	/* CVAR_ARCHIVE without LATCH — admins toggle live, so refresh
-	 * the cached value before reading. trap_Cvar_Update is a no-op
-	 * if the cvar hasn't changed. */
-	trap_Cvar_Update(&s_hitbox.debug);
-	return (s_hitbox.debug.integer != 0) ? qtrue : qfalse;
-}
 
 qboolean vg_Hitbox_StrictMode(void)
 {
@@ -368,24 +151,6 @@ qboolean vg_Hitbox_StrictMode(void)
 	return (s_hitbox.strict.integer != 0) ? qtrue : qfalse;
 }
 
-qboolean vg_Hitbox_ConsumeDiagDumpRequest(void)
-{
-	/* Atomic test-and-clear pattern for the manual VG_DIAG_DUMP
-	 * trigger (Phase 7.0.1). Reading the cvar fresh and immediately
-	 * resetting via trap_Cvar_Set means an admin who runs
-	 * "rcon set vanguard_diag_dump 1" gets exactly one dump on the
-	 * next damage event, even if multiple shots are fired in the
-	 * same frame — the cvar is back to 0 by the time the second
-	 * shot's G_Damage runs. */
-	trap_Cvar_Update(&s_hitbox.diag_dump);
-	if (s_hitbox.diag_dump.integer != 0)
-	{
-		trap_Cvar_Set("vanguard_diag_dump", "0");
-		s_hitbox.diag_dump.integer = 0;
-		return qtrue;
-	}
-	return qfalse;
-}
 
 qboolean vg_Hitbox_IsSelfDamageMod(meansOfDeath_t mod)
 {
@@ -953,6 +718,9 @@ void vg_Fun_Init(void)
 	 * slide. Their cvars come from the settings table in bg_vg_funmove.c
 	 * (names, defaults, clamps in one place); both toggles default 0. */
 	vg_FunMove_RegisterCvars();
+	/* Fun-mode aim down sights (v0.25.0-dev3, g_vg_ads.c): its cvars
+	 * from the settings table in bg_vg_ads.c; the toggle defaults 0. */
+	vg_FunAds_RegisterCvars();
 	/* Fun-mode Hide 'n Seek (v0.16.0, g_vg_fun_hns.c): its tunables from
 	 * the settings table in bg_vg_hns.c, then a clean round state for
 	 * this map (before vg_FunMap_Finish, so maps can set them too).
@@ -1089,6 +857,10 @@ void vg_Fun_UpdateConfigstring(void)
 	 * vg_fun is 1, a toggle is on and Trickjump does not run, so a cup
 	 * server's CS_VG_FUN is unchanged (g_vg_funmove.c). */
 	vg_FunMove_AppendConfigstring(info, sizeof(info));
+	/* Aim down sights (v0.25.0-dev3): ONE packed integer key "vgads"
+	 * (~20 bytes) for both pmove sides; only present while vg_fun is 1,
+	 * vg_fun_ads is 1 and Trickjump does not run (g_vg_ads.c). */
+	vg_FunAds_AppendConfigstring(info, sizeof(info));
 	/* Hide 'n Seek (v0.16.0): the packed round state "vgh" (phase,
 	 * countdown end, seeking team, hiders left, last winner; ~30 bytes)
 	 * for cgame's countdown, blindfold and round banner. Only present

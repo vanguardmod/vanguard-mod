@@ -61,6 +61,7 @@ qboolean vg_FunVenom_Allowed(void);
 #include "bg_vg_zombie.h"     /* VanguardMod: Zombie mode jump height ("vgz", shared with qagame) */
 #include "bg_vg_trickjump.h"  /* VanguardMod: Trickjump unlimited sprint ("vgt", shared with qagame) */
 #include "bg_vg_funmove.h"    /* VanguardMod: fun air control + crouch slide ("vgmv", shared with qagame) */
+#include "bg_vg_ads.h"        /* VanguardMod: fun aim down sights ("vgads", shared with qagame) */
 
 typedef enum
 {
@@ -552,6 +553,92 @@ static void vg_pm_funmove_read(void)
 #else
 	(void)vg_MV_Unpack(vg_FunMove_PmPacked(), &s_vg_pm_mv);
 #endif
+}
+
+/*
+ * VanguardMod fun mode: aim down sights (vg_fun_ads*, bg_vg_ads.h).
+ *
+ * Same scheme as "vgmv" above: the server packs the settings once per
+ * frame into CS_VG_FUN ("vgads", g_vg_ads.c), qagame's pmove decodes the
+ * string it published, cgame's prediction the configstring - the same
+ * integers on both sides. Absent key (cup, vg_fun_ads 0, Trickjump) =
+ * all-off: vg_PM_AdsTick then only keeps stats[STAT_VG_ADS] at 0 and
+ * PM_CmdScale multiplies by exactly 1.
+ */
+#ifndef CGAMEDLL
+/* g_vg_ads.c; declared here for the same reason as vg_FunMove_PmPacked. */
+const char *vg_FunAds_PmPacked(void);
+#endif
+
+static vg_ads_t s_vg_pm_ads;
+
+/** @brief Decode this step's ADS settings (see above). */
+static void vg_pm_ads_read(void)
+{
+#ifdef CGAMEDLL
+	(void)vg_ADS_Unpack(Info_ValueForKey(CG_ConfigString(CS_VG_FUN), VG_ADS_CS_KEY), &s_vg_pm_ads);
+#else
+	(void)vg_ADS_Unpack(vg_FunAds_PmPacked(), &s_vg_pm_ads);
+#endif
+}
+
+/**
+ * @brief VanguardMod fun mode, aim down sights: the VG_ADS_GRP_* group
+ *        of a weapon, 0 = no sights to aim down.
+ *
+ * Which weapons and why (docs/VG_FUN_MODE.md, "Aim down sights"):
+ *   - single pistols (also silenced): a front and a rear sight, the
+ *     classic iron-sight weapon. Akimbo pistols have no line of sight
+ *     through two guns, so they stay hip-fire only.
+ *   - sub-machine guns MP40, Thompson, Sten, MP34.
+ *   - the engineer rifles Kar98 and Carbine (the rifle-grenade mode is
+ *     its own weapon and has no sights).
+ *   - the covert ops' sniper rifles K43 and Garand while unscoped: own
+ *     group VG_ADS_GRP_SNIPER since the owner's sniper decision
+ *     (2026-12-13, "with sniper weapons it must be off") - off by
+ *     default, an admin may switch it on (bit 32).
+ *   - the FG42 while unscoped: own group (bit 64, off by default like
+ *     the sniper rifles; with its scope it is the covert ops' third
+ *     long-range weapon). Bit 8 was the FG42 until v0.25.0-dev3 and is
+ *     retired (bg_vg_ads.h, "Sniper split").
+ *   - the carried MG42 / Browning (own group: with its fire rate a
+ *     server may want it out while rifles stay in).
+ * Not: the scoped variants (they have a scope already), set-up MGs and
+ * mortars (fixed aim, own zoom), panzer / bazooka and the flamethrower
+ * (no sights on the models), rifle grenades (an arc, not a line), the
+ * fun Venom (hip-fire rotary gun), grenades, knives and every tool.
+ * Shared by pmove, Bullet_Fire and cgame (sight poses, and weapalt's
+ * aim on weapons without an alt function in cg_vg_adsalt.c), so they
+ * can never disagree.
+ */
+int vg_BG_AdsWeaponGroup(int weapon)
+{
+	switch (weapon)
+	{
+	case WP_LUGER:
+	case WP_COLT:
+	case WP_SILENCER:
+	case WP_SILENCED_COLT:
+		return VG_ADS_GRP_PISTOL;
+	case WP_MP40:
+	case WP_THOMPSON:
+	case WP_STEN:
+	case WP_MP34:
+		return VG_ADS_GRP_SMG;
+	case WP_KAR98:
+	case WP_CARBINE:
+		return VG_ADS_GRP_RIFLE;
+	case WP_GARAND:
+	case WP_K43:
+		return VG_ADS_GRP_SNIPER;
+	case WP_FG42:
+		return VG_ADS_GRP_FG42;
+	case WP_MOBILE_MG42:
+	case WP_MOBILE_BROWNING:
+		return VG_ADS_GRP_MG;
+	default:
+		return 0;
+	}
 }
 
 pmove_t * pm;
@@ -1160,6 +1247,13 @@ static float PM_CmdScale(usercmd_t *cmd)
 		scale *= 3;
 	}
 
+	/* VanguardMod fun mode, aim down sights: slower while aiming, eased
+	 * in and out with the aim fraction (bg_vg_ads.c). PM_CmdScale is the
+	 * one place every move type takes its wish speed from, so walking,
+	 * crouching, prone, air and ladder all slow down alike. Exactly 1.0
+	 * while stats[STAT_VG_ADS] is 0, which it always is in cup mode. */
+	scale *= vg_ADS_SpeedScale(&s_vg_pm_ads, pm->ps->stats[STAT_VG_ADS]);
+
 	// half move speed if heavy weapon is carried
 	// this is the counterstrike way of doing it -- ie you can switch to a non-heavy weapon and move at
 	// full speed.  not completely realistic (well, sure, you can run faster with the weapon strapped to your
@@ -1343,116 +1437,6 @@ static qboolean PM_CheckJump(void)
 		}
 	}
 
-	/* Phase 13b (v0.7.2.2) diagnostic: gated by vanguard_dev=1.
-	 *
-	 * Logs every jump-press rising edge (upmove>=10 and !PMF_JUMP_HELD)
-	 * so we can see exactly which gate fails on press transitions.
-	 * Server-side only (#ifndef CGAMEDLL): the log belongs in the
-	 * server console, and cgame does not get vanguard_dev through
-	 * CS_VG_FUN anyway.
-	 *
-	 * Phase 13c (v0.7.2.3): kept as-is. The rising-edge gate filters
-	 * out subsequent ticks once the player holds SPACE through a
-	 * jump, so this block tends to capture only the FIRST press of
-	 * each "press, hold-through-jump" sequence — typically a ground
-	 * press. Live-test data from v0.7.2.2 confirmed this: every
-	 * captured line had ground=1022 (ENTITYNUM_WORLD, NOT
-	 * ENTITYNUM_NONE=1023). For airborne mid-press capture see the
-	 * VG_DJ[A] block below.
-	 *
-	 * Output fields (one line per press tick):
-	 *   ground   - groundEntityNum (1023 = ENTITYNUM_NONE = airborne; other values = on entity)
-	 *   djUsed   - PMF_VG_DOUBLEJUMPED bit (must be 0 to allow second jump)
-	 *   fun      - vg_fun cvar (master switch, must be 1)
-	 *   dj       - vg_fun_doublejump cvar (must be 1)
-	 *   cls      - vg_fun_doublejump_classes bitmask (0=all, otherwise must include 1<<class)
-	 *   staCost  - vg_fun_doublejump_stamina (in 100-unit chunks)
-	 *   hgt      - vg_fun_doublejump_height (velocity[2] applied on success)
-	 *   stam     - STAT_SPRINTTIME (must be >= staCost*100)
-	 *   class    - STAT_PLAYER_CLASS (0..4)
-	 *   up       - cmd.upmove (jump press intensity)
-	 *   respawn  - PMF_RESPAWNED bit (must be 0)
-	 *   delay    - cmd.serverTime - pmext->jumpTime (PM_JUMP_DELAY=850ms gate; bypassed when candj=yes)
-	 *   candj    - eligibility result (yes = the v0.7.2 second-jump path will fire)
-	 *
-	 * Audit notes (local, not in the repo): PHASE_13B_DIAGNOSTIC.md.
-	 * Remove both VG_DJ blocks once the v0.7.2.4 fix is confirmed on a
-	 * live server (ROADMAP). */
-#ifndef CGAMEDLL
-	if ((pm->cmd.upmove >= 10)
-	    && !(pm->ps->pm_flags & PMF_JUMP_HELD)
-	    && vg_pm_cvar_int("vanguard_dev", 0))
-	{
-		Com_Printf("VG_DJ[S] press: ground=%d djUsed=%d "
-		           "fun=%d dj=%d cls=%d staCost=%d hgt=%d "
-		           "stam=%d class=%d up=%d respawn=%d "
-		           "delay=%dms candj=%s\n",
-		           pm->ps->groundEntityNum,
-		           (pm->ps->pm_flags & PMF_VG_DOUBLEJUMPED) ? 1 : 0,
-		           vg_pm_cvar_int("vg_fun", 0),
-		           vg_pm_cvar_int("vg_fun_doublejump", 0),
-		           vg_pm_cvar_int("vg_fun_doublejump_classes", 0),
-		           vg_pm_cvar_int("vg_fun_doublejump_stamina", 0),
-		           vg_pm_cvar_int("vg_fun_doublejump_height", 270),
-		           pm->ps->stats[STAT_SPRINTTIME],
-		           pm->ps->stats[STAT_PLAYER_CLASS],
-		           pm->cmd.upmove,
-		           (pm->ps->pm_flags & PMF_RESPAWNED) ? 1 : 0,
-		           pm->cmd.serverTime - pm->pmext->jumpTime,
-		           canDoubleJump ? "yes" : "no");
-	}
-#endif
-
-	/* Phase 13c (v0.7.2.3) airborne diagnostic — VG_DJ[A].
-	 *
-	 * The VG_DJ[S] block above suppresses on PMF_JUMP_HELD, so any
-	 * mid-air press while the player is still holding SPACE from
-	 * the first jump is invisible. This block fires whenever the
-	 * player is airborne (groundEntityNum == ENTITYNUM_NONE = 1023)
-	 * AND has cmd.upmove >= 10, regardless of PMF_JUMP_HELD, so
-	 * we can observe the actual second-jump-attempt state.
-	 *
-	 * Throttled via a server-static last-fire-time to one line per
-	 * 100ms (across all clients on the server — solo-tester scope
-	 * is the design target; for multi-tester we'd index by clientNum
-	 * but the diag is meant to be enabled briefly with vanguard_dev=1
-	 * so single-tester is fine).
-	 *
-	 * Same field set as VG_DJ[S] for grep parity. Different prefix
-	 * lets log readers separate ground-press observations from
-	 * airborne-press observations. Audit notes (local, not in the
-	 * repo): PHASE_13C_HOTFIX.md §3. */
-#ifndef CGAMEDLL
-	{
-		static int s_vg_dj_air_last_fire = 0;
-
-		if ((pm->ps->groundEntityNum == ENTITYNUM_NONE)
-		    && (pm->cmd.upmove >= 10)
-		    && (pm->cmd.serverTime - s_vg_dj_air_last_fire >= 100)
-		    && vg_pm_cvar_int("vanguard_dev", 0))
-		{
-			s_vg_dj_air_last_fire = pm->cmd.serverTime;
-			Com_Printf("VG_DJ[A] air:   ground=%d djUsed=%d "
-			           "fun=%d dj=%d cls=%d staCost=%d hgt=%d "
-			           "stam=%d class=%d up=%d respawn=%d "
-			           "delay=%dms held=%d candj=%s\n",
-			           pm->ps->groundEntityNum,
-			           (pm->ps->pm_flags & PMF_VG_DOUBLEJUMPED) ? 1 : 0,
-			           vg_pm_cvar_int("vg_fun", 0),
-			           vg_pm_cvar_int("vg_fun_doublejump", 0),
-			           vg_pm_cvar_int("vg_fun_doublejump_classes", 0),
-			           vg_pm_cvar_int("vg_fun_doublejump_stamina", 0),
-			           vg_pm_cvar_int("vg_fun_doublejump_height", 270),
-			           pm->ps->stats[STAT_SPRINTTIME],
-			           pm->ps->stats[STAT_PLAYER_CLASS],
-			           pm->cmd.upmove,
-			           (pm->ps->pm_flags & PMF_RESPAWNED) ? 1 : 0,
-			           pm->cmd.serverTime - pm->pmext->jumpTime,
-			           (pm->ps->pm_flags & PMF_JUMP_HELD) ? 1 : 0,
-			           canDoubleJump ? "yes" : "no");
-		}
-	}
-#endif
 
 	/* VanguardMod v0.7.2.4: PM_CheckJump is now also reached from
 	 * PM_AirMove (see vg_PM_CheckAirJump). Upstream never calls it
@@ -2092,6 +2076,74 @@ static void vg_PM_SlideEnd(void)
 		pm->ps->stats[STAT_VG_SLIDE] = vg_MV_SlideTick(&s_vg_pm_mv, pm->ps->stats[STAT_VG_SLIDE], 0, 0,
 		                                               (pm->ps->pm_flags & PMF_DUCKED) ? 1 : 0);
 	}
+}
+
+/**
+ * @brief vg_PM_AdsTick
+ *
+ * VanguardMod fun mode, aim down sights: raises or lowers the aim
+ * fraction stats[STAT_VG_ADS] by this step's command time
+ * (bg_vg_ads.c vg_ADS_Tick), from the ADS button (VG_ADS_BUTTON, the
+ * engine's "+useitem" bit) of this usercmd. Runs after the ladder check
+ * and before every move function, so PM_CmdScale and PM_Sprint below
+ * already see this step's value and the cleared sprint button.
+ *
+ * The sights come up only while the player CAN aim (owner list,
+ * docs/VG_FUN_MODE.md): a normal living player, not playing dead, not
+ * on a ladder, not swimming (waterlevel > 1, the level at which pmove
+ * swims), not mounted on an MG / AA gun / tank, binoculars not up
+ * (EF_ZOOMING), and the weapon in hand in vg_fun_ads_weapons and not
+ * being switched or reloaded. Otherwise they go down at the same speed
+ * (the reload animation starts with the sights coming off the eye).
+ * Prone is allowed: lying down and aiming through the sights is the
+ * most natural aim of all, and a crawl is slow anyway.
+ *
+ * Wanting the sights stops the sprint: the sprint button is cleared
+ * from this step's command, so the sprint speed, the stamina drain and
+ * a slide start (which needs sprint) all see a player who does not
+ * sprint - aiming and sprinting are exclusive, aiming wins because the
+ * key for it was pressed on purpose.
+ *
+ * A weapon that has no sights (group 0 or not allowed) drops the value
+ * to 0 at once instead of lowering it: the weapon in hand changed, so
+ * there is nothing to lower, and Bullet_Fire must not see a rest of the
+ * previous weapon's aim. In cup mode (no "vgads" key) vg_ADS_Tick
+ * returns 0, so the stat stays 0 and nothing else here changes.
+ */
+static void vg_PM_AdsTick(void)
+{
+	int group, can, want;
+
+	if (!s_vg_pm_ads.v[VG_ADS_ON])
+	{
+		pm->ps->stats[STAT_VG_ADS] = 0;
+		return;
+	}
+	group = vg_BG_AdsWeaponGroup(pm->ps->weapon);
+	if (!vg_ADS_GroupAllowed(&s_vg_pm_ads, group))
+	{
+		pm->ps->stats[STAT_VG_ADS] = 0;
+		return;
+	}
+	can = pm->ps->pm_type == PM_NORMAL && pm->ps->stats[STAT_HEALTH] > 0
+	      && !(pm->ps->pm_flags & (PMF_LIMBO | PMF_LADDER))
+	      && !pml.ladder
+	      && pm->waterlevel <= 1
+	      && !(pm->ps->eFlags & (EF_ZOOMING | EF_VG_PLAYDEAD))
+	      && !BG_PlayerMounted(pm->ps->eFlags)
+	      && !pm->ps->persistant[PERS_HWEAPON_USE]
+	      && pm->ps->weaponstate != WEAPON_RAISING
+	      && pm->ps->weaponstate != WEAPON_RAISING_TORELOAD
+	      && pm->ps->weaponstate != WEAPON_DROPPING
+	      && pm->ps->weaponstate != WEAPON_DROPPING_TORELOAD
+	      && pm->ps->weaponstate != WEAPON_RELOADING;
+	want = can && (pm->cmd.buttons & VG_ADS_BUTTON);
+
+	if (want)
+	{
+		pm->cmd.buttons &= ~BUTTON_SPRINT;
+	}
+	pm->ps->stats[STAT_VG_ADS] = vg_ADS_Tick(&s_vg_pm_ads, pm->ps->stats[STAT_VG_ADS], pml.msec, want ? 1 : 0);
 }
 
 /**
@@ -6229,6 +6281,8 @@ void PmoveSingle(pmove_t *pmove)
 	 * one decode of "vgmv" (vg_pm_funmove_read) for every path below,
 	 * spectators included, so no step ever works with a stale copy. */
 	vg_pm_funmove_read();
+	/* ... and the aim-down-sights settings ("vgads"), same reason. */
+	vg_pm_ads_read();
 
 	// determine the time
 	pml.msec = pmove->cmd.serverTime - pm->ps->commandTime;
@@ -6289,11 +6343,18 @@ void PmoveSingle(pmove_t *pmove)
 	switch (pm->ps->pm_type)
 	{
 	case PM_SPECTATOR:
+		/* VanguardMod fun mode, aim down sights: a free-flying spectator
+		 * aims nothing; these two cases return before vg_PM_AdsTick, so
+		 * a value left from the player's last life is cleared here (a
+		 * follower never runs pmove, it gets the followed player's
+		 * playerState and with it that player's aim). */
+		pm->ps->stats[STAT_VG_ADS] = 0;
 		PM_CheckDuck();
 		PM_FlyMove();
 		PM_DropTimers();
 		return;
 	case PM_NOCLIP:
+		pm->ps->stats[STAT_VG_ADS] = 0;
 		PM_NoclipMove();
 		PM_DropTimers();
 		return;
@@ -6385,6 +6446,11 @@ void PmoveSingle(pmove_t *pmove)
 	 * the move (ground state and ladder are known now); a no-op while
 	 * stats[STAT_VG_SLIDE] is 0, i.e. always in cup mode. */
 	vg_PM_SlideTick();
+
+	/* VanguardMod fun mode, aim down sights: raise / lower the sights and
+	 * drop the sprint button while aiming, before any move function and
+	 * PM_Sprint read them (vg_PM_AdsTick). Keeps the stat at 0 in cup. */
+	vg_PM_AdsTick();
 
 	if (pml.ladder)
 	{

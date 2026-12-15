@@ -66,6 +66,9 @@ jobs:
     # Exact name searched for by build-all.yml (package job, "Wait for
     # the optional macOS modules") and release.yml. Do not rename alone.
     name: Build macos (optional)
+    # Hosted macOS on purpose: the self-hosted runner is Linux-only. In
+    # private repos (vanguard-dev) the callers skip this whole workflow
+    # (2026-12-13, see ci.yml / release.yml `if: !github.event.repository.private`).
     runs-on: macos-latest
     # Limits RUNNING time only (a ~5-10 minute build; universal = two
     # compiles). Queue time is not counted by GitHub; that is why nothing
@@ -96,6 +99,9 @@ jobs:
             # matches the release tag exactly (cmake/ETLVersion.cmake).
             VFLAGS=(-DCI_ETL_TAG="${TAG}" -DCI_ETL_DESCRIBE="${TAG}")
           fi
+          # Stable repo: no dev switch, like the Linux / Windows legs
+          # (the dev-only functions are removed from this tree since
+          # v0.25.0). macOS is optional in release.yml.
           cmake -B build-mod \
             '-DCMAKE_OSX_ARCHITECTURES=x86_64;arm64' \
             -DFEATURE_OMNIBOT=ON -DFORCE_OMNIBOT=ON \

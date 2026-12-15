@@ -242,7 +242,12 @@ static void testInsanity(void)
 	int i, n = vg_INS_Count();
 	const vg_ins_feature_t *f;
 
-	check(n == 17, "17 insanity features (venom since v0.14.0, tripmines since v0.15.0, hns since v0.16.0, aircontrol + slide since v0.24.0)");
+	check(n == 18, "18 insanity features (venom since v0.14.0, tripmines since v0.15.0, hns since v0.16.0, aircontrol + slide since v0.24.0, ads since v0.25.0-dev3)");
+	/* ads is appended at the END: the admin menu's state bits are
+	 * indexed by table position, so every earlier button keeps its bit. */
+	check(vg_INS_Find("ads") == 17 && vg_INS_Find("slide") == 16, "ads appended after slide");
+	check(vg_INS_Find("ironsights") == 17 && vg_INS_Find("aimdownsights") == 17, "ads aliases");
+	check(!strcmp(vg_INS_Get(17)->cvar, "vg_fun_ads"), "ads switches vg_fun_ads");
 	check(vg_INS_Get(-1) == NULL && vg_INS_Get(n) == NULL, "Get bounds");
 
 	/* Whitelist boundary: every feature sets a vg_fun_* cvar, nothing
@@ -325,6 +330,80 @@ static void testInsanity(void)
 	check(vg_INS_ParseSwitch("2") == -1 && vg_INS_ParseSwitch("") == -1 && vg_INS_ParseSwitch(NULL) == -1, "other words refused");
 }
 
+/*
+ * !insanity firesupport / vg_fun_nocharge_firesupport (v0.25.0-dev2).
+ * The word list and the value parser are the whitelist of this setting
+ * (the admin command never takes a cvar name), and vg_FS_Step is the
+ * budget maths g_weapon.c applies to every airstrike / artillery call.
+ */
+static void testFireSupport(void)
+{
+	int v, i;
+
+	/* The setting is not a row of the switch table (its state is a
+	 * number, not a bit) and its words do not shadow a switch. */
+	check(vg_INS_Find(VG_FS_WORD) < 0, "firesupport is not an on/off switch");
+	check(vg_FS_IsWord("firesupport") && vg_FS_IsWord("FireSupport") && vg_FS_IsWord("fire")
+	      && vg_FS_IsWord("arty") && vg_FS_IsWord("Artillery") && vg_FS_IsWord("airstrikes")
+	      && vg_FS_IsWord("airstrike") && vg_FS_IsWord("strikes"), "fire-support words");
+	check(!vg_FS_IsWord("air") && !vg_FS_IsWord("nocharge") && !vg_FS_IsWord("") && !vg_FS_IsWord(NULL),
+	      "other words are not the fire-support word");
+	for (i = 0; i < vg_INS_Count(); i++)
+	{
+		check(!vg_FS_IsWord(vg_INS_Get(i)->name), "no switch name is a fire-support word");
+	}
+	check(!strcmp(VG_FS_CVAR, "vg_fun_nocharge_firesupport"), "the one cvar it may write");
+
+	/* Value words: the admin panel's four buttons send default / 30 /
+	 * 60 / nolimit (src/ui/ui_vg_admin.c), all must parse. */
+	v = 99;
+	check(vg_FS_Parse("default", &v) && v == VG_FS_STOCK, "default = stock");
+	v = 99;
+	check(vg_FS_Parse("Standard", &v) && v == 0 && vg_FS_Parse("stock", &v) && v == 0
+	      && vg_FS_Parse("off", &v) && v == 0 && vg_FS_Parse("0", &v) && v == 0, "stock words");
+	check(vg_FS_Parse("nolimit", &v) && v == VG_FS_NOLIMIT, "nolimit");
+	v = 0;
+	check(vg_FS_Parse("UNLIMITED", &v) && v == -1 && vg_FS_Parse("unbegrenzt", &v) && v == -1
+	      && vg_FS_Parse("-1", &v) && v == -1, "no-limit words (German too)");
+	check(vg_FS_Parse("30", &v) && v == 30 && vg_FS_Parse("60", &v) && v == 60, "30 and 60 (the buttons)");
+	check(vg_FS_Parse("1", &v) && v == 1 && vg_FS_Parse("600", &v) && v == VG_FS_MAX && vg_FS_Parse("+45", &v) && v == 45,
+	      "range edges and a leading +");
+	v = 7;
+	check(!vg_FS_Parse("601", &v) && !vg_FS_Parse("-2", &v) && !vg_FS_Parse("1.5", &v) && !vg_FS_Parse("", &v)
+	      && !vg_FS_Parse("lots", &v) && !vg_FS_Parse("30x", &v) && !vg_FS_Parse("99999999999", &v)
+	      && !vg_FS_Parse("+", &v) && !vg_FS_Parse(NULL, &v) && v == 7, "junk rejected, out untouched");
+	check(vg_FS_Parse("30", NULL) == 1, "out may be NULL");
+
+	/* Cvar clamp. */
+	check(vg_FS_Clamp(0) == 0 && vg_FS_Clamp(30) == 30 && vg_FS_Clamp(-1) == -1, "clamp keeps valid values");
+	check(vg_FS_Clamp(-50) == -1 && vg_FS_Clamp(5000) == VG_FS_MAX, "clamp edges");
+
+	/* Budget maths: 60000 / budget ms per call. */
+	check(vg_FS_Step(12.0f, 30) == 2000, "fun 30 beats stock 12: 2 s per call");
+	check(vg_FS_Step(12.0f, 60) == 1000, "fun 60: 1 s per call");
+	check(vg_FS_Step(100.0f, 30) == 600, "stock 100 (team_max) beats fun 30: never lowered");
+	check(vg_FS_Step(30.0f, 30) == 2000, "equal budgets");
+	check(vg_FS_Step(0.0f, 30) == 0, "stock without limit stays without limit");
+	check(vg_FS_Step(-5.0f, 30) == 0, "negative team_max (stock: no limit) stays without limit");
+	check(vg_FS_Step(12.0f, VG_FS_NOLIMIT) == 0, "no limit");
+	check(vg_FS_Step(0.5f, 1) == 60000, "fun 1 beats a stock half strike per minute");
+	check(vg_FS_Step(12.0f, VG_FS_MAX) == 100, "600 per minute = 100 ms per call");
+	/* What the counter rule makes of it: after N back-to-back calls of a
+	 * budget of N the counter is exactly 60000, which still allows one
+	 * more call (the stock test is "> 60000"); the call after that is
+	 * refused. Same off-by-one as stock ET, kept on purpose. */
+	{
+		int counter = 0, calls = 0;
+
+		while (counter <= 60000 && calls < 1000)
+		{
+			counter += vg_FS_Step(12.0f, 30);
+			calls++;
+		}
+		check(calls == 31, "30 per minute: 31 back-to-back calls accepted, the 32nd refused");
+	}
+}
+
 static void testCams(void)
 {
 	float eye[3] = { 100.0f, 200.0f, 50.0f };
@@ -372,6 +451,7 @@ int main(void)
 	testTable();
 	testRegenCharge();
 	testInsanity();
+	testFireSupport();
 	testCams();
 
 	printf("%d checks, %d failed\n", s_passed + s_failed, s_failed);

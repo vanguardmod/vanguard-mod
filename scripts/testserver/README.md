@@ -34,6 +34,7 @@ scripts/testserver/rig-down.sh               # ALWAYS stop the rig when done
 | `jump-test.sh [label]` | Puts the client on Axis, waits for the spawn, jumps 3× and reports the landing deltas and fall deaths. |
 | `shot.sh <name>` | Screenshot of the whole display to `shots/<name>.png`. |
 | `rig-down.sh` | Stops the client and the rig's own server (PID from `server.pid`). |
+| `banlist-live-check.sh` | Live end-to-end check of the signed global ban list with its own server, client, Xvfb display (`:31`) and port (`27996`): the 60 s on-disk re-check drops a newly banned client, reconnect refused, bad files keep the ban, a lift works, and after `map_restart` with a badly signed file the last-good copy (`banlist.good`) keeps the ban. Needs a `-DVG_BANLIST_TEST_ROOT=ON` build (TEST keys from `tests/vg_banlist/blsign.c`; never a release build) and the rig (one owner at a time). Settings: `VG_BL_BUILD`, `VG_BL_ETMAIN`, `VG_BL_XVFB`, `VG_BL_DISPLAY`, `VG_BL_PORT`, `VG_BL_RUN`. |
 | `rcon.py <cmd...>` | One rcon command, prints the reply (e.g. `rcon.py status`, `rcon.py vg_banlist_status`). |
 | `xwd2png.py` | Stdlib-only XWD → PNG converter used by `shot.sh`. |
 

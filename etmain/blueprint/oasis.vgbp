@@ -1,0 +1,8 @@
+// VanguardMod Blueprint layout for oasis (vgbp 1)
+// foundry x y z radius | site axis|allies x y z yaw radius | base axis|allies x y z
+// spawn axis|allies x y z yaw (max 16 per team) | camera axis|allies x y z pitch yaw
+foundry 3600 6450 -488 320
+site axis 6724 5040 -485 178 192
+site allies 2146 2731 -482 54 192
+base axis 7592 4092 -463
+base allies 796 2389 -544

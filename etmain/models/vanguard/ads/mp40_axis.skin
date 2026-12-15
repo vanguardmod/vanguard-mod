@@ -1,0 +1,8 @@
+// VanguardMod fun mode "aim down sights": twin of models/weapons2/mp40/mp40_axis.skin
+// (MP40 left hand (part 2)). Same surfaces, same textures - only the sleeve
+// shader fades with the entity alpha while the sights come up
+// (scripts/vanguard_ads.shader, src/cgame/cg_vg_ads.c CG_VgAds_FadeSkin).
+// Every surface of the stock skin stays listed: a surface missing
+// from a skin would draw with the renderer's default shader.
+b3_sleeve,	"vanguard/ads/arm_axis_fade"
+b3_fullfingers,	"models/weapons2/mp40/hand16.tga"

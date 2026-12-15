@@ -316,6 +316,18 @@ void G_ExplodeMissile(gentity_t *ent)
 	etype        = ent->s.eType;
 	ent->s.eType = ET_GENERAL;
 
+	/* VanguardMod game modes (g_vg_mode.h vg_Mode_Explosion, added with
+	 * Blueprint): every missile explosion is reported before its splash
+	 * damage, with the exact point (Blueprint: an enemy satchel or armed
+	 * dynamite inside a build site sabotages it). Satchels end here too
+	 * (G_ExplodeSatchels -> think). Only missiles (etype ET_MISSILE): a
+	 * second call on an entity already turned ET_GENERAL never happens
+	 * for those. No-op while no mode runs. */
+	if (etype == ET_MISSILE)
+	{
+		vg_Mode_Explosion(ent, ent->parent, ent->r.currentOrigin, ent->methodOfDeath);
+	}
+
 	// splash damage
 	if (ent->splashDamage)
 	{

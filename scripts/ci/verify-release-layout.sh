@@ -48,14 +48,30 @@
 # backfill-macos.sh, which re-packs a published ZIP with its contents
 # unchanged).
 #
+# Legal files (server + client ZIP): every name in VG_LEGAL_FILES
+# (scripts/ci/release-layout.sh: LICENSE, COPYING.txt, COPYRIGHT, NOTICE,
+# ACKNOWLEDGEMENTS.md) at the top level. Both ZIPs ship GPL binaries, and
+# the GPL asks for the full licence text with them. Added after
+# v0.25.0-dev1..dev3 were packaged locally without any of them. The
+# release.yml packaging always copied them (build-all.yml), so the
+# published release.yml releases (v0.24.1) pass and a backfill of them is
+# not affected.
+#
 # Needs: unzip, file, readelf (binutils), and llvm-nm/llvm-objdump (apt
-# package "llvm") to read the Mach-O and PE files on a Linux runner.
+# package "llvm") to read the Mach-O and PE files on a Linux runner. For
+# the PE debug-info check x86_64-w64-mingw32-objdump (MinGW binutils,
+# reads PE32 and PE32+) is accepted instead of llvm-objdump, so the
+# check also runs on a local packaging machine with the MinGW cross
+# toolchain but no LLVM (scripts/ci/package-dev-local.sh).
 
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/ci/mod-platforms.sh
 . "${SCRIPT_DIR}/mod-platforms.sh"
+# VG_LEGAL_FILES + VG_LUA_EXAMPLES (the non-binary release files).
+# shellcheck source=scripts/ci/release-layout.sh
+. "${SCRIPT_DIR}/release-layout.sh"
 
 if [ $# -ne 2 ]; then
 	echo "usage: $0 pk3|server-zip|client-zip <archive>" >&2
@@ -125,18 +141,29 @@ has_entry() { grep -qxF "$1" "${WORK}/list"; }
 # belongs in the separate "debug-symbols" CI artifact. This is the
 # safety net that catches a strip step that was skipped or ran on the
 # wrong file (e.g. the pk3 zipped before the x86_64 strip). ELF: readelf
-# reads every architecture; PE: llvm-objdump lists the sections. Mach-O
-# is skipped: the linker never puts DWARF into the module itself.
+# reads every architecture; PE: llvm-objdump (or the MinGW objdump, see
+# "Needs" in the header) lists the sections. Mach-O is skipped: the
+# linker never puts DWARF into the module itself. A tool that cannot read
+# the file fails the check: an empty section list must never pass as
+# "stripped".
 assert_no_debug_info() {
 	local platform="$1" f="$2" tool="" secs=""
+	local -a args=()
 	case "${platform}" in
-		linux-*)   tool="$(command -v readelf || command -v llvm-readelf || true)"; [ -n "${tool}" ] && secs="$("${tool}" -S -W "${f}" | grep -o '\.debug_[a-z_]*' | sort -u)" ;;
-		windows-*) tool="$(command -v llvm-objdump || true)"; [ -n "${tool}" ] && secs="$("${tool}" -h "${f}" | grep -o '\.debug_[a-z_]*' | sort -u)" ;;
+		linux-*)   tool="$(command -v readelf || command -v llvm-readelf || true)"; args=(-S -W) ;;
+		windows-*) tool="$(command -v llvm-objdump || command -v x86_64-w64-mingw32-objdump || true)"; args=(-h) ;;
 		*)         return 0 ;;
 	esac
 	if [ -z "${tool}" ]; then
-		fail "cannot check $(basename "${f}") for debug info (no readelf/llvm-objdump)"
-	elif [ -n "${secs}" ]; then
+		fail "cannot check $(basename "${f}") for debug info (no readelf/llvm-objdump/x86_64-w64-mingw32-objdump)"
+		return
+	fi
+	if ! "${tool}" "${args[@]}" "${f}" >"${WORK}/sections.txt" 2>&1; then
+		fail "cannot check $(basename "${f}") for debug info (${tool##*/} cannot read it)"
+		return
+	fi
+	secs="$(grep -o '\.debug_[a-z_]*' "${WORK}/sections.txt" | sort -u)"
+	if [ -n "${secs}" ]; then
 		fail "$(basename "${f}") (${platform}) is not stripped: $(tr '\n' ' ' <<<"${secs}")— see scripts/ci/strip-mod-libs.sh"
 	fi
 }
@@ -239,7 +266,7 @@ check_lua_examples() {
 		echo "lua examples: $(basename "${pk3}") has no lua/modes/ (release before v0.21.0), not checked"
 		return 0
 	fi
-	for name in hello_mode.lua example_oitc.lua; do
+	for name in "${VG_LUA_EXAMPLES[@]}"; do
 		if ! has_entry "vanguard/lua/modes/${name}"; then
 			fail "missing vanguard/lua/modes/${name} (plain Lua example, docs/LUA.md)"
 			continue
@@ -250,6 +277,16 @@ check_lua_examples() {
 		elif ! cmp -s "${WORK}/lua-pk3/${name}" "${WORK}/lua-zip/${name}"; then
 			fail "vanguard/lua/modes/${name} differs from the copy in $(basename "${pk3}")"
 		fi
+	done
+}
+
+# check_legal
+# Server + client ZIP: every legal file of VG_LEGAL_FILES at the top
+# level (see "Legal files" in the header).
+check_legal() {
+	local f
+	for f in "${VG_LEGAL_FILES[@]}"; do
+		has_entry "${f}" || fail "no ${f} (legal file, scripts/ci/release-layout.sh: GPL binaries need the licence text)"
 	done
 }
 
@@ -278,12 +315,14 @@ case "${KIND}" in
 		check_omnibot
 		check_lua_examples
 		has_entry "INSTALL.md" || fail "no INSTALL.md"
+		check_legal
 		check_manual
 		;;
 	client-zip)
 		grep -Eq '^vanguard/vanguard_.*\.pk3$' "${WORK}/list" || fail "no vanguard/vanguard_*.pk3"
 		has_entry "vanguard/description.txt" || fail "no vanguard/description.txt (mod menu brand string)"
 		has_entry "INSTALL.md" || fail "no INSTALL.md"
+		check_legal
 		# The manual belongs to the server ZIP only (see header).
 		if grep -q '^manual/' "${WORK}/list"; then
 			fail "contains manual/ (the manual PDF belongs in the server ZIP only)"

@@ -1074,7 +1074,7 @@ void G_matchInfoDump(unsigned int dwDumpType)
 					else
 					{
 						/* VanguardMod v0.15.0: end-of-round stats carry the dog tag tail too */
-						CP(va("ws %s%s\n", G_createStats(ent), vg_FunDT_WsTail(ent)));
+						CP(va("ws %s%s%s\n", G_createStats(ent), vg_FunDT_WsTail(ent), vg_ModeBlueprint_WsTail(ent)));
 					}
 				}
 				else if (cl->sess.spectatorState != SPECTATOR_FREE)
@@ -1087,7 +1087,7 @@ void G_matchInfoDump(unsigned int dwDumpType)
 					}
 					else
 					{
-						CP(va("ws %s%s\n", G_createStats(g_entities + pid), vg_FunDT_WsTail(g_entities + pid)));  /* VanguardMod: dog tag tail */
+						CP(va("ws %s%s%s\n", G_createStats(g_entities + pid), vg_FunDT_WsTail(g_entities + pid), vg_ModeBlueprint_WsTail(g_entities + pid)));  /* VanguardMod: dog tag + Blueprint tails */
 					}
 				}
 			}
@@ -1243,17 +1243,21 @@ void G_statsPrint(gentity_t *ent, int nType)
 			 * vg_fun_dogtags is off; bg_vg_dogtags.h). Appended here and not in
 			 * G_createStats, which also feeds the "WeaponStats:" log line
 			 * whose format external stats tools parse. */
-			CP(va("%s %s%s\n", cmd, G_createStats(ent), vg_FunDT_WsTail(ent)));
+			/* + Blueprint's tail (" vgbp b h s", "" while the mode is not
+			 * selected), after the dog-tag one: the cgame reads them in
+			 * this order (g_vg_mode.h vg_ModeBlueprint_WsTail). */
+			CP(va("%s %s%s%s\n", cmd, G_createStats(ent), vg_FunDT_WsTail(ent), vg_ModeBlueprint_WsTail(ent)));
 			// Specs default to players they are chasing
 		}
 		else if (ent->client->sess.spectatorState == SPECTATOR_FOLLOW)
 		{
-			CP(va("%s %s%s\n", cmd, G_createStats(g_entities + ent->client->sess.spectatorClient),
-			      vg_FunDT_WsTail(g_entities + ent->client->sess.spectatorClient)));  /* VanguardMod: dog tag tail */
+			CP(va("%s %s%s%s\n", cmd, G_createStats(g_entities + ent->client->sess.spectatorClient),
+			      vg_FunDT_WsTail(g_entities + ent->client->sess.spectatorClient),
+			      vg_ModeBlueprint_WsTail(g_entities + ent->client->sess.spectatorClient)));  /* VanguardMod: dog tag + Blueprint tails */
 		}
 		else
 		{
-			CP(va("%s %s%s\n", cmd, G_createStats(ent), vg_FunDT_WsTail(ent)));  /* VanguardMod: dog tag tail */
+			CP(va("%s %s%s%s\n", cmd, G_createStats(ent), vg_FunDT_WsTail(ent), vg_ModeBlueprint_WsTail(ent)));  /* VanguardMod: dog tag + Blueprint tails */
 			CP("print \"\nType ^3\\weaponstats <player_id>^7 to see stats on an active player.\n\"");
 		}
 	}
@@ -1269,7 +1273,8 @@ void G_statsPrint(gentity_t *ent, int nType)
 			return;
 		}
 
-		CP(va("%s %s%s\n", cmd, G_createStats(g_entities + pid), vg_FunDT_WsTail(g_entities + pid)));  /* VanguardMod: dog tag tail */
+		CP(va("%s %s%s%s\n", cmd, G_createStats(g_entities + pid), vg_FunDT_WsTail(g_entities + pid),
+		      vg_ModeBlueprint_WsTail(g_entities + pid)));  /* VanguardMod: dog tag + Blueprint tails */
 	}
 }
 

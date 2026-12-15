@@ -214,3 +214,63 @@ void CG_VgLook_Place(float *x, float *y, float w, float h)
 		}
 	}
 }
+
+/* ---- skill medals (v0.25.0-dev2, see cg_vg_look.h) ----------------- */
+
+/* The level digits: Courier bold (the mono value font of the mockups),
+ * scaled with the icon so the number stays in proportion on the
+ * scoreboard's shrinking rows and in the +stats window. .012 (rig check
+ * at 1920x1080: about 11 px digits next to a 13 unit scoreboard icon;
+ * .0095 gave 9 px, readable only up close). */
+static float CG_VgLook_MedalDigitScale(float size)
+{
+	return size * .012f;
+}
+
+float CG_VgLook_MedalWidth(float size, int level)
+{
+	float sc;
+
+	if (level < 1)
+	{
+		return 0.f;
+	}
+	/* The digits sit half on the icon's lower right corner (the picture
+	 * is transparent there: the round medal hangs in the middle), half
+	 * right of it; 1 unit of air before the next medal. */
+	sc = CG_VgLook_MedalDigitScale(size);
+	return size + CG_VgLook_Width(va("%d", level), sc, 0.f, &cgs.media.limboFont2) * .5f + 1.f;
+}
+
+float CG_VgLook_Medal(float x, float y, float size, int skill, int level, float alpha)
+{
+	vec4_t white = { 1.f, 1.f, 1.f, 1.f };
+	vec4_t plate;
+	vec4_t digit;
+	char   num[16];   /* own buffer: va() has only two, callers use them too */
+	float  sc, w, h;
+
+	if (level < 1 || skill < 0 || skill >= SK_NUM_SKILLS)
+	{
+		return 0.f;
+	}
+	white[3] = alpha;
+	trap_R_SetColor(white);
+	CG_DrawPic(x, y, size, size, cgs.media.medals[skill]);
+	trap_R_SetColor(NULL);
+
+	/* The number on a dark plate at the lower right corner. The plate
+	 * keeps the digit readable on the bright ribbon colours and on any
+	 * map behind a translucent scoreboard. */
+	Com_sprintf(num, sizeof(num), "%d", level);
+	sc = CG_VgLook_MedalDigitScale(size);
+	w   = CG_VgLook_Width(num, sc, 0.f, &cgs.media.limboFont2);
+	h   = size * .36f;
+	Vector4Copy(vg_lookCardDark, plate);
+	plate[3] *= alpha;
+	CG_FillRect(x + size - w * .5f - .8f, y + size - h, w + 1.6f, h, plate);
+	Vector4Copy(vg_lookText, digit);
+	digit[3] *= alpha;
+	CG_Text_Paint_Ext(x + size - w * .5f, y + size - h * .14f, sc, sc, digit, num, 0, 0, 0, &cgs.media.limboFont2);
+	return CG_VgLook_MedalWidth(size, level);
+}

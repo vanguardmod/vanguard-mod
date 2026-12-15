@@ -30,6 +30,9 @@
 
 #include "cg_local.h"
 #include "cg_vg_mode.h"
+#include "cg_vg_freezetag.h"   /* Freeze Tag: team line and banner sub-line */
+#include "cg_vg_blueprint.h"   /* Blueprint: the intermission bar names how the last race was won */
+#include "cg_vg_mode_core.h"   /* CG_VGModeCore_DodgeX: mode lines clear of the expanded command map */
 #include "../game/bg_vg_mode.h"
 #include "../game/bg_vg_i18n.h"   /* vg_TrHasSegment: Lua mode texts (v0.21.0) */
 
@@ -179,13 +182,30 @@ static const char *CG_VG_Mode_Name(const vg_mode_cs_t *st)
 	return buf;
 }
 
+float CG_VG_Mode_CenterX(float width, float top, float bottom)
+{
+	float left, mapTop, mapBottom;
+	int   up = CG_ExpandedAutoMapRect(&left, &mapTop, &mapBottom) ? 1 : 0;
+
+	/* The screen's middle, or the free strip left of the expanded
+	 * command map when the text would run into it (cg_vg_mode_core.c;
+	 * Freeze Tag rig QA on 005fc25). Unchanged whenever the map is
+	 * closed, so every mode's HUD looks as before then. */
+	return CG_VGModeCore_DodgeX(Ccg_WideX(SCREEN_WIDTH) / 2.f, width, top, bottom,
+	                            up, up ? left : 0.f, up ? mapTop : 0.f, up ? mapBottom : 0.f);
+}
+
 void CG_VG_Mode_Center(const char *text, float y, float scale, vec4_t color)
 {
 	/* The exact drawing Hide 'n Seek used since v0.16.0 (it now calls
-	 * this), so its HUD looks the same pixel for pixel. */
+	 * this), so its HUD looks the same pixel for pixel while the
+	 * command map is closed. y is the baseline: the text reaches its
+	 * height above it, and a little below for the shadow and the
+	 * descenders (2 units), the box the map test needs. */
 	float w = CG_Text_Width_Ext(text, scale, 0, &cgs.media.limboFont1);
+	float h = CG_Text_Height_Ext(text, scale, 0, &cgs.media.limboFont1);
 
-	CG_Text_Paint_Ext(Ccg_WideX(SCREEN_WIDTH) / 2.f - w / 2.f, y, scale, scale, color, text, 0, 0,
+	CG_Text_Paint_Ext(CG_VG_Mode_CenterX(w, y - h, y + 2.f) - w / 2.f, y, scale, scale, color, text, 0, 0,
 	                  ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
 }
 
@@ -257,7 +277,8 @@ void CG_VG_Mode_Draw2D(void)
 	 * and match banner (cg_vg_lms.c, cg_vg_duel.c; each returns qfalse
 	 * at once for every other mode). One in the Chamber (v0.22.0) too:
 	 * lives, bullets and kills of the own player (cg_vg_oitc.c). */
-	if (CG_VG_Lms_Draw2D(&st, left, last) || CG_VG_Duel_Draw2D(&st, left) || CG_VG_Oitc_Draw2D(&st, left, last))
+	if (CG_VG_Lms_Draw2D(&st, left, last) || CG_VG_Duel_Draw2D(&st, left) || CG_VG_Oitc_Draw2D(&st, left, last)
+	    || CG_VG_Jug_Draw2D(&st, left))
 	{
 		return;
 	}
@@ -277,8 +298,10 @@ void CG_VG_Mode_Draw2D(void)
 		break;
 	case VG_MODE_PH_END:
 		/* Zombie names the winner in its own words (zombies / humans
-		 * instead of Axis / Allies); every other mode falls through. */
-		if (CG_VG_Zombie_DrawBanner(&st, left, last))
+		 * instead of Axis / Allies); Freeze Tag adds why the round
+		 * ended ("all Allies frozen") to the round wins. Every other
+		 * mode falls through. */
+		if (CG_VG_Zombie_DrawBanner(&st, left, last) || CG_VG_FT_DrawBanner(&st, left, last))
 		{
 			break;
 		}
@@ -312,6 +335,8 @@ void CG_VG_Mode_Draw2D(void)
 	{
 		CG_VG_Gungame_Draw2D(&st);
 		CG_VG_Zombie_Draw2D(&st);
+		/* Freeze Tag: who is still standing per team, sudden death. */
+		CG_VG_FT_DrawTeamLine(&st);
 	}
 	/* A Lua mode's own lines (vg.hud.set) under the shared one, in every
 	 * phase: a script may show the round result or its rules there. */
@@ -402,6 +427,17 @@ void CG_VG_Mode_DrawIntermission(void)
 	if (!line)
 	{
 		line = CG_VG_Oitc_MapLine(&st, bg);
+	}
+	/* Juggernaut: the player with the highest score wins the map. */
+	if (!line)
+	{
+		line = CG_VG_Jug_MapLine(&st, bg);
+	}
+	/* Blueprint: the race wins, then how the last race was decided
+	 * ("- powered on at 14:32", "- 4 : 3 stages at the time limit"). */
+	if (!line)
+	{
+		line = CG_VG_BP_MapLine(&st, bg);
 	}
 	if (line)
 	{

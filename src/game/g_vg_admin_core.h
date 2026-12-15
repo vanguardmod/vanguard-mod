@@ -856,7 +856,11 @@ typedef enum
 	VG_BOT_DIFFICULTY,   /* bot difficulty N (-1 = random)              */
 	VG_BOT_MOVESKILL,    /* bot moveskill N (4 = random)                */
 	VG_BOT_BALANCE,      /* bot balanceteams 0|1                        */
-	VG_BOT_VERSUS        /* bot botwar: humans vs bots, or off          */
+	VG_BOT_VERSUS,       /* bot botwar: humans vs bots, or off          */
+	/* v0.25.0-dev4: bot freeze (vg_bot_freeze, g_vg_botfreeze.c). Last
+	 * in the list so the numbers above keep their values. No console
+	 * command: the glue sets the cvar (vg_BotFreeze_Set). */
+	VG_BOT_FREEZE        /* freeze [0-7|off|on|targets|statues|move|fire|turn [on|off]] */
 } vg_admin_botsub_t;
 
 /* Parse errors (the glue turns them into translated replies). */
@@ -893,6 +897,14 @@ typedef enum
 #define VG_BOT_CLASS_ANY       0
 #define VG_BOT_CLASS_MAX       5
 
+/* !bot freeze (v0.25.0-dev4): the mask range and the special values of
+ * vg_admin_botreq_t.value. 0..7 = the bits of vg_bot_freeze (1 no
+ * movement, 2 hold fire, 4 no turning; g_vg_botfreeze_core.h). */
+#define VG_BOT_FREEZE_MAX      7
+#define VG_BOT_FREEZE_ON       3   /* "on" / "targets": no movement + hold fire */
+#define VG_BOT_FREEZE_SHOW    -1   /* "!bot freeze" alone: show the state      */
+#define VG_BOT_FREEZE_TOGGLE  -2   /* "!bot freeze move": flip that bit        */
+
 /* A parsed !bot request. Only integers: nothing of the typed text
  * survives the parser except the kick target, which the glue resolves
  * to a slot (and which never reaches the console as text). */
@@ -900,10 +912,14 @@ typedef struct
 {
 	int  sub;            /* vg_admin_botsub_t                           */
 	int  team;           /* ADD: VG_BOT_TEAM_*; VERSUS: bot team, 0=off */
-	int  cls;            /* ADD: VG_BOT_CLASS_ANY or 1..5               */
+	int  cls;            /* ADD: VG_BOT_CLASS_ANY or 1..5;
+	                      * FREEZE: the one bit (1/2/4) of "move|fire|
+	                      * turn [on|off]", 0 for a whole mask          */
 	int  value;          /* MIN/MAX/DIFF/MOVE: the (clamped) number;
 	                      * BALANCE: 0/1; VERSUS: bots per human;
-	                      * KICK: the slot, set by the glue             */
+	                      * KICK: the slot, set by the glue;
+	                      * FREEZE: the mask 0..7 (cls 0), on/off 1/0
+	                      * (cls set), VG_BOT_FREEZE_SHOW or _TOGGLE  */
 	int  requested;      /* the number as typed (before clamping)       */
 	int  clamped;        /* 1 if value != requested                     */
 	int  targetArg;      /* KICK: index of the target argument          */
@@ -924,6 +940,7 @@ typedef struct
  *   balance <on|off>
  *   versus <axis|allies> [ratio]   bots on that team, ratio 1..10 (3)
  *   versus off
+ *   freeze [mask|word]             v0.25.0-dev4, see vg_Admin_BotFreezeMask
  *
  * Numbers are strict decimals (vg_Admin_ParseInt); a number outside the
  * range is CLAMPED (r->clamped = 1, r->requested keeps the typed value)
@@ -939,6 +956,29 @@ typedef struct
  * @return VG_BOTERR_OK or a vg_admin_boterr_t
  */
 int vg_Admin_BotParse(const vg_admin_args_t *a, int first, int maxClients, vg_admin_botreq_t *r);
+
+/**
+ * @brief The freeze mask a parsed "!bot freeze ..." request asks for.
+ *
+ * Words (case-insensitive) and what they give, cur = the mask now:
+ *   (none)                      VG_BOT_FREEZE_SHOW (only show the state)
+ *   0..7                        that mask (other numbers clamped, noted)
+ *   off | none                  0
+ *   on | targets                3  (no movement + hold fire: the owner's
+ *                                   "bots that do not move and do not
+ *                                   shoot", standing targets)
+ *   statues | all               7
+ *   move|fire|turn [on|off]     cur with that bit set / cleared / flipped
+ *                               (also stand|shoot|look as synonyms)
+ * The admin page's toggles send "move on" / "move off" (never a bare
+ * toggle), so a click always means what its frame showed.
+ *
+ * @param r    a VG_BOT_FREEZE request from vg_Admin_BotParse
+ * @param cur  the current mask (0..7, other values clamped)
+ * @return the new mask 0..7, or VG_BOT_FREEZE_SHOW (also for a request
+ *         that is not a freeze request)
+ */
+int vg_Admin_BotFreezeMask(const vg_admin_botreq_t *r, int cur);
 
 /**
  * @brief Build the server console text for a parsed request: one or

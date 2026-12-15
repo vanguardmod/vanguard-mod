@@ -12,6 +12,8 @@
  *   vg_adminpanel.menu       INFO PANEL   RESULTS / BANS / ADMIN CHAT
  *   vg_adminfun.menu         FUN          fun commands, weapon war, insanity
  *   vg_adminbots.menu        BOTS         Omni-bot control
+ *   vg_adminbotfreeze.menu   BOT FREEZE   bot freeze test switch + bot basics
+ *                                         (v0.25.0-dev4)
  *   vg_adminbanners.menu     BANNERS      server banner editor
  *   vg_adminlevels.menu      LEVELS       admin level editor
  *
@@ -24,7 +26,7 @@
  *
  * What did NOT change, on purpose (nothing may be lost, docs/ADMIN.md):
  *   - the menu names (C opens them by name: ui_vg_admin.c,
- *     ui_vg_admin_pages.c, /vg_adminmenu [fun|banners|levels],
+ *     ui_vg_admin_pages.c, /vg_adminmenu [fun|banners|levels|freeze],
  *     /vg_adminpanel [results|bans|chat]);
  *   - the item names C looks for (listboxes vgAdminPlayers,
  *     vgAdminResults, vgPanelResults, vgPanelChat, vgFunResults,
@@ -292,6 +294,11 @@
 #define VGA_TAB4_W		66
 #define VGA_TAB5_X		332
 #define VGA_TAB5_W		56
+/* v0.25.0-dev4: BOT FREEZE, the seventh tab. 390 + 82 = 472 units, inside
+ * the 486 of the 4:3 content column; 82 like ADMIN MENU because the
+ * German "EINFRIEREN" is as long as "ADMIN-MENÜ". */
+#define VGA_TAB6_X		390
+#define VGA_TAB6_W		82
 
 /* A tab that is greyed while its gate cvar is not "1" (FUN, BOTS): the
  * twin is a tab-styled button in the dim colour whose click explains
@@ -331,7 +338,15 @@
  *               old BOTS ... button); greyed while ui_vg_admb_any is 0;
  *   BANNERS /   "uiScript vgAdmin bannersopen / levelsopen" ask the
  *   LEVELS      server for fresh data and open the page; always live,
- *               the page shows what the level may do.
+ *               the page shows what the level may do;
+ *   BOT FREEZE  (v0.25.0-dev4) "uiScript vgAdmin botfreezeopen": the
+ *               bot freeze page (vg_bot_freeze, a test / practice
+ *               switch) - its own tab because the owner wanted it as a
+ *               menu of its own; same gate as BOTS (ui_vg_admb_any:
+ *               permission "bot" + Omni-bot running), same denial.
+ *               While the freeze is on, a green bar over the tab says
+ *               so on every admin page (VGA_FREEZEMARK) - a forgotten
+ *               test switch must be hard to miss.
  * ui_vg_admin.c opens bots / banners / levels with Menus_CloseAll, so
  * those tabs need no "close MENU". The page's own tab is drawn over by
  * VG_TABON (VGA_TABON_* below). */
@@ -342,7 +357,27 @@
 	VGA_GATETAB("vga_tabfun", VGA_TAB2_X, VGA_TAB2_W, _("FUN"), uiScript vgAdmin funopen ; close MENU ; open vg_adminfun, "ui_vg_admf_any", _("Fun commands: off on this server, or not allowed at your admin level"), uiScript vgAdmin fundenied)	\
 	VGA_GATETAB("vga_tabbots", VGA_TAB3_X, VGA_TAB3_W, _("^_BOTS"), uiScript vgAdmin botsopen, "ui_vg_admb_any", _("Bot control: Omni-bot is off here, or not allowed at your level"), uiScript vgAdmin botsdenied)	\
 	VG_TAB("vga_tabbanners", VGA_TAB4_X, VGA_TAB4_W, _("BANNERS"), uiScript vgAdmin bannersopen)	\
-	VG_TAB("vga_tablevels", VGA_TAB5_X, VGA_TAB5_W, _("LEVELS"), uiScript vgAdmin levelsopen)
+	VG_TAB("vga_tablevels", VGA_TAB5_X, VGA_TAB5_W, _("LEVELS"), uiScript vgAdmin levelsopen)	\
+	VGA_GATETAB("vga_tabfreeze", VGA_TAB6_X, VGA_TAB6_W, _("BOT FREEZE"), uiScript vgAdmin botfreezeopen, "ui_vg_admb_any", _("Bot freeze: Omni-bot is off here, or not allowed at your level"), uiScript vgAdmin botsdenied)	\
+	VGA_FREEZEMARK
+
+/* v0.25.0-dev4: the "bots are frozen" mark over the BOT FREEZE tab - a
+ * 2-unit green bar along its top edge, shown while ui_vg_admbot_frzon
+ * is "1". The UI sets it from vgadm_bot, which every admin gets when an
+ * admin page opens (vgadm_perms) and levels with the "bot" permission
+ * also live on every change - so it is shown to admins without that
+ * permission too (the state is no secret: every change is announced to
+ * all players). A decoration, so it never takes a click from the tab. */
+#define VGA_FREEZEMARK															\
+	itemDef {																\
+		rect		$evalfloat(VG_CX+VGA_TAB6_X) VG_TABS_Y $evalfloat(VGA_TAB6_W) 2	\
+		style		WINDOW_STYLE_FILLED										\
+		backcolor	.40 .84 .35 1											\
+		visible		1														\
+		cvarTest	"ui_vg_admbot_frzon"									\
+		showCvar	{ "1" }													\
+		decoration															\
+	}
 
 #define VGA_TABON_MENU		VG_TABON(VGA_TAB0_X, VGA_TAB0_W, _("ADMIN MENU"))
 #define VGA_TABON_PANEL		VG_TABON(VGA_TAB1_X, VGA_TAB1_W, _("INFO PANEL"))
@@ -350,6 +385,7 @@
 #define VGA_TABON_BOTS		VG_TABON(VGA_TAB3_X, VGA_TAB3_W, _("BOTS"))
 #define VGA_TABON_BANNERS	VG_TABON(VGA_TAB4_X, VGA_TAB4_W, _("BANNERS"))
 #define VGA_TABON_LEVELS	VG_TABON(VGA_TAB5_X, VGA_TAB5_W, _("LEVELS"))
+#define VGA_TABON_FREEZE	VG_TABON(VGA_TAB6_X, VGA_TAB6_W, _("BOT FREEZE")) VGA_FREEZEMARK
 
 /* "LAST RESULTS" head + the dark result list, full width or a column.
  * NAME = the listbox UI_VgAdmin_ScrollEnd scrolls to the newest row. */

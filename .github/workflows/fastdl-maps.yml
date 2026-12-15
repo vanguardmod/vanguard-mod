@@ -54,7 +54,12 @@ defaults:
 jobs:
   manifest:
     name: Regenerate maps.txt
-    runs-on: ubuntu-24.04
+    # Runner: the repository variable VG_RUNS_ON (= ["self-hosted","vgm-self"])
+    # sends this job to the org's self-hosted runner vgm-dev-1, because
+    # GitHub refuses hosted-runner jobs in this PRIVATE repo (billing,
+    # 2026-12-13). Without the variable (e.g. in the public vanguard-mod
+    # repo) it runs on ubuntu-24.04 as before. docs/CI.md "Self-hosted runner".
+    runs-on: ${{ fromJSON(vars.VG_RUNS_ON || '"ubuntu-24.04"') }}
     timeout-minutes: 30
     steps:
       - name: Checkout (scripts)

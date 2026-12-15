@@ -106,4 +106,29 @@ void CG_VgLook_Reserve(float x, float y, float w, float h);
  */
 void CG_VgLook_Place(float *x, float *y, float w, float h);
 
+/**
+ * @brief v0.25.0-dev2: one skill medal as an icon with its level as a
+ * small number (scoreboard rows, +stats window).
+ *
+ * Why: the scoreboard showed medals as coloured letters (B, E, F, S, L,
+ * H, C), one letter per medal level - "LLLHB" said little to players
+ * who do not know the letter code (owner, 2026-12-13). The medal
+ * pictures (cgs.media.medals[skill], gfx/limbo/medals0N: ribbon in the
+ * skill's colours above a medal with the skill's symbol) are what the
+ * limbo panel and the debriefing already show for medals, so the same
+ * icon now stands for the skill everywhere, and the number says how
+ * many medals of it the player holds.
+ *
+ * Draws the icon size x size at (x, y) = its top-left corner and the
+ * level at its bottom-right corner on a small dark plate (readable on
+ * any background), faded by alpha. Returns the width the medal needs,
+ * the number included, so a caller can lay out a row of them
+ * (CG_VgLook_MedalWidth gives the same without drawing). Nothing is
+ * drawn for level < 1 (returns 0) or a skill out of range.
+ */
+float CG_VgLook_Medal(float x, float y, float size, int skill, int level, float alpha);
+
+/** @brief Width CG_VgLook_Medal needs for one medal of this size and level. */
+float CG_VgLook_MedalWidth(float size, int level);
+
 #endif /* VANGUARD_CGAME_CG_VG_LOOK_H */

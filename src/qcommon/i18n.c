@@ -46,9 +46,49 @@
 #include "i18n_findlocale.h"
 #endif
 
-#define I18N_MAX_CATALOG_BYTES  524288
-#define I18N_MAX_ENTRIES        4096
-#define I18N_HASH_SIZE          8192
+/*
+ * VanguardMod v0.25.0-dev4: room for the mod's catalogue raised (was
+ * 524288 bytes / 4096 entries / 8192 hash slots, ETLegacy's values).
+ *
+ * Why: the German catalogue the cgame and ui load (locale/mod/de.po =
+ * ETLegacy's mod catalogue with our assets/locale/de.po appended, see
+ * cmake/VanguardLocale.cmake) had reached 3670 of 4096 entries and 426
+ * of 512 KiB - tests/i18n keeps a 10 % margin, so dev4 could add only
+ * 16 more strings. An overflow is not graceful: I18N_LoadCatalog
+ * refuses the WHOLE file ("translation table overflow") and the game
+ * falls back to English for everything.
+ *
+ * Where the limit lives: in this file only, and the catalogue that
+ * matters is the one cgame and ui build themselves - both compile this
+ * file with MODLIB=1 (cmake/ETLSetupFeatures.cmake, BUILD_CLIENT_MOD)
+ * and translate through their own I18N_TranslateMod (UI_TranslateString,
+ * CG_TranslateString); neither uses the engine's trap_TranslateString.
+ * So the mod can raise its own limits; the player's ET: Legacy engine
+ * is not involved. (An engine built from this tree - VanguardMod ships
+ * none - would get the same values; harmless.)
+ *
+ * Cost: static memory (bss) of cgame and ui, nothing from the UI's menu
+ * memory pool. Each module holds two catalogues (language + English
+ * fallback); per catalogue +2 x 256 KiB buffers, +4096 entries (16
+ * bytes on 64-bit, 8 on 32-bit) and +8192 hash slots (2 bytes): about
+ * +0.6 MiB per catalogue, +1.2 MiB per module on x86_64.
+ *
+ * Rules that keep the table correct:
+ *   - I18N_HASH_SIZE is a power of two (Q_GenerateHashValue masks with
+ *     size - 1) and twice I18N_MAX_ENTRIES (linear probing stays short;
+ *     the table can never be full, so the probe loop always ends);
+ *   - hashSlots holds entryIndex + 1 in an unsigned short, so
+ *     I18N_MAX_ENTRIES must stay below 65535.
+ * Checked at compile time right below.
+ */
+#define I18N_MAX_CATALOG_BYTES  786432
+#define I18N_MAX_ENTRIES        8192
+#define I18N_HASH_SIZE          16384
+
+/* C90 compile-time checks (a negative array size does not compile). */
+typedef char i18n_hash_is_pow2_t[((I18N_HASH_SIZE & (I18N_HASH_SIZE - 1)) == 0) ? 1 : -1];
+typedef char i18n_hash_twice_entries_t[(I18N_HASH_SIZE >= 2 * I18N_MAX_ENTRIES) ? 1 : -1];
+typedef char i18n_entries_fit_short_t[(I18N_MAX_ENTRIES < 65535) ? 1 : -1];
 
 typedef struct
 {

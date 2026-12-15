@@ -141,16 +141,20 @@ static void CG_VgAdmin_Fun(void)
 	trap_SendConsoleCommand(va("vgadm_ui_fun %d %d\n", on, all));
 }
 
-/* vgadm_war <funmode> <mode> <bits> (v0.14.0, g_vg_fun_warcmds.c
- * vg_FunWar_SendState): state of the FUN panel's WEAPON WAR / INSANITY
- * rows. Every value is range-checked here (mode against the war table
- * of bg_vg_funwar.c, bits against the !insanity table) and handed to the
- * UI as plain integers; anything out of range counts as "off". */
+/* vgadm_war <funmode> <mode> <bits> <firesupport> (v0.14.0,
+ * g_vg_fun_warcmds.c vg_FunWar_SendState): state of the FUN panel's
+ * WEAPON WAR / INSANITY rows. Every value is range-checked here (mode
+ * against the war table of bg_vg_funwar.c, bits against the !insanity
+ * table, fire support against -1..VG_FS_MAX) and handed to the UI as
+ * plain integers; anything out of range counts as "off" / standard.
+ * The fourth field (v0.25.0-dev2) is the fire-support budget for the
+ * FIRE SUPPORT buttons; a missing field reads as 0 (standard). */
 static void CG_VgAdmin_War(void)
 {
 	int fun  = 0;
 	int mode = 0;
 	int bits = 0;
+	int fire = 0;
 	int all  = (1 << vg_INS_Count()) - 1;   /* bits of known features */
 
 	if (vg_AdmProto_ParseInt(CG_Argv(1), 0, 1, &fun) != 0)
@@ -165,10 +169,15 @@ static void CG_VgAdmin_War(void)
 	{
 		bits = 0;
 	}
-	trap_SendConsoleCommand(va("vgadm_ui_war %d %d %d\n", fun, mode, bits));
+	if (vg_AdmProto_ParseInt(CG_Argv(4), VG_FS_NOLIMIT, VG_FS_MAX, &fire) != 0)
+	{
+		fire = VG_FS_STOCK;
+	}
+	trap_SendConsoleCommand(va("vgadm_ui_war %d %d %d %d\n", fun, mode, bits, fire));
 }
 
-/* vgadm_bot <13 integers> (v0.14.0, bg_vg_admin_proto.h): the BOTS
+/* vgadm_bot <14 integers> (v0.14.0, the 14th - bot freeze - since
+ * v0.25.0-dev4; bg_vg_admin_proto.h): the BOTS
  * panel's state. Every field is range-checked by vg_AdmProto_ParseBot;
  * a line with one bad field is dropped whole (the panel then keeps the
  * previous state, and the button its previous look). The UI line is
@@ -194,9 +203,9 @@ static void CG_VgAdmin_Bot(void)
 	{
 		return;
 	}
-	trap_SendConsoleCommand(va("vgadm_ui_bot %d %d %d %d %d %d %d %d %d %d %d %d %d\n",
+	trap_SendConsoleCommand(va("vgadm_ui_bot %d %d %d %d %d %d %d %d %d %d %d %d %d %d\n",
 	                           vals[0], vals[1], vals[2], vals[3], vals[4], vals[5], vals[6],
-	                           vals[7], vals[8], vals[9], vals[10], vals[11], vals[12]));
+	                           vals[7], vals[8], vals[9], vals[10], vals[11], vals[12], vals[13]));
 }
 
 /* vgadm_list <first> [<slot>:<level>:<shortid>:<marks> ...] */

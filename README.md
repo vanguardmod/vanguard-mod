@@ -75,7 +75,13 @@ Website: <https://vanguardmod.com>
      release-version build. 2026-12-09 (mod v0.24.0): media#73 added the
      cup/ folder; the knife round side choice and the map veto panel
      shown below come from the published v0.24.0 release build (goldrush,
-     bots only). No other shown screen changed in v0.23.0 / v0.24.0. -->
+     bots only). No other shown screen changed in v0.23.0 / v0.24.0.
+     2026-12-15 (mod v0.25.0): media#9 added the Juggernaut, Freeze Tag,
+     Blueprint, aim down sights, BOT FREEZE page, +stats window and medal
+     scoreboard shots (1920x1080, bots only, no version string in the
+     image); the VOTE > MISC cell now shows the GAME MODE rows crop
+     (`menus-esc-vote-gamemode.png`, third row new in v0.25.0) instead
+     of the full v0.22.0 page. -->
 
 ### Trailer
 
@@ -89,17 +95,19 @@ Website: <https://vanguardmod.com>
      "Trap Epic" by Anton Vlasov (Pixabay Content License, no attribution
      required; credited anyway); licence text in the media repo's
      videos/INDEX.md. -->
-<a href="https://vanguardmod.github.io/media/"><img src="https://raw.githubusercontent.com/vanguardmod/vanguard-media/main/videos/trailer-music.png" alt="VanguardMod music trailer: poster frame of a fight on oasis, click to play the video"></a>
+<a href="https://vanguardmod.github.io/vanguard-media/"><img src="https://raw.githubusercontent.com/vanguardmod/vanguard-media/main/videos/trailer-music.png" alt="VanguardMod music trailer: poster frame of a fight on oasis, click to play the video"></a>
 
-▶ **[Watch the trailer](https://vanguardmod.github.io/media/)**
+▶ **[Watch the trailer](https://vanguardmod.github.io/vanguard-media/)**
 (2:05, plays on phones too: bot battles, server hub, trip mine, Gun Game,
 hider cam, the new chat) · short feature clips (Gun Game, trip mine,
 Hide 'n Seek, menus, chat) on the
-[same page](https://vanguardmod.github.io/media/#feature-clips) and in the
+[same page](https://vanguardmod.github.io/vanguard-media/#feature-clips) and in the
 [media repo's video table](https://github.com/vanguardmod/vanguard-media#videos)
-(Deutsch: [deutsche Fassung des Trailers](https://vanguardmod.github.io/media/de/)) ·
+(Deutsch: [deutsche Fassung des Trailers](https://vanguardmod.github.io/vanguard-media/de/)) ·
 file on GitHub: [EN](https://github.com/vanguardmod/vanguard-media/blob/main/videos/trailer-music.mp4) /
-[DE](https://github.com/vanguardmod/vanguard-media/blob/main/videos/trailer-music-de.mp4).
+[DE](https://github.com/vanguardmod/vanguard-media/blob/main/videos/trailer-music-de.mp4) ·
+official YouTube channel:
+[youtube.com/@vanguardmod](https://youtube.com/@vanguardmod) (English).
 
 <sub>Music: "Trap Epic" by Anton Vlasov (Pixabay, Pixabay Content License; details in [videos/INDEX.md](https://github.com/vanguardmod/vanguard-media/blob/main/videos/INDEX.md#music-trailer)).</sub>
 
@@ -125,7 +133,23 @@ file on GitHub: [EN](https://github.com/vanguardmod/vanguard-media/blob/main/vid
 <td width="50%"><a href="https://github.com/vanguardmod/vanguard-media/blob/main/cup/cup-veto-panel.png"><img src="https://raw.githubusercontent.com/vanguardmod/vanguard-media/main/cup/cup-veto-panel.png" alt="Map veto panel in a bo3 veto: Allies BAN 1:28, battery and goldrush picked, radar and railgun banned, oasis and fueldump free; centre print Your turn: BAN a map /veto map"></a><br>Map veto (cup, `ref veto start bo3`, v0.24.0): bans and picks with `/veto &lt;map&gt;`</td>
 </tr>
 <tr>
-<td width="50%"><a href="https://github.com/vanguardmod/vanguard-media/blob/main/menus/menus-esc-vote-misc.png"><img src="https://raw.githubusercontent.com/vanguardmod/vanguard-media/main/menus/menus-esc-vote-misc.png" alt="VOTE, MISC page with the GAME MODE rows: NORMAL GAME, HIDE 'N SEEK, GUN GAME, ZOMBIE, TRICKJUMP, LAST MAN STANDING, 1V1 DUEL, ONE IN THE CHAMBER"></a><br>Game modes (since v0.18.0): vote for Hide 'n Seek, Gun Game, Zombie, Trickjump, Last Man Standing, 1v1 Duel or One in the Chamber (VOTE → MISC → GAME MODE)</td>
+<td width="50%"><a href="https://github.com/vanguardmod/vanguard-media/blob/main/fun-modes/fun-modes-juggernaut-hud.png"><img src="https://raw.githubusercontent.com/vanguardmod/vanguard-media/main/fun-modes/fun-modes-juggernaut-hud.png" alt="Juggernaut: the banner JUGGERNAUT with the crowned player's name, weapon and score, the leader line below, the flamethrower firing at a bot"></a><br>Juggernaut (`vg_mode juggernaut`, v0.25.0): one player wears the crown, everybody hunts them</td>
+<td width="50%"><a href="https://github.com/vanguardmod/vanguard-media/blob/main/fun-modes/fun-modes-freezetag-thaw.png"><img src="https://raw.githubusercontent.com/vanguardmod/vanguard-media/main/fun-modes/fun-modes-freezetag-thaw.png" alt="Freeze Tag: an ice-blue frozen team mate, the thaw bar Thawing 31% under the crosshair, round line and players standing per team"></a><br>Freeze Tag (`vg_mode freezetag`, v0.25.0): the killed are frozen, team mates thaw them</td>
+</tr>
+<tr>
+<td width="50%"><a href="https://github.com/vanguardmod/vanguard-media/blob/main/fun-modes/fun-modes-blueprint-build.png"><img src="https://raw.githubusercontent.com/vanguardmod/vanguard-media/main/fun-modes/fun-modes-blueprint-build.png" alt="Blueprint: an engineer in his team's build site, Building: Antenna 16%, the stage bars of both teams, salvage count and race clock"></a><br>Blueprint (`vg_mode blueprint`, v0.25.0): two teams race to build a five-stage structure</td>
+<td width="50%"><a href="https://github.com/vanguardmod/vanguard-media/blob/main/menus/menus-adminbotfreeze-en.png"><img src="https://raw.githubusercontent.com/vanguardmod/vanguard-media/main/menus/menus-adminbotfreeze-en.png" alt="Admin menu, BOT FREEZE page: status line, toggles BOTS DON'T MOVE / BOTS HOLD FIRE / BOTS DON'T TURN and the presets"></a><br>Bot freeze for aim practice (admin menu → BOT FREEZE, `vg_bot_freeze`, `!bot freeze`, v0.25.0)</td>
+</tr>
+<tr>
+<td width="50%"><a href="https://github.com/vanguardmod/vanguard-media/blob/main/fun-modes/fun-modes-ads.png"><img src="https://raw.githubusercontent.com/vanguardmod/vanguard-media/main/fun-modes/fun-modes-ads.png" alt="Aim down sights: the MP 40 raised to the eye, the view zoomed slightly, no crosshair"></a><br>Aim down sights (fun mode, `vg_fun_ads`, v0.25.0): the weapon comes up to the eye</td>
+<td width="50%"><a href="https://github.com/vanguardmod/vanguard-media/blob/main/fun-modes/fun-modes-ads-hip.png"><img src="https://raw.githubusercontent.com/vanguardmod/vanguard-media/main/fun-modes/fun-modes-ads-hip.png" alt="The same spot without aiming: hip fire, stock view with crosshair"></a><br>The same spot from the hip, for comparison</td>
+</tr>
+<tr>
+<td width="50%"><a href="https://github.com/vanguardmod/vanguard-media/blob/main/menus/menus-stats.png"><img src="https://raw.githubusercontent.com/vanguardmod/vanguard-media/main/menus/menus-stats.png" alt="+stats: the PLAYER STATS window with WEAPONS, COMBAT, RANK and SKILLS sections, skill icons, level stars and medal icons"></a><br>The redesigned `+stats` window (v0.25.0)</td>
+<td width="50%"><a href="https://github.com/vanguardmod/vanguard-media/blob/main/menus/menus-scoreboard.png"><img src="https://raw.githubusercontent.com/vanguardmod/vanguard-media/main/menus/menus-scoreboard.png" alt="Scoreboard, XP view: one medal icon per skill with the count as a small number"></a><br>Medal icons in the scoreboard (v0.25.0)</td>
+</tr>
+<tr>
+<td width="50%"><a href="https://github.com/vanguardmod/vanguard-media/blob/main/menus/menus-esc-vote-gamemode.png"><img src="https://raw.githubusercontent.com/vanguardmod/vanguard-media/main/menus/menus-esc-vote-gamemode.png" alt="VOTE, MISC page, GAME MODE rows: NORMAL GAME, HIDE 'N SEEK, GUN GAME, ZOMBIE, TRICKJUMP, LAST MAN STANDING, 1V1 DUEL, ONE IN THE CHAMBER and the third row JUGGERNAUT, FREEZE TAG, BLUEPRINT"></a><br>Game modes (since v0.18.0, third row v0.25.0): vote for Hide 'n Seek, Gun Game, Zombie, Trickjump, Last Man Standing, 1v1 Duel, One in the Chamber, Juggernaut, Freeze Tag or Blueprint (VOTE → MISC → GAME MODE)</td>
 <td width="50%"><a href="https://github.com/vanguardmod/vanguard-media/blob/main/fun-modes/fun-modes-gungame-hud.png"><img src="https://raw.githubusercontent.com/vanguardmod/vanguard-media/main/fun-modes/fun-modes-gungame-hud.png" alt="Gun Game HUD line: round, team score, step 1/16 Thompson, next MP40"></a><br>Gun Game (`vg_mode gungame`, v0.18.0): step, weapon and the next weapon on the HUD</td>
 </tr>
 <tr>
@@ -264,7 +288,8 @@ features (all off / at cup values unless `vg_fun 1`):
 | Poison syringes (cured by health packs / cabinets / adrenaline); since v0.14.0 a green screen vignette while poisoned, client cvar `cg_vg_poisonVignette` | `vg_fun_poison`, `_damage`, `_interval`, `_duration`, `_lethal`, `_cure`, `_cooldown`, `_ammo`, `_range`, `_effects`, `_slow` | v0.13.0 |
 | Dog tags (`/vg_dogtags`, kill confirmed / denied); since v0.14.0 VanguardMod's own dog tag models; since v0.15.0 a scoreboard column, +stats row, "Soul Collector" award, games.log stats block | `vg_fun_dogtags`, `_lifetime`, `_max`, `_xp`, `_deny`, `_revive`, `_announce`, `_anydeath` | v0.13.0 |
 | Wounded players are slower | `vg_fun_hurtspeed`, `_start`, `_floor`, `_classes` | v0.13.0 |
-| Drop / give items (`/vg_drop weapon\|nade\|clip`); since v0.14.0 VanguardMod's own clip models | `vg_fun_drop`, `_weapons`, `_cooldown`, `_teamonly`, `_lifetime`, `_nades`, `_clips`, `_max`, `_perplayer` | v0.13.0 |
+| Drop / give items (`/vg_drop weapon\|nade\|clip`); since v0.14.0 VanguardMod's own clip models | `vg_fun_drop`, `_weapons`, `_cooldown`, `_teamonly`, `_lifetime`, `_nades`, `_clips`, `_max`, `_perplayer`; since v0.25.0 `_self_grace` (ms the dropper cannot take his own grenade / clip back by touch) | v0.13.0 |
+| Insanity switches: instant spawn, infinite ammo, no charge cost (anti-crash: pause while entity slots run low); since v0.25.0 no charge cost also raises the airstrike / artillery budget per team and minute (default 30, `-1` = no limit, `0` = stock; never lower than stock), `!insanity firesupport` and the admin FIRE SUPPORT buttons | `vg_fun_instantspawn`, `vg_fun_infiniteammo`, `vg_fun_nocharge`, `_classes`, `_reserve`, `_firesupport` | v0.13.0; fire support budget v0.25.0 |
 | Any class picks up any weapon | `vg_fun_pickany`, `_classes`, `_weapons` | v0.13.0 |
 | Pack throwing (further, higher, lobs) | `vg_fun_packthrow`, `_pitch`, `_up`, `_packs` | v0.13.0 |
 | Medics share adrenaline (`/vg_adrenother`, syringe, `+activate`) | `vg_fun_adrenshare`, `_range`, `_duration`, `_self`, `_xp` | v0.13.0 |
@@ -700,8 +725,9 @@ pool of a 32-bit build too (`tests/uipool/`, `docs/TESTING.md`).
 | [vanguardmod/vanguard-manual](https://github.com/vanguardmod/vanguard-manual) | The manual, English and German (AsciiDoc → PDF/HTML). Releases: <https://github.com/vanguardmod/vanguard-manual/releases> |
 | [vanguardmod/vanguard-tools](https://github.com/vanguardmod/vanguard-tools) | Tools for server operators: the config builder (GUI + CLI for `server.cfg`), the updater `vanguard-update`, the stats-shipper (finished matches to vanguardmod.com) and the configuration of the official servers |
 | [vanguardmod/vanguard-egg](https://github.com/vanguardmod/vanguard-egg) | Pterodactyl egg and Docker image (`ghcr.io/vanguardmod/gameserver`) for VanguardMod game servers. MIT |
-| [vanguardmod/vanguard-media](https://github.com/vanguardmod/vanguard-media) | Screenshots and GIFs used by the manual, the website and these READMEs, the videos (trailer, gameplay videos and feature clips; player: <https://vanguardmod.github.io/media/>), plus the asset guide and check scripts for model, texture and sound makers. All rights reserved (check scripts: MIT) |
+| [vanguardmod/vanguard-media](https://github.com/vanguardmod/vanguard-media) | Screenshots and GIFs used by the manual, the website and these READMEs, the videos (trailer, gameplay videos and feature clips; player: <https://vanguardmod.github.io/vanguard-media/>), plus the asset guide and check scripts for model, texture and sound makers. All rights reserved (check scripts: MIT) |
 | [vanguardmod.com](https://vanguardmod.com) | Website. Downloads, online manual, public server list and the global ban list are being rolled out (the live site still shows "coming soon") |
+| [YouTube: @vanguardmod](https://youtube.com/@vanguardmod) | Official YouTube channel (English): trailers, gameplay videos of the game modes and feature clips. The same videos (EN + DE) are on the media repo's player page |
 
 ## Contributing
 

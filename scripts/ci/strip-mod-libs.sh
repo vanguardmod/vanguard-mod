@@ -56,7 +56,12 @@
 # every runner because the compiler toolchain depends on them, so no new
 # packages): native `strip` for x86_64/i386 (x86-64 binutils read
 # elf32-i386) and on the native aarch64 runner, arm-linux-gnueabihf-strip
-# for armv7, <triple>-strip for MinGW. llvm-strip, which handles every
+# for armv7, <triple>-strip for MinGW. linux-aarch64 tries
+# aarch64-linux-gnu-strip first: since 2026-12-13 the private dev repo
+# cross-compiles aarch64 on the self-hosted x86_64 runner, whose native
+# `strip` cannot read aarch64 ELF ("Unable to recognise the format"); on
+# the native arm64 runner that name is the native strip itself (Ubuntu's
+# /usr/bin/strip points to it), so nothing changes there. llvm-strip, which handles every
 # ELF architecture, is the fallback when the matching binutils are
 # missing (e.g. running this locally for a platform you did not build).
 #
@@ -111,6 +116,7 @@ LLVM_STRIPS=(llvm-strip llvm-strip-19 llvm-strip-18 llvm-strip-17 llvm-strip-16 
 # Pick the strip binary for the platform (see "Tool choice" above).
 case "${PLATFORM}" in
 	linux-armv7)   STRIP="$(first_tool arm-linux-gnueabihf-strip "${LLVM_STRIPS[@]}" || true)" ;;
+	linux-aarch64) STRIP="$(first_tool aarch64-linux-gnu-strip strip "${LLVM_STRIPS[@]}" || true)" ;;
 	linux-*)       STRIP="$(first_tool strip "${LLVM_STRIPS[@]}" || true)" ;;
 	windows-x64)   STRIP="$(first_tool x86_64-w64-mingw32-strip "${LLVM_STRIPS[@]}" || true)" ;;
 	windows-x86)   STRIP="$(first_tool i686-w64-mingw32-strip "${LLVM_STRIPS[@]}" || true)" ;;

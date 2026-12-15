@@ -39,7 +39,7 @@
  * Modifications licensed under GPL-3.0-or-later (consistent with original).
  *
  * Vanguard-specific additions: vg_mdx_path_entry_t / vg_FindMDXPath
- * declarations for the bg_animgroup.c <-> cg_vanguard_mdx.c bridge.
+ * declarations for the bg_animgroup.c <-> cg_vanguard_mdx_dev.c bridge.
  */
 
 /**
@@ -448,6 +448,16 @@ extern const int aReinfSeeds[MAX_REINFSEEDS];
  * packed veto (up to ~700 bytes) must not eat CS_VG_FUN's budget. */
 #define CS_VG_CUP                       46
 
+/* VanguardMod (Blueprint, v0.25.0 dev line): state of the SELECTED game
+ * mode, an info string owned by the selected mode only and cleared by
+ * the framework on every selection change (g_vg_mode.c). Blueprint
+ * writes key "vgb" (bg_vg_blueprint.h vg_BP_PackCS). Own slot: a race
+ * changes often (pickups, coarse build progress), and every change of
+ * CS_VG_FUN would re-send that whole ~1 KB string (all fun keys) to
+ * every client; this slot sends ~650 bytes. 2.60b treats configstrings
+ * above 1 generically (like 46 already); 47..63 were unused. */
+#define CS_VG_MODE                      47
+
 #define CS_MODELS                       64
 #define CS_SOUNDS                       (CS_MODELS +               MAX_MODELS)              ///< 320 (256)
 #define CS_SHADERS                      (CS_SOUNDS +               MAX_SOUNDS)              ///< 576 (256)
@@ -725,6 +735,22 @@ void PmovePredict(pmove_t *pmove, float frametime);
  * server sets it only while vg_fun_poison is on.
  */
 #define STAT_VG_POISONED        0x00000004
+/*
+ * VanguardMod game mode Freeze Tag (vg_mode freezetag,
+ * bg_vg_freezetag.h "playerState contract"): set by the server while
+ * this player is FROZEN (ET's wounded state, held down by the mode).
+ *
+ * Why a bit and not only STAT_VG_FT: a fresh body has 0 % thaw
+ * progress, so the progress slot alone cannot say "frozen"; cgame needs
+ * a reliable bit for the frost overlay and to hide the stock tap-out
+ * text. Bit 3 is free: the lean bits use 0x1/0x2, the poison bit 0x4,
+ * and nothing else writes stats[STAT_PS_FLAGS]. Same safety as the
+ * poison bit above: Pmove only clears the lean bits, and
+ * BG_PlayerStateToEntityState masks it out of entityState.constantLight,
+ * so other clients never see it. Never set in cup mode (the mode only
+ * runs with vg_fun 1).
+ */
+#define STAT_VG_FT_FROZEN       0x00000008
 
 /**
  * @enum statIndex_t
@@ -763,7 +789,44 @@ typedef enum
 	 * 11 is free and travels as a signed 16-bit value (slide time and
 	 * cooldown are clamped to 3000 / 10000 ms for that). Always 0 in cup
 	 * mode: only the slide start (vg_fun 1 + vg_fun_slide 1) sets it. */
-	STAT_VG_SLIDE
+	STAT_VG_SLIDE,
+	/* VanguardMod fun mode, aim down sights (vg_fun_ads, bg_vg_ads.h):
+	 * the aim fraction, 0 (hip) .. VG_ADS_FULL 30000 (sights up).
+	 *
+	 * Same reasoning as the two slots above: pmove raises and lowers it
+	 * with the command time on the server and in cgame's prediction, so
+	 * the two start every step from the same value; slot 12 is free and
+	 * travels as signed 16-bit (hence 30000, not 32768). Bullet_Fire
+	 * reads it for the spread, cgame for the view weapon and the zoom; a
+	 * spectator following the player and a demo get it with the copied
+	 * playerState. Always 0 in cup mode (vg_PM_AdsTick). */
+	STAT_VG_ADS,
+	/* VanguardMod game mode Freeze Tag (vg_mode freezetag,
+	 * bg_vg_freezetag.h "playerState contract"): the thaw bar.
+	 *   frozen player:  0..1000   own thaw progress, per mille
+	 *   thawer:        -1000..0   minus the progress of the body he thaws
+	 *   else:           0
+	 * Why a stats slot and not the configstring: the progress changes
+	 * every server frame, and a configstring change is a reliable
+	 * command to EVERY client; a stat travels only in the snapshots of
+	 * the player (and of spectators following him / demos, which copy
+	 * the playerState). Slot 13 is free and travels as signed 16-bit,
+	 * so +-1000 fits. Not predicted (pmove never touches it): the
+	 * server writes it every frame while the mode runs and clears it
+	 * when the mode stops. Always 0 in cup mode. */
+	STAT_VG_FT,
+	/* VanguardMod game mode Freeze Tag, second value for the HUD texts:
+	 *   frozen player:  whole seconds until the auto-thaw, 0 = none
+	 *   thawer:         client slot + 1 of the body he thaws (> 0 marks
+	 *                   a thawer even at 0 % progress)
+	 *   else:           0
+	 * Why a second slot: a frozen player needs progress AND the
+	 * auto-thaw countdown, a thawer progress AND whose body it is; the
+	 * two do not fit one signed 16-bit value at per-mille resolution.
+	 * One player is never both at once, so one slot serves both. Slot 14
+	 * (slot 15 stays free for later features). Same netcode rules as
+	 * STAT_VG_FT above. */
+	STAT_VG_FT_AUX
 } statIndex_t;
 
 /**
@@ -3485,6 +3548,14 @@ typedef struct client_vote_s
 #define CONSTRUCTIBLE_DURATION_HASH         307340
 #define CREATE_HASH                         76308
 #define DELETE_HASH                         76202
+
+/*
+ * VanguardMod fun mode, aim down sights (bg_pmove.c, bg_vg_ads.h): the
+ * VG_ADS_GRP_* group of a weapon, 0 = no sights to aim down. One table
+ * for pmove (when the sights may come up), Bullet_Fire (when the spread
+ * bonus applies) and cgame (when the view weapon moves).
+ */
+int vg_BG_AdsWeaponGroup(int weapon);
 
 /* VanguardMod v0.14.0: the fun-mode Venom (bg_pmove.c, rules in
  * bg_vg_venom.c). vg_BG_VenomSync copies the clamped vg_fun_venom_*

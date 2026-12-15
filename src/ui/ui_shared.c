@@ -936,6 +936,10 @@ static bind_t g_bindings[] =
 	{ "vg_drop weapon",                            -1,              -1,  -1,              -1,  -1, -1, -1 },
 	{ "vg_drop nade",                              -1,              -1,  -1,              -1,  -1, -1, -1 },
 	{ "vg_adrenother",                             -1,              -1,  -1,              -1,  -1, -1, -1 },
+	/* v0.25.0-dev3 fun aim down sights: a cgame command that drives the
+	 * engine's +useitem button (cg_vg_ads.c). No default key: MOUSE2,
+	 * the natural one, is the stock weapalt. */
+	{ "+vg_ads",                                   -1,              -1,  -1,              -1,  -1, -1, -1 },
 	{ "vg_throwknife",                             -1,              -1,  -1,              -1,  -1, -1, -1 },
 	{ "vg_playdead",                               -1,              -1,  -1,              -1,  -1, -1, -1 },
 	{ "vg_tripmine",                               -1,              -1,  -1,              -1,  -1, -1, -1 },   /* v0.15.0 fun trip mine, no default key */

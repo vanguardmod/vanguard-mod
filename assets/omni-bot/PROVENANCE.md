@@ -11,12 +11,13 @@ Where they are copied:
 
 | Path | Who copies |
 |---|---|
-| `vanguard/omni-bot/et/nav/` in the server ZIP | `.github/workflows/build-all.yml`, step "Assemble server ZIP" |
+| `vanguard/omni-bot/et/nav/` in the server ZIP | `scripts/ci/stage-omnibot.sh`, called by `.github/workflows/build-all.yml` (step "Assemble server ZIP") and by `scripts/ci/package-dev-local.sh` (local dev releases) |
 | `build/vanguard/omni-bot/et/nav/` (local dev build) | `scripts/bootstrap.sh`, `deploy_omnibot_runtime` |
 | `<moddir>/vanguard/omni-bot/et/nav/` (CMake install / CPack) | `cmake/ETLInstallOmniBot.cmake` |
 
-`build-all.yml` runs `scripts/ci/verify-omnibot-nav.sh` on the finished
-server ZIP: every file listed in `nav.sha256` must be in the ZIP,
+`stage-omnibot.sh` checks the staged overlay against `nav.sha256` before
+anything is zipped, and `build-all.yml` and `package-dev-local.sh` run
+`scripts/ci/verify-omnibot-nav.sh` on the finished server ZIP: every file listed in `nav.sha256` must be in the ZIP,
 byte-identical. `tests/omnibot_nav/run_tests.sh` (CI) checks the
 checksums and scans the `.gm` scripts (see "Review" below).
 

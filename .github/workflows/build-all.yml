@@ -126,7 +126,14 @@ jobs:
   # -------------------------------------------------------------------
   build:
     name: Build ${{ matrix.platform }}
-    runs-on: ${{ matrix.runner }}
+    # Runner: the repository variable VG_RUNS_ON (= ["self-hosted","vgm-self"])
+    # sends every leg to the org's self-hosted x86_64 runner vgm-dev-1,
+    # because GitHub refuses hosted-runner jobs in this PRIVATE repo
+    # (billing, 2026-12-13); linux-aarch64 is then cross-compiled (see
+    # Configure). Without the variable (e.g. in the public vanguard-mod
+    # repo) each leg runs on matrix.runner as before. docs/CI.md
+    # "Self-hosted runner".
+    runs-on: ${{ vars.VG_RUNS_ON && fromJSON(vars.VG_RUNS_ON) || matrix.runner }}
     # Generous for a ~2-5 minute build, but bounded: a hung compiler or a
     # stuck macOS VM must not hold the PR/release hostage for the 6 h
     # GitHub default. (Note: time spent WAITING for a runner is not
@@ -182,8 +189,11 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Hosted runners only: the self-hosted runner has no sudo; its host
+      # already has every package listed in the matrix (multilib, armhf +
+      # aarch64 cross gcc/g++, MinGW-w64, cmake, pkg-config, file).
       - name: Install build deps (Linux)
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && runner.environment != 'self-hosted'
         run: |
           sudo apt-get update -qq
           # file: used by verify-mod-libs.sh (not on every runner image).
@@ -209,8 +219,22 @@ jobs:
             # matches the release tag exactly (cmake/ETLVersion.cmake).
             VFLAGS=(-DCI_ETL_TAG="${TAG}" -DCI_ETL_DESCRIBE="${TAG}")
           fi
+          # linux-aarch64 is built natively on GitHub's arm64 runner. On
+          # any other host (the self-hosted x86_64 runner, 2026-12-13) it
+          # is cross-compiled with the aarch64 toolchain file instead; the
+          # host has aarch64-linux-gnu-gcc/g++, and strip-mod-libs.sh picks
+          # aarch64-linux-gnu-strip for it.
+          XFLAGS=()
+          if [ "${{ matrix.platform }}" = linux-aarch64 ] && [ "$(uname -m)" != aarch64 ]; then
+            XFLAGS=(-DCMAKE_TOOLCHAIN_FILE=cmake/Toolchain-cross-aarch64-linux.cmake)
+          fi
+          # Stable repo: no dev switch. The dev-only functions are
+          # physically removed from this tree (v0.25.0), so the build has
+          # no dev configuration to turn on; ci.yml's "Stable tree is free
+          # of dev functions" step keeps it that way.
           cmake -B build-mod \
             ${{ matrix.cmake_args }} \
+            ${XFLAGS[@]+"${XFLAGS[@]}"} \
             ${VFLAGS[@]+"${VFLAGS[@]}"} \
             -DBUILD_MOD_PK3=OFF \
             -DBUILD_CLIENT=OFF -DBUILD_SERVER=OFF -DBUILD_MOD=ON \
@@ -236,11 +260,58 @@ jobs:
       - name: Verify modules (name, architecture, exports, Omni-bot)
         run: scripts/ci/verify-mod-libs.sh "${{ matrix.platform }}" build-mod/vanguard
 
+      # ---------------------------------------------------------------
+      # Local hand-off on the self-hosted runners (2026-12-13).
+      # GitHub refuses new artifacts in the private repos ("Artifact
+      # storage quota has been hit", billing), and this pipeline passes
+      # the modules between jobs as artifacts. Both self-hosted runners
+      # (vgm-dev-1/-2) live on ONE machine, and their runner .env sets
+      # VG_HANDOFF_DIR, so the jobs hand the files over through
+      # $VG_HANDOFF_DIR/<owner/repo>/<run id>/ instead: mod-<platform>/,
+      # debug-<platform>/ (tag runs only), release-zips/, manual/.
+      # Output `dir` is empty on hosted runners (step skipped) and on a
+      # self-hosted runner without VG_HANDOFF_DIR -> artifacts as before.
+      # Keyed by run id, not attempt, like artifacts: a re-run of a
+      # failed job still finds the other jobs' files. Removed at the end
+      # of a CI run; release runs are swept after 3 days.
+      # ---------------------------------------------------------------
+      - name: Hand the modules over locally (self-hosted runner)
+        id: handoff
+        if: runner.environment == 'self-hosted'
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ -z "${VG_HANDOFF_DIR:-}" ]; then
+            echo "dir=" >> "$GITHUB_OUTPUT"
+            echo "::notice::VG_HANDOFF_DIR not set on this runner - using artifacts"
+            exit 0
+          fi
+          H="${VG_HANDOFF_DIR}/${GITHUB_REPOSITORY}/${GITHUB_RUN_ID}"
+          rm -rf "${H}/mod-${PLATFORM}" "${H}/debug-${PLATFORM}"
+          mkdir -p "${H}/mod-${PLATFORM}"
+          # Same files the "Upload modules" step would take.
+          shopt -s nullglob
+          files=(build-mod/vanguard/*.so build-mod/vanguard/*.dll)
+          [ "${#files[@]}" -gt 0 ] || { echo "::error::no modules in build-mod/vanguard"; exit 1; }
+          cp -p "${files[@]}" "${H}/mod-${PLATFORM}/"
+          # Unstripped originals only for release tags (crash debugging);
+          # a CI run's debug symbols are never looked at.
+          if [ -n "${TAG}" ] && [ -d "debug-symbols/${PLATFORM}" ]; then
+            mkdir -p "${H}/debug-${PLATFORM}"
+            cp -p "debug-symbols/${PLATFORM}/"* "${H}/debug-${PLATFORM}/"
+          fi
+          ls -l "${H}/mod-${PLATFORM}"
+          echo "dir=${H}" >> "$GITHUB_OUTPUT"
+
       # Per-leg intermediate; the package job merges every leg into the
       # one "debug-symbols" artifact, so 1 day is enough. `ignore`: a
       # leg whose modules had no DWARF at all (the strip script then
       # leaves them unchanged and copies nothing) has nothing to upload.
       - name: Upload unstripped modules (intermediate)
+        # Artifacts only when the modules were not handed over locally.
+        if: steps.handoff.outputs.dir == ''
         uses: actions/upload-artifact@v4
         with:
           name: debug-${{ matrix.platform }}
@@ -249,6 +320,7 @@ jobs:
           retention-days: 1
 
       - name: Upload modules
+        if: steps.handoff.outputs.dir == ''
         uses: actions/upload-artifact@v4
         with:
           name: mod-${{ matrix.platform }}
@@ -287,7 +359,12 @@ jobs:
   package:
     name: Build linux-x86_64 + package
     needs: build
-    runs-on: ubuntu-22.04
+    # Runner: the repository variable VG_RUNS_ON (= ["self-hosted","vgm-self"])
+    # sends this job to the org's self-hosted runner vgm-dev-1, because
+    # GitHub refuses hosted-runner jobs in this PRIVATE repo (billing,
+    # 2026-12-13). Without the variable (e.g. in the public vanguard-mod
+    # repo) it runs on ubuntu-22.04 as before. docs/CI.md "Self-hosted runner".
+    runs-on: ${{ fromJSON(vars.VG_RUNS_ON || '"ubuntu-22.04"') }}
     # 30 for the build itself + up to 45 for the macOS wait (the wait
     # step clamps macos_wait_minutes to 45; expressions cannot add).
     timeout-minutes: 75
@@ -307,7 +384,12 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Hosted runners only: the self-hosted runner has no sudo. Its host
+      # has everything but llvm; the verify scripts then read PE with the
+      # MinGW objdump and ELF with binutils. llvm is only REQUIRED for the
+      # Mach-O (macOS) modules, and private repos skip macOS (ci.yml).
       - name: Install build deps
+        if: runner.environment != 'self-hosted'
         run: |
           sudo apt-get update -qq
           # llvm: llvm-nm/llvm-objdump read the Mach-O and PE modules on
@@ -316,7 +398,38 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             build-essential cmake pkg-config curl zip unzip file llvm
 
+      # See "Local hand-off" in the build job. Also sweeps hand-off dirs
+      # of this repo older than 3 days (release runs that are long done).
+      - name: Local hand-off dir (self-hosted runner)
+        id: handoff
+        if: runner.environment == 'self-hosted'
+        run: |
+          set -euo pipefail
+          if [ -z "${VG_HANDOFF_DIR:-}" ]; then
+            echo "dir=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          base="${VG_HANDOFF_DIR}/${GITHUB_REPOSITORY}"
+          find "${base}" -mindepth 1 -maxdepth 1 -type d -mtime +2 -exec rm -rf {} + 2>/dev/null || true
+          echo "dir=${base}/${GITHUB_RUN_ID}" >> "$GITHUB_OUTPUT"
+
+      - name: Take over the modules of all other platforms (local hand-off)
+        if: steps.handoff.outputs.dir != ''
+        env:
+          H: ${{ steps.handoff.outputs.dir }}
+        run: |
+          set -euo pipefail
+          # Same layout download-artifact makes: prebuilt/mod-<platform>/.
+          # A missing platform is caught by the Configure step below.
+          mkdir -p prebuilt
+          shopt -s nullglob
+          for d in "${H}"/mod-*/; do
+            cp -a "${d%/}" prebuilt/
+          done
+          ls -lR prebuilt
+
       - name: Download modules of all other platforms
+        if: steps.handoff.outputs.dir == ''
         uses: actions/download-artifact@v4
         with:
           pattern: mod-*
@@ -343,8 +456,19 @@ jobs:
           # jobs are listed as "<caller job name> / <job name>", hence the
           # suffix match below.
           JOB_NAME: Build macos (optional)
+          PRIVATE_REPO: ${{ github.event.repository.private }}
         run: |
           set -euo pipefail
+          # Private repo: the callers (ci.yml, release.yml) skip the macOS
+          # job there (2026-12-13, no hosted macOS minutes), so there is
+          # nothing to wait for - don't burn ~2.5 minutes of the single
+          # self-hosted runner polling for an absent job.
+          if [ "${PRIVATE_REPO}" = true ]; then
+            echo "::notice::private repo: macOS build skipped by the caller - packaging without macOS"
+            rm -rf prebuilt/mod-macos
+            echo "macos=missing" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           # Clamp to the 45 minutes the job timeout leaves room for.
           [ "${WAIT_MINUTES}" -le 45 ] || WAIT_MINUTES=45
           deadline=$(( $(date +%s) + WAIT_MINUTES * 60 ))
@@ -438,6 +562,9 @@ jobs:
           if [ -n "${TAG}" ]; then
             VFLAGS=(-DCI_ETL_TAG="${TAG}" -DCI_ETL_DESCRIBE="${TAG}")
           fi
+          # Stable repo: no dev switch here either (see the module build
+          # leg above), so the pk3 (cgame + ui) and the modules are the
+          # same stable configuration.
           cmake -B build \
             -DCROSS_COMPILE32=OFF -DBUILD_MOD_PK3=ON -DFEATURE_OMNIBOT=ON \
             "-DVANGUARD_EXTRA_MOD_DIRS=${EXTRA}" \
@@ -544,6 +671,9 @@ jobs:
         run: |
           set -euo pipefail
           . scripts/ci/mod-platforms.sh
+          # VG_LEGAL_FILES + VG_LUA_EXAMPLES: the one list of non-binary
+          # files, shared with the local dev packaging and both checks.
+          . scripts/ci/release-layout.sh
           STAGING="staging-server"
           rm -rf "${STAGING}"
           mkdir -p "${STAGING}/vanguard"
@@ -591,33 +721,57 @@ jobs:
           # it. Taken from etmain/ (the tree the pk3 is built from) so
           # both copies come from the same commit by construction. Server
           # ZIP only: clients never run Lua.
+          # The file names come from scripts/ci/release-layout.sh
+          # (VG_LUA_EXAMPLES), the list verify-release-layout.sh and
+          # release-assets.sh require.
           mkdir -p "${STAGING}/vanguard/lua/modes"
-          cp etmain/lua/modes/hello_mode.lua etmain/lua/modes/example_oitc.lua \
-             "${STAGING}/vanguard/lua/modes/"
+          for f in "${VG_LUA_EXAMPLES[@]}"; do
+            cp "etmain/lua/modes/${f}" "${STAGING}/vanguard/lua/modes/"
+          done
           chmod 644 "${STAGING}/vanguard/lua/modes/"*.lua
 
           # Omni-bot runtime — every platform the tarball has. qagame
           # dlopen()s these via the omnibot_path cvar (default
-          # "omni-bot", relative to fs_game).
-          mkdir -p "${STAGING}/vanguard/omni-bot"
-          cp -r vendor/omnibot-runtime/extracted/omni-bot/. \
-                "${STAGING}/vanguard/omni-bot/"
-          # Our own navigation overlay (assets/omni-bot/nav/, provenance
-          # in assets/omni-bot/PROVENANCE.md): waypoints and map scripts
-          # for maps the ETLegacy package lacks, e.g. adlernest_hns.
-          # Copied AFTER the package so that, should a later package
-          # bring a file of the same name, ours wins: we vouch for the
-          # reviewed copy, not for whatever the "latest" tarball holds.
-          # The package must already have et/nav/ - if it ever moves,
-          # failing here beats shipping waypoints Omni-Bot never looks at.
-          test -d "${STAGING}/vanguard/omni-bot/et/nav" \
-            || { echo "::error::Omni-Bot package has no et/nav/ - nav overlay has nowhere to go"; exit 1; }
-          cp assets/omni-bot/nav/* "${STAGING}/vanguard/omni-bot/et/nav/"
+          # "omni-bot", relative to fs_game). The package (restored by
+          # "Cache Omni-Bot runtime" or fetched on a miss into
+          # vendor/omnibot-runtime/extracted), unchanged, plus our own
+          # navigation overlay (assets/omni-bot/nav/, provenance in
+          # assets/omni-bot/PROVENANCE.md) copied on top so ours wins.
+          # scripts/ci/stage-omnibot.sh is the ONE implementation of
+          # this step, shared with the local dev-release packaging
+          # (scripts/ci/package-dev-local.sh): v0.25.0-dev1..dev3 were
+          # packaged locally by a hand-written script without this
+          # step and shipped no Omni-bot at all. The script also refuses
+          # an incomplete package (a missing bot library, no
+          # global_scripts/, no et/nav/, an overlay file that differs
+          # from assets/omni-bot/nav.sha256) before anything is zipped.
+          scripts/ci/stage-omnibot.sh "${STAGING}/vanguard"
+
+          # Dev server profile overlays (DEV-ONLY, the dev line's DEV_PIPELINE.md (private)
+          # "Dev server profile overlays"): dev-profiles/*.cfg loose in
+          # vanguard/dev-profiles/, where the Pterodactyl dev egg execs
+          # them after the official profile (DEV_FEATURES=1). Only the
+          # private vanguard-dev tree has dev-profiles/; the stable tree
+          # has none (the dev line strips it), so this is a no-op there and a
+          # stable ZIP never carries them (release-assets.sh refuses it).
+          # Linted first: a broken overlay must not reach the dev server.
+          if [ -d dev-profiles ]; then
+            . scripts/ci/dev-profiles.sh
+            scripts/ci/dev-profiles.sh lint
+            mkdir -p "${STAGING}/vanguard/dev-profiles"
+            for f in "${DEVPROFILE_FILES[@]}"; do
+              cp "dev-profiles/${f}" "${STAGING}/vanguard/dev-profiles/"
+            done
+            chmod 644 "${STAGING}"/vanguard/dev-profiles/*.cfg
+          fi
 
           # Legal + install metadata. COPYING.txt is the full GPL-3.0
           # text the GPL asks us to ship with binaries; LICENSE is only a
           # summary. ACKNOWLEDGEMENTS.md carries the human-readable credits.
-          cp LICENSE COPYING.txt COPYRIGHT NOTICE ACKNOWLEDGEMENTS.md "${STAGING}/"
+          # The list is VG_LEGAL_FILES (scripts/ci/release-layout.sh), which
+          # verify-release-layout.sh and release-assets.sh require in
+          # every release ZIP.
+          cp "${VG_LEGAL_FILES[@]}" "${STAGING}/"
           cp docs/INSTALL_SERVER.md "${STAGING}/INSTALL.md"
 
           # The manual PDFs, English + German (PDF only, owner decision;
@@ -640,6 +794,8 @@ jobs:
           PK3: ${{ steps.version.outputs.pk3 }}
         run: |
           set -euo pipefail
+          # VG_LEGAL_FILES (see "Assemble server ZIP").
+          . scripts/ci/release-layout.sh
           STAGING="staging-client"
           rm -rf "${STAGING}"
           mkdir -p "${STAGING}/vanguard"
@@ -649,7 +805,7 @@ jobs:
           # Same legal files as the server ZIP: the client ZIP ships GPL
           # binaries too (cgame/ui inside the pk3), so it needs the full
           # licence text and the third-party notices, not just LICENSE.
-          cp LICENSE COPYING.txt COPYRIGHT NOTICE ACKNOWLEDGEMENTS.md "${STAGING}/"
+          cp "${VG_LEGAL_FILES[@]}" "${STAGING}/"
           cp docs/INSTALL_CLIENT.md "${STAGING}/INSTALL.md"
           # No manual/ here on purpose: the manual PDF goes into the
           # server ZIP and is a separate release asset (owner decision).
@@ -676,6 +832,11 @@ jobs:
           # re-runs that on old published ZIPs with the CURRENT repo, and
           # those ZIPs cannot know nav files added later.
           scripts/ci/verify-omnibot-nav.sh "vanguard-${VERSION}-server.zip"
+          # Dev server overlays: byte-identical to dev-profiles/ in the
+          # vanguard-dev tree; in a stable tree (no dev-profiles/) the ZIP
+          # must carry none. Same reason as above for not putting it into
+          # verify-release-layout.sh (old ZIPs, current checkout).
+          scripts/ci/dev-profiles.sh verify-zip "vanguard-${VERSION}-server.zip"
 
       - name: Summary
         env:
@@ -708,7 +869,30 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # Local hand-off: release.yml's publish job takes the ZIPs (and the
+      # manual) from here when the artifact upload below is refused.
+      - name: Hand the release ZIPs + manual over locally (self-hosted runner)
+        if: steps.handoff.outputs.dir != ''
+        env:
+          H: ${{ steps.handoff.outputs.dir }}
+          VERSION: ${{ steps.version.outputs.version }}
+          MANUAL: ${{ steps.manual.outputs.manual }}
+        run: |
+          set -euo pipefail
+          rm -rf "${H}/release-zips" "${H}/manual"
+          mkdir -p "${H}/release-zips"
+          cp -p "vanguard-${VERSION}-server.zip" "vanguard-${VERSION}-client.zip" "${H}/release-zips/"
+          if [ -n "${MANUAL}" ]; then
+            mkdir -p "${H}/manual"
+            cp -p "manual-dl/vanguardmod-manual-${MANUAL}.pdf" "manual-dl/vanguardmod-manual-${MANUAL}-de.pdf" "${H}/manual/"
+          fi
+          ls -l "${H}/release-zips" "${H}/manual" 2>/dev/null || true
+
+      # With the local hand-off (self-hosted runner) the artifact is only a
+      # download convenience for reviewers: 3 days, and a refused upload
+      # (storage quota) does not fail the run.
       - name: Upload release ZIPs
+        continue-on-error: ${{ steps.handoff.outputs.dir != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: release-zips
@@ -716,7 +900,7 @@ jobs:
             vanguard-${{ steps.version.outputs.version }}-server.zip
             vanguard-${{ steps.version.outputs.version }}-client.zip
           if-no-files-found: error
-          retention-days: 7
+          retention-days: ${{ steps.handoff.outputs.dir != '' && 3 || 7 }}
 
       # Separate artifact (not part of release-zips) so release.yml can
       # attach the PDF as its own release asset: only uploaded
@@ -724,7 +908,7 @@ jobs:
       # when the `manual` output is set, so a run without manual never
       # fails on a missing artifact.
       - name: Upload manual
-        if: steps.manual.outputs.manual != ''
+        if: steps.manual.outputs.manual != '' && steps.handoff.outputs.dir == ''
         uses: actions/upload-artifact@v4
         with:
           name: manual
@@ -748,11 +932,26 @@ jobs:
       # never reach a GitHub Release.
       # ---------------------------------------------------------------
       - name: Download unstripped modules of the other platforms
+        if: steps.handoff.outputs.dir == ''
         uses: actions/download-artifact@v4
         with:
           pattern: debug-*
           # One sub-directory per artifact: debug-download/debug-<platform>/.
           path: debug-download
+
+      # Local hand-off: the legs only hand over debug-<platform>/ for tag
+      # runs, so a CI run collects linux-x86_64 only (and uploads nothing).
+      - name: Take over unstripped modules (local hand-off)
+        if: steps.handoff.outputs.dir != ''
+        env:
+          H: ${{ steps.handoff.outputs.dir }}
+        run: |
+          set -euo pipefail
+          mkdir -p debug-download
+          shopt -s nullglob
+          for d in "${H}"/debug-*/; do
+            cp -a "${d%/}" debug-download/
+          done
 
       - name: Collect debug symbols
         run: |
@@ -770,7 +969,25 @@ jobs:
           done
           ls -lR debug-symbols
 
+      # Local hand-off (self-hosted runner): CI runs skip this upload (no
+      # one debugs them; the quota refuses it anyway). Tag runs keep a
+      # copy on the runner host under $VG_HANDOFF_DIR/debug-symbols/
+      # <owner/repo>/<tag>/ (never swept) and try the upload, which may be
+      # refused by the storage quota without failing the release.
+      - name: Keep release debug symbols on the runner host (local hand-off)
+        if: steps.handoff.outputs.dir != '' && inputs.tag != ''
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          keep="${VG_HANDOFF_DIR}/debug-symbols/${GITHUB_REPOSITORY}/${TAG}"
+          rm -rf "${keep}" && mkdir -p "${keep}"
+          cp -a debug-symbols/. "${keep}/"
+          echo "::notice::release debug symbols kept on the runner host: ${keep}"
+
       - name: Upload debug symbols
+        if: steps.handoff.outputs.dir == '' || inputs.tag != ''
+        continue-on-error: ${{ steps.handoff.outputs.dir != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: debug-symbols
@@ -782,4 +999,15 @@ jobs:
           # crash report that arrives weeks after a release can still be
           # symbolised. Archive the release run's copy yourself if a
           # crash needs it longer (docs/RELEASE_PROCESS.md).
-          retention-days: ${{ inputs.tag != '' && 90 || 7 }}
+          retention-days: ${{ steps.handoff.outputs.dir != '' && 3 || (inputs.tag != '' && 90 || 7) }}
+
+      # CI run with the local hand-off: nothing downstream needs the files
+      # (only release.yml's publish job reads release-zips/), so drop them
+      # now instead of waiting for the 3-day sweep. Only after SUCCESS: a
+      # failed package job keeps them, so "Re-run failed jobs" still finds
+      # the build legs' modules (the sweep removes them after 3 days).
+      - name: Remove the local hand-off dir (CI runs)
+        if: steps.handoff.outputs.dir != '' && inputs.tag == ''
+        env:
+          H: ${{ steps.handoff.outputs.dir }}
+        run: rm -rf "${H}"

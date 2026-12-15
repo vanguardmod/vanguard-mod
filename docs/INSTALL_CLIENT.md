@@ -117,15 +117,16 @@ the Hider Cam on another key in the menu.
 | Drop Weapon | `vg_drop weapon` | `KP_DEL` | server: `vg_fun_drop` bit 1 |
 | Drop Grenade | `vg_drop nade` | `KP_PGUP` | server: `vg_fun_drop` bit 2 |
 | Give Adrenaline | `vg_adrenother` | `KP_STAR` | server: `vg_fun_adrenshare` bit 2 |
+| Aim Down Sights | `+vg_ads` | - (see below) | server: `vg_fun_ads` (since v0.25.0) |
 | Throw Knife | `vg_throwknife` | `MOUSE4` | server: `vg_fun_throwknives` |
 | Play Dead | `vg_playdead` | `KP_SLASH` | server: `vg_fun_playdead` |
 | Trip Mine | `vg_tripmine` | - | server: `vg_fun_tripmines` (engineers only; the landmine key 7 also cycles to it) |
-| Hider Cam (Hide 'n Seek) | `vg_hidecam` | `F5` | server: `vg_fun_hns_hidecam` (hiders only; the default key, see above) |
 | Use (Activate) | `+activate` | stock: `F` (left-handed: `ENTER`) | always (stock key) |
 | Active Fun Features | `vg_funinfo` | `PAUSE` | always |
 | Dog Tags | `vg_dogtags` | `F6` | server: `vg_fun_dogtags` |
 | Killer Cam On/Off | `vg_killercam` | - | your own switch (`cg_vgKillerCam`) |
 | Missile Cam On/Off | `vg_missilecam` | - | your own switch (`cg_vgMissileCam`) |
+| Hider Cam (Hide 'n Seek) | `vg_hidecam` | `F5` | server: `vg_fun_hns_hidecam` (hiders only; the default key, see above) |
 | Admin Menu | `vg_adminmenu` | `F8` | admins only |
 | Admin Fun Panel | `vg_adminmenu fun` | - | admins only |
 | Admin Results | `vg_adminpanel` | - | admins only |
@@ -136,6 +137,33 @@ the Hider Cam on another key in the menu.
 | Load Position | `load` | - | server: `vg_mode trickjump` (since v0.21.0) |
 | Back to the Start | `tjreset` | - | server: `vg_mode trickjump` (since v0.21.0) |
 
+- **Aim Down Sights needs no key of its own: the right mouse button
+  aims too.** The stock Alt Weapon key (`weapalt`, MOUSE2, "Switch to
+  Alternate" under Controls, WEAPONS) aims down the sights on weapons
+  **without** an alt function you can use - SMGs, the pistols of every
+  class but covert ops, a Kar98 / Carbine without a rifle grenade - on
+  fun servers that enable it (`vg_fun_ads`). Where the weapon has an alt
+  function (scope, rifle grenade, silencer, MG bipod, the knife throw)
+  the key stays exactly stock, and on cup servers and servers without
+  the feature it always is. The YES / NO line "Aim: Also on Alt Weapon
+  Key" (`cg_vgAdsOnAlt 0`) turns this off. Your MOUSE2 bind stays
+  untouched; nothing to rebind.
+- **Aim Down Sights** (`+vg_ads`, since v0.25.0) is the optional
+  key of its own, for players who want ADS on a separate key - also on
+  weapons whose alt function MOUSE2 keeps (a covert ops' pistol). No
+  default key and no suggestion in the table (MOUSE2 already aims, see
+  above). By default the sights stay up while the key is held (both
+  keys); "Aim: Toggle Instead of Hold" (`cg_vgAdsToggle 1`) makes one
+  press raise them and the next press lower them (sprinting, dying,
+  switching the weapon or a server without the feature lower them too).
+  Further client settings: `cg_vgAdsSensitivity` (mouse speed while
+  aiming, `0` = automatic: the same screen speed as without the zoom)
+  and `cg_vgAdsCrosshair` (`0` = the crosshair hides while you aim, the
+  sights are the crosshair; `1` = keep it). Details: docs/VG_FUN_MODE.md,
+  "Aim down sights".
+- The **Hider Cam** line moved from FUN MODE: ACTIONS to INFO AND
+  CAMERAS (next to the other cameras) to make room for "Aim: Also on
+  Alt Weapon Key"; its key and default (F5) are unchanged.
 - Fun-mode keys are bindable everywhere. On a server that has the
   feature off, the server answers with a translated "... is disabled on
   this server" line instead of doing nothing.

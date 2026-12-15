@@ -33,6 +33,9 @@
 //   ui_vg_admi_live     1 = !insanity usable (vg_fun 1 + "insanity")
 //   ui_vg_admw_cur      the running war mode (word, "off" = none)
 //   ui_vg_admi_<name>   1 = that switch is on
+//   ui_vg_admi_firesupport  the fire-support budget (v0.25.0-dev2,
+//                       vg_fun_nocharge_firesupport: 0 standard, -1 no
+//                       limit, else strikes per team per minute)
 // The running mode and every switch that is on are drawn green (the
 // "vgsbon" overlay of VGSTATEBTN, mockup: green frame and text). These
 // commands need no vg_fun_tyranny and no target: they change server
@@ -64,7 +67,25 @@
 // Fun movement options: a third insanity row (air control, crouch slide)
 // moved it down by one ROW_STEP (332 -> 352); the results box below
 // shrinks by the same 20 px and still shows its lines.
-#define MODE_Y			352
+// v0.25.0-dev3: a fourth insanity row (AIM DOWN SIGHTS; the third row is
+// full since FIRE SUPPORT) moves it down once more (352 -> 372). The
+// results box keeps two lines; the full history is the admin panel's
+// (vg_adminpanel), which this box only previews.
+#define MODE_Y			372
+// Blueprint build (v0.25.0-dev): the first GAME MODE row has been full
+// since Freeze Tag (8 modes + NORMAL GAME = the 9 WAR_COL cells), so
+// BLUEPRINT opens a second row one ROW_STEP lower (392..409, the same
+// 20-unit step as the insanity rows). Its other 8 cells are left for
+// later modes, so no button has to move again when the next one comes.
+// The page has no free space below 446 (VG_FOOTER draws at 450), so the
+// results box pays for the row: it starts 20 units lower (MODE_Y+26 =
+// 398 -> MODE2_Y+20 = 412) and its list (431..446) shows one line
+// instead of two. That is enough here: UI_VgAdmin_ScrollEnd
+// (src/ui/ui_vg_admin.c) scrolls the box to the newest row after every
+// result, so the answer to the last click is always the visible line,
+// and the full history stays in the admin panel (vg_adminpanel).
+#define MODE2_Y			(MODE_Y+ROW_STEP)
+#define RES_Y			(MODE2_Y+20)
 #define SB_SC			.13
 
 // A fun command button with its greyed twin (VGA_PBTN). The twin says
@@ -230,6 +251,39 @@ menuDef {
 	// Both are off while the Trickjump mode runs (fair records).
 	VGSTATEBTN("vgi_aircontrol", INS_COL(0), INS_Y+2*ROW_STEP, INS_W, _("AIR CONTROL"), uiScript vgAdmin ins aircontrol, "ui_vg_admi_live", "ui_vg_admi_aircontrol", "1", _("!insanity aircontrol: steer while in the air (not in Trickjump)"))
 	VGSTATEBTN("vgi_slide", INS_COL(1), INS_Y+2*ROW_STEP, INS_W, _("CROUCH SLIDE"), uiScript vgAdmin ins slide, "ui_vg_admi_live", "ui_vg_admi_slide", "1", _("!insanity slide: crouch while sprinting to slide (not in Trickjump)"))
+	// v0.25.0-dev2: FIRE SUPPORT, the rest of the third insanity row, in
+	// the column under NO CHARGE because it belongs to it: the team's
+	// airstrike / artillery budget per minute while NO CHARGE is on
+	// (vg_fun_nocharge_firesupport, g_weapon.c G_VG_FunFireSupport). With
+	// no charge cost the charge bar no longer limits field ops, so the
+	// stock team budget ran dry at once (bots) and players read "All
+	// available planes are already en-route" all the time. A label (height
+	// 13: its baseline then sits where the buttons' labels sit), then
+	// four buttons; the one matching the server's value is green
+	// (ui_vg_admi_firesupport from vgadm_war). The clicks go through
+	// "uiScript vgAdmin fire <value>" (src/ui/ui_vg_admin.c), which sends
+	// "!insanity firesupport <value>"; same permission as the switches.
+	VG_TEXT(INS_COL(2), INS_Y+2*ROW_STEP, INS_W, 13, _("FIRE SUPPORT"), UI_FONT_COURBD_21, .13, ITEM_ALIGN_LEFT, 0, VG_COL_MUTED)
+// Tooltips kept under ~100 characters: ui_parse.c only pushes a tooltip
+// left until its right edge fits, so a longer one (the first German
+// wording was 147) ran off the left screen edge on this right-hand
+// column (rig, 2026-12-13). The details live in docs/VG_FUN_MODE.md.
+	VGSTATEBTN("vgi_fs_std", INS_COL(3), INS_Y+2*ROW_STEP, INS_W, _("STANDARD"), uiScript vgAdmin fire default, "ui_vg_admi_live", "ui_vg_admi_firesupport", "0", _("!insanity firesupport default: the normal airstrike / artillery budget of the team"))
+	VGSTATEBTN("vgi_fs_30", INS_COL(4), INS_Y+2*ROW_STEP, INS_W, _("30 / MIN"), uiScript vgAdmin fire 30, "ui_vg_admi_live", "ui_vg_admi_firesupport", "30", _("!insanity firesupport 30: 30 air and 30 artillery strikes per team and minute with NO CHARGE"))
+	VGSTATEBTN("vgi_fs_60", INS_COL(5), INS_Y+2*ROW_STEP, INS_W, _("60 / MIN"), uiScript vgAdmin fire 60, "ui_vg_admi_live", "ui_vg_admi_firesupport", "60", _("!insanity firesupport 60: 60 air and 60 artillery strikes per team and minute with NO CHARGE"))
+	VGSTATEBTN("vgi_fs_nolimit", INS_COL(6), INS_Y+2*ROW_STEP, INS_W, _("NO LIMIT"), uiScript vgAdmin fire nolimit, "ui_vg_admi_live", "ui_vg_admi_firesupport", "-1", _("!insanity firesupport nolimit: no team limit for air and artillery strikes with NO CHARGE"))
+	// v0.25.0-dev3: aim down sights (g_vg_ads.c), the !insanity switch
+	// "ads" (bit 17 of the state line, appended like aircontrol / slide
+	// so every earlier bit keeps its place). First button of a fourth
+	// row, under AIR CONTROL: like the movement options it changes how a
+	// player moves and aims, and it is off in Trickjump too. Spread,
+	// speed, zoom, time and weapons stay as configured.
+	// Sniper split (owner 2026-12-13): the tooltip says that the sniper
+	// rifles and the FG42 do not aim by default (vg_fun_ads_weapons 23),
+	// so an admin switching ADS on is not surprised; the bits to add
+	// them back are in docs/VG_FUN_MODE.md. Under 100 characters in both
+	// languages (see the tooltip note above).
+	VGSTATEBTN("vgi_ads", INS_COL(0), INS_Y+3*ROW_STEP, INS_W, _("AIM DOWN SIGHTS"), uiScript vgAdmin ins ads, "ui_vg_admi_live", "ui_vg_admi_ads", "1", _("!insanity ads: aim through the sights, less spread (no snipers / FG42 by default, not in Trickjump)"))
 
 // Game mode (menu redesign stage 3): !mode <name> switches the game mode
 // from the next round / map (docs/GAME_MODES.md); the same "mode"
@@ -246,8 +300,29 @@ menuDef {
 	VGA_PBTN("vgm_duel", WAR_COL(4), MODE_Y, WAR_W, VGA_BTN_H, _("1V1 DUEL"), SB_SC, uiScript vgAdmin mode duel, "ui_vg_admm_live", _("!mode duel: 1v1 Duel - two players fight, the others wait in the queue (/duel)"), _("Not available: not allowed at your admin level"), uiScript vgAdmin modedenied)
 	// One in the Chamber (g_vg_mode_oitc.c, v0.22.0), same permission; NORMAL GAME moved one column right
 	VGA_PBTN("vgm_oitc", WAR_COL(5), MODE_Y, WAR_W, VGA_BTN_H, _("ONE IN CHAMBER"), SB_SC, uiScript vgAdmin mode oitc, "ui_vg_admm_live", _("!mode oitc: One in the Chamber - knife and one bullet, a pistol hit kills, a kill gives the bullet back"), _("Not available: not allowed at your admin level"), uiScript vgAdmin modedenied)
-	VGA_PBTN("vgm_none", WAR_COL(6), MODE_Y, WAR_W, VGA_BTN_H, _("NORMAL GAME"), SB_SC, uiScript vgAdmin mode none, "ui_vg_admm_live", _("!mode none: back to the normal game"), _("Not available: not allowed at your admin level"), uiScript vgAdmin modedenied)
+	// Juggernaut (g_vg_mode_juggernaut.c, dev-first since v0.25.0-dev1) and
+	// Freeze Tag (g_vg_mode_freezetag.c), same permission. Juggernaut had
+	// no button so far (only "!mode juggernaut" from the chat); both are
+	// added together so the row is full: 8 modes + NORMAL GAME = the 9
+	// WAR_COL cells. NORMAL GAME stays the last cell, so it moved from
+	// column 6 to column 8. The ui side only sends whitelisted words
+	// (UI_VgAdmin_Action "mode" in src/ui/ui_vg_admin.c lists both).
+	VGA_PBTN("vgm_juggernaut", WAR_COL(6), MODE_Y, WAR_W, VGA_BTN_H, _("JUGGERNAUT"), SB_SC, uiScript vgAdmin mode juggernaut, "ui_vg_admm_live", _("!mode juggernaut: Juggernaut - one strong player wears the crown, whoever kills him takes it"), _("Not available: not allowed at your admin level"), uiScript vgAdmin modedenied)
+	VGA_PBTN("vgm_freezetag", WAR_COL(7), MODE_Y, WAR_W, VGA_BTN_H, _("FREEZE TAG"), SB_SC, uiScript vgAdmin mode freezetag, "ui_vg_admm_live", _("!mode freezetag: Freeze Tag - killed players freeze, team mates thaw them, freeze the whole enemy team to win the round"), _("Not available: not allowed at your admin level"), uiScript vgAdmin modedenied)
+	VGA_PBTN("vgm_none", WAR_COL(8), MODE_Y, WAR_W, VGA_BTN_H, _("NORMAL GAME"), SB_SC, uiScript vgAdmin mode none, "ui_vg_admm_live", _("!mode none: back to the normal game"), _("Not available: not allowed at your admin level"), uiScript vgAdmin modedenied)
+	// Second GAME MODE row (Blueprint build, v0.25.0-dev; see MODE2_Y).
+	// Blueprint (g_vg_mode_blueprint.c), same "mode" permission as every
+	// button above. NORMAL GAME stays the last cell of the first row
+	// (where admins know it); the second row fills from the left, so a
+	// later mode takes WAR_COL(1), and so on. "!mode blueprint" on a map
+	// without a Blueprint layout is allowed on purpose (the server warns:
+	// the admin can then place the Foundry and the build sites with
+	// /vg_bp_place and start with !mode restart); the tooltip says so.
+	// The word is in the modes[] whitelist of UI_VgAdmin_Script
+	// (src/ui/ui_vg_admin.c); without it the button would do nothing.
+	VGA_PBTN("vgm_blueprint", WAR_COL(0), MODE2_Y, WAR_W, VGA_BTN_H, _("BLUEPRINT"), SB_SC, uiScript vgAdmin mode blueprint, "ui_vg_admm_live", _("!mode blueprint: Blueprint - build race around the Foundry; the map needs build sites (/vg_bp_place)"), _("Not available: not allowed at your admin level"), uiScript vgAdmin modedenied)
 
-// Results: the same rows as LAST RESULTS of the other pages //
-	VGA_RESULTS("vgFunResults", VG_CX, MODE_Y+26, VG_CW, 446-(MODE_Y+26))
+// Results: the same rows as LAST RESULTS of the other pages; one line
+// since the second GAME MODE row (see MODE2_Y / RES_Y) //
+	VGA_RESULTS("vgFunResults", VG_CX, RES_Y, VG_CW, 446-(RES_Y))
 }

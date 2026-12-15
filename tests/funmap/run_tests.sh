@@ -22,5 +22,6 @@ trap 'rm -rf "${WORK}"' EXIT
 "${CC}" -std=c90 -Wall -Wextra -pedantic -Werror -I"${ROOT}/src/game" \
 	"${ROOT}/tests/funmap/test_vg_funmap.c" "${ROOT}/src/game/g_vg_funmap_core.c" \
 	"${ROOT}/src/game/bg_vg_hns.c" "${ROOT}/src/game/bg_vg_funwar.c" \
+	"${ROOT}/src/game/bg_vg_blueprint.c" \
 	-o "${WORK}/test_vg_funmap" -lm
 "${WORK}/test_vg_funmap"

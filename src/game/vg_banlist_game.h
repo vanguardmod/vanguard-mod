@@ -13,15 +13,22 @@
  * WHAT IT DOES: at every map start it loads the signed list file from
  * the mod's home directory, verifies its Ed25519 signature against the
  * compiled-in root keys (vg_banlist_keys.h), and refuses every listed
- * player at connect (and drops any already on the server). It is wired
+ * player at connect (and drops any already on the server). Once a
+ * minute it checks whether the file changed on disk and, if so,
+ * re-verifies it and drops newly listed players - so a ban reaches a
+ * running server within minutes, without a map change. A bad, missing,
+ * older or expired file never unbans anyone, also not across a map
+ * change (the mod's own verified copy of the last good list,
+ * banlist.good, see vg_banlist_io.h VG_BlIo_Load). It is wired
  * DIRECTLY into the game loop (G_InitGame / G_RunFrame / ClientConnect
  * / G_ShutdownGame) — it is a first-class public mod feature, not part
  * of the neutral extension hook (g_vg_ext.h).
  *
- * The list is NOT downloaded by the public mod: an operator (or an
- * optional add-on) places the signed file on disk; the signature, not
- * the transport, protects it. See docs/CHANGELOG for the one-line
- * operator refresh.
+ * The list is NOT downloaded by the public mod: a fetcher outside the
+ * game (the Pterodactyl egg's start script, or vanguard-tools'
+ * banlist/fetch-banlist.sh with cron / a systemd timer) keeps the signed
+ * file on disk current; the signature, not the transport, protects it.
+ * Operator docs: README.md "Global ban list" and docs/INSTALL_SERVER.md.
  */
 
 #ifndef VANGUARD_GAME_VG_BANLIST_GAME_H
@@ -36,7 +43,8 @@ void VG_Banlist_Init(void);
 /* Release the list (G_ShutdownGame). */
 void VG_Banlist_Shutdown(void);
 
-/* Once-a-second housekeeping (G_RunFrame): cvar changes and expiry. */
+/* Once-a-second housekeeping (G_RunFrame): cvar changes, expiry, and
+ * every 60 s the on-disk re-check of the list file. */
 void VG_Banlist_Frame(void);
 
 /* ClientConnect ban check. Returns NULL to accept, or the ban message

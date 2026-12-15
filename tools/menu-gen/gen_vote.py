@@ -92,6 +92,31 @@ MODES = [
     # One in the Chamber (g_vg_mode_oitc.c, v0.22.0): the last cell of the
     # second grid row - the two rows are full now (8 cells)
     ('oitc', '_("ONE IN THE CHAMBER")', '_("Vote for One in the Chamber: knife and one bullet, a pistol hit kills, a kill gives the bullet back")'),
+    # Third grid row (v0.25.0-dev, Freeze Tag build): the two rows above
+    # were full, so the next modes start row 2 (y = MODE_Y+20+2*22). The
+    # layout needs no other change: the loop below places cell i at
+    # column i % 4, row i // 4, and row 2 (411..429) still ends above
+    # the footer line (VG_FOOTER, y 450).
+    # Juggernaut (g_vg_mode_juggernaut.c, dev-first since v0.25.0-dev1)
+    # had no button so far ("/callvote mode juggernaut" only); it gets
+    # the first cell of the new row. "JUGGERNAUT" is already a msgid
+    # (the mode's HUD banner), so the label needs no new translation.
+    ('juggernaut', '_("JUGGERNAUT")', '_("Vote for Juggernaut: one strong player wears the crown, whoever kills him takes it")'),
+    # Freeze Tag (g_vg_mode_freezetag.c): team rounds, a killed player is
+    # frozen and his team mates thaw him by standing next to him; the
+    # team that freezes every enemy wins the round. Second cell of row 2.
+    ('freezetag', '_("FREEZE TAG")', '_("Vote for Freeze Tag: killed players freeze, team mates thaw them, freeze the whole enemy team to win the round")'),
+    # Blueprint (g_vg_mode_blueprint.c, v0.25.0-dev, Blueprint build):
+    # two teams race to build a structure from salvage that only the
+    # contested Foundry makes; the first power-on that survives its
+    # countdown wins. Third cell of row 2 (column 2): the cell index 10
+    # gives column 10 % 4 = 2, row 10 // 4 = 2, so no layout change.
+    # One cell of row 2 stays free after it. The server refuses the
+    # vote on a map without a Blueprint layout (the mode's voteCheck
+    # hook, "admins place them with /vg_bp_place"); the button cannot
+    # know that in advance, so it stays live like every other mode
+    # button and the refusal arrives as the usual vote answer.
+    ('blueprint', '_("BLUEPRINT")', '_("Vote for Blueprint: hold the Foundry, haul salvage, build your structure and power it on first")'),
 ]
 MODE_Y = 347
 
@@ -218,7 +243,11 @@ menuDef {
                  '_("Every vote is shown to all players; F1 votes yes, F2 no. Greyed-out votes are switched off on this server.")', '.15', 'VG_COL_MUTED', 'UI_FONT_COURBD_21')
     # game modes (g_vg_mode.c, docs/GAME_MODES.md): one button per mode
     # in the 4-column grid, so a later mode (gungame, zombie, trickjump,
-    # lms, ...) is one more MODES row; two grid rows fit 8 modes
+    # lms, ...) is one more MODES row; two grid rows fit 8 modes. The
+    # third row holds Juggernaut, Freeze Tag and Blueprint and has one
+    # free cell left (the 12th button); a fourth row (y 433..451) would
+    # touch the footer (y 450), so the 13th button needs a new layout
+    # (smaller rows or a second page)
     o += '''
 // Game mode: "callvote mode <name|none>" (docs/GAME_MODES.md). Greyed
 // (ghost) when the server refuses mode votes: vg_vote_allow_mode 0 or a

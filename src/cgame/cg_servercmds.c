@@ -45,6 +45,7 @@
 #include "cg_local.h"
 #include "cg_vg_admin.h"   /* VanguardMod admin menu protocol */
 #include "cg_vg_dogtags.h" /* VanguardMod dog tag stats: vgdt command, weapon-stats tail */
+#include "cg_vg_blueprint.h" /* VanguardMod Blueprint: vgbe events, vgbps scores, stats tails */
 #include "cg_vg_hns.h"     /* VanguardMod Hide 'n Seek radar pings: vghp command (v0.16.0) */
 #include "cg_vg_mode.h"    /* VanguardMod Trickjump: vgtjz / vgtjr / vgtjb commands */
 #include "cg_vg_chat.h"    /* VanguardMod chat makeover: channel / sender of every chat line */
@@ -279,9 +280,6 @@ void CG_ParseServerinfo(void)
 
 	cg_gameType.integer = cgs.gametype = Q_atoi(Info_ValueForKey(info, "g_gametype"));
 	cg_antilag.integer  = cgs.antilag = Q_atoi(Info_ValueForKey(info, "g_antilag"));
-	// VanguardMod: dev mode flag rides serverinfo so cgame's railtrail
-	// filter can read it without an extra server command. Default 0.
-	cgs.vanguardDev = Q_atoi(Info_ValueForKey(info, "vanguard_dev"));
 	if (!cgs.localServer)
 	{
 		trap_Cvar_Set("g_gametype", va("%i", cgs.gametype));
@@ -2417,6 +2415,17 @@ void CG_parseWeaponStatsGS_cmd(void)
 	gs->nClientID = nClientID;
 	gs->nRounds   = nRounds;
 
+	/* VanguardMod v0.25.0-dev2: the numbers for the redesigned +stats
+	 * window (gameStats_t vg* fields, cg_local.h), filled below next to
+	 * the stock strings. Cleared first so a reply without stats does not
+	 * show the previous player's numbers. */
+	gs->vgDmgGiven = gs->vgDmgRcvd = gs->vgTeamDmgGiven = gs->vgTeamDmgRcvd = 0;
+	gs->vgKills    = gs->vgDeaths = gs->vgGibs = gs->vgAssists = 0;
+	gs->vgSelfKills = gs->vgTeamKills = gs->vgTeamGibs = 0;
+	gs->vgAccuracy = gs->vgHeadshots = gs->vgAlive = 0.f;
+	gs->vgXP       = 0;
+	gs->vgPrestigeXP = qfalse;
+
 	ci = &cgs.clientinfo[nClientID];
 
 	if (weaponMask != 0)
@@ -2460,6 +2469,17 @@ void CG_parseWeaponStatsGS_cmd(void)
 				{
 					Q_strcat(strName, sizeof(strName), va("                "));
 				}
+
+				/* VanguardMod v0.25.0-dev2: the same row as numbers, same
+				 * index as strWS (cWeapons is incremented below). */
+				gs->vgWS[gs->cWeapons].weapon         = i;
+				gs->vgWS[gs->cWeapons].hits           = nHits;
+				gs->vgWS[gs->cWeapons].shots          = nShots;
+				gs->vgWS[gs->cWeapons].kills          = nKills;
+				gs->vgWS[gs->cWeapons].deaths         = nDeaths;
+				gs->vgWS[gs->cWeapons].headshots      = nHeadshots;
+				gs->vgWS[gs->cWeapons].hasHeadshots   = aWeaponInfo[i].fHasHeadShots ? qtrue : qfalse;
+				gs->vgWS[gs->cWeapons].hasKillsDeaths = (i == WS_SYRINGE) ? qfalse : qtrue;
 
 				// syringe doesn't have kill/death stats
 				if (i == WS_SYRINGE)
@@ -2508,6 +2528,22 @@ void CG_parseWeaponStatsGS_cmd(void)
 
 			htRatio = (totShots == 0) ? 0.0f : (float)(totHits * 100.0f / (float)totShots);
 			hsRatio = (totHits == 0) ? 0.0f : (float)(totHeadshots * 100.0f / (float)totHeadshotableHits);
+
+			/* VanguardMod v0.25.0-dev2: numbers for the +stats window */
+			gs->vgDmgGiven     = dmg_given;
+			gs->vgDmgRcvd      = dmg_rcvd;
+			gs->vgTeamDmgGiven = team_dmg_given;
+			gs->vgTeamDmgRcvd  = team_dmg_rcvd;
+			gs->vgKills        = totKills;
+			gs->vgDeaths       = totDeaths;
+			gs->vgGibs         = gibs;
+			gs->vgAssists      = assists;
+			gs->vgSelfKills    = selfKills;
+			gs->vgTeamKills    = teamKills;
+			gs->vgTeamGibs     = teamGibs;
+			gs->vgAccuracy     = htRatio;
+			gs->vgHeadshots    = hsRatio;
+			gs->vgAlive        = ptRatio;
 
 			Q_strncpyz(gs->strExtra[0], va(CG_TranslateString("Damage Given: %6d      Team Damage Given: %6d"), dmg_given, team_dmg_given), sizeof(gs->strExtra[0]));
 			Q_strncpyz(gs->strExtra[1], va(CG_TranslateString("Damage Recvd: %6d      Team Damage Recvd: %6d"), dmg_rcvd, team_dmg_rcvd), sizeof(gs->strExtra[0]));
@@ -2558,7 +2594,13 @@ void CG_parseWeaponStatsGS_cmd(void)
 	/* VanguardMod v0.15.0: optional dog tag tail after the last stock
 	 * field (only while vg_fun_dogtags is on); drawn by CG_GameStatsDraw
 	 * as an extra row under rank/XP. */
-	CG_VgDT_GameStatsTail(&iArg, gs->strVgDogTags, sizeof(gs->strVgDogTags));
+	gs->vgDogTags = CG_VgDT_GameStatsTail(&iArg, gs->strVgDogTags, sizeof(gs->strVgDogTags),
+	                                      &gs->vgDogTagsCollected, &gs->vgDogTagsDenied);
+	/* VanguardMod Blueprint: " vgbp <built> <hauled> <sabotages>" after
+	 * the dog tag tail (only while the mode is selected); the +stats
+	 * window shows them as a row of its own (cg_info.c). */
+	gs->vgBp = CG_VG_BP_GameStatsTail(&iArg, &gs->vgBpBuilt, &gs->vgBpHauled, &gs->vgBpSabotages);
+	gs->vgXP = xp;   /* VanguardMod v0.25.0-dev2: the XP of the rank row */
 
 #if defined(FEATURE_RATING) && defined(FEATURE_PRESTIGE)
 	if (cgs.skillRating && cgs.gametype != GT_WOLF_STOPWATCH && cgs.gametype != GT_WOLF_LMS)
@@ -2627,6 +2669,24 @@ void CG_parseWeaponStatsGS_cmd(void)
 					str = va("%10d", ci->skillpoints[i]);
 				}
 			}
+
+			/* VanguardMod v0.25.0-dev2: the same row as numbers (same
+			 * index as strSkillz; cSkills is incremented below). In the
+			 * prestige view the stock string shows "delta (total/next)",
+			 * so the window does the same (vgPrestigeXP). */
+			gs->vgSkill[gs->cSkills].skill  = i;
+			gs->vgSkill[gs->cSkills].level  = ci->skill[i];
+			gs->vgSkill[gs->cSkills].points = ci->skillpoints[i];
+			gs->vgSkill[gs->cSkills].next   = (ci->skill[i] < NUM_SKILL_LEVELS - 1) ? GetSkillTableData(i)->skillLevels[ci->skill[i] + 1] : -1;
+			gs->vgSkill[gs->cSkills].delta  = 0;
+			gs->vgSkill[gs->cSkills].medals = ci->medals[i];
+#ifdef FEATURE_PRESTIGE
+			if (cgs.prestige && cgs.gametype != GT_WOLF_CAMPAIGN && cgs.gametype != GT_WOLF_STOPWATCH && cgs.gametype != GT_WOLF_LMS)
+			{
+				gs->vgSkill[gs->cSkills].delta = ci->deltaskillpoints[i];
+				gs->vgPrestigeXP               = qtrue;
+			}
+#endif
 
 			if (cgs.gametype == GT_WOLF_CAMPAIGN)
 			{
@@ -2860,6 +2920,9 @@ void CG_parseWeaponStats_cmd(void(txt_dump) (const char *))
 	 * server appends (only while vg_fun_dogtags is on). Read here, right
 	 * after the stock fields, so the line sits under rank/XP. */
 	CG_VgDT_WeaponStatsTail(&iArg, txt_dump);
+	/* VanguardMod Blueprint: its tail follows the dog tag tail (the
+	 * server's order, bg_vg_blueprint.h VG_BP_WS_TAIL). */
+	CG_VG_BP_WeaponStatsTail(&iArg, txt_dump);
 
 	if (!fFull)
 	{
@@ -3298,6 +3361,13 @@ static void CG_ServerCommand(void)
 	/* VanguardMod v0.15.0: "vgdt" dog tag counts for the scoreboard
 	 * column (cg_vg_dogtags.c); same pattern as the admin protocol. */
 	if (CG_VgDT_ServerCommand(cmd))
+	{
+		return;
+	}
+	/* VanguardMod game mode Blueprint: "vgbe" events (feed, voice,
+	 * command-map alerts) and "vgbps" scoreboard numbers
+	 * (cg_vg_blueprint.c); same pattern as the dog tags. */
+	if (CG_VG_BP_ServerCommand(cmd))
 	{
 		return;
 	}

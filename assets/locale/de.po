@@ -2200,6 +2200,120 @@ msgstr "!bot versus off: Bots gehen wieder in beide Teams"
 msgid "Omni-bot keeps the bot count between min and max bots and saves these settings for the next maps. Every change is announced to all players and written to the admin log."
 msgstr "Omni-bot hält die Bot-Anzahl zwischen Min. und Max. Bots und speichert diese Einstellungen für die nächsten Karten. Jede Änderung wird allen Spielern angezeigt und im Admin-Log vermerkt."
 
+# v0.25.0-dev4: bot freeze (vg_bot_freeze, !bot freeze, admin page BOTS
+# EINFRIEREN), a test / practice switch. "Einfrieren" is the noun for
+# the feature everywhere (tab, page, chat); the three bits are "keine
+# Bewegung", "kein Feuer", "keine Drehung" - short enough to list all
+# three in one chat line. "hold fire" is "kein Feuer" / "SCHIESSEN
+# NICHT" (the German military "Feuer einstellen" reads as an order).
+msgid "^3bot:^7 Bots frozen ({1}) by {2}^7"
+msgstr "^3bot:^7 Bots eingefroren ({1}) von {2}^7"
+
+msgid "^3bot:^7 Bots frozen ({1})"
+msgstr "^3bot:^7 Bots eingefroren ({1})"
+
+msgid "^3bot:^7 Bot freeze off: bots move and fight normally again (by {1}^7)"
+msgstr "^3bot:^7 Einfrieren aufgehoben: Bots bewegen sich und kämpfen wieder normal (von {1}^7)"
+
+msgid "^3bot:^7 Bot freeze off: bots move and fight normally again"
+msgstr "^3bot:^7 Einfrieren aufgehoben: Bots bewegen sich und kämpfen wieder normal"
+
+msgid "no movement"
+msgstr "keine Bewegung"
+
+msgid "hold fire"
+msgstr "kein Feuer"
+
+msgid "no movement, hold fire"
+msgstr "keine Bewegung, kein Feuer"
+
+msgid "no turning"
+msgstr "keine Drehung"
+
+msgid "no movement, no turning"
+msgstr "keine Bewegung, keine Drehung"
+
+msgid "hold fire, no turning"
+msgstr "kein Feuer, keine Drehung"
+
+msgid "no movement, hold fire, no turning"
+msgstr "keine Bewegung, kein Feuer, keine Drehung"
+
+msgid "^3!bot:^7 bot freeze {1}: {2} (test / practice; !bot freeze off ends it)"
+msgstr "^3!bot:^7 Einfrieren {1}: {2} (Test / Training; !bot freeze off beendet es)"
+
+msgid "^3!bot:^7 bot freeze off: bots move and fight normally"
+msgstr "^3!bot:^7 Einfrieren aus: Bots bewegen sich und kämpfen normal"
+
+msgid "^3usage:^7 !bot freeze [0-7|off|on|targets|statues]   !bot freeze move|fire|turn [on|off]"
+msgstr "^3Aufruf:^7 !bot freeze [0-7|off|on|targets|statues]   !bot freeze move|fire|turn [on|off]"
+
+msgid "ADMIN ^1//^9 BOT FREEZE"
+msgstr "ADMIN ^1//^9 BOTS EINFRIEREN"
+
+msgid "BOT FREEZE"
+msgstr "EINFRIEREN"
+
+msgid "FREEZE BOTS (TEST / PRACTICE)"
+msgstr "BOTS EINFRIEREN (TEST / TRAINING)"
+
+msgid "BOTS DON'T MOVE"
+msgstr "BOTS BEWEGEN SICH NICHT"
+
+msgid "BOTS HOLD FIRE"
+msgstr "BOTS SCHIESSEN NICHT"
+
+msgid "BOTS DON'T TURN"
+msgstr "BOTS DREHEN SICH NICHT"
+
+msgid "vg_bot_freeze 1: no walking, jumping, crouching, prone, sprinting or leaning; bots on a gun get off it"
+msgstr "vg_bot_freeze 1: kein Laufen, Springen, Ducken, Hinlegen, Sprinten oder Lehnen; Bots an einem Geschütz steigen ab"
+
+msgid "vg_bot_freeze 2: no shooting, throwing, planting or reloading; a shot already on its way is cancelled"
+msgstr "vg_bot_freeze 2: kein Schießen, Werfen, Legen oder Nachladen; ein schon ausgelöster Schuss wird abgebrochen"
+
+msgid "vg_bot_freeze 4: every bot keeps the view it had when the freeze began (a respawned bot: its spawn view)"
+msgstr "vg_bot_freeze 4: jeder Bot behält die Blickrichtung vom Beginn des Einfrierens (nach dem Respawn: die Blickrichtung beim Spawn)"
+
+msgid "PRESETS"
+msgstr "VORGABEN"
+
+msgid "vg_bot_freeze 0: bots move and fight normally again"
+msgstr "vg_bot_freeze 0: Bots bewegen sich und kämpfen wieder normal"
+
+msgid "STANDING TARGETS"
+msgstr "STEHENDE ZIELE"
+
+msgid "vg_bot_freeze 3: bots stand still and hold fire, but still turn"
+msgstr "vg_bot_freeze 3: Bots stehen still und schießen nicht, drehen sich aber noch"
+
+msgid "STATUES"
+msgstr "STATUEN"
+
+msgid "vg_bot_freeze 7: bots do not move, shoot or turn"
+msgstr "vg_bot_freeze 7: Bots bewegen sich nicht, schießen nicht und drehen sich nicht"
+
+msgid "ADD BOT"
+msgstr "BOT HINZUFÜGEN"
+
+msgid "!bot add: one more bot with this team and class"
+msgstr "!bot add: ein Bot mehr mit diesem Team und dieser Klasse"
+
+msgid "!bot kickall: minbots and maxbots off, then every bot leaves"
+msgstr "!bot kickall: minbots und maxbots aus, dann gehen alle Bots"
+
+msgid "Test / practice: frozen bots still take damage, die and respawn frozen; humans are never affected. Every change is announced to all players and logged. Console: rcon set vg_bot_freeze 0-7."
+msgstr "Test / Training: eingefrorene Bots nehmen weiter Schaden, sterben und spawnen eingefroren neu; Menschen sind nie betroffen. Jede Änderung wird allen Spielern angezeigt und protokolliert. Konsole: rcon set vg_bot_freeze 0-7."
+
+msgid "Bot freeze: Omni-bot is off here, or not allowed at your level"
+msgstr "Bots einfrieren: Omni-bot läuft hier nicht, oder nicht auf deinem Level"
+
+msgid "Bots frozen: %s"
+msgstr "Bots eingefroren: %s"
+
+msgid "Off: bots move and fight normally"
+msgstr "Aus: Bots bewegen sich und kämpfen normal"
+
 msgid "Omni-bot is not running on this server."
 msgstr "Omni-bot läuft auf diesem Server nicht."
 
@@ -2301,9 +2415,6 @@ msgstr "Spaßmodus-Tasten wirken nur auf Servern, die die Funktion einschalten. 
 # v0.17.1: the Hider Cam is the one line with a default key (F5).
 msgid "Only the Hider Cam has a default key (F5, if it was free). Click a line or select it and press ENTER, then press a key. BACKSPACE clears, ESC cancels."
 msgstr "Nur die Versteck-Kamera hat eine Standardtaste (F5, wenn sie frei war). Zeile anklicken oder auswählen und ENTER drücken, dann eine Taste drücken. RÜCKTASTE löscht, ESC bricht ab."
-
-msgid "Suggested free keys are listed in the manual, chapter Key bindings."
-msgstr "Vorgeschlagene freie Tasten stehen im Handbuch, Kapitel Tastenbelegung."
 
 msgid "INFO AND CAMERAS"
 msgstr "INFO UND KAMERAS"
@@ -5666,9 +5777,6 @@ msgstr "Deaths: %3d    Selfkills:  %3d    Headshots: %5.1f%%"
 msgid "Gibs:   %3d    Team Gibs:  %3d    Playtime:  %5.1f%%"
 msgstr "Gibs:   %3d    Teamgibs:   %3d    Spielzeit: %5.1f%%"
 
-msgid "XP (Total / Next Level)"
-msgstr "XP (Gesamt / Nächste Stufe)"
-
 msgid "No skills acquired!"
 msgstr "Noch keine Fähigkeiten erworben!"
 
@@ -7652,3 +7760,1032 @@ msgstr "Map %d von %d - nächste: %s"
 
 msgid "map %d of %d - the last one"
 msgstr "Map %d von %d - die letzte"
+
+# VanguardMod: Juggernaut (vg_mode juggernaut; server texts
+# src/game/g_vg_mode_juggernaut.c with {n} placeholders, HUD texts
+# src/cgame/cg_vg_juggernaut.c with printf conversions). The mode name
+# stays English in German too (owner decision 2026-12-08, as for the
+# other modes).
+msgid "Juggernaut"
+msgstr "Juggernaut"
+
+msgid "JUGGERNAUT"
+msgstr "JUGGERNAUT"
+
+msgid "^3Juggernaut^7 is on: kill the Juggernaut to take the crown"
+msgstr "^3Juggernaut^7 läuft: töte den Juggernaut, um die Krone zu holen"
+
+msgid "^3Juggernaut^7 is over: normal game rules again"
+msgstr "^3Juggernaut^7 ist vorbei: wieder normale Spielregeln"
+
+msgid "^3Juggernaut:^7 {1}^7 is the first Juggernaut - hunt him down!"
+msgstr "^3Juggernaut:^7 {1}^7 ist der erste Juggernaut - jagt ihn!"
+
+msgid "^3Juggernaut:^7 {1}^7 takes the crown!"
+msgstr "^3Juggernaut:^7 {1}^7 übernimmt die Krone!"
+
+msgid "^3Juggernaut:^7 {1}^7 wins the map with {2} points"
+msgstr "^3Juggernaut:^7 {1}^7 gewinnt die Map mit {2} Punkten"
+
+msgid "Juggernaut: {1}, score {2} / {3}"
+msgstr "Juggernaut: {1}, Punkte {2} / {3}"
+
+msgid "Juggernaut: nobody crowned yet (win score {1})"
+msgstr "Juggernaut: noch niemand gekrönt (Siegpunktzahl {1})"
+
+msgid "leader: {1} with {2}"
+msgstr "Führender: {1} mit {2}"
+
+msgid "standard loadout"
+msgstr "Standardausrüstung"
+
+msgid "machine gun"
+msgstr "Maschinengewehr"
+
+msgid "Venom gun"
+msgstr "Venom-Gun"
+
+msgid "leader %s^7 %d"
+msgstr "Führender %s^7 %d"
+
+msgid "%s^7 wins the map with %d"
+msgstr "%s^7 gewinnt die Map mit %d"
+
+# Juggernaut buttons (added with the Freeze Tag build): the vote page's
+# third GAME MODE row (tools/menu-gen/gen_vote.py) and the admin FUN
+# page (etmain/ui/vg_adminfun.menu). The label "JUGGERNAUT" is the HUD
+# msgid above; only the two tooltips are new.
+msgid "Vote for Juggernaut: one strong player wears the crown, whoever kills him takes it"
+msgstr "Für Juggernaut stimmen: ein starker Spieler trägt die Krone, wer ihn tötet, übernimmt sie"
+
+msgid "!mode juggernaut: Juggernaut - one strong player wears the crown, whoever kills him takes it"
+msgstr "!mode juggernaut: Juggernaut - ein starker Spieler trägt die Krone, wer ihn tötet, übernimmt sie"
+
+# ---------------------------------------------------------------------
+# v0.25.0-dev2: fire-support budget while no charge cost is on
+# (vg_fun_nocharge_firesupport, !insanity firesupport, FUN admin page).
+# "Feuerunterstützung" is the word of the stock German catalogue
+# ("Unzureichende Feuerunterstützung"), so players recognise it.
+# ---------------------------------------------------------------------
+
+msgid "unlimited fire support"
+msgstr "unbegrenzte Feuerunterstützung"
+
+msgid "fire support {1} per minute"
+msgstr "Feuerunterstützung {1} pro Minute"
+
+msgid "  {1} ^7standard budget^7  ({2} {3}, only with nocharge)"
+msgstr "  {1} ^7Standardbudget^7  ({2} {3}, nur mit nocharge)"
+
+msgid "  {1} ^2no limit^7  ({2} {3}, only with nocharge)"
+msgstr "  {1} ^2unbegrenzt^7  ({2} {3}, nur mit nocharge)"
+
+msgid "  {1} ^2{2} per team and minute^7  ({3} {4}, only with nocharge)"
+msgstr "  {1} ^2{2} pro Team und Minute^7  ({3} {4}, nur mit nocharge)"
+
+msgid "^3usage:^7 !insanity firesupport <default|1-600|nolimit>"
+msgstr "^3Aufruf:^7 !insanity firesupport <default|1-600|nolimit>"
+
+msgid "fire support"
+msgstr "Feuerunterstützung"
+
+msgid "the standard budget"
+msgstr "das Standardbudget"
+
+msgid "no limit"
+msgstr "unbegrenzt"
+
+msgid "{1} strikes per team and minute"
+msgstr "{1} Schläge pro Team und Minute"
+
+msgid "^3insanity:^7 {1}^7 set the fire support to: {2}"
+msgstr "^3insanity:^7 {1}^7 hat die Feuerunterstützung gesetzt auf: {2}"
+
+msgid "^3!{1}:^7 fire support only counts while no charge cost is on (!insanity nocharge 1)"
+msgstr "^3!{1}:^7 die Feuerunterstützung zählt nur, solange keine Ladebalken-Kosten aktiv sind (!insanity nocharge 1)"
+
+msgid "FIRE SUPPORT"
+msgstr "FEUERUNTERSTÜTZUNG"
+
+msgid "STANDARD"
+msgstr "STANDARD"
+
+msgid "!insanity firesupport default: the normal airstrike / artillery budget of the team"
+msgstr "!insanity firesupport default: das normale Budget des Teams für Luftschläge und Artillerie"
+
+msgid "30 / MIN"
+msgstr "30 / MIN"
+
+msgid "!insanity firesupport 30: 30 air and 30 artillery strikes per team and minute with NO CHARGE"
+msgstr "!insanity firesupport 30: 30 Luft- und 30 Artillerieschläge pro Team und Minute mit OHNE LADEN"
+
+msgid "60 / MIN"
+msgstr "60 / MIN"
+
+msgid "!insanity firesupport 60: 60 air and 60 artillery strikes per team and minute with NO CHARGE"
+msgstr "!insanity firesupport 60: 60 Luft- und 60 Artillerieschläge pro Team und Minute mit OHNE LADEN"
+
+msgid "NO LIMIT"
+msgstr "UNBEGRENZT"
+
+msgid "!insanity firesupport nolimit: no team limit for air and artillery strikes with NO CHARGE"
+msgstr "!insanity firesupport nolimit: kein Team-Limit für Luft- und Artillerieschläge mit OHNE LADEN"
+
+# v0.25.0-dev2: redesigned +stats window (cg_info.c CG_GameStatsDraw).
+# Gamer German like the old window (upstream_overrides.txt, v0.18.0):
+# Kills, Deaths, Headshots, Gibs, Assists, Teamkills / Selfkills /
+# Teamgibs stay; Schaden, Präzision and the rest are German. Column
+# heads are small caps, so their msgids are upper case.
+msgid "Team kills"
+msgstr "Teamkills"
+
+msgid "Self kills"
+msgstr "Selfkills"
+
+msgid "Gibs"
+msgstr "Gibs"
+
+msgid "Team gibs"
+msgstr "Teamgibs"
+
+msgid "Assists"
+msgstr "Assists"
+
+msgid "Time alive"
+msgstr "Zeit am Leben"
+
+msgid "Damage given"
+msgstr "Schaden ausgeteilt"
+
+msgid "Team damage given"
+msgstr "Teamschaden ausgeteilt"
+
+msgid "Damage received"
+msgstr "Schaden erhalten"
+
+msgid "Team damage received"
+msgstr "Teamschaden erhalten"
+
+msgid "Skill rating"
+msgstr "Skill-Rating"
+
+msgid "Dog tags"
+msgstr "Hundemarken"
+
+msgid "Denied"
+msgstr "Verhindert"
+
+msgid "ACCURACY"
+msgstr "PRÄZISION"
+
+msgid "HITS / SHOTS"
+msgstr "TREFFER / SCHÜSSE"
+
+msgid "KILLS"
+msgstr "KILLS"
+
+msgid "DEATHS"
+msgstr "DEATHS"
+
+msgid "HEADSHOTS"
+msgstr "HEADSHOTS"
+
+msgid "COMBAT"
+msgstr "KAMPF"
+
+msgid "RANK"
+msgstr "RANG"
+
+msgid "SKILL"
+msgstr "FÄHIGKEIT"
+
+msgid "LEVEL"
+msgstr "STUFE"
+
+msgid "XP / NEXT LEVEL"
+msgstr "XP / NÄCHSTE STUFE"
+
+msgid "XP (TOTAL / NEXT LEVEL)"
+msgstr "XP (GESAMT / NÄCHSTE STUFE)"
+
+msgid "MEDALS"
+msgstr "MEDAILLEN"
+
+# v0.25.0-dev3: aim down sights (fun mode, vg_fun_ads). "Kimme und Korn"
+# is the German word for iron sights (rear notch and front post); the
+# feature label is a noun phrase in the nominative like every
+# !insanity / vg_funinfo label ("eingeschaltet: Zielen über Kimme und Korn").
+msgid "aim down sights"
+msgstr "Zielen über Kimme und Korn"
+
+msgid "Aim Down Sights:"
+msgstr "Über Kimme und Korn zielen:"
+
+msgid "Raises the weapon to the eye: less spread, slower, a slight zoom\n(only where the server enables vg_fun_ads)"
+msgstr "Hebt die Waffe ans Auge: weniger Streuung, langsamer, leichter Zoom\n(nur wo der Server vg_fun_ads einschaltet)"
+
+msgid "Aim: Toggle Instead of Hold:"
+msgstr "Zielen: Umschalten statt Halten:"
+
+msgid "No: aim while the key is held. Yes: press once to aim, again to stop (cg_vgAdsToggle)"
+msgstr "Nein: zielen, solange die Taste gedrückt ist. Ja: einmal drücken zum Zielen, nochmal zum Beenden (cg_vgAdsToggle)"
+
+msgid "AIM DOWN SIGHTS"
+msgstr "KIMME UND KORN"
+
+# 2026-12-13, owner decisions: aim down sights also on the stock Alt
+# Weapon key (weapalt, "Schalte zur Alternative" in ETLegacy's own
+# German Controls page) for weapons without an alt function, and the
+# sniper rifles / FG42 without ADS by default. /vg_funinfo names them
+# only while a server switches them back on; each case one whole
+# sentence fragment, nominative like "Zielen über Kimme und Korn".
+msgid "aim down sights, also sniper rifles and FG42"
+msgstr "Zielen über Kimme und Korn, auch mit Scharfschützengewehren und FG42"
+
+msgid "aim down sights, also sniper rifles"
+msgstr "Zielen über Kimme und Korn, auch mit Scharfschützengewehren"
+
+msgid "aim down sights, also FG42"
+msgstr "Zielen über Kimme und Korn, auch mit FG42"
+
+msgid "Aim: Also on Alt Weapon Key:"
+msgstr "Zielen: auch mit Alt-Waffe-Taste:"
+
+msgid "Yes: the Alt Weapon key (Switch to Alternate, MOUSE2) also aims down the sights\non weapons without an alt function; scope, rifle grenade, silencer, MG bipod stay.\nOnly where the server enables vg_fun_ads. No: the key stays stock (cg_vgAdsOnAlt)"
+msgstr "Ja: die Alt-Waffe-Taste (Schalte zur Alternative, MOUSE2) zielt auch über Kimme und Korn,\nbei Waffen ohne Alt-Funktion; Zielfernrohr, Gewehrgranate, Schalldämpfer, Zweibein bleiben.\nNur wo der Server vg_fun_ads einschaltet. Nein: die Taste bleibt original (cg_vgAdsOnAlt)"
+
+msgid "!insanity ads: aim through the sights, less spread (no snipers / FG42 by default, not in Trickjump)"
+msgstr "!insanity ads: über Kimme und Korn, weniger Streuung (ohne Scharfschützen / FG42, nicht im Trickjump)"
+
+# v0.25.0-dev3: debriefing STATISTIK tab. Upstream painted these as
+# plain English; cg_debriefing.c translates them now and measures the
+# translated width, so the German words line up without overlapping.
+msgid "Region Hits:"
+msgstr "Trefferzonen:"
+
+msgid "Head:"
+msgstr "Kopf:"
+
+msgid "Arms:"
+msgstr "Arme:"
+
+msgid "Body:"
+msgstr "Körper:"
+
+msgid "Legs:"
+msgstr "Beine:"
+
+# The time line: "12/3/4  85% played" (share of the map the player was in).
+msgid "played"
+msgstr "gespielt"
+
+# ---------------------------------------------------------------------
+# VanguardMod: Freeze Tag (vg_mode freezetag). Server texts
+# src/game/g_vg_mode_freezetag.c ({n} placeholders), HUD texts
+# src/cgame/cg_vg_freezetag.c (printf conversions), buttons
+# tools/menu-gen/gen_vote.py and etmain/ui/vg_adminfun.menu. The mode
+# name stays English in German, like the other modes (owner decision
+# 2026-12-08). Word choice: "einfrieren" / "eingefroren" for frozen,
+# "auftauen" for thaw; "Teamkamerad" as in the stock catalogue.
+# ---------------------------------------------------------------------
+msgid "FREEZE TAG"
+msgstr "FREEZE TAG"
+
+msgid "Vote for Freeze Tag: killed players freeze, team mates thaw them, freeze the whole enemy team to win the round"
+msgstr "Für Freeze Tag stimmen: Getötete frieren ein, Teamkameraden tauen sie auf, wer das ganze Gegnerteam einfriert, gewinnt die Runde"
+
+msgid "!mode freezetag: Freeze Tag - killed players freeze, team mates thaw them, freeze the whole enemy team to win the round"
+msgstr "!mode freezetag: Freeze Tag - Getötete frieren ein, Teamkameraden tauen sie auf, wer das ganze Gegnerteam einfriert, gewinnt die Runde"
+
+# Display name (VG_N_, the mode line and the intermission bar) and the
+# XP popup reasons (CG_PMXPReason), same "<Mode>: ..." form as the
+# Zombie / Last Man Standing / Duel reasons above.
+msgid "Freeze Tag"
+msgstr "Freeze Tag"
+
+msgid "freeze tag thaw"
+msgstr "Freeze Tag: Auftauen"
+
+msgid "freeze tag round won"
+msgstr "Freeze Tag: Runde gewonnen"
+
+msgid "freeze tag round survived"
+msgstr "Freeze Tag: Runde überlebt"
+
+# Centre prints to one player. "You thawed out" is every thaw without a
+# team mate (auto-thaw, hazard, admin), so no "von selbst" here.
+msgid "You are ^5FROZEN^7"
+msgstr "Du bist ^5EINGEFROREN^7"
+
+msgid "Thawed by {1}"
+msgstr "Aufgetaut von {1}"
+
+msgid "{1}^7 thawed {2}"
+msgstr "{1}^7 hat {2} aufgetaut"
+
+msgid "You thawed out"
+msgstr "Du bist aufgetaut"
+
+msgid "Your frozen body was moved to your team's spawn"
+msgstr "Dein eingefrorener Körper wurde an den Spawn deines Teams versetzt"
+
+msgid "You are frozen: only a team mate can thaw you"
+msgstr "Du bist eingefroren: nur ein Teamkamerad kann dich auftauen"
+
+msgid "Your syringe cannot thaw in Freeze Tag: stand next to him"
+msgstr "Deine Spritze taut in Freeze Tag nicht auf: stell dich neben ihn"
+
+# The medic's syringe with vg_mode_ft_syringe 2: {1} = the frozen team
+# mate, {2}{pct} = his thaw bar after the jab.
+msgid "Thaw boost: {1}^7 at {2}{pct}"
+msgstr "Auftau-Schub: {1}^7 bei {2}{pct}"
+
+# Round flow, like the Last Man Standing texts above ("^3KAMPF!^7" as
+# there; "SUDDEN DEATH" stays English like on the HUD).
+msgid "^3Freeze Tag^7 is on: the first round starts soon"
+msgstr "^3Freeze Tag^7 läuft: die erste Runde beginnt gleich"
+
+msgid "^3Freeze Tag^7 is on: the next round starts soon"
+msgstr "^3Freeze Tag^7 läuft: die nächste Runde beginnt gleich"
+
+msgid "^3Freeze Tag:^7 round {1} starts in {2} seconds - freeze every enemy, thaw your team mates"
+msgstr "^3Freeze Tag:^7 Runde {1} beginnt in {2} Sekunden - friere alle Gegner ein, taue deine Teamkameraden auf"
+
+msgid "^3FIGHT!^7 Stand next to a frozen team mate to thaw him"
+msgstr "^3KAMPF!^7 Stell dich neben einen eingefrorenen Teamkameraden, um ihn aufzutauen"
+
+msgid "^3Freeze Tag:^7 round {1} goes to the ^1Axis^7 on time, {2} : {3} standing"
+msgstr "^3Freeze Tag:^7 Runde {1} geht nach Zeit an die ^1Achse^7, {2} : {3} stehen"
+
+msgid "^3Freeze Tag:^7 round {1} goes to the ^4Allies^7 on time, {2} : {3} standing"
+msgstr "^3Freeze Tag:^7 Runde {1} geht nach Zeit an die ^4Alliierten^7, {2} : {3} stehen"
+
+msgid "^3Freeze Tag:^7 round {1} goes to the ^1Axis^7 - all Allies frozen"
+msgstr "^3Freeze Tag:^7 Runde {1} geht an die ^1Achse^7 - alle Alliierten eingefroren"
+
+msgid "^3Freeze Tag:^7 round {1} goes to the ^4Allies^7 - all Axis frozen"
+msgstr "^3Freeze Tag:^7 Runde {1} geht an die ^4Alliierten^7 - alle Achsen-Spieler eingefroren"
+
+msgid "^3Freeze Tag:^7 round {1} is a draw"
+msgstr "^3Freeze Tag:^7 Runde {1} endet unentschieden"
+
+msgid "^3Freeze Tag:^7 round {1} was cancelled"
+msgstr "^3Freeze Tag:^7 Runde {1} wurde abgebrochen"
+
+msgid "^3Freeze Tag^7 is over: normal game rules again"
+msgstr "^3Freeze Tag^7 ist vorbei: wieder normale Spielregeln"
+
+msgid "{1}^7 is the last one standing!"
+msgstr "{1}^7 steht als Letzter!"
+
+msgid "^1SUDDEN DEATH:^7 frozen players stay frozen"
+msgstr "^1SUDDEN DEATH:^7 Eingefrorene bleiben eingefroren"
+
+msgid "^1SUDDEN DEATH:^7 no more thawing"
+msgstr "^1SUDDEN DEATH:^7 kein Auftauen mehr"
+
+msgid "^3Freeze Tag:^7 waiting for players (at least {1}, one per team)"
+msgstr "^3Freeze Tag:^7 warte auf Spieler (mindestens {1}, einer pro Team)"
+
+msgid "^3Freeze Tag:^7 the ^1Axis^7 reached {1} round wins"
+msgstr "^3Freeze Tag:^7 die ^1Achse^7 hat {1} Rundensiege erreicht"
+
+msgid "^3Freeze Tag:^7 the ^4Allies^7 reached {1} round wins"
+msgstr "^3Freeze Tag:^7 die ^4Alliierten^7 haben {1} Rundensiege erreicht"
+
+msgid "^3Freeze Tag:^7 both teams reached {1} round wins"
+msgstr "^3Freeze Tag:^7 beide Teams haben {1} Rundensiege erreicht"
+
+msgid "^3Freeze Tag:^7 all {1} rounds played"
+msgstr "^3Freeze Tag:^7 alle {1} Runden gespielt"
+
+msgid "^3Freeze Tag:^7 no team change while you are in the round"
+msgstr "^3Freeze Tag:^7 kein Teamwechsel, solange du in der Runde bist"
+
+msgid "^3Freeze Tag:^7 a round is running, you join it frozen"
+msgstr "^3Freeze Tag:^7 eine Runde läuft, du steigst eingefroren ein"
+
+msgid "^3Freeze Tag:^7 a round is running, you play from the next one"
+msgstr "^3Freeze Tag:^7 eine Runde läuft, du spielst ab der nächsten mit"
+
+# !mode / status lines (admin and rcon). {2} of the phase line and {5}
+# of the standing line are the shared words ("waiting", "on", ...).
+msgid "Freeze Tag ({1} rounds, first to {2} round wins, auto-thaw after {3} s)"
+msgstr "Freeze Tag ({1} Runden, wer zuerst {2} Rundensiege hat, Selbst-Auftauen nach {3} s)"
+
+msgid "Freeze Tag: round {1}, phase {2}, round wins Axis {3} / Allies {4}"
+msgstr "Freeze Tag: Runde {1}, Phase {2}, Rundensiege Achse {3} / Alliierte {4}"
+
+msgid "standing: Axis {1} of {2}, Allies {3} of {4}, sudden death {5}"
+msgstr "stehend: Achse {1} von {2}, Alliierte {3} von {4}, Sudden Death {5}"
+
+# HUD (cgame, printf conversions). Team line, banner sub-lines, thaw
+# bar ("%%" is one percent sign), frozen text, orbit camera hint.
+msgid "Axis %d/%d standing   Allies %d/%d standing"
+msgstr "Achse %d/%d stehen   Alliierte %d/%d stehen"
+
+msgid "SUDDEN DEATH: no more thawing"
+msgstr "SUDDEN DEATH: kein Auftauen mehr"
+
+msgid "all Allies frozen"
+msgstr "alle Alliierten eingefroren"
+
+msgid "all Axis frozen"
+msgstr "alle Achsen-Spieler eingefroren"
+
+msgid "both teams frozen at once"
+msgstr "beide Teams gleichzeitig eingefroren"
+
+msgid "time is up: Axis %d : %d Allies standing"
+msgstr "Zeit abgelaufen: Achse %d : %d Alliierte stehen"
+
+msgid "Thawing %s^7 %d%%"
+msgstr "Taue %s^7 auf: %d %%"
+
+msgid "Thawing %d%%"
+msgstr "Auftauen %d %%"
+
+msgid "You are FROZEN - a team mate must stand next to you"
+msgstr "Du bist EINGEFROREN - ein Teamkamerad muss neben dir stehen"
+
+msgid "thaws by itself in %d:%02d"
+msgstr "taut von selbst auf in %d:%02d"
+
+msgid "mouse: turn the camera, wheel: zoom"
+msgstr "Maus: Kamera drehen, Mausrad: Zoom"
+
+# ---------------------------------------------------------------------
+# VanguardMod: Blueprint (vg_mode blueprint). Server texts
+# src/game/g_vg_mode_blueprint.c ({n} placeholders), HUD texts
+# src/cgame/cg_vg_blueprint.c (printf conversions), buttons
+# tools/menu-gen/gen_vote.py and etmain/ui/vg_adminfun.menu. The mode
+# name "Blueprint" and the place name "Foundry" stay English in German
+# (owner's pitch, like the other mode names). Word choice: "Schrott" for
+# salvage (short, fits the HUD bars), "Baustelle" for build site,
+# "Bauwerk" for the structure, "schleppen" for hauling, "Einschalten" for
+# the power-on and its countdown, "scharf machen" for arming it (ET's
+# own word for dynamite), "Sprengladung" for the covert ops' satchel and
+# "Pionier" for the engineer as in the stock catalogue; the stages are
+# Rahmen, Wände, Stromkopplung, Antenne, Einschalten. "Map" as in the
+# other VanguardMod texts.
+# ---------------------------------------------------------------------
+msgid "BLUEPRINT"
+msgstr "BLUEPRINT"
+
+msgid "Vote for Blueprint: hold the Foundry, haul salvage, build your structure and power it on first"
+msgstr "Für Blueprint stimmen: Foundry halten, Schrott schleppen, das eigene Bauwerk bauen und als Erste einschalten"
+
+msgid "!mode blueprint: Blueprint - build race around the Foundry; the map needs build sites (/vg_bp_place)"
+msgstr "!mode blueprint: Blueprint - Bauwettlauf um die Foundry; die Map braucht Baustellen (/vg_bp_place)"
+
+# Server texts (WP-A's src/game/g_vg_mode_blueprint.c, vg_Tr with {n}
+# placeholders; the !mode note in g_vg_fun_warcmds.c). Where the design
+# table has a German text it is taken as is (with {n} instead of %d).
+# "!mode", "/vg_bp_place", "force", "list", the layout source words
+# (home, pk3, none) and the layout item names ({1} of placed / removed:
+# foundry, site axis, ...) are commands or file words and stay as they
+# are. Placed in the middle of the Blueprint block, before the stage
+# names: the cgame block (PR #30) is appended at the end of the file, so
+# the two merge without touching the same lines. The three banner
+# reasons "structure powered on", "equal stages - more salvage" and
+# "equal stages and salvage - longer Foundry hold" are the same msgids
+# as the cgame's: they are in the cgame block only (a msgid may appear
+# once), so this branch alone misses them until PR #30 is merged.
+#
+# The mode's display name (vote result, !mode, status lines).
+msgid "Blueprint"
+msgstr "Blueprint"
+
+# !mode warning when the mode's voteCheck refuses (Blueprint: no layout
+# on this map) but an admin switches anyway; {1} = the command, {2} = the
+# translated reason.
+msgid "^3!{1}:^7 note: {2}"
+msgstr "^3!{1}:^7 Hinweis: {2}"
+
+msgid "Blueprint has its own stopwatch variant: it does not run in Stopwatch"
+msgstr "Blueprint hat eine eigene Stoppuhr-Variante: es läuft nicht in Stopwatch"
+
+msgid "Blueprint needs build sites on this map: admins place them with /vg_bp_place"
+msgstr "Blueprint braucht Baustellen auf dieser Map: Admins setzen sie mit /vg_bp_place"
+
+# Carrying salvage (centre prints to the carrier)
+msgid "You can carry at most {1} salvage"
+msgstr "Du kannst höchstens {1} Schrott tragen"
+
+msgid "Your salvage is safe"
+msgstr "Dein Schrott ist gerettet"
+
+msgid "You held the salvage too long - it dropped"
+msgstr "Du hast den Schrott zu lange gehalten - er ist heruntergefallen"
+
+msgid "You dropped {1} salvage"
+msgstr "Du hast {1} Schrott fallen lassen"
+
+# XP reasons (lowercase like the other modes' ones; German in the
+# "Mode: what" form of "Freeze Tag: Auftauen")
+msgid "blueprint salvage saved"
+msgstr "Blueprint: Schrott gerettet"
+
+msgid "blueprint Foundry captured"
+msgstr "Blueprint: Foundry erobert"
+
+msgid "blueprint salvage delivered"
+msgstr "Blueprint: Schrott abgeliefert"
+
+msgid "blueprint stage built"
+msgstr "Blueprint: Stufe gebaut"
+
+msgid "blueprint build site sabotaged"
+msgstr "Blueprint: Baustelle sabotiert"
+
+msgid "blueprint race won"
+msgstr "Blueprint: Rennen gewonnen"
+
+# Power-up centre prints (own team / enemy team)
+msgid "Powering up - defend your build site for {1} seconds!"
+msgstr "Einschalten läuft - verteidigt eure Baustelle {1} Sekunden lang!"
+
+msgid "^1The Axis are powering up!^7 {1} seconds to stop them"
+msgstr "^1Die Achse schaltet ein!^7 {1} Sekunden, um sie aufzuhalten"
+
+msgid "^1The Allies are powering up!^7 {1} seconds to stop them"
+msgstr "^1Die Alliierten schalten ein!^7 {1} Sekunden, um sie aufzuhalten"
+
+# Race flow
+msgid "^3Blueprint:^7 this map has no build sites yet - playing the normal game (admins: /vg_bp_place)"
+msgstr "^3Blueprint:^7 diese Map hat noch keine Baustellen - es läuft das normale Spiel (Admins: /vg_bp_place)"
+
+msgid "^3Blueprint:^7 this map has no build sites yet - waiting for an admin to place them (/vg_bp_place)"
+msgstr "^3Blueprint:^7 diese Map hat noch keine Baustellen - warte, bis ein Admin sie setzt (/vg_bp_place)"
+
+msgid "^3Blueprint^7 is on: the next race starts soon"
+msgstr "^3Blueprint^7 läuft: das nächste Rennen beginnt gleich"
+
+msgid "^3Blueprint^7 is on: the race starts soon"
+msgstr "^3Blueprint^7 ist an: das Rennen beginnt gleich"
+
+msgid "^3Blueprint:^7 the race starts in {1} seconds - take the Foundry, haul salvage, build your structure"
+msgstr "^3Blueprint:^7 das Rennen beginnt in {1} Sekunden - erobert die Foundry, schleppt Schrott, baut euer Bauwerk"
+
+msgid "^3Blueprint:^7 catch-up salvage - a kill of a player whose team leads in stages drops salvage"
+msgstr "^3Blueprint:^7 Aufhol-Schrott - ein Kill an einem Spieler des Teams, das in Stufen führt, lässt Schrott fallen"
+
+msgid "^3Blueprint:^7 every kill drops salvage at the body"
+msgstr "^3Blueprint:^7 jeder Kill lässt Schrott am Körper fallen"
+
+msgid "^3BUILD!^7 Hold the Foundry and carry salvage to your build site"
+msgstr "^3BAUT!^7 Haltet die Foundry und tragt Schrott zu eurer Baustelle"
+
+# Banner reason at the clock end ({1} : {2} = Axis : Allies stages)
+msgid "{1} : {2} stages at the time limit"
+msgstr "{1} : {2} Stufen bei Zeitablauf"
+
+# Race result ({2} = the translated reason)
+msgid "^3Blueprint:^7 the ^1Axis^7 win race {1} - {2}"
+msgstr "^3Blueprint:^7 die ^1Achse^7 gewinnt Rennen {1} - {2}"
+
+msgid "^3Blueprint:^7 the ^4Allies^7 win race {1} - {2}"
+msgstr "^3Blueprint:^7 die ^4Alliierten^7 gewinnen Rennen {1} - {2}"
+
+msgid "^3Blueprint:^7 race {1} is a draw"
+msgstr "^3Blueprint:^7 Rennen {1} endet unentschieden"
+
+msgid "^3Blueprint:^7 race {1} was cancelled"
+msgstr "^3Blueprint:^7 Rennen {1} wurde abgebrochen"
+
+msgid "^3Blueprint:^7 a team reached the race win limit"
+msgstr "^3Blueprint:^7 ein Team hat das Siegeslimit erreicht"
+
+msgid "^3Blueprint:^7 the last race of this map is over"
+msgstr "^3Blueprint:^7 das letzte Rennen dieser Map ist vorbei"
+
+msgid "^3Blueprint^7 is over: normal game rules again"
+msgstr "^3Blueprint^7 ist vorbei: wieder normale Spielregeln"
+
+msgid "^3Blueprint^7 is off: it has its own stopwatch variant"
+msgstr "^3Blueprint^7 ist aus: es hat eine eigene Stoppuhr-Variante"
+
+msgid "^3Blueprint:^7 waiting for players (at least {1}, one per team)"
+msgstr "^3Blueprint:^7 warte auf Spieler (mindestens {1}, einer pro Team)"
+
+# !mode / status lines (admin and rcon). {2} of the phase line is a
+# phase word below; "off", "waiting" and "starting" are shared.
+msgid "one race"
+msgstr "ein Rennen"
+
+msgid "{1} races"
+msgstr "{1} Rennen"
+
+msgid "races until the map clock ends"
+msgstr "Rennen bis zum Ende der Map-Uhr"
+
+msgid "Blueprint ({1}, race win limit {2}, {3} stages)"
+msgstr "Blueprint ({1}, Siegeslimit {2} Rennen, {3} Stufen)"
+
+msgid "Blueprint ({1}, {2} stages)"
+msgstr "Blueprint ({1}, {2} Stufen)"
+
+msgid "no build sites"
+msgstr "keine Baustellen"
+
+msgid "racing"
+msgstr "Rennen läuft"
+
+msgid "overtime"
+msgstr "Verlängerung"
+
+msgid "race over"
+msgstr "Rennen vorbei"
+
+msgid "map over"
+msgstr "Map vorbei"
+
+msgid "Blueprint: race {1}, phase {2}, race wins Axis {3} / Allies {4}"
+msgstr "Blueprint: Rennen {1}, Phase {2}, Rennsiege Achse {3} / Alliierte {4}"
+
+# {1} = layout hash, {2} = where it came from (home, pk3, none), {3} =
+# "ready" (shared) or the line below.
+msgid "layout {1} from {2}: {3}"
+msgstr "Layout {1} aus {2}: {3}"
+
+msgid "no Foundry or build site yet"
+msgstr "noch keine Foundry oder Baustelle"
+
+msgid "Axis stage {1} bank {2}, Allies stage {3} bank {4}, Foundry stock {5}"
+msgstr "Achse Stufe {1} Schrott {2}, Alliierte Stufe {3} Schrott {4}, Foundry-Vorrat {5}"
+
+# Layout check (/vg_bp_place check): one "^3Blueprint check:^7 {1}"
+# line per warning, then the summary.
+msgid "no floor under the Foundry or a build site"
+msgstr "kein Boden unter der Foundry oder einer Baustelle"
+
+msgid "not enough headroom above the Foundry or a build site"
+msgstr "zu wenig Platz nach oben über der Foundry oder einer Baustelle"
+
+msgid "stage models may clip into walls at a build site"
+msgstr "Stufen-Modelle können an einer Baustelle in Wände ragen"
+
+msgid "a hazard (lava, slime, deep water or a death zone) at a centre"
+msgstr "eine Gefahr (Lava, Schleim, tiefes Wasser oder eine Todeszone) an einem Mittelpunkt"
+
+msgid "the two teams' distances differ by more than 15 percent"
+msgstr "die Abstände der beiden Teams unterscheiden sich um mehr als 15 Prozent"
+
+msgid "a base is closer than 600 or farther than 2500 units from its own build site"
+msgstr "eine Basis ist näher als 600 oder weiter als 2500 Einheiten von der eigenen Baustelle entfernt"
+
+msgid "fewer than 8 spawn points near a base"
+msgstr "weniger als 8 Spawnpunkte nahe einer Basis"
+
+msgid "few free entity slots on this map"
+msgstr "wenige freie Entity-Plätze auf dieser Map"
+
+msgid "few free model slots on this map"
+msgstr "wenige freie Modell-Plätze auf dieser Map"
+
+msgid "no base anchors: players spawn at the map's own spawn points"
+msgstr "keine Basis-Anker: Spieler spawnen an den eigenen Spawnpunkten der Map"
+
+msgid "^3Blueprint check:^7 {1}"
+msgstr "^3Blueprint-Prüfung:^7 {1}"
+
+msgid "^5Blueprint:^7 check done, {1} warnings. Distances base to Foundry {2} / {3}, build site to Foundry {4} / {5} (Axis / Allies)."
+msgstr "^5Blueprint:^7 Prüfung fertig, {1} Warnungen. Abstände Basis zur Foundry {2} / {3}, Baustelle zur Foundry {4} / {5} (Achse / Alliierte)."
+
+# /vg_bp_place and /vg_bp_drop replies. The usage lines keep every
+# command word; only the joining words are German.
+msgid "^5Blueprint:^7 /vg_bp_place foundry [radius] | site axis|allies [radius] | base axis|allies | spawn axis|allies [clear] | camera axis|allies"
+msgstr "^5Blueprint:^7 /vg_bp_place foundry [Radius] | site axis|allies [Radius] | base axis|allies | spawn axis|allies [clear] | camera axis|allies"
+
+msgid "^5Blueprint:^7 /vg_bp_place del foundry|site|base|spawn|camera [axis|allies] | del all | list | reload | check - add force while a race runs"
+msgstr "^5Blueprint:^7 /vg_bp_place del foundry|site|base|spawn|camera [axis|allies] | del all | list | reload | check - während eines Rennens force anhängen"
+
+msgid "^5Blueprint:^7 placing the layout needs the admin permission 'mode'."
+msgstr "^5Blueprint:^7 das Layout zu setzen braucht das Admin-Recht 'mode'."
+
+msgid "^5Blueprint:^7 the mode is not selected on this server (vg_mode blueprint)."
+msgstr "^5Blueprint:^7 der Modus ist auf diesem Server nicht gewählt (vg_mode blueprint)."
+
+msgid "^5Blueprint:^7 layout of {1}: {2}, from {3}, {4} lines"
+msgstr "^5Blueprint:^7 Layout von {1}: {2}, aus {3}, {4} Zeilen"
+
+msgid "^5Blueprint:^7 a race is running: add the word force to change the layout (the race is cancelled)."
+msgstr "^5Blueprint:^7 ein Rennen läuft: häng das Wort force an, um das Layout zu ändern (das Rennen wird abgebrochen)."
+
+msgid "^5Blueprint:^7 layout reloaded: {1}."
+msgstr "^5Blueprint:^7 Layout neu geladen: {1}."
+
+msgid "^5Blueprint:^7 this spot is outside the layout's coordinate range."
+msgstr "^5Blueprint:^7 diese Stelle liegt außerhalb des Koordinatenbereichs des Layouts."
+
+msgid "^5Blueprint:^7 nothing to remove."
+msgstr "^5Blueprint:^7 nichts zu entfernen."
+
+msgid "^5Blueprint:^7 at most {1} spawn points per team."
+msgstr "^5Blueprint:^7 höchstens {1} Spawnpunkte pro Team."
+
+msgid "^1Blueprint:^7 could not save the layout file (see the server console)."
+msgstr "^1Blueprint:^7 die Layout-Datei konnte nicht gespeichert werden (siehe Serverkonsole)."
+
+msgid "^5Blueprint:^7 removed: {1}. Layout {2}."
+msgstr "^5Blueprint:^7 entfernt: {1}. Layout {2}."
+
+msgid "^5Blueprint:^7 placed {1} at {2} {3} {4}. Layout {5}."
+msgstr "^5Blueprint:^7 {1} gesetzt bei {2} {3} {4}. Layout {5}."
+
+msgid "^5Blueprint:^7 the layout is complete: start the races with !mode restart."
+msgstr "^5Blueprint:^7 das Layout ist vollständig: starte die Rennen mit !mode restart."
+
+msgid "^5Blueprint:^7 there is no race running."
+msgstr "^5Blueprint:^7 es läuft kein Rennen."
+
+msgid "^5Blueprint:^7 you carry no salvage."
+msgstr "^5Blueprint:^7 du trägst keinen Schrott."
+
+# Stage names (VG_N_ in src/game/bg_vg_blueprint.c, the stage table):
+# the HUD ("next: Antenna"), the event feed and the centre prints name
+# them. With vg_mode_bp_stages other than 5 the build stages take the
+# names in this order (Bunker, Supply shed, Signal mast are the extra
+# ones); the last stage is always the power-on.
+msgid "Frame"
+msgstr "Rahmen"
+
+msgid "Walls"
+msgstr "Wände"
+
+msgid "Power coupling"
+msgstr "Stromkopplung"
+
+msgid "Antenna"
+msgstr "Antenne"
+
+msgid "Bunker"
+msgstr "Bunker"
+
+msgid "Supply shed"
+msgstr "Nachschublager"
+
+msgid "Signal mast"
+msgstr "Signalmast"
+
+msgid "Power-on"
+msgstr "Einschalten"
+
+# ---------------------------------------------------------------------
+# Blueprint HUD, feed, scoreboard and awards (cgame, WP-B's
+# src/cgame/cg_vg_blueprint.c, cg_info.c, cg_scoreboard.c,
+# cg_debriefing.c). Same words as the server block above; where the
+# design table (CONCEPT "HUD (EN / DE)" and "Announcements") has a German
+# text, it is taken as is. Percent with a space ("45 %"), as German
+# typesetting and the concept want; the conversions stay in EN order.
+# Team words: "Achse" / "Alliierte" as everywhere in the mod ("Die
+# Achse schaltet ein", singular, like "Die Achse hat ... erobert").
+# Scoreboard heads keep the EN widths (BLT/HAUL/SAB = BAU/SCHR/SAB), so
+# the 4:3 layout check on the rig covers both languages.
+# ---------------------------------------------------------------------
+# Top bars (bit 1 of cg_vgBpHud); %s in SHIELD/SUPPLIED/POWERING UP = m:ss
+msgid "POWERING UP %s"
+msgstr "EINSCHALTEN %s"
+
+msgid "salvage %d/%d - next: %s"
+msgstr "Schrott %d/%d - nächste: %s"
+
+msgid "ready to power on"
+msgstr "bereit zum Einschalten"
+
+msgid "SHIELD %s"
+msgstr "SCHUTZ %s"
+
+msgid "SUPPLIED %s"
+msgstr "VERSORGT %s"
+
+msgid "OVERTIME"
+msgstr "VERLÄNGERUNG"
+
+msgid "FOUNDRY: AXIS"
+msgstr "FOUNDRY: ACHSE"
+
+msgid "FOUNDRY: ALLIES"
+msgstr "FOUNDRY: ALLIIERTE"
+
+msgid "FOUNDRY: NEUTRAL"
+msgstr "FOUNDRY: NEUTRAL"
+
+msgid "CONTESTED - production paused"
+msgstr "UMKÄMPFT - Erzeugung pausiert"
+
+msgid "CONTESTED"
+msgstr "UMKÄMPFT"
+
+msgid "stock %d"
+msgstr "Vorrat %d"
+
+# Own line (bit 2)
+msgid "Carrying %d/%d salvage - bring it to your build site"
+msgstr "Du trägst %d/%d Schrott - bring ihn zu eurer Baustelle"
+
+msgid "The Foundry is contested - clear out the enemy"
+msgstr "Die Foundry ist umkämpft - vertreibt den Gegner"
+
+msgid "Capturing the Foundry %d%%"
+msgstr "Foundry wird erobert: %d %%"
+
+msgid "Building: %s %d%%"
+msgstr "Baue: %s %d %%"
+
+msgid "Not enough salvage: %d/%d"
+msgstr "Zu wenig Schrott: %d/%d"
+
+msgid "Charge empty"
+msgstr "Aufladung leer"
+
+msgid "Use your pliers to build: %s"
+msgstr "Bau mit der Zange: %s"
+
+msgid "Enemy build site: plant a satchel or dynamite"
+msgstr "Gegnerische Baustelle: Sprengladung oder Dynamit legen"
+
+msgid "Shielded - this build site was just sabotaged"
+msgstr "Geschützt - diese Baustelle wurde gerade sabotiert"
+
+# World markers (bit 4), followed by the distance (" 42m")
+msgid "FOUNDRY"
+msgstr "FOUNDRY"
+
+msgid "AXIS SITE"
+msgstr "ACHSEN-BAUSTELLE"
+
+msgid "ALLIED SITE"
+msgstr "ALLIIERTEN-BAUSTELLE"
+
+msgid "YOUR SITE"
+msgstr "EURE BAUSTELLE"
+
+msgid "ENEMY SITE"
+msgstr "GEGNERISCHE BAUSTELLE"
+
+# Round banner sub-line, intermission bar (%s = m:ss) and the WAIT line
+msgid "structure powered on"
+msgstr "Bauwerk eingeschaltet"
+
+msgid "%d : %d stages at the time limit"
+msgstr "%d : %d Stufen bei Zeitablauf"
+
+msgid "equal stages - more salvage"
+msgstr "gleich viele Stufen - mehr Schrott"
+
+msgid "equal stages and salvage - longer Foundry hold"
+msgstr "gleich viele Stufen und Schrott - längere Foundry-Haltezeit"
+
+msgid "powered on at %s"
+msgstr "eingeschaltet bei %s"
+
+msgid "no build sites on this map"
+msgstr "keine Baustellen auf dieser Map"
+
+# Event feed (server command vgbe, bit 16). In the stage line the last
+# %s is "next: %s" (msgid above, "nächste: %s") or "ready to power on".
+msgid "The Axis captured the Foundry"
+msgstr "Die Achse hat die Foundry erobert"
+
+msgid "The Allies captured the Foundry"
+msgstr "Die Alliierten haben die Foundry erobert"
+
+msgid "The Foundry is neutral"
+msgstr "Die Foundry ist neutral"
+
+msgid "%s^7 delivered %d salvage"
+msgstr "%s^7 hat %d Schrott abgeliefert"
+
+msgid "Axis: %s complete (%d/%d) - %s"
+msgstr "Achse: %s fertig (%d/%d) - %s"
+
+msgid "Allies: %s complete (%d/%d) - %s"
+msgstr "Alliierte: %s fertig (%d/%d) - %s"
+
+msgid "Axis: %s sabotaged! (%d/%d)"
+msgstr "Achse: %s sabotiert! (%d/%d)"
+
+msgid "Allies: %s sabotaged! (%d/%d)"
+msgstr "Alliierte: %s sabotiert! (%d/%d)"
+
+# A sabotage that only cost the progress of the stage being built (no
+# finished stage lost): "Baufortschritt" says exactly that.
+msgid "Axis: build work sabotaged!"
+msgstr "Achse: Baufortschritt sabotiert!"
+
+msgid "Allies: build work sabotaged!"
+msgstr "Alliierte: Baufortschritt sabotiert!"
+
+msgid "Dynamite planted at the Axis build site!"
+msgstr "Dynamit an der Baustelle der Achse gelegt!"
+
+msgid "Dynamite planted at the Allied build site!"
+msgstr "Dynamit an der alliierten Baustelle gelegt!"
+
+msgid "Dynamite defused at the Axis build site"
+msgstr "Dynamit an der Baustelle der Achse entschärft"
+
+msgid "Dynamite defused at the Allied build site"
+msgstr "Dynamit an der alliierten Baustelle entschärft"
+
+msgid "Powering up - defend your build site for %d seconds!"
+msgstr "Einschalten läuft - verteidigt eure Baustelle %d Sekunden lang!"
+
+# The two neutral lines are for spectators.
+msgid "The Axis are powering up: %d seconds"
+msgstr "Die Achse schaltet ein: %d Sekunden"
+
+msgid "The Allies are powering up: %d seconds"
+msgstr "Die Alliierten schalten ein: %d Sekunden"
+
+msgid "^1The Axis are powering up!^7 %d seconds to stop them"
+msgstr "^1Die Achse schaltet ein!^7 %d Sekunden, um sie aufzuhalten"
+
+msgid "^1The Allies are powering up!^7 %d seconds to stop them"
+msgstr "^1Die Alliierten schalten ein!^7 %d Sekunden, um sie aufzuhalten"
+
+msgid "Axis: power-up aborted!"
+msgstr "Achse: Einschalten abgebrochen!"
+
+msgid "Allies: power-up aborted!"
+msgstr "Alliierte: Einschalten abgebrochen!"
+
+msgid "%s^7 supplied the build site: +%d%% build speed"
+msgstr "%s^7 hat die Baustelle versorgt: +%d %% Bautempo"
+
+msgid "Catch-up: your Foundry produces +%d%%"
+msgstr "Aufholhilfe: eure Foundry liefert +%d %%"
+
+# Blueprint counts races, not rounds (HUD, banner, scoreboard).
+msgid "THE AXIS WIN THE RACE"
+msgstr "DIE ACHSE GEWINNT DAS RENNEN"
+
+msgid "THE ALLIES WIN THE RACE"
+msgstr "DIE ALLIIERTEN GEWINNEN DAS RENNEN"
+
+msgid "RACE CANCELLED"
+msgstr "RENNEN ABGEBROCHEN"
+
+msgid "race %d starts in %d"
+msgstr "Rennen %d beginnt in %d"
+
+msgid "race %d of %d"
+msgstr "Rennen %d von %d"
+
+msgid "race %d"
+msgstr "Rennen %d"
+
+msgid "race wins Axis %d : %d Allies"
+msgstr "Rennsiege Achse %d : %d Alliierte"
+
+msgid "race wins tied"
+msgstr "Rennsiege gleich"
+
+msgid "next race in %d"
+msgstr "nächstes Rennen in %d"
+
+msgid "Catch-up salvage: your kill dropped %d salvage - the enemy leads in stages"
+msgstr "Aufhol-Schrott: dein Kill hat %d Schrott fallen lassen - der Gegner führt in Stufen"
+
+msgid "Your team leads in stages - your body dropped catch-up salvage"
+msgstr "Dein Team führt in Stufen - dein Körper hat Aufhol-Schrott fallen lassen"
+
+msgid "%s^7 took %d salvage from an enemy pile"
+msgstr "%s^7 hat %d Schrott aus einem gegnerischen Haufen genommen"
+
+# Weapon-stats dump (keeps the \n and the column spacing), stats window
+# labels, scoreboard heads (BP = the one-column fallback, a mode
+# abbreviation like the English) and the end awards (design names).
+msgid "^3Built: ^7%s   ^3Hauled: ^7%3d   ^3Sabotages: ^7%3d\n"
+msgstr "^3Gebaut: ^7%s   ^3Geschleppt: ^7%3d   ^3Sabotagen: ^7%3d\n"
+
+msgid "Built"
+msgstr "Gebaut"
+
+msgid "Hauled"
+msgstr "Geschleppt"
+
+msgid "Sabotages"
+msgstr "Sabotagen"
+
+msgid "BLT"
+msgstr "BAU"
+
+msgid "HAUL"
+msgstr "SCHR"
+
+msgid "SAB"
+msgstr "SAB"
+
+msgid "BP"
+msgstr "BP"
+
+msgid "Master Builder"
+msgstr "Baumeister"
+
+msgid "Pack Mule"
+msgstr "Packesel"
+
+msgid "Saboteur"
+msgstr "Saboteur"

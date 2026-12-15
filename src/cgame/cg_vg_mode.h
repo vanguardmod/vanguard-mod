@@ -26,9 +26,23 @@
 
 /**
  * @brief Centred text in the mode HUD style (limbo font, shadowed).
- *        y in 640x480 virtual units, x centred on the (wide) screen.
+ *        y in 640x480 virtual units, x centred on the (wide) screen;
+ *        while the expanded command map is drawn and the text would
+ *        run into it, centred in the free strip left of the map
+ *        instead (CG_VG_Mode_CenterX).
  */
 void CG_VG_Mode_Center(const char *text, float y, float scale, vec4_t color);
+
+/**
+ * @brief The centre x for a centred HUD element of the given width and
+ *        vertical extent (640x480 virtual units): the screen's middle,
+ *        or the middle of the free strip left of the expanded command
+ *        map when the element would overlap the map this frame
+ *        (cg_vg_mode_core.c). For drawings that are not one text, such
+ *        as Freeze Tag's thaw bar, so they move together with their
+ *        label.
+ */
+float CG_VG_Mode_CenterX(float width, float top, float bottom);
 
 /**
  * @brief The round winner banner: a big title, one line below it and,
@@ -174,5 +188,16 @@ qboolean CG_VG_Oitc_Draw2D(const vg_mode_cs_t *st, int left, qboolean last);
 
 /** @brief One in the Chamber intermission bar (the map leader), NULL for other modes. */
 const char *CG_VG_Oitc_MapLine(const vg_mode_cs_t *st, float *bg);
+
+/**
+ * @brief Juggernaut's whole HUD (cg_vg_juggernaut.c): the banner with
+ *        the current Juggernaut, his heavy weapon and score / win score,
+ *        and the leader. Reads CS_VG_FUN key "vgj".
+ * @return qtrue when drawn (the shared HUD is skipped), qfalse for other modes
+ */
+qboolean CG_VG_Jug_Draw2D(const vg_mode_cs_t *st, int left);
+
+/** @brief Juggernaut intermission bar (the highest-score player), NULL for other modes. */
+const char *CG_VG_Jug_MapLine(const vg_mode_cs_t *st, float *bg);
 
 #endif /* VANGUARD_CGAME_CG_VG_MODE_H */

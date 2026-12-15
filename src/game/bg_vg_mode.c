@@ -486,7 +486,10 @@ const char *vg_Mode_BuiltinDisplayName(const char *name)
 		{ "trickjump", "Trickjump" }, /* g_vg_mode_trickjump.c */
 		{ "lms", "Last Man Standing" },   /* g_vg_mode_lms.c  */
 		{ "duel", "1v1 Duel" },           /* g_vg_mode_duel.c */
-		{ "oitc", "One in the Chamber" }  /* g_vg_mode_oitc.c (v0.22.0) */
+		{ "oitc", "One in the Chamber" }, /* g_vg_mode_oitc.c (v0.22.0) */
+		{ "juggernaut", "Juggernaut" },   /* g_vg_mode_juggernaut.c     */
+		{ "freezetag", "Freeze Tag" },    /* g_vg_mode_freezetag.c      */
+		{ "blueprint", "Blueprint" }      /* g_vg_mode_blueprint.c      */
 	};
 	int i;
 

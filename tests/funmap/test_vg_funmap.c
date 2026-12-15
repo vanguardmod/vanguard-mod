@@ -26,6 +26,7 @@
 
 #include "g_vg_funmap_core.h"
 #include "bg_vg_hns.h"   /* v0.16.0: every Hide 'n Seek setting is map-settable */
+#include "bg_vg_blueprint.h" /* Blueprint: every setting of its table is map-settable */
 
 static int s_failed, s_passed;
 
@@ -109,6 +110,17 @@ static void testWhitelist(void)
 	check(vg_FunMapCore_CanonicalKey("vg_mode_oitc_lives") != NULL, "OITC lives is a map key");
 	check(vg_FunMapCore_CanonicalKey("vg_mode_oitc_weapon") != NULL, "OITC pistol is a map key");
 	check(vg_FunMapCore_CanonicalKey("vg_mode_oitc_headshot") != NULL, "OITC headshot rule is a map key");
+	/* Freeze Tag (g_vg_mode_freezetag.c): every setting is a map key,
+	 * the first, the last and the loadout word stand for the list. */
+	check(vg_FunMapCore_CanonicalKey("vg_mode_ft_rounds") != NULL, "Freeze Tag rounds is a map key");
+	check(vg_FunMapCore_CanonicalKey("vg_mode_ft_autothaw") != NULL, "Freeze Tag auto-thaw is a map key");
+	check(vg_FunMapCore_CanonicalKey("vg_mode_ft_markers") != NULL, "Freeze Tag markers is a map key");
+	check(vg_FunMapCore_CanonicalKey("vg_mode_ft_weapon") != NULL, "Freeze Tag loadout word is a map key");
+	/* Blueprint (g_vg_mode_blueprint.c): every numeric setting of the
+	 * core table and the loadout word is a map key (checked over the
+	 * whole table below), the phase-2 cvars are not. */
+	check(vg_FunMapCore_CanonicalKey("vg_mode_bp_weapon") != NULL, "Blueprint loadout word is a map key");
+	check(vg_FunMapCore_CanonicalKey("vg_mode_bp_stopwatch") == NULL, "Blueprint phase-2 stopwatch is not (yet)");
 	check(vg_FunMapCore_ValueOk("1024+-512.5+64+90"), "Duel spawn value with '+' separators is allowed");
 	check(vg_FunMapCore_CanonicalKey("vg_mode_nosuch_x") == NULL, "unknown vg_mode_ refused");
 	check(vg_FunMapCore_CanonicalKey("") == NULL, "empty refused");
@@ -134,6 +146,12 @@ static void testWhitelist(void)
 	for (i = 0; i < VG_HNS_NUM_SETTINGS; i++)
 	{
 		check(vg_FunMapCore_CanonicalKey(vg_HNS_Setting(i)->cvar) != NULL, "hns: every numeric setting is map-settable");
+	}
+	/* Blueprint: every numeric setting of bg_vg_blueprint.c's table
+	 * may come from a map (CONCEPT 2.11 ".vgfun"). */
+	for (i = 0; i < VG_BP_NUM_SETTINGS; i++)
+	{
+		check(vg_FunMapCore_CanonicalKey(vg_BP_Setting(i)->cvar) != NULL, "Blueprint setting is a map key");
 	}
 	check(vg_FunMapCore_CanonicalKey(VG_HNS_CVAR_HIDER_WEAPON) != NULL, "hns: hider weapon map-settable");
 	check(vg_FunMapCore_CanonicalKey(VG_HNS_CVAR_SEEKER_WEAPON) != NULL, "hns: seeker weapon map-settable");

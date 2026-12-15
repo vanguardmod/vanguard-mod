@@ -51,6 +51,8 @@
  */
 
 #include "g_vg_admin_local.h"
+#include "g_vg_botfreeze.h"   /* v0.25.0-dev4: !bot freeze, the freeze state in vgadm_bot */
+#include "g_vg_botfreeze_core.h"   /* v0.25.0-dev4: the freeze phrases (vg_BotFreeze_Phrase) */
 #ifdef FEATURE_OMNIBOT
 #include "g_etbot_interface.h"
 #endif
@@ -81,6 +83,8 @@ typedef struct
 	int balance;       /* bot team balancing 0/1                        */
 	int versusTeam;    /* humans vs bots: bot team 1/2, 0 = off         */
 	int ratio;         /* bots per human (versus)                       */
+	int freeze;        /* v0.25.0-dev4: vg_bot_freeze mask 0..7 (the
+	                    * game's own state, valid with Omni-bot off)  */
 } vg_abot_state_t;
 
 static vg_abot_state_t vg_abot;          /* current state              */
@@ -135,6 +139,9 @@ static void vg_abot_build(vg_abot_state_t *s)
 
 	memset(s, 0, sizeof(*s));
 	s->maxClients = level.maxclients;
+	/* Before the Omni-bot checks below: the freeze is the game's own
+	 * switch, its state is known whether Omni-bot runs or not. */
+	s->freeze = vg_BotFreeze_Mask();
 	for (i = 0; i < level.maxclients; i++)
 	{
 		gclient_t *cl = &level.clients[i];
@@ -233,10 +240,12 @@ static void vg_abot_sendTo(int slot)
 {
 	const vg_abot_state_t *s = &vg_abot;
 
-	trap_SendServerCommand(slot, va("vgadm_bot %d %d %d %d %d %d %d %d %d %d %d %d %d",
+	/* v0.25.0-dev4: the 14th field is the bot freeze mask (BOTS page
+	 * marker, BOT FREEZE page toggles; bg_vg_admin_proto.h). */
+	trap_SendServerCommand(slot, va("vgadm_bot %d %d %d %d %d %d %d %d %d %d %d %d %d %d",
 	                                s->on, s->bots, s->axisBots, s->alliesBots, s->humans, s->maxClients,
 	                                s->minBots, s->maxBots, s->difficulty, s->moveSkill, s->balance,
-	                                s->versusTeam, s->ratio));
+	                                s->versusTeam, s->ratio, s->freeze));
 }
 
 void vg_AdminBot_SendState(int slot)
@@ -277,6 +286,15 @@ static void vg_abot_push(void)
 
 void vg_AdminBot_Frame(int levelTime)
 {
+	/* v0.25.0-dev4: a bot freeze change (rcon, config, !bot freeze)
+	 * reaches the admin pages at once instead of with the next 2 s
+	 * poll - the toggles and presets must show the new state when the
+	 * admin looks at them right after a click. One integer compare per
+	 * frame. */
+	if (vg_BotFreeze_Mask() != vg_abot.freeze)
+	{
+		vg_abotNextQuery = levelTime;
+	}
 	if (levelTime < vg_abotNextQuery)
 	{
 		return;
@@ -321,6 +339,23 @@ static const char *vg_abot_moveWord(int m)
 	return m >= VG_BOT_MOVE_MAX ? vg_TrStr(VG_N_("random")) : va("%d", m);
 }
 
+/* v0.25.0-dev4: the bot freeze state as one reply line (!bot status,
+ * "!bot freeze" alone, and after an unchanged "!bot freeze N"). */
+static void vg_abot_freezeLine(vg_admin_ctx_t *ctx)
+{
+	int mask = vg_BotFreeze_Mask();
+
+	if (mask)
+	{
+		vg_Admin_Reply(ctx, "^3!bot:^7 bot freeze %d: %s (test / practice; !bot freeze off ends it)",
+		               mask, vg_TrStr(vg_BotFreeze_Phrase(mask)));
+	}
+	else
+	{
+		vg_Admin_Reply(ctx, "^3!bot:^7 bot freeze off: bots move and fight normally");
+	}
+}
+
 static void vg_abot_status(vg_admin_ctx_t *ctx)
 {
 	const vg_abot_state_t *s = &vg_abot;
@@ -347,6 +382,7 @@ static void vg_abot_status(vg_admin_ctx_t *ctx)
 		vg_Admin_Reply(ctx, "^3!bot:^7 team balance %s, humans vs bots off",
 		               vg_TrStr(s->balance ? VG_N_("on") : VG_N_("off")));
 	}
+	vg_abot_freezeLine(ctx);
 }
 
 static void vg_abot_usage(vg_admin_ctx_t *ctx)
@@ -356,6 +392,7 @@ static void vg_abot_usage(vg_admin_ctx_t *ctx)
 	vg_Admin_Reply(ctx, "^3usage:^7 !bot [status]   !bot add [auto|axis|allies] [class]   !bot kick <bot>   !bot kickall");
 	vg_Admin_Reply(ctx, "^3usage:^7 !bot minbots|maxbots <n|-1>   !bot difficulty <-1..6>   !bot moveskill <0..4>");
 	vg_Admin_Reply(ctx, "^3usage:^7 !bot balance <on|off>   !bot versus <axis|allies> [bots per human] | off");
+	vg_Admin_Reply(ctx, "^3usage:^7 !bot freeze [0-7|off|on|targets|statues]   !bot freeze move|fire|turn [on|off]");
 }
 
 /* The clamp note: the admin typed a number outside the range. */
@@ -416,6 +453,43 @@ void vg_admin_cmdBot(vg_admin_ctx_t *ctx)
 	{
 		vg_abot_status(ctx);
 		return;   /* reading is no admin action: not logged, like !time */
+	}
+
+	/* v0.25.0-dev4: bot freeze (vg_bot_freeze, g_vg_botfreeze.c), a
+	 * TEST / PRACTICE switch: bots as targets that do not move, do not
+	 * shoot and / or do not turn. No Omni-bot console command - the
+	 * game filters the bots' commands itself - so nothing typed can
+	 * reach the console here either: the parser gives integers only
+	 * (vg_Admin_BotFreezeMask). Allowed on cup servers like the rest of
+	 * !bot; vg_BotFreeze_Set announces to everybody (with the admin's
+	 * name) and writes the server log, the admin log gets the line
+	 * below. */
+	if (r.sub == VG_BOT_FREEZE)
+	{
+		int cur  = vg_BotFreeze_Mask();
+		int mask = vg_Admin_BotFreezeMask(&r, cur);
+
+		if (mask == VG_BOT_FREEZE_SHOW)
+		{
+			vg_abot_freezeLine(ctx);
+			return;   /* reading the state: not logged */
+		}
+		vg_abot_clampNote(ctx, &r, 0, VG_BOT_FREEZE_MAX);
+		if (mask == cur)
+		{
+			/* Nothing changes: say so instead of a second identical
+			 * announcement to every player. */
+			vg_abot_freezeLine(ctx);
+			Com_sprintf(detail, sizeof(detail), "freeze %d unchanged", mask);
+			vg_Admin_Log(ctx, "ok", -1, detail);
+			return;
+		}
+		vg_BotFreeze_Set(mask, ctx->name);
+		Com_sprintf(detail, sizeof(detail), "freeze %d", mask);
+		vg_Admin_Log(ctx, "ok", -1, detail);
+		/* The admin pages get the new state within this frame
+		 * (vg_AdminBot_Frame notices the changed mask). */
+		return;
 	}
 
 	if (r.sub == VG_BOT_KICK)

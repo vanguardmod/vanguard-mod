@@ -101,6 +101,83 @@ build every PR runs), packages, verifies and publishes the GitHub
 Release based on the tag name. No further manual edits are required.
 See `docs/CI.md` for the workflow walkthrough.
 
+**Release assets.** A release carries `vanguard-<tag>-server.zip`,
+`vanguard-<tag>-client.zip`, the main pk3 on its own
+(`vanguard_<padded tag>.pk3`, see `scripts/ci/pk3-name.sh`), a
+`SHA256SUMS` file and, when bundled, the two manual PDFs. The standalone
+pk3 and `SHA256SUMS` are written by the release tooling, never by hand:
+`scripts/ci/release-assets.sh generate <dir> <tag>` cuts the pk3 out of
+the server ZIP (`vanguard/<pk3>`, the file the game-server egg installs
+and FastDL serves) and writes `SHA256SUMS` (`<sha256>  <file>` lines,
+plain `sha256sum` output) over that pk3 and every
+`vanguard-<tag>-<kind>.zip`, then runs `release-assets.sh check`. The
+check **fails the run before the release is created** if the pk3 in the
+server ZIP, the pk3 in the client ZIP, the standalone pk3 and
+`SHA256SUMS` disagree in any way: a hash mismatch, a missing line, a
+line for a file that is not there, a line for anything that is not the
+pk3 or a ZIP, a duplicate or malformed line; it also runs
+`sha256sum -c --strict SHA256SUMS`, which is what a user runs after
+downloading.
+
+- **Why the tooling owns them:** until v0.24.1 `release.yml` published
+  only the ZIPs and the PDFs; the standalone pk3 and `SHA256SUMS` were
+  attached by hand. When the v0.24.1 ZIPs were re-cut after publishing,
+  nothing refreshed those two files, so they described the old build
+  until they were fixed by hand. A stale pk3 with the release's name is
+  exactly what makes a pure server and a client disagree (endless
+  re-download). Now every tool that writes the ZIPs (`release.yml`
+  `publish`, `scripts/ci/backfill-macos.sh`) rewrites both files from
+  those ZIPs and runs the check before uploading.
+- **No manual PDFs in `SHA256SUMS`:** they are byte-for-byte copies of
+  the vanguard-manual release's assets (packaging checks that; that
+  release is their source of truth) and also sit inside the server ZIP,
+  whose checksum is listed. A backfill never touches them, so listing
+  them would force it to download about 120 MB of PDFs (or copy old,
+  unchecked lines) only to write the same lines again. It is also the
+  set of the hand-made v0.24.1 file (pk3, client ZIP, server ZIP), so
+  nothing that already reads it changes. GitHub shows a SHA-256 digest
+  for every asset anyway, PDFs included.
+- **Local dev releases** (built outside `release.yml`, with a
+  `vanguard-<tag>-multiplatform.zip` instead of the client ZIP): build
+  the modules of every platform and the pk3 as `build-all.yml` does
+  (strip, `verify-mod-libs.sh`, `verify-release-layout.sh pk3`), put each
+  platform's stripped `qagame` + `tvgame` into `<prebuilt>/mod-<platform>/`
+  (CI's artifact layout, linux-x86_64 included) and run
+  `scripts/ci/package-dev-local.sh <tag> <pk3> <prebuilt> <empty out dir> [INSTALL.txt]`
+  from a checkout of the tag you built (or set `VG_SRC_DIR` to one).
+  It writes the server ZIP in **exactly the CI layout** of
+  `build-all.yml` "Assemble server ZIP": the pk3, `description.txt`,
+  the server modules of every platform in `<prebuilt>`, the plain Lua
+  examples `vanguard/lua/modes/` (cut out of the pk3),
+  `vanguard/omni-bot/` through `scripts/ci/stage-omnibot.sh` (the same
+  script as CI), the legal files `LICENSE`, `COPYING.txt`, `COPYRIGHT`,
+  `NOTICE`, `ACKNOWLEDGEMENTS.md` and `INSTALL.md`, and the dev server
+  profile overlays `vanguard/dev-profiles/` (from `dev-profiles/`, linted
+  before anything is packed; `the dev line's DEV_PIPELINE.md (private)`, "Dev server profile
+  overlays"); `manual/` only with
+  `VG_MANUAL_DIR` (the output of `fetch-manual.sh`). The one intended
+  difference: `description.txt` names the dev build. It also writes the
+  multiplatform ZIP (with the same legal files), the standalone pk3 and
+  `SHA256SUMS`, and checks everything with the CI checks
+  (`verify-release-layout.sh server-zip`, `verify-omnibot-nav.sh`,
+  `dev-profiles.sh verify-zip`, `release-assets.sh generate`). The layout check needs `readelf`,
+  `file`, `nm` and `llvm-objdump` or `x86_64-w64-mingw32-objdump`.
+  Upload everything in the out dir. Do not hand-assemble the ZIPs:
+  v0.25.0-dev1 to -dev3 were, without the Omni-bot runtime, the Lua
+  examples, the legal files and four of the six server platforms, and a
+  dev server reinstalled with dev3 lost its bots (the dev3 ZIPs were
+  re-packed on 2026-12-13). The file lists live in
+  `scripts/ci/release-layout.sh`, shared by `build-all.yml`, this script
+  and both checks. `release-assets.sh check` fails any server ZIP
+  without the bot library of every Omni-bot platform, `global_scripts/`
+  and `et/nav/`, or without a plain copy of every Lua example the pk3
+  has (byte-identical), and any ZIP without the legal files. The
+  multiplatform ZIP must carry the same `vanguard/<pk3>`, or the check
+  fails. From v0.25.0-dev4 on it also fails a dev server ZIP without the
+  four dev overlays, and every stable release that carries any.
+- Tests: `tests/releaseassets/run_tests.sh` (CI job "FastDL script
+  tests").
+
 **FastDL.** Publishing the draft release triggers `.github/workflows/fastdl.yml`,
 which uploads the mod pk3 to the FastDL web space and keeps the previous
 releases' pk3s there (game servers update at different times), and
@@ -167,6 +244,27 @@ macOS paragraph of the release body is rewritten. The main
 `vanguard_<tag>.pk3` is **never changed**; the script fails if its
 sha256 would differ.
 
+Because the re-cut ZIPs have new checksums, the backfill also
+regenerates the release assets from the NEW ZIPs
+(`scripts/ci/release-assets.sh generate`, see "Release assets" above):
+the standalone pk3 is cut out of the new server ZIP again (same bytes)
+and `SHA256SUMS` is rewritten; the consistency check runs **before
+anything is uploaded**, and `--dry-run` runs it too. Then the ZIPs and
+the standalone pk3 are uploaded with `--clobber`, and `SHA256SUMS` last,
+in its own upload, so the checksum file on the release never names a
+file that is not there yet.
+
+A release published before the tooling owned these files, without a
+standalone pk3 and/or `SHA256SUMS`, **gets both** in a backfill (they are
+added, not only refreshed when present). Why: the re-cut changes the ZIP
+checksums anyway, so a fresh `SHA256SUMS` is exactly what users of that
+release need, and one rule ("after any tooling run the release has the
+full, consistent set") lets the check stay strict instead of checking
+only what happens to be there. For such a release `SHA256SUMS` covers
+the standalone pk3 and the server and client ZIP (every ZIP a
+`release.yml` release has); a hand-attached copy that was stale is
+replaced.
+
 pk3 names: since v0.16.0 `<tag>` in both names is zero-padded
 (`vanguard_v000.016.000.pk3`, `zzz_vanguard_modules_v000.016.000.pk3`;
 `scripts/ci/pk3-name.sh main|modules <tag>`), so that the engine's
@@ -232,6 +330,10 @@ git push origin v0.8.0-rc1
   (optional)` green, the `package` job's summary page lists cgame/ui
   for all 7 platforms in the pk3 and qagame/tvgame for all 7 in the
   server ZIP. If it says "macOS not included", see "macOS backfill".
+- **Standalone pk3 + `SHA256SUMS` present** next to the ZIPs (the
+  `Standalone pk3 + SHA256SUMS` step of the `publish` job printed
+  "consistent"), and after downloading all assets into one directory
+  `sha256sum -c SHA256SUMS` says OK for the pk3 and both ZIPs.
 - **`manual/` present in the server ZIP** (`unzip -l` shows
   `manual/vanguardmod-manual-<tag>.pdf` and
   `manual/vanguardmod-manual-<tag>-de.pdf`, the tag from

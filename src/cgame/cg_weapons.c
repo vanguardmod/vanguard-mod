@@ -42,6 +42,9 @@
 #include "cg_local.h"
 #include "cg_vg_venom.h"   /* VanguardMod: fun-mode Venom barrels */
 #include "cg_vg_hns.h"     /* VanguardMod: Hide 'n Seek hider cam zoom on the wheel (v0.17.1) */
+#include "cg_vg_ads.h"     /* VanguardMod: fun aim down sights, view weapon to its sights */
+#include "cg_vg_adsalt.h"  /* VanguardMod: fun aim down sights on the Alt Weapon key (weapalt) */
+#include "cg_vg_freezetag.h" /* VanguardMod: Freeze Tag orbit zoom on the wheel */
 
 #define SYRINGE_VISUAL_RECOVERY_TIME 650
 
@@ -1845,7 +1848,24 @@ void CG_AddPlayerWeapon(refEntity_t *parent, playerState_t *ps, centity_t *cent)
 	}
 
 	// add gun
-	trap_R_AddRefEntityToScene(&gun);
+	{
+		/* VanguardMod fun aim down sights: while aiming, the sleeve on the
+		 * gun model itself (Kar98 / K43) fades out (cg_vg_ads.c, "Sleeve
+		 * fade"; view weapon only). The stock skin and colour go back
+		 * right after the add, for the code below that builds on gun. */
+		qhandle_t vgSkin = gun.customSkin;
+		byte      vgRgba[4];
+		qboolean  vgFade;
+
+		Vector4Copy(gun.shaderRGBA, vgRgba);
+		vgFade = ps ? CG_VgAds_FadeSkin(&gun, weaponNum) : qfalse;
+		trap_R_AddRefEntityToScene(&gun);
+		if (vgFade)
+		{
+			gun.customSkin = vgSkin;
+			Vector4Copy(vgRgba, gun.shaderRGBA);
+		}
+	}
 	/* VanguardMod v0.14.0: the Venom's rotating barrels on tag_barrel
 	 * (optional model; no-op for every other weapon). */
 	vg_CG_VenomAddBarrel(&gun, cent, ps);
@@ -2125,7 +2145,26 @@ void CG_AddPlayerWeapon(refEntity_t *parent, playerState_t *ps, centity_t *cent)
 						}
 					}
 
-					CG_AddWeaponWithPowerups(&barrel, cent->currentState.powerups, ps, cent);
+					{
+						/* VanguardMod fun aim down sights: while aiming, the
+						 * sleeve on this part (the left hand of the MP40,
+						 * Thompson, M1 Garand, MG42, Browning, FG42) fades out
+						 * (cg_vg_ads.c, "Sleeve fade"). Skin and colour go
+						 * back after the add: the mod models below reuse
+						 * barrel with the last part's skin, as in stock. */
+						qhandle_t vgSkin = barrel.customSkin;
+						byte      vgRgba[4];
+						qboolean  vgFade;
+
+						Vector4Copy(barrel.shaderRGBA, vgRgba);
+						vgFade = CG_VgAds_FadeSkin(&barrel, weaponNum);
+						CG_AddWeaponWithPowerups(&barrel, cent->currentState.powerups, ps, cent);
+						if (vgFade)
+						{
+							barrel.customSkin = vgSkin;
+							Vector4Copy(vgRgba, barrel.shaderRGBA);
+						}
+					}
 
 					if (weaponNum == WP_SATCHEL_DET && i == W_PART_1)
 					{
@@ -3032,6 +3071,14 @@ void CG_AddViewWeapon(playerState_t *ps)
 			CG_ApplyETLDynamicGunFovOffset(hand, ps->weapon);
 		}
 
+		/* VanguardMod fun aim down sights: slide the weapon from this
+		 * stock place to its sight pose in front of the eye (cg_vg_ads.c).
+		 * After every stock offset, so the pose does not depend on them.
+		 * angles are the stock gun angles (unchanged, or recomputed from
+		 * the axis by the dynamic-fov block above). No-op while not
+		 * aiming, i.e. always in cup mode. */
+		CG_VgAds_ViewWeapon(hand, ps->weapon, angles);
+
 		// add everything onto the hand
 		CG_AddPlayerWeapon(hand, ps, &cg.predictedPlayerEntity);
 	}
@@ -3554,6 +3601,23 @@ void CG_AltWeapon_f(void)
 	// don't allow switch when zooming with binocular not equipped,
 	// due to the binocular mask which doesn't disappear when switching
 	if (cg.predictedPlayerState.eFlags & EF_ZOOMING && cg.weaponSelect != WP_BINOCULARS)
+	{
+		return;
+	}
+
+	/* VanguardMod fun mode: aim down sights on the Alt Weapon key
+	 * (cg_vg_adsalt.c; owner decision 2026-12-13, "bound directly to the
+	 * alt function, like the knife throw"). Asked here, after the stock
+	 * "nothing to do" checks above (spectator / follow, respawn,
+	 * mounted, frozen, dead, binocular zoom), so all of them keep their
+	 * stock meaning. qtrue only for a weapon WITHOUT a usable alt
+	 * function (SMGs, the pistols of every class but covert ops, ...) on
+	 * a server with vg_fun_ads for its group, with cg_vgAdsOnAlt 1:
+	 * then the press aims and the stock alt below must not run. Every
+	 * other press - scope, rifle grenade, silencer, MG bipod,
+	 * binoculars, the knife throw below, cup servers - goes on to the
+	 * unchanged stock code. */
+	if (CG_VgAdsAlt_Weapalt())
 	{
 		return;
 	}
@@ -4266,6 +4330,13 @@ void CG_NextWeapon_f(void)
 	{
 		return;
 	}
+	/* VanguardMod game mode Freeze Tag: the same for the orbit around
+	 * the own frozen body (cg_vg_freezetag.c); a frozen player cannot
+	 * switch weapons anyway. */
+	if (CG_VG_FT_CamZoom(-1))
+	{
+		return;
+	}
 
 #ifdef FEATURE_MULTIVIEW
 	// overload for MV clients
@@ -4308,6 +4379,11 @@ void CG_PrevWeapon_f(void)
 	 * (farther) instead of switching weapons; the frozen hider could not
 	 * switch anyway. */
 	if (CG_VG_HideCam_Zoom(1))
+	{
+		return;
+	}
+	/* VanguardMod game mode Freeze Tag: orbit farther (see weapnext). */
+	if (CG_VG_FT_CamZoom(1))
 	{
 		return;
 	}

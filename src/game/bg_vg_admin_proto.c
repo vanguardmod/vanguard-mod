@@ -449,7 +449,8 @@ static const int vg_admproto_botRange[VG_ADMPROTO_BOT_FIELDS][2] =
 	{ 0, 4 },     /* moveskill (4 random)                 */
 	{ 0, 1 },     /* balance                              */
 	{ 0, 2 },     /* versus: bot team, 0 off              */
-	{ 0, 99 }     /* versus: bots per human               */
+	{ 0, 99 },    /* versus: bots per human               */
+	{ 0, 7 }      /* v0.25.0-dev4: vg_bot_freeze mask     */
 };
 
 int vg_AdmProto_ParseBot(const char *const fields[VG_ADMPROTO_BOT_FIELDS], int vals[VG_ADMPROTO_BOT_FIELDS])

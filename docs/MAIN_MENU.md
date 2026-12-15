@@ -149,8 +149,9 @@ asked anyway for its card; it reports
 - `mod_version`, the release the server runs.
 
 Only servers that run VanguardMod count: the getstatus answer must
-carry `vanguard_dev` or `vg_fun` (serverinfo keys only VanguardMod's
-qagame registers, `vg_HubIsVanguardStatus`). Every ETLegacy-based mod
+carry `vg_fun` (a serverinfo key only VanguardMod's qagame
+registers, `vg_HubIsVanguardStatus`; until v0.24.1 the dev-mode key
+`vanguard_dev` counted too, it is gone since v0.25.0). Every ETLegacy-based mod
 sets `mod_version`, and the legacy mod reports its own release
 (v2.82.1); an official-list address that answers with another mod (a
 test list, DNS still pointing at an old box) showed "UPDATE AVAILABLE:

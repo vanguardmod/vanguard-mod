@@ -127,6 +127,26 @@ If `bot help` is silent, the server log will say either
 `omnibot_path` or a missing runtime DLL — verify the
 `vanguard/omni-bot/` directory survived the unzip).
 
+### Bot freeze — test / practice (v0.25.0)
+
+`vg_bot_freeze` turns the bots into targets for aim and weapon tests
+(**test / practice only**, default `0` = off; humans are never
+affected):
+
+```
+set vg_bot_freeze 3    // standing targets: bots don't move, hold fire
+set vg_bot_freeze 7    // statues: bots also don't turn
+set vg_bot_freeze 0    // off: bots move and fight normally again
+```
+
+The value is a bit mask: `1` no movement, `2` hold fire, `4` no
+turning (values outside 0..7 are clamped). Frozen bots still take
+damage, die and respawn frozen. Not archived — a server restart turns
+it off. Every change is announced to all players (English / German)
+and logged (`VG_BotFreeze: ...` in the server log). Admins with the
+`bot` permission use `!bot freeze ...` or the BOT FREEZE page of the
+in-game admin menu instead. Details: [`ADMIN.md`](ADMIN.md#bot-freeze-v0250-test--practice).
+
 ### Waypoints for extra maps
 
 Bots need waypoints (`<map>.way`) and a map script (`<map>.gm`,
@@ -167,14 +187,11 @@ need the loose binaries on their end. Most admins should leave
 
 ## Cup / competitive configuration
 
-VanguardMod ships dev-mode hitbox visualisation, multi-region
-damage, and a strict-hitbox toggle. For tournament play:
+VanguardMod ships multi-region damage and a strict-hitbox toggle.
+For tournament play:
 
 ```
 // in your server.cfg, at the bottom
-
-// Lock down dev-mode visualisation (default off, force here).
-set vanguard_dev 0
 
 // Multi-region damage pipeline. mode 1 (default) routes through
 // the Phase 6 mdx_hit_test. mode 0 falls back to vanilla AABB.
@@ -220,19 +237,37 @@ start it themselves with `/veto start`. Details:
 [`CUP_VS_PUBLIC.md`](CUP_VS_PUBLIC.md#knife-round).
 
 **Signed global ban list (optional, on by default).** Each server can
-enforce the project's signed global ban list. The public mod does
-**not** download it; an operator (or a cron job) refreshes a signed file
-on disk and the mod verifies its Ed25519 signature before using it. Put
-the file at `<homepath>/vanguard/vanguardmod/banlist.txt` (and
-`banlist.serial`), then reload it without a restart:
+enforce the project's signed global ban list. The mod does **not**
+download it; something outside the game keeps a signed file on disk
+current and the mod verifies its Ed25519 signature before using it. The
+file lives at `<homepath>/<fs_game>/vanguardmod/banlist.txt` (usually
+`<homepath>/vanguard/vanguardmod/banlist.txt`). The mod checks it once a
+minute: a changed file is verified and applied, and listed players who
+are already on the server are dropped — no map change needed. A
+missing, broken, older or expired file never unbans anyone, also not
+after a map change or restart: the server keeps a copy of the last valid
+list (`banlist.good`, re-verified on every use) and falls back to it.
+
+- **Pterodactyl:** the VanguardMod egg downloads the list at start-up
+  and every 5 minutes while `VG_BANLIST=1` (`VG_BANLIST_URL` changes the
+  source; the default is the official list).
+- **Other hosts:** run `banlist/fetch-banlist.sh` from
+  [vanguard-tools](https://github.com/vanguardmod/vanguard-tools/tree/main/banlist)
+  every 5 minutes (cron line and systemd timer included there).
+- **By hand:**
 
 ```bash
-# refresh the signed file, then tell a running server to re-read it
-curl -fsSL https://vanguardmod.com/banlist.txt  -o "$HOME/.etlegacy/vanguard/vanguardmod/banlist.txt"
-curl -fsSL https://vanguardmod.com/banlist.serial -o "$HOME/.etlegacy/vanguard/vanguardmod/banlist.serial"
-# in the server console / rcon:
+# download to a temp file, then replace atomically (never a half file)
+curl -fsS --proto =https https://vanguardmod.com/api/v1/banlist \
+     -o "$HOME/.etlegacy/vanguard/vanguardmod/banlist.txt.tmp" \
+  && mv -f "$HOME/.etlegacy/vanguard/vanguardmod/banlist.txt.tmp" \
+           "$HOME/.etlegacy/vanguard/vanguardmod/banlist.txt"
+# optional, in the server console / rcon - apply now instead of within a minute:
 vg_banlist_refresh
 ```
+
+Do not copy `banlist.serial` or `banlist.good` — the server writes both
+itself (rollback guard and its copy of the last valid list).
 
 `set vg_banlist 0` turns enforcement off. `vg_banlist_status` (console /
 rcon) shows the serial, entry count and last load result. A banned

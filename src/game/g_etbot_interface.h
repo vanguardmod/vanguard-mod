@@ -79,6 +79,69 @@ qboolean Bot_Vg_Loaded(void);
  */
 void Bot_Vg_QueryState(void);
 
+/* VanguardMod game modes, bots (first used by Blueprint, concept 2.10;
+ * g_vg_mode_blueprint_bots.c). The questions Omni-bot's stock goal
+ * scripts ask the game, which the running mode may answer for its own
+ * entities through the framework hook botQuery (vg_Mode_BotQuery,
+ * g_vg_mode.c). The same numbers as VG_MODE_BOTQ_* of g_vg_mode.h
+ * (the C++ interface does not include that C header) and VG_BP_BQ_* of
+ * bg_vg_blueprint.h; g_vg_mode_blueprint_bots.c checks at compile time
+ * that the three lists agree. Never renumber. */
+#define VG_BOTQ_HASFLAG    1   /* ET_MSG_GHASFLAG: the bot carries the mode's "flag"   */
+#define VG_BOTQ_CANGRAB    2   /* ET_MSG_GCANBEGRABBED: the bot may take from target   */
+#define VG_BOTQ_CONSTRUCT  3   /* ET_MSG_GCONSTRUCTABLE: 1 build now, 0 nothing, -1 not his */
+#define VG_BOTQ_DESTROY    4   /* ET_MSG_GDYNDESTROYABLE: target is worth an explosive */
+#define VG_BOTQ_CTRLTEAM   5   /* GEN_MSG_GETCONTROLLINGTEAM: game team holding target */
+
+/**
+ * @brief Give Omni-bot a goal on a runtime entity of a game mode.
+ * @param type     a stock goal type: "flag", "cappoint", "build", "plant",
+ *                 "checkpoint" or "defuse"
+ * @param ent      the goal's entity (its position is the goal's)
+ * @param teamMask game teams the goal is for: (1 << TEAM_AXIS) and/or
+ *                 (1 << TEAM_ALLIES)
+ * @param tag      the goal's tag; Omni-bot names it "<TYPE>_<tag>"
+ * @return qtrue when handed over; qfalse while Omni-bot is not loaded or
+ *         has not asked for the map's goals yet (try again next frame)
+ *         or on bad arguments.
+ */
+qboolean Bot_Vg_AddGoal(const char *type, gentity_t *ent, int teamMask, const char *tag);
+/**
+ * @brief Bot_Vg_AddGoal for a stock camp goal type ("attack", "defend"):
+ *        also hands over the direction the campers look (facing, any
+ *        length, not zero).
+ */
+qboolean Bot_Vg_AddCampGoal(const char *type, gentity_t *ent, int teamMask, const char *tag, const float *facing);
+/** @brief Remove the goal Bot_Vg_AddGoal gave with this type and tag (no-op without Omni-bot). */
+void Bot_Vg_DeleteGoal(const char *type, const char *tag);
+/**
+ * @brief Give every goal whose tag starts with "vgbp_" (Blueprint) a
+ *        priority above the stock map goals of the same type, also for
+ *        goals given later. Runs one FIXED script snippet through
+ *        Omni-bot's script_run (see the why in g_etbot_interface.cpp).
+ *        No-op while Omni-bot is not loaded.
+ * @param persistent qtrue: also for goals given later (send once);
+ *        qfalse: only re-apply to the existing goals (the periodic
+ *        repeat that undoes a map script's later pattern priority).
+ */
+void Bot_Vg_FocusGoals(qboolean persistent);
+/**
+ * @brief Make the goal "<TYPE>_<tag>" available again for the teams in
+ *        teamMask ((1 << TEAM_AXIS) / (1 << TEAM_ALLIES)) and unavailable
+ *        for the other team (mask 0: off for both): a map's nav script
+ *        may switch every goal off (see the why in
+ *        g_etbot_interface.cpp). Only [A-Za-z0-9_] names; no-op without
+ *        Omni-bot.
+ */
+void Bot_Vg_EnableGoal(const char *type, int teamMask, const char *tag);
+/**
+ * @brief Set both user limits (on the way and in use) of the goal
+ *        "<TYPE>_<tag>" to users (0 .. 99): the Blueprint defender cap.
+ *        Only [A-Za-z0-9_] names; no-op without Omni-bot or while the
+ *        goal does not exist yet.
+ */
+void Bot_Vg_SetGoalUsers(const char *type, const char *tag, int users);
+
 qboolean Bot_Util_AllowPush(int weaponId);
 qboolean Bot_Util_CheckForSuicide(gentity_t *ent);
 const char *_GetEntityName(gentity_t *_ent);

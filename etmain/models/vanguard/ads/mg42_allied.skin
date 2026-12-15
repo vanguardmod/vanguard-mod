@@ -1,0 +1,10 @@
+// VanguardMod fun mode "aim down sights": twin of models/multiplayer/mg42/mg42_allied.skin
+// (MG42 / Browning hands (parts 0 and 5 / 4)). Same surfaces, same textures - only the sleeve
+// shader fades with the entity alpha while the sights come up
+// (scripts/vanguard_ads.shader, src/cgame/cg_vg_ads.c CG_VgAds_FadeSkin).
+// Every surface of the stock skin stays listed: a surface missing
+// from a skin would draw with the renderer's default shader.
+w_bleeve01,	"vanguard/ads/arm_allied_fade"
+b6_sleeve,	"vanguard/ads/arm_allied_fade"
+b3_hand,	"models/weapons2/mp40/hand16.tga"
+b6_fullfingers, "models/weapons2/mp40/hand16.tga"

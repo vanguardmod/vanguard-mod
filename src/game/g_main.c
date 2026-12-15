@@ -62,6 +62,7 @@
 #include "g_vg_fun_tripmine.h"   /* VanguardMod v0.15.0: trip mine hint + pause */
 #include "g_vg_fun_hns.h"        /* VanguardMod v0.16.0: Hide 'n Seek rounds, blind seekers, timelimit */
 #include "g_vg_mode.h"            /* VanguardMod v0.18.0: game-mode framework, forwards to Hide 'n Seek & later modes */
+#include "g_vg_botfreeze.h"       /* VanguardMod v0.25.0-dev4: bot freeze (vg_bot_freeze), test / practice */
 #include "bg_vg_i18n.h"          /* VanguardMod: vg_Tr, vote results in the player's language */
 
 /* VanguardMod v0.6.1: Phase 7.3 movement-diagnostics flag (storage
@@ -1074,6 +1075,25 @@ void G_CheckForCursorHints(gentity_t *ent)
 			ps->serverCursorHintVal = (int)constructible->s.angles2[0];
 		}
 	}
+
+	/* VanguardMod game modes (g_vg_mode.h vg_Mode_CursorHint, added with
+	 * Blueprint): only when the stock code set no hint at all, so a mine,
+	 * dynamite, a revive or a map constructible always keeps its stock
+	 * hint. Blueprint shows ET's own construction bar to a builder at his
+	 * build site (the site is no map entity, so the stock code above
+	 * cannot) and the dynamite / satchel icon at an enemy site. No-op
+	 * while no mode runs. */
+	if (ps->serverCursorHint == HINT_NONE)
+	{
+		int vgHint = HINT_NONE, vgVal = 0;
+
+		vg_Mode_CursorHint(ent, &vgHint, &vgVal);
+		if (vgHint != HINT_NONE)
+		{
+			ps->serverCursorHint    = vgHint;
+			ps->serverCursorHintVal = vgVal;
+		}
+	}
 }
 
 /**
@@ -1960,15 +1980,13 @@ void G_InitGame(int levelTime, int randomSeed, int restart, int etLegacyServer, 
 	 * public mod; an optional add-on plugs in here, see g_vg_ext.h) and
 	 * then the signed global ban list, which is a first-class public
 	 * feature that loads and verifies its list from disk (vg_banlist_game.c).
-	 * The banner call is a hook too: the public no-op provider prints
-	 * nothing. */
+	 * The banner call is a hook too: the public no-op provider prints a
+	 * neutral banner (version, website, cup/fun mode; v0.25.0-dev2), an
+	 * add-on prints its own. */
 	VG_Ext_PrintStartupBanner();
 	VG_Ext_Init(levelTime, restart);
 	VG_Banlist_Init();
 
-	/* VanguardMod: dev mode subsystem (vanguard_dev cvar + debug
-	 * visualisation gating). */
-	vg_DevMode_Init();
 
 	/* VanguardMod: Phase 6.1 multi-box hitbox subsystem (registers
 	 * vanguard_hitbox_mode + 9 per-region + 1 default damage cvar). */
@@ -1997,6 +2015,12 @@ void G_InitGame(int levelTime, int randomSeed, int restart, int etLegacyServer, 
 	 * starts fresh on a new map and moves a veto series on. After the
 	 * gamestate cvar is settled above. */
 	vg_Cup_Init(levelTime, restart);
+
+	/* VanguardMod v0.25.0-dev4: bot freeze (g_vg_botfreeze.c). Forgets
+	 * the frozen views of the last map and takes vg_bot_freeze as it is
+	 * now (still on from the last map = one server log line, no new
+	 * announcement). After the cvars are registered above. */
+	vg_BotFreeze_Init();
 
 	/* VanguardMod: admin system (docs/ADMIN.md). Loads the levels file
 	 * and the admin database. Must run before the engine calls
@@ -2108,8 +2132,6 @@ void G_ShutdownGame(int restart)
 	// write all the client session data so we can get it back
 	G_WriteSessionData(restart);
 
-	/* VanguardMod: tear down dev mode (restores debug cvars if active). */
-	vg_DevMode_Shutdown();
 
 	/* VanguardMod: Phase 6.1 multi-box hitbox subsystem teardown. */
 	vg_Hitbox_Shutdown();
@@ -2544,6 +2566,17 @@ void FindIntermissionPoint(void)
 	char      cs[MAX_STRING_CHARS];
 	char      *buf;
 	int       winner;
+
+	/* VanguardMod game modes (g_vg_mode.h vg_Mode_IntermissionPoint,
+	 * added with Blueprint): a running mode may place the intermission
+	 * camera itself (Blueprint: looking at the winning team's build
+	 * site). Blueprint answers only once the intermission started, so
+	 * the spectator spawn (which calls this function during the game)
+	 * keeps the map's point. 0 while no mode runs: the stock search. */
+	if (vg_Mode_IntermissionPoint(level.intermission_origin, level.intermission_angle))
+	{
+		return;
+	}
 
 	// if the match hasn't ended yet, and we're just a spectator
 	if (!level.intermissiontime)
@@ -4838,9 +4871,6 @@ void G_RunFrame(int levelTime)
 		}
 	}
 
-	/* VanguardMod: per-frame dev mode tick (cvar transitions, periodic
-	 * admin reminder). Cheap; runs every server frame. */
-	vg_DevMode_OnFrame(level.time);
 
 	/* VanguardMod v0.16.0: Hide 'n Seek rounds (g_vg_fun_hns.c). Before
 	 * the configstring update so the round state "vgh" in CS_VG_FUN is
@@ -4894,6 +4924,12 @@ void G_RunFrame(int levelTime)
 
 	// get any cvar changes
 	G_UpdateCvars();
+
+	/* VanguardMod v0.25.0-dev4: bot freeze - announce and log a change
+	 * of vg_bot_freeze from any source (rcon, config, admin). Right
+	 * after G_UpdateCvars, before the clients run this frame, so the
+	 * chat line and the first frozen command belong together. */
+	vg_BotFreeze_Frame();
 
 	if (G_DemoRunFrame())
 	{

@@ -32,7 +32,9 @@
  *     result of a finished run, and the server record / your best;
  *   - the zone outlines: twelve rail-core edges per zone (the stock
  *     "railCore" shader of pak0, the one the stock debug traces use: no
- *     new asset), green start, red finish, yellow checkpoints.
+ *     new asset), green start, red finish, yellow checkpoints. The
+ *     beams are drawn by the shared outline helper cg_vg_outline.c
+ *     (Blueprint draws its cylinder zones with the same code).
  *
  * Data: the "vgt" key of CS_VG_FUN (zone version, course ready,
  * checkpoint count, markers, stamina; bg_vg_trickjump.c) and three
@@ -53,6 +55,7 @@
 #include "cg_vg_mode.h"
 #include "../game/bg_vg_mode.h"
 #include "../game/bg_vg_trickjump.h"
+#include "cg_vg_outline.h"        /* the zone outline beams, shared with Blueprint */
 
 /* How long a split / a finish result stays on the HUD (ms). */
 #define CG_TJ_SPLIT_MS    3000
@@ -383,26 +386,6 @@ void CG_VG_Trickjump_Draw2D(void)
 	}
 }
 
-/** One outline edge: a rail-core beam from a to b. */
-static void CG_VG_TJ_Edge(const vec3_t a, const vec3_t b, const byte *rgb)
-{
-	refEntity_t re;
-
-	Com_Memset(&re, 0, sizeof(re));
-	re.reType        = RT_RAIL_CORE;
-	re.customShader  = cgs.media.railCoreShader;
-	re.shaderTime    = cg.time / 1000.0f;
-	re.frame         = 2;   /* beam width (RB_SurfaceRailCore) */
-	re.shaderRGBA[0] = rgb[0];
-	re.shaderRGBA[1] = rgb[1];
-	re.shaderRGBA[2] = rgb[2];
-	re.shaderRGBA[3] = 255;
-	VectorCopy(a, re.oldorigin);
-	VectorCopy(b, re.origin);
-	AxisClear(re.axis);
-	trap_R_AddRefEntityToScene(&re);
-}
-
 void CG_VG_Trickjump_AddScene(void)
 {
 	static const byte cols[3][3] = { { 60, 255, 60 }, { 255, 60, 50 }, { 255, 210, 40 } };   /* start, finish, cp */
@@ -417,7 +400,7 @@ void CG_VG_Trickjump_AddScene(void)
 	for (i = 0; i < s_cg_tj.course.n; i++)
 	{
 		const vg_tj_zone_t *z = &s_cg_tj.course.z[i];
-		vec3_t             c[8], mid;
+		vec3_t             lo, hi, mid;
 		const byte         *rgb = cols[(z->type >= 0 && z->type <= 2) ? z->type : 2];
 
 		for (k = 0; k < 3; k++)
@@ -428,26 +411,16 @@ void CG_VG_Trickjump_AddScene(void)
 		{
 			continue;
 		}
-		/* The eight corners: bit 0 x, bit 1 y, bit 2 z (max when set). */
-		for (k = 0; k < 8; k++)
+		/* Twelve rail-core edges: the shared outline helper
+		 * (cg_vg_outline.c, the code that lived here up to v0.25.0;
+		 * moved so Blueprint's zones use the same beams), so the
+		 * outlines look exactly as before. */
+		for (k = 0; k < 3; k++)
 		{
-			c[k][0] = (float)((k & 1) ? z->maxs[0] : z->mins[0]);
-			c[k][1] = (float)((k & 2) ? z->maxs[1] : z->mins[1]);
-			c[k][2] = (float)((k & 4) ? z->maxs[2] : z->mins[2]);
+			lo[k] = (float)z->mins[k];
+			hi[k] = (float)z->maxs[k];
 		}
-		/* Twelve edges: the bottom and top squares, the four uprights. */
-		CG_VG_TJ_Edge(c[0], c[1], rgb);
-		CG_VG_TJ_Edge(c[1], c[3], rgb);
-		CG_VG_TJ_Edge(c[3], c[2], rgb);
-		CG_VG_TJ_Edge(c[2], c[0], rgb);
-		CG_VG_TJ_Edge(c[4], c[5], rgb);
-		CG_VG_TJ_Edge(c[5], c[7], rgb);
-		CG_VG_TJ_Edge(c[7], c[6], rgb);
-		CG_VG_TJ_Edge(c[6], c[4], rgb);
-		CG_VG_TJ_Edge(c[0], c[4], rgb);
-		CG_VG_TJ_Edge(c[1], c[5], rgb);
-		CG_VG_TJ_Edge(c[2], c[6], rgb);
-		CG_VG_TJ_Edge(c[3], c[7], rgb);
+		CG_VG_Outline_Box(lo, hi, rgb);
 	}
 }
 

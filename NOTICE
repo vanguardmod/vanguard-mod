@@ -103,6 +103,13 @@ ET: Legacy — https://www.etlegacy.com
   skins (etmain/models/vanguard/tripmine/tripmine_axis.skin,
   tripmine_allied.skin) are VanguardMod's own and use only stock
   W:ET / ETLegacy files besides these six.
+  Exception: the aim-down-sights sleeve fade (v0.25.0-dev4),
+  etmain/models/vanguard/ads/*.skin and
+  etmain/scripts/vanguard_ads.shader, are VanguardMod's own text files,
+  licensed with the mod. They name stock W:ET textures by their stock
+  paths (models/weapons2/arms/arm_allied.tga, arm_axis.tga,
+  models/weapons2/mp40/hand16.tga and the stock skins' gun textures)
+  and contain no image, model or copy of a game file.
 
 ------------------------------------------------------------------
 

@@ -40,7 +40,7 @@
  *
  * Vanguard-specific addition: vg_mdx_path_table[] populated at
  * BG_RAG_ParseAnimFile time so cgame can translate engine MDX
- * qhandles back to file paths for the cg_vanguard_mdx.c loader.
+ * qhandles back to file paths for the cg_vanguard_mdx_dev.c loader.
  */
 
 /**
@@ -58,7 +58,7 @@ static animation_t animationPool[MAX_ANIMPOOL_SIZE];
 
 /* VANGUARD: storage for the path-table declared in bg_public.h.
  * Populated below in BG_RAG_ParseAnimFile each time a fresh MDX
- * is registered; consumed by cg_vanguard_mdx.c. */
+ * is registered; consumed by cg_vanguard_mdx_dev.c. */
 vg_mdx_path_entry_t vg_mdx_path_table[VG_MDX_PATH_MAX];
 int                 vg_mdx_path_count = 0;
 

@@ -79,17 +79,22 @@ removed):
     ------- Game Initialization -------
     gamename: vanguard
     ========================================================
-      VANGUARDMOD v0.8.x
+      VANGUARDMOD v0.25.x
     --------------------------------------------------------
-      ...
+      Info: https://vanguardmod.com
+      Mode: cup
+    ========================================================
     Game Initialization completed in 0.<...> seconds
     Omni-Bot Initialization completed in 0.<...> seconds
 
   - `gamename: vanguard` confirms the `MODNAME` cmake macro propagated
     correctly (i.e. the rename from "legacy" landed).
-  - The banner block is printed from `G_InitGame`. In the public mod
-    the extension hook is a no-op provider, so it prints no anti-cheat
-    lines. The signed global ban list has game-free tests:
+  - The banner block is printed from `G_InitGame` through the
+    extension hook `VG_Ext_PrintStartupBanner`. In the public mod the
+    hook is the no-op provider, which prints this neutral banner since
+    v0.25.0 (mod version, website, `cup` or `fun` from `vg_fun`);
+    v0.24.x printed nothing there. An optional add-on replaces the
+    banner with its own. The signed global ban list has game-free tests:
     `tests/vg_banlist/run_tests.sh` (also run by CI).
     `/vg_link` (account linking) has its own game-free contract test:
     `tests/vg_link/run_tests.sh` (also run by CI), with the SHA-256
@@ -177,7 +182,7 @@ outside the repo and needs no entry.
 ## Bots (Omni-Bot)
 
 The test server runs Omni-Bot so we can populate it with AI players for
-hitbox visualisation and gameplay-feature shakeouts. The qagame mod is
+gameplay-feature shakeouts. The qagame mod is
 built with `FEATURE_OMNIBOT=ON` (Linux only — Windows cross builds stay
 off) and dlopen()s `omnibot_et.x86_64.so` from `vanguard/omni-bot/` at
 map load.
@@ -237,11 +242,11 @@ exists and that `omnibot_path` matches the directory name.
   - `bot maxbots <n>` — cap auto-spawned bots (some mapscripts auto-fill teams)
   - `bot debug 1` — verbose Omni-Bot logging
   - `bot goals` / `bot waypoints` — debug overlays (need cheats and a
-    spectating client; useful with `vanguard_dev 1`)
+    spectating client)
 
 For hitbox screenshots: spawn 1-2 bots, free-cam to them with `noclip`
-+ `cg_thirdperson 1` (both unlocked by `sv_cheats 1` which dev mode
-sets automatically), and snap with `screenshotJPEG`.
++ `cg_thirdperson 1` (both unlocked by `sv_cheats 1`, which the test
+server's `server.cfg` sets), and snap with `screenshotJPEG`.
 
 ### Updating the runtime
 

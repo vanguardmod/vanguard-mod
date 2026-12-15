@@ -36,6 +36,7 @@
 #ifdef FEATURE_MULTIVIEW
 
 #include "g_local.h"
+#include "g_vg_mode.h"   /* VanguardMod Freeze Tag: vg_Mode_HoldDown, a frozen player keeps his body */
 
 /**
  * @brief G_smvAdd_cmd
@@ -217,6 +218,16 @@ void G_smvAddView(gentity_t *ent, int pID)
 	}
 	else if (ent->client->sess.sessionTeam != TEAM_SPECTATOR && !(ent->client->ps.pm_flags & PMF_LIMBO))
 	{
+		/* VanguardMod Freeze Tag (g_vg_mode.h vg_Mode_HoldDown): a
+		 * frozen player must not leave his body through a multiview
+		 * add either (it would be a way round the hold). 0 while no
+		 * mode runs: the stock limbo. */
+		if (vg_Mode_HoldDown(ent, VG_MODE_HOLD_CMD))
+		{
+			G_FreeEntity(mv->camera);
+			mv->camera = NULL;
+			return;
+		}
 		limbo(ent, qtrue);
 	}
 

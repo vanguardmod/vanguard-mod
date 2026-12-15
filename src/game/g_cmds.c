@@ -493,6 +493,11 @@ void G_SendScore(gentity_t *ent)
 	 * cgame stores the counts by client number, so order does not
 	 * matter. Nothing is sent while vg_fun_dogtags is off. */
 	vg_FunDT_SendScores(ent);
+	/* VanguardMod game mode Blueprint: its scoreboard companion "vgbps"
+	 * (built / hauled / sabotages per player), the same pattern and the
+	 * same reason as "vgdt" above. Nothing while the mode is not
+	 * selected. */
+	vg_ModeBlueprint_SendScores(ent);
 
 	Q_strncpyz(startbuffer, va(
 				   "sc0 %i %i",
@@ -1294,6 +1299,13 @@ void Cmd_Kill_f(gentity_t *ent, unsigned int dwCommand, int value)
 
 	if (ent->health <= 0)
 	{
+		/* VanguardMod Freeze Tag: a frozen player cannot /kill himself
+		 * out of his body (the mode tells him why). 0 while no mode
+		 * runs: the stock limbo below. */
+		if (vg_Mode_HoldDown(ent, VG_MODE_HOLD_CMD))
+		{
+			return;
+		}
 		limbo(ent, qtrue);
 		return;
 	}
@@ -4925,6 +4937,12 @@ void Cmd_ForceTapout_f(gentity_t *ent, unsigned int dwCommand, int value)
 
 	if (ent->client->ps.stats[STAT_HEALTH] <= 0 && (ent->client->sess.sessionTeam == TEAM_AXIS || ent->client->sess.sessionTeam == TEAM_ALLIES))
 	{
+		/* VanguardMod Freeze Tag: no tap-out while frozen (the mode
+		 * tells the player why). 0 while no mode runs: stock limbo. */
+		if (vg_Mode_HoldDown(ent, VG_MODE_HOLD_CMD))
+		{
+			return;
+		}
 		limbo(ent, qtrue);
 	}
 }

@@ -404,6 +404,39 @@ int VG_Bl_Active(const vg_bl_list_t *l, unsigned long now)
 	return l->serial[0] && now < l->expires;
 }
 
+/* The adoption rule (contract and rationale: vg_banlist.h). Kept in the
+ * SDK-free core, not in the game glue, so tests/vg_banlist pins every
+ * branch without a game build. */
+int VG_Bl_Adopt(int parseRc, const vg_bl_list_t *cand, const vg_bl_list_t *cur,
+                const char *accepted, unsigned long now)
+{
+	/* Only a verified list (OK) or a verified-but-expired one (EXPIRED,
+	 * header fields set) is a candidate at all; every other code means
+	 * the bytes on disk cannot be trusted. */
+	if (parseRc != VG_BL_OK && parseRc != VG_BL_E_EXPIRED)
+	{
+		return VG_BL_ADOPT_INVALID;
+	}
+	/* Rollback guard against BOTH the persisted serial and the serial in
+	 * memory: the persisted one survives restarts, the in-memory one
+	 * covers a banlist.serial that could not be written. Equal serials
+	 * are fine (the same list fetched again). */
+	if (VG_Bl_SerialCmp(cand->serial, accepted ? accepted : "") < 0
+	    || VG_Bl_SerialCmp(cand->serial, cur->serial) < 0)
+	{
+		return VG_BL_ADOPT_ROLLBACK;
+	}
+	/* An expired file must not end enforcement of a list that is still
+	 * valid: keep cur until its own expiry (VG_Bl_Find stops matching
+	 * then, as always). With nothing active, installing the expired
+	 * header changes no ban and lets the status line name the list. */
+	if (parseRc == VG_BL_E_EXPIRED && VG_Bl_Active(cur, now))
+	{
+		return VG_BL_ADOPT_STALE;
+	}
+	return VG_BL_ADOPT_INSTALL;
+}
+
 const vg_bl_entry_t *VG_Bl_Find(const vg_bl_list_t *l, const unsigned char hash[32],
                                 unsigned long now)
 {

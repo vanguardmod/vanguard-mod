@@ -79,6 +79,7 @@
 #include "g_vg_fun_venom.h"       /* Venom war weapon, gate and info line (v0.14.0) */
 #include "g_vg_fun_tripmine.h"    /* trip mine info line (v0.15.0) */
 #include "g_vg_funmove.h"          /* air control + crouch slide info line */
+#include "g_vg_ads.h"              /* aim down sights info line */
 #include "g_vg_fun_hns.h"         /* Hide 'n Seek info line (v0.16.0) */
 #include "g_vg_mode.h"            /* VanguardMod v0.18.0: game-mode framework, forwards to Hide 'n Seek & later modes */
 #include "bg_vg_i18n.h"           /* vg_Tr: translatable player texts (docs/I18N.md) */
@@ -1560,6 +1561,9 @@ static void vg_FM_BuildActiveList(char *buf, int size)
 	/* Air control / crouch slide (adds ", " itself; nothing when off or
 	 * while Trickjump runs, which switches both off). */
 	vg_FunMove_AddInfo(buf, size);
+	/* Aim down sights (adds ", " itself; nothing when off or while
+	 * Trickjump runs). */
+	vg_FunAds_AddInfo(buf, size);
 	/* v0.16.0: vg_fun_hns (adds ", " itself; nothing when off). */
 	vg_Mode_AddInfo(buf, size);
 	if (s_fm.headshotOnly)

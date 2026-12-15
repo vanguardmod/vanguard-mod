@@ -39,6 +39,9 @@
 #include "cg_vg_admin.h"   /* VanguardMod admin menu state */
 #include "cg_vg_hns.h"     /* VanguardMod Hide 'n Seek client state (v0.16.0) */
 #include "cg_vg_mode.h"    /* VanguardMod v0.21.0: Lua mode HUD lines (CG_VG_Mode_LuaInit) */
+#include "cg_vg_ads.h"     /* VanguardMod fun aim down sights: button state per map */
+#include "cg_vg_freezetag.h" /* VanguardMod Freeze Tag: per-map HUD / orbit state */
+#include "cg_vg_blueprint.h" /* VanguardMod Blueprint: per-map scores, alerts, camera state */
 
 displayContextDef_t cgDC;
 
@@ -1361,6 +1364,10 @@ static void CG_RegisterGraphics(void)
 	{
 		CG_RegisterWeapon(i, qfalse);
 	}
+	/* VanguardMod fun aim down sights: the sleeve-fade twin skins, loaded
+	 * with the weapons so the first aim does not load them mid-game
+	 * (cg_vg_ads.c, "Sleeve fade"). */
+	CG_VgAds_RegisterFade();
 
 	CG_LoadingString(" - items -");
 	for (i = 1 ; i < ITEM_MAX_ITEMS ; i++)
@@ -2293,7 +2300,10 @@ void CG_Init(int serverMessageNum, int serverCommandSequence, int clientNum, qbo
 	CG_VG_Mode_LuaInit();    /* VanguardMod v0.21.0: Lua mode HUD lines, asked from the server again */
 	CG_VG_FunCams_Reset();   /* VanguardMod fun cameras: no killer cam left over from the last map */
 	CG_VG_Hns_Reset();       /* VanguardMod Hide 'n Seek: no pings / phase cues from the last map */
+	CG_VG_FT_Reset();        /* VanguardMod Freeze Tag: no bar / veil / orbit / shader handles from the last map or renderer */
+	CG_VG_BP_Reset();        /* VanguardMod Blueprint: no scores / alerts / camera / media handles from the last map or renderer */
 	CG_VG_HideCam_DefaultBind(); /* VanguardMod v0.17.1: F5 -> vg_hidecam once, only if both are free */
+	CG_VgAds_Init();             /* VanguardMod v0.25.0-dev3: aim down sights, no +useitem left down from the last map */
 
 	// moved this up so it's initialized for the loading screen
 	CG_LoadHudMenu();      // load new hud stuff
@@ -2341,6 +2351,15 @@ void CG_Init(int serverMessageNum, int serverCommandSequence, int clientNum, qbo
 		Com_sprintf(versionString, sizeof(versionString), "%i", clientVersion);
 		trap_Cvar_Set("cg_etVersion", va(PRODUCT_LABEL " v%c.%s %s", versionString[0], versionString + 1, CPUSTRING));
 	}
+
+	/* VanguardMod: the engine detection in one developer line (only with
+	 * "developer 1"), because before the v0.25.0-dev4 fix it was silently
+	 * 0 for every player and nobody could see it. Printed here and not at
+	 * MOD_CHECK_ETLEGACY: CG_DPrintf needs the developer cvar, which
+	 * CG_RegisterCvars registers above. The ui prints the same line. */
+	trap_Cvar_VariableStringBuffer("etVersion", versionString, sizeof(versionString));
+	CG_DPrintf("cgame: etLegacyClient=%d (engine version %d, etVersion \"%s\")\n",
+	           cg.etLegacyClient > 0 ? 1 : 0, cg.etLegacyClient, versionString);
 
 #if 0
 	trap_Cvar_Set("cg_legacyVersion", ETLEGACY_VERSION);
@@ -2492,6 +2511,9 @@ void CG_Shutdown(void)
 	/* VanguardMod: unregister the "!command" completions (the engine
 	 * keeps console commands across cgame reloads). */
 	CG_VgAdmin_Shutdown();
+	/* VanguardMod aim down sights: a toggled aim releases the engine's
+	 * +useitem button, so it is not still down on the next server. */
+	CG_VgAds_Shutdown();
 	if (cg.demoPlayback)
 	{
 		trap_Cvar_Set("timescale", "1");

@@ -235,6 +235,12 @@ static void test_winner(void)
 	check(vg_Mode_BuiltinDisplayName("duel") && !strcmp(vg_Mode_BuiltinDisplayName("duel"), "1v1 Duel"), "duel display name");
 	/* One in the Chamber (g_vg_mode_oitc.c, v0.22.0). */
 	check(vg_Mode_BuiltinDisplayName("oitc") && !strcmp(vg_Mode_BuiltinDisplayName("OITC"), "One in the Chamber"), "oitc display name");
+	/* Juggernaut (g_vg_mode_juggernaut.c). */
+	check(vg_Mode_BuiltinDisplayName("juggernaut") && !strcmp(vg_Mode_BuiltinDisplayName("Juggernaut"), "Juggernaut"), "juggernaut display name");
+	/* Freeze Tag (g_vg_mode_freezetag.c): cgame's intermission reads it. */
+	check(vg_Mode_BuiltinDisplayName("freezetag") && !strcmp(vg_Mode_BuiltinDisplayName("FreezeTag"), "Freeze Tag"), "freezetag display name");
+	/* Blueprint (g_vg_mode_blueprint.c): HUD and intermission bar. */
+	check(vg_Mode_BuiltinDisplayName("blueprint") && !strcmp(vg_Mode_BuiltinDisplayName("BluePrint"), "Blueprint"), "blueprint display name");
 	check(vg_Mode_BuiltinDisplayName("oitc-teams") == NULL, "the Lua example's name is not built in");
 	check(vg_Mode_BuiltinDisplayName("nosuch") == NULL && vg_Mode_BuiltinDisplayName(NULL) == NULL, "unknown display name");
 }

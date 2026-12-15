@@ -1,0 +1,15 @@
+// VanguardMod fun mode "aim down sights": twin of models/multiplayer/m1_garand/m1_garand_axis.skin
+// (M1 Garand (both) gun model and parts 2 / 4). Same surfaces, same textures - only the sleeve
+// shader fades with the entity alpha while the sights come up
+// (scripts/vanguard_ads.shader, src/cgame/cg_vg_ads.c CG_VgAds_FadeSkin).
+// Every surface of the stock skin stays listed: a surface missing
+// from a skin would draw with the renderer's default shader.
+w_bleeve,	      "vanguard/ads/arm_axis_fade"
+b3_handr,	      "models/weapons2/mp40/hand16.tga"
+w_hand,		      "models/weapons2/mp40/hand16.tga"
+w_garrent       "models/multiplayer/m1_garand/m1_garand_yd.tga"
+scope,				  "models/multiplayer/m1_garand/m1garandscope_yd.tga"
+scope_grip03,   "models/multiplayer/m1_garand/m1garandscope_yd.tga"
+scope_screw01,  "models/multiplayer/m1_garand/m1garandscope_yd.tga"
+scope_screw05,  "models/multiplayer/m1_garand/m1garandscope_yd.tga"
+silencer_final, "models/multiplayer/m1_garand/m1garandsilencer_yd.tga"

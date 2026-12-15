@@ -55,30 +55,6 @@
 #include "../qcommon/q_shared.h"
 #include "bg_public.h"   /* animScriptImpactPoint_t for vg_Hitbox_*. */
 
-/* ------------------------------------------------------------------ */
-/* Dev mode — hitbox / bullet visualisation gated by vanguard_dev.    */
-/* ------------------------------------------------------------------ */
-
-/**
- * @brief Register the vanguard_dev cvar and reset internal state.
- *        Call once per map from G_InitGame, after the extension hook init.
- */
-void vg_DevMode_Init(void);
-
-/**
- * @brief Restore any cvars dev mode took ownership of and clear state.
- *        Call once per map from G_ShutdownGame.
- */
-void vg_DevMode_Shutdown(void);
-
-/**
- * @brief Detect vanguard_dev transitions, drive the periodic admin
- *        reminder, and emit the public-server warning. Cheap; safe to
- *        call every frame.
- *
- * @param[in] leveltime  level.time at the point of the call
- */
-void vg_DevMode_OnFrame(int leveltime);
 
 /* ------------------------------------------------------------------ */
 /* Multi-box hitbox — bridge between the BONE_HITTESTS pipeline       */
@@ -102,12 +78,6 @@ void vg_Hitbox_Init(void);
  */
 qboolean vg_Hitbox_IsActive(void);
 
-/**
- * @brief Returns qtrue iff vanguard_hitbox_debug is non-zero. Gates
- *        the per-trace VG_DIAG server-log print in g_combat.c.
- *        Cheap; safe to call from the damage hot path.
- */
-qboolean vg_Hitbox_DebugActive(void);
 
 /**
  * @brief Returns qtrue iff vanguard_hitbox_strict is non-zero —
@@ -130,20 +100,6 @@ qboolean vg_Hitbox_DebugActive(void);
  */
 qboolean vg_Hitbox_StrictMode(void);
 
-/**
- * @brief Test-and-clear the manual VG_DIAG_DUMP trigger cvar
- *        (vanguard_diag_dump). Returns qtrue exactly once after an
- *        admin sets the cvar to 1; subsequent calls return qfalse
- *        until the cvar is set again. Phase 7.0.1 capsule recon
- *        (v0.5.2-rc3+); supplements the existing
- *        vanguard_hitbox_debug 0->1 transition re-arm path.
- *
- *        Implementation: reads cvar, returns qtrue + writes "0"
- *        back via trap_Cvar_Set if non-zero; qfalse otherwise. The
- *        write is fast and the cvar isn't ARCHIVE, so no map.cfg
- *        churn either. Safe to call from the damage hot path.
- */
-qboolean vg_Hitbox_ConsumeDiagDumpRequest(void);
 
 /**
  * @brief Returns qtrue if the given means-of-death is a self / non-
@@ -786,6 +742,18 @@ void vg_FunD_PoisonCure(struct gentity_s *ent, int source);
 /** @brief ReviveEntity hook: removes the revived player's dog tag. */
 void vg_FunD_DogTagRevived(struct gentity_s *ent);
 
+/**
+ * @brief g_weapon.c: the stock ReviveEntity with an optional quiet mode
+ *        (no "You have been revived by" centre print). Freeze Tag's
+ *        thaw is ET's revive; the mode prints its own text
+ *        (g_vg_mode_freezetag.c). ReviveEntity(ent, t) is
+ *        G_ReviveEntityEx(ent, t, qfalse).
+ * @param ent      the reviver (a client)
+ * @param traceEnt the downed (PM_DEAD) player
+ * @param quiet    1 = no stock centre print
+ */
+void G_ReviveEntityEx(struct gentity_s *ent, struct gentity_s *traceEnt, int quiet);
+
 /*
  * Dog tags in the ET player stats (v0.15.0, g_vg_fun_dogtags.c; wire
  * and log formats in bg_vg_dogtags.h). Every hook does nothing while
@@ -928,6 +896,16 @@ qboolean vg_FunC_NoCharge(struct gentity_s *ent);
 
 /** @brief Fewer free entity slots than vg_fun_nocharge_reserve. */
 qboolean vg_FunC_EntityBudgetLow(void);
+
+/**
+ * @brief v0.25.0-dev2: team fire-support budget for this caller's
+ *        airstrike / artillery call while no charge cost is on
+ *        (vg_fun_nocharge_firesupport): 0 = stock rule, -1 = no limit,
+ *        n = at least n strikes per team per minute. 0 on a cup server,
+ *        without no charge cost for his class, and while the entity
+ *        budget is low (g_vg_fun_insanity.c, g_weapon.c).
+ */
+int vg_FunC_FireSupport(struct gentity_s *ent);
 
 /** @brief Crazy gravity: current value, or base when idle. */
 float vg_FunC_GravityBase(float base);

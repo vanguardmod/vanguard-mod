@@ -35,8 +35,11 @@
 
 #include "cg_local.h"
 #include "cg_vg_dogtags.h"   /* VanguardMod: dog tag scoreboard column (v0.15.0) */
+#include "cg_vg_blueprint.h"        /* VanguardMod: Blueprint columns (built / hauled / sabotages) */
+#include "cg_vg_blueprint_core.h"   /* VanguardMod: Blueprint column fit, built stages text */
 #include "cg_vg_look.h"      /* VanguardMod: look of the redesigned screens (stage 3) */
 #include "../game/bg_vg_mode.h"   /* VanguardMod: game mode line in the header */
+#include "../game/bg_vg_blueprint.h"   /* VanguardMod: VG_BP_MODE_NAME (Blueprint says "race" in the header) */
 
 char *Binding_FromName(const char *cvar);
 
@@ -223,25 +226,51 @@ static int WM_DrawClientScore_PlayerIcons(int x, int y, const clientInfo_t *ci, 
 	return drawnIcons;
 }
 
-static void WM_DrawClientScore_Medals(int x, int y, float scaleX, float scaleY, const clientInfo_t *ci, int maxchars)
+/*
+ * VanguardMod v0.25.0-dev2: the medals of a row as icons.
+ *
+ * Stock ET wrote one coloured letter per medal LEVEL (B E F S L H C =
+ * battle sense, engineering, first aid, signals, light weapons, heavy
+ * weapons, covert ops), so three light-weapons medals read "LLL" and a
+ * full row turned into a letter soup nobody could decode (owner,
+ * 2026-12-13). Now every skill with medals gets ONE icon - the skill's
+ * medal picture the limbo panel and the debriefing already use - with
+ * the medal count as a small number (CG_VgLook_Medal, cg_vg_look.c).
+ * One function for both places the team cards are drawn: the in-game
+ * scoreboard and the debriefing's SCOREBOARD tab (CG_VgScoreboard_DrawTeams).
+ *
+ * WM_VgMedalsWidth is the room the icons need, so WM_VgPlayerRow can
+ * keep it free next to the name; WM_VgDrawMedals draws them from x on
+ * and stops before maxX, so a medal never runs into the number columns
+ * (the column widths stay as they were).
+ */
+static float WM_VgMedalsWidth(const clientInfo_t *ci, float size)
 {
-	int  i = 0, j = 0;
-	char buf[64];
+	float w = 0.f;
+	int   i;
 
-	buf[0] = '\0';
 	for (i = 0; i < SK_NUM_SKILLS; i++)
 	{
-		for (j = 0; j < ci->medals[i]; j++)
-		{
-			Q_strcat(buf, sizeof(buf), va("^%c%c", COLOR_RED + i, GetSkillTableData(i)->skillNames[0]));
-		}
-		maxchars--;
+		w += CG_VgLook_MedalWidth(size, ci->medals[i]);
 	}
+	return w;
+}
 
-	// CG_Text_Paint_Ext will draw everything if maxchars <= 0
-	if (maxchars > 0)
+static void WM_VgDrawMedals(float x, float top, float size, float maxX, const clientInfo_t *ci, float fade)
+{
+	int i;
+
+	for (i = 0; i < SK_NUM_SKILLS; i++)
 	{
-		CG_Text_Paint_Ext(x, y, scaleX, scaleY, colorWhite, buf, 0, maxchars, ITEM_TEXTSTYLE_SHADOWED, FONT_TEXT);
+		if (ci->medals[i] < 1)
+		{
+			continue;
+		}
+		if (x + CG_VgLook_MedalWidth(size, ci->medals[i]) > maxX)
+		{
+			break;   /* no room left in the name column */
+		}
+		x += CG_VgLook_Medal(x, top, size, i, ci->medals[i], fade);
 	}
 }
 
@@ -570,6 +599,14 @@ static const char *WM_VgModeLine(void)
 	{
 		return name;
 	}
+	/* Blueprint counts races, not rounds (its HUD, chat, log and docs
+	 * say "race"); every other mode keeps "round". */
+	if (!Q_stricmp(st.name, VG_BP_MODE_NAME))
+	{
+		return va("%s  %s  %s", name,
+		          st.maxRounds > 0 ? va(__("race %d of %d"), st.round, st.maxRounds) : va(__("race %d"), st.round),
+		          va(__("Axis %d : %d Allies"), st.axisWins, st.alliesWins));
+	}
 	return va("%s  %s  %s", name,
 	          st.maxRounds > 0 ? va(__("round %d of %d"), st.round, st.maxRounds) : va(__("round %d"), st.round),
 	          va(__("Axis %d : %d Allies"), st.axisWins, st.alliesWins));
@@ -697,6 +734,13 @@ static void WM_VgHeader(float x, float y, float w, float fade)
 	}
 }
 
+/* VanguardMod game mode Blueprint: width of one of its scoreboard
+ * columns ("2.7", "12", a 4-letter head) and the room the name keeps
+ * before the columns give way to the single BP column (rig-checked at
+ * 4:3, CONCEPT 2.9 "Scoreboard"). */
+#define VG_SB_BP_COL_W     28.f
+#define VG_SB_BP_MIN_NAME  100.f
+
 /**
  * @brief Column positions of a team card (right-aligned columns are
  * measured from the card's right edge, so wide cards keep the numbers
@@ -707,6 +751,12 @@ typedef struct
 	float icons;   /* class + rank icons */
 	float name;    /* left edge of the name (flags/status icons start here) */
 	float tags;    /* right edge of the dog tag column, 0 = no column */
+	/* Game mode Blueprint: right edges of its columns. bpN = 3: built,
+	 * hauled, sabotages (bp[0..2]); 1: the round score only (bp[0]);
+	 * 0: none (mode off, or the card too narrow). */
+	float bp[3];
+	int   bpN;
+	float nameEnd; /* where the name (and its medals) must end */
 	float score;   /* right edge of XP / score / SR / prestige */
 	float ping;    /* right edge of the ping */
 	float lives;   /* right edge of the lives column, 0 = none */
@@ -732,6 +782,28 @@ static void WM_VgColumns(float x, float w, qboolean livesleft, vg_sbCols_t *c)
 	c->score = r;
 	r       -= 48.f;
 	c->tags  = CG_VgDT_ColumnWidth() ? r : 0.f;
+	/* The name ends before the first number column (the old rule). */
+	c->nameEnd = c->tags ? c->tags - 26.f : c->score - 40.f;
+	c->bpN     = 0;
+	/* Game mode Blueprint: BLT HAUL SAB left of the dog tags / score
+	 * when the name keeps enough room, else one BP column (the round
+	 * score; the three numbers are in the +stats window then). The fit
+	 * rule is CG_VGBpCore_ScoreColumns (unit-tested). */
+	if (CG_VG_BP_ScoreOn())
+	{
+		float next = c->tags ? c->tags - 30.f : c->score - 48.f;   /* right edge of the next free column */
+		int   k;
+
+		c->bpN = CG_VGBpCore_ScoreColumns(next - c->name, VG_SB_BP_COL_W, VG_SB_BP_MIN_NAME);
+		for (k = 0; k < c->bpN; k++)
+		{
+			c->bp[c->bpN - 1 - k] = next - k * VG_SB_BP_COL_W;
+		}
+		if (c->bpN > 0)
+		{
+			c->nameEnd = c->bp[0] - VG_SB_BP_COL_W + 4.f;
+		}
+	}
 }
 
 /**
@@ -796,16 +868,56 @@ static void WM_VgPlayerRow(float y, float h, const vg_sbCols_t *c, float x, floa
 	nx   += icons * 12.f;
 
 	/* name (shrinks / cuts before the first number column), then the
-	 * medals right after it as before */
-	nameW = (c->tags ? c->tags - 26.f : c->score - 40.f) - nx;
-	nameW = CG_VgLook_Text(nx, base, ci->name, scale, WM_VgFade(vg_lookText, fade), ITEM_ALIGN_LEFT, nameW, 0.f, &cgs.media.limboFont1);
-	WM_DrawClientScore_Medals((int)(nx + nameW + 6.f), (int)base, scale * .9f, scale * .9f, ci,
-	                          (int)(((c->tags ? c->tags - 26.f : c->score - 40.f) - (nx + nameW + 6.f)) / (scale * 30.f)));
+	 * medals right after it as before. v0.25.0-dev2: the medals are
+	 * icons (WM_VgDrawMedals) and their room is kept free first, so a
+	 * long name shrinks instead of pushing them out; the name keeps at
+	 * least 55 % of the column (very long names and many medals: the
+	 * last medals are left out, never the name). */
+	{
+		float colEnd = c->nameEnd;
+		float avail  = colEnd - nx;
+		float medalS = ic;
+		float medalW = WM_VgMedalsWidth(ci, medalS);
+		float nameMax;
+
+		nameMax = avail - (medalW > 0.f ? medalW + 6.f : 0.f);
+		if (nameMax < avail * .55f)
+		{
+			nameMax = avail * .55f;
+		}
+		nameW = CG_VgLook_Text(nx, base, ci->name, scale, WM_VgFade(vg_lookText, fade), ITEM_ALIGN_LEFT, nameMax, 0.f, &cgs.media.limboFont1);
+		if (medalW > 0.f)
+		{
+			WM_VgDrawMedals(nx + nameW + 6.f, y + (h - medalS) * .5f, medalS, colEnd, ci, fade);
+		}
+	}
 
 	if (c->tags)
 	{
 		CG_VgLook_Text(c->tags, base, va("%i", CG_VgDT_Collected(score->client)), scale, WM_VgFade(vg_lookBot, fade),
 		               ITEM_ALIGN_RIGHT, 0.f, 0.f, &cgs.media.limboFont2);
+	}
+	if (c->bpN > 0)
+	{
+		/* Game mode Blueprint ("vgbps", map totals). */
+		int  built, hauled, sab, rs;
+		char txt[16];
+
+		CG_VG_BP_ScoreOf(score->client, &built, &hauled, &sab, &rs);
+		if (c->bpN == 3)
+		{
+			CG_VGBpCore_BuiltText(built, txt, sizeof(txt));
+			CG_VgLook_Text(c->bp[0], base, txt, scale, WM_VgFade(vg_lookBot, fade), ITEM_ALIGN_RIGHT, 0.f, 0.f, &cgs.media.limboFont2);
+			CG_VgLook_Text(c->bp[1], base, va("%i", hauled), scale, WM_VgFade(vg_lookText, fade), ITEM_ALIGN_RIGHT, 0.f, 0.f,
+			               &cgs.media.limboFont2);
+			CG_VgLook_Text(c->bp[2], base, va("%i", sab), scale, WM_VgFade(vg_lookText, fade), ITEM_ALIGN_RIGHT, 0.f, 0.f,
+			               &cgs.media.limboFont2);
+		}
+		else
+		{
+			CG_VgLook_Text(c->bp[0], base, va("%i", rs), scale, WM_VgFade(vg_lookBot, fade), ITEM_ALIGN_RIGHT, 0.f, 0.f,
+			               &cgs.media.limboFont2);
+		}
 	}
 	WM_DrawClientScore_Score((int)c->score, (int)base, scale, scale, score);
 	WM_DrawClientScore_Ping((int)c->ping, (int)base, scale, scale, score);
@@ -877,6 +989,18 @@ static void WM_VgTeamCard(float x, float y, float w, float h, team_t team, float
 	{
 		/* VanguardMod v0.15.0 dog tag column (fun mode) */
 		CG_VgLook_Label(c.tags, hy, __("Tags"), .09f, muted, ITEM_ALIGN_RIGHT);
+	}
+	/* VanguardMod game mode Blueprint: built stages, hauled salvage,
+	 * sabotages; or the round score alone on a narrow card. */
+	if (c.bpN == 3)
+	{
+		CG_VgLook_Label(c.bp[0], hy, __("BLT"), .09f, muted, ITEM_ALIGN_RIGHT);
+		CG_VgLook_Label(c.bp[1], hy, __("HAUL"), .09f, muted, ITEM_ALIGN_RIGHT);
+		CG_VgLook_Label(c.bp[2], hy, __("SAB"), .09f, muted, ITEM_ALIGN_RIGHT);
+	}
+	else if (c.bpN == 1)
+	{
+		CG_VgLook_Label(c.bp[0], hy, __("BP"), .09f, muted, ITEM_ALIGN_RIGHT);
 	}
 	if (cgs.gametype == GT_WOLF_LMS)
 	{

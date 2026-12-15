@@ -232,13 +232,15 @@ Can't team voice chat as a spectator.\n
 # Gamer German like the column heads: Kills, Deaths, Headshots, Gibs,
 # Assists, Teamkills / Selfkills / Teamgibs stay; Schaden, Präzision and
 # Spielzeit are German. The Assists line is identical in both languages
-# and needs no entry.
+# and needs no entry. (v0.25.0-dev2: the redesigned window draws its own
+# heads and labels, cg_info.c CG_GameStatsDraw; these lines remain for
+# the shoutcaster overlay, which still parses them. "XP (Total / Next
+# Level)" left the sources with the old window and its entry with it.)
 Damage Given: %6d      Team Damage Given: %6d
 Damage Recvd: %6d      Team Damage Recvd: %6d
 Kills:  %3d    Team Kills: %3d    Accuracy:  %5.1f%%
 Deaths: %3d    Self Kills: %3d    Headshots: %5.1f%%
 Gibs:   %3d    Team Gibs:  %3d    Playtime:  %5.1f%%
-XP (Total / Next Level)
 No skills acquired!
 ^3No skills acquired!\n
 HeadShots

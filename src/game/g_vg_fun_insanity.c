@@ -28,7 +28,7 @@
  *
  *   instant spawn   vg_fun_instantspawn, _delay, _teams
  *   infinite ammo   vg_fun_infiniteammo (bitmask), _explosives
- *   no charge cost  vg_fun_nocharge, _classes, _reserve
+ *   no charge cost  vg_fun_nocharge, _classes, _reserve, _firesupport
  *   crazy gravity   vg_fun_crazygravity, _min, _max, _interval,
  *                   _warn, _announce, _mindelta
  *   damage XP       vg_fun_damagexp
@@ -64,7 +64,13 @@
  * "no free entities" when they run out, so both switches pause
  * themselves while fewer than vg_fun_nocharge_reserve entity slots are
  * free (see vg_IN_BudgetLow). The stock team limits (team_maxMines,
- * team_maxAirstrikes, team_maxArtillery, ...) stay in force.
+ * team_maxAirstrikes, team_maxArtillery, ...) stay in force, with one
+ * exception since v0.25.0-dev2: vg_fun_nocharge_firesupport raises the
+ * team's airstrike / artillery budget per minute while no charge cost is
+ * on (the bar no longer limits field ops, so the stock budget ran dry at
+ * once). It is never lower than the stock budget and falls back to stock
+ * under the same entity guard, because every strike spawns a dozen
+ * bombs (see vg_FunC_FireSupport).
  *
  * Clean-room note: instant spawn, unlimited ammo/charge, crazy gravity
  * and damage XP exist in other ET mods (NoQuarter, N!tmod, Jaymod,
@@ -106,6 +112,9 @@ typedef struct
 	qboolean noCharge;
 	int      noChargeClasses; /* class bitmask, 0 = all                    */
 	int      reserve;         /* free entity slots to keep, 64..512        */
+	int      fireSupport;     /* strikes per team per minute while no charge
+	                           * cost is on: 0 stock, -1 no limit, 1..600
+	                           * (vg_FS_Clamp, bg_vg_funwar.h)             */
 
 	qboolean crazy;
 	int      crazyMin, crazyMax;  /* 100..1600                             */
@@ -183,6 +192,14 @@ void vg_FunC_RegisterCvars(void)
 	vg_Fun_RegisterCvar("vg_fun_nocharge",                "0",    CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_nocharge_classes",        "0",    CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_nocharge_reserve",        "128",  CVAR_ARCHIVE);
+	/* v0.25.0-dev2: airstrikes / artillery per team per minute while
+	 * no charge cost is on (0 = stock budget, -1 = no limit). Default 30
+	 * (owner, 2026-12-13): enough that a team of bots no longer empties
+	 * the budget for everyone, still a limit. Only read while
+	 * vg_fun_nocharge is on, so turning on nocharge alone already brings
+	 * the raised budget; "!insanity firesupport" and the admin FUN panel
+	 * switch it (g_vg_fun_warcmds.c). */
+	vg_Fun_RegisterCvar("vg_fun_nocharge_firesupport",    "30",   CVAR_ARCHIVE);
 	/* Crazy gravity: a new random player gravity in [_min, _max] every
 	 * _interval seconds, announced with a _warn second countdown. */
 	vg_Fun_RegisterCvar("vg_fun_crazygravity",            "0",    CVAR_ARCHIVE);
@@ -256,6 +273,9 @@ void vg_FunC_Refresh(void)
 	s_in.noCharge        = vg_Fun_GetInt("vg_fun_nocharge", 0) ? qtrue : qfalse;
 	s_in.noChargeClasses = vg_IN_Clamp(vg_Fun_GetInt("vg_fun_nocharge_classes", 0), 0, 31);
 	s_in.reserve         = vg_IN_Clamp(vg_Fun_GetInt("vg_fun_nocharge_reserve", 128), 64, 512);
+	/* Cup default 0 = the stock budget: vg_Fun_GetInt returns it while
+	 * vg_fun is 0, so a cup server never sees the raised budget. */
+	s_in.fireSupport     = vg_FS_Clamp(vg_Fun_GetInt(VG_FS_CVAR, VG_FS_STOCK));
 
 	s_in.crazy         = vg_Fun_GetInt("vg_fun_crazygravity", 0) ? qtrue : qfalse;
 	s_in.crazyMin      = vg_IN_Clamp(vg_Fun_GetInt("vg_fun_crazygravity_min", 200), 100, 1600);
@@ -305,6 +325,17 @@ void vg_FunC_AddInfo(char *buf, int size)
 	if (s_in.noCharge)
 	{
 		VG_IN_ADD(vg_Tr("no charge cost"));
+		/* v0.25.0-dev2: say how far the fire-support budget was raised,
+		 * so players know why strikes come so often (or why there is
+		 * still a limit). Nothing extra for the stock budget. */
+		if (s_in.fireSupport == VG_FS_NOLIMIT)
+		{
+			VG_IN_ADD(vg_Tr("unlimited fire support"));
+		}
+		else if (s_in.fireSupport > 0)
+		{
+			VG_IN_ADD(vg_Tr("fire support %d per minute", s_in.fireSupport));
+		}
 	}
 	if (s_in.crazy)
 	{
@@ -475,6 +506,40 @@ qboolean vg_FunC_NoCharge(gentity_t *ent)
 		return qfalse;
 	}
 	return qtrue;
+}
+
+/*
+ * v0.25.0-dev2: the team fire-support budget while no charge cost is on.
+ *
+ * Asked by g_weapon.c (G_AddAirstrikeToCounters /
+ * G_AddArtilleryToCounters) for the player whose airstrike or artillery
+ * call just went through. Returns
+ *   0  (VG_FS_STOCK)   the stock rule decides, unchanged;
+ *   -1 (VG_FS_NOLIMIT) no team budget;
+ *   n                  at least n strikes per team per minute
+ *                      (vg_FS_Step keeps a larger stock budget).
+ *
+ * The override needs the CALLER's no charge cost, exactly the test
+ * vg_FunC_NoCharge makes for his charge bar:
+ *   - fun mode on (vg_Fun_GetInt: a cup server always reads 0 here) and
+ *     vg_fun_nocharge on;
+ *   - his class covered by vg_fun_nocharge_classes (a server with
+ *     endless med packs for medics only keeps the stock strike budget,
+ *     the bar still limits its field ops);
+ *   - the entity budget is not low: every strike spawns a dozen bomb
+ *     entities, so while fewer than vg_fun_nocharge_reserve slots are
+ *     free the stock budget applies again (vg_IN_BudgetLow, the same
+ *     guard that pauses no charge cost itself).
+ * Binocular weapon war (every class calls artillery): the caller's own
+ * class decides, like for his charge bar.
+ */
+int vg_FunC_FireSupport(gentity_t *ent)
+{
+	if (s_in.fireSupport == VG_FS_STOCK || !vg_FunC_NoCharge(ent))
+	{
+		return VG_FS_STOCK;
+	}
+	return s_in.fireSupport;
 }
 
 /* ------------------------------------------------------------------ */
@@ -649,6 +714,11 @@ qboolean vg_FunC_CarrySpot(void)
  *       one line with what the features change: health, limbo,
  *       ps.gravity, age of the charge bar (-1 = full by nocharge),
  *       current weapon, clip and reserve, some XP.
+ *   vg_funtest fire
+ *       one line with the fire-support state (v0.25.0-dev2, rig test of
+ *       vg_fun_nocharge_firesupport): the cached setting, the entity
+ *       guard, and the four team counters of g_weapon.c in ms (a call is
+ *       refused while its counter is above 60000).
  *   vg_funtest tp <slot> <x> <y> <z> [yaw]
  *       teleport a living player (v0.15.0, for the trip mine rig test:
  *       bots cannot be told to walk into a wire, so the test puts an
@@ -750,6 +820,19 @@ void vg_FunC_TestCmd(void)
 		vg_IN_ShowSlot(victim);
 		return;
 	}
+	if (!Q_stricmp(sub, "fire"))
+	{
+		/* v0.25.0-dev2: machine-readable fire-support state for the rig
+		 * test (poll it while Omni-bot field ops call strikes): fs = the
+		 * cached vg_fun_nocharge_firesupport (0 also on a cup server),
+		 * nocharge / budgetLow as the override sees them, then the team
+		 * counters of g_weapon.c in ms (refused while above 60000). */
+		G_Printf("vg_funtest: fire fs=%d nocharge=%d budgetLow=%d axisAir=%d alliedAir=%d axisArty=%d alliedArty=%d\n",
+		         s_in.fireSupport, s_in.noCharge ? 1 : 0, s_in.budgetLow ? 1 : 0,
+		         level.axisAirstrikeCounter, level.alliedAirstrikeCounter,
+		         level.axisArtilleryCounter, level.alliedArtilleryCounter);
+		return;
+	}
 	if (!Q_stricmp(sub, "tp"))
 	{
 		char   a5[16];
@@ -769,5 +852,5 @@ void vg_FunC_TestCmd(void)
 		TeleportPlayer(&g_entities[victim], org, ang);
 		return;
 	}
-	G_Printf("usage: vg_funtest hurt <victim> <attacker> <damage> [mod] | kill <slot> | show <slot|all> | tp <slot> <x> <y> <z> [yaw]   (sv_cheats 1)\n");
+	G_Printf("usage: vg_funtest hurt <victim> <attacker> <damage> [mod] | kill <slot> | show <slot|all> | fire | tp <slot> <x> <y> <z> [yaw]   (sv_cheats 1)\n");
 }

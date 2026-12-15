@@ -1,0 +1,8 @@
+// VanguardMod Blueprint layout for goldrush (vgbp 1)
+// foundry x y z radius | site axis|allies x y z yaw radius | base axis|allies x y z
+// spawn axis|allies x y z yaw (max 16 per team) | camera axis|allies x y z pitch yaw
+foundry -469 -940 -155 288
+site axis 2010 -1220 -416 174 192
+site allies -2240 260 -62 324 192
+base axis 2818 -872 -460
+base allies -3634 -191 -118

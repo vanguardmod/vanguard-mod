@@ -3281,6 +3281,19 @@ void ClientSpawn(gentity_t *ent, qboolean revived, qboolean teamChange, qboolean
 		{
 			spawnPoint = SelectSpectatorSpawnPoint(spawn_origin, spawn_angles);
 		}
+		/* VanguardMod game modes (g_vg_mode.h vg_Mode_SpawnPoint, added
+		 * with Blueprint): a running mode may choose the spot itself
+		 * (Blueprint: a free point of the team base's spawn pool, never
+		 * the map's forward flags). Here and not as a teleport after the
+		 * spawn: no visual pop, spawn protection starts at the right
+		 * spot, one spawn event. A revive never gets here. The mode's
+		 * spot is no map entity, so spawnPoint is the player himself:
+		 * the only later use, G_UseTargets, does nothing for an entity
+		 * without targets (a player has none). 0 while no mode runs. */
+		else if (vg_Mode_SpawnPoint(ent, spawn_origin, spawn_angles))
+		{
+			spawnPoint = ent;
+		}
 		else
 		{
 			spawnPoint = SelectCTFSpawnPoint(client->sess.sessionTeam, client->pers.teamState.state, spawn_origin, spawn_angles, client->sess.userSpawnPointValue, client->sess.userMinorSpawnPointValue);

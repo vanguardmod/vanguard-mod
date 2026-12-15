@@ -20,8 +20,11 @@
 #   3. no .gm script uses a file, OS, network or command-execution API
 #      (denylist below) - normal map scripts only need the goal, route
 #      and trigger API - nor a function Omni-Bot 0.93 removed;
-#   4. build-all.yml copies the overlay AFTER the package (ours win) and
-#      runs verify-omnibot-nav.sh on the server ZIP;
+#   4. the overlay is copied AFTER the package (ours win): since the
+#      v0.25.0-dev3 re-pack that copy lives in scripts/ci/stage-omnibot.sh,
+#      which build-all.yml and scripts/ci/package-dev-local.sh (local dev
+#      releases) both call; both run verify-omnibot-nav.sh on the server
+#      ZIP;
 #   5. verify-omnibot-nav.sh accepts a correct ZIP and refuses a ZIP with
 #      a missing file, with a package file in place of ours, an empty
 #      manifest and a manifest line pointing outside et/nav/.
@@ -113,21 +116,50 @@ else
 	bad "denylist does not catch System.Exec"
 fi
 
-# --- 4. build-all.yml wiring ---------------------------------------------
+# --- 4. wiring: who copies the overlay, and in which order ---------------
+# The copy itself is in scripts/ci/stage-omnibot.sh (one implementation for
+# CI and the local dev packaging; v0.25.0-dev1..dev3 were packaged locally
+# without any Omni-bot). Every grep ends in "|| true": under set -e a grep
+# without a match would end the script silently instead of reporting.
+SO="${ROOT}/scripts/ci/stage-omnibot.sh"
 BA="${ROOT}/.github/workflows/build-all.yml"
-pkg_line="$(grep -n 'cp -r vendor/omnibot-runtime/extracted/omni-bot/\.' "${BA}" | head -n1 | cut -d: -f1)"
-# shellcheck disable=SC2016 # literal ${STAGING}: we look for the text of the workflow
-nav_line="$(grep -n 'cp assets/omni-bot/nav/\* "\${STAGING}/vanguard/omni-bot/et/nav/"' "${BA}" | head -n1 | cut -d: -f1)"
+PD="${ROOT}/scripts/ci/package-dev-local.sh"
+# shellcheck disable=SC2016 # literal ${CACHE}/${OB}: we look for the text of the script
+pkg_line="$( (grep -n 'cp -r "${CACHE}/omni-bot/\." "${OB}/"' "${SO}" || true) | head -n1 | cut -d: -f1)"
+# shellcheck disable=SC2016 # literal ${NAV_SRC}/${OB}: script text
+nav_line="$( (grep -n 'cp "${NAV_SRC}"/\* "${OB}/et/nav/"' "${SO}" || true) | head -n1 | cut -d: -f1)"
 if [ -n "${pkg_line}" ] && [ -n "${nav_line}" ] && [ "${nav_line}" -gt "${pkg_line}" ]; then
-	ok "build-all.yml copies the overlay after the Omni-Bot package"
+	ok "stage-omnibot.sh copies the overlay after the Omni-Bot package"
 else
-	bad "build-all.yml: overlay copy missing or before the package copy (package ${pkg_line:-?}, overlay ${nav_line:-?})"
+	bad "stage-omnibot.sh: overlay copy missing or before the package copy (package ${pkg_line:-?}, overlay ${nav_line:-?})"
+fi
+# shellcheck disable=SC2016 # literal ${STAGING}: workflow text
+if grep -q 'scripts/ci/stage-omnibot.sh "${STAGING}/vanguard"' "${BA}"; then
+	ok "build-all.yml stages Omni-bot with stage-omnibot.sh"
+else
+	bad "build-all.yml does not call scripts/ci/stage-omnibot.sh for the server ZIP"
+fi
+if grep -q 'cp assets/omni-bot/nav' "${BA}"; then
+	bad "build-all.yml copies the overlay itself again (must go through stage-omnibot.sh)"
+else
+	ok "build-all.yml has no second overlay copy of its own"
+fi
+# shellcheck disable=SC2016 # literal ${SCRIPT_DIR}/${ST}: script text
+if grep -q '"${SCRIPT_DIR}/stage-omnibot.sh" "${ST}/vanguard"' "${PD}"; then
+	ok "package-dev-local.sh stages Omni-bot with stage-omnibot.sh"
+else
+	bad "package-dev-local.sh does not call stage-omnibot.sh"
 fi
 # shellcheck disable=SC2016 # literal ${VERSION}: workflow text, not expanded here
 if grep -q 'scripts/ci/verify-omnibot-nav.sh "vanguard-${VERSION}-server.zip"' "${BA}"; then
 	ok "build-all.yml verifies the overlay in the server ZIP"
 else
 	bad "build-all.yml does not run verify-omnibot-nav.sh on the server ZIP"
+fi
+if grep -q 'verify-omnibot-nav.sh' "${PD}"; then
+	ok "package-dev-local.sh verifies the overlay in the server ZIP"
+else
+	bad "package-dev-local.sh does not run verify-omnibot-nav.sh"
 fi
 
 # --- 5. verify-omnibot-nav.sh --------------------------------------------

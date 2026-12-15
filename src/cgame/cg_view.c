@@ -44,7 +44,9 @@
 #include "cg_vg_hns.h"       /* VanguardMod Hide 'n Seek hider cam (v0.17.1) */
 #include "cg_vg_mode.h"      /* VanguardMod Trickjump zone outlines */
 #include "cg_vg_ingame.h"    /* VanguardMod in-game menus: time/ping/weapon for the ui */
-#include "cg_vanguard_dev.h"
+#include "cg_vg_ads.h"       /* VanguardMod fun aim down sights: zoom, mouse speed */
+#include "cg_vg_freezetag.h" /* VanguardMod Freeze Tag: orbit camera around the own frozen body */
+#include "cg_vg_blueprint.h" /* VanguardMod Blueprint: victory camera, zone outlines */
 
 /*
 =============================================================================
@@ -1205,6 +1207,13 @@ static int CG_CalcFov(void)
 		// fov_y = 60.f; // this isn't used and overwritten below
 	}
 
+	/* VanguardMod fun aim down sights: the slight zoom of the sights
+	 * (vg_fun_ads_zoom), eased in with the aim. Here, on the 4:3 field
+	 * of view and before the widescreen step: both scale the tangent,
+	 * so the zoom is the same on every aspect ratio. Unchanged while not
+	 * aiming, i.e. always in cup mode (cg_vg_ads.c). */
+	fov_x = CG_VgAds_ZoomFov(fov_x);
+
 	// automatic fov adjustment for wide screens
 	fov_x = atan(tan(fov_x * M_PI / 360.0f) * 0.75f * (float)cgs.glconfig.vidWidth / (float)cgs.glconfig.vidHeight) * 360.0f / M_PI;
 
@@ -1298,6 +1307,12 @@ static int CG_CalcFov(void)
 	}
 
 	cg.weapzoomLerp = weapzoomLerp;
+
+	/* VanguardMod fun aim down sights: by default the mouse is slowed by
+	 * the zoom, so the aim crosses the screen at the hip speed; the
+	 * player may set an own factor (cg_vgAdsSensitivity). 1.0 while not
+	 * aiming (cg_vg_ads.c). */
+	cg.zoomSensitivity *= CG_VgAds_SensScale();
 
 	/* VanguardMod Hide 'n Seek hider cam (v0.17.1): the server freezes
 	 * the hider (PM_FREEZE), and the stock code above sets the mouse
@@ -1616,6 +1631,20 @@ int CG_CalcViewValues(void)
 	cgs.demoCamera.startLean = qfalse;
 #endif
 
+	/* VanguardMod game mode Freeze Tag (cg_vg_freezetag.c): the orbit
+	 * around the own frozen body replaces the stock wounded view
+	 * computed above (cg_vgFtCam 1, server vg_mode_ft_frozenview >= 1).
+	 * Before the killer cam on purpose: when the fun killer cam is on,
+	 * it still shows the killer for its few seconds after the freeze,
+	 * then the orbit takes over again. No-op without a frozen own body. */
+	CG_VG_FT_CamView();
+	/* VanguardMod game mode Blueprint (cg_vg_blueprint.c): during the END
+	 * banner the view circles the winning build site (cg_vgBpHud 32,
+	 * server vg_mode_bp_victorycam 1). Also the per-frame record of the
+	 * own fall for the limbo countdown, so it runs every frame. After the
+	 * Freeze Tag orbit (never both: one mode at a time), before the
+	 * killer cam, which keeps its few seconds after a death. */
+	CG_VG_BP_CamView();
 	/* VanguardMod fun mode: killer cam (cg_vg_funcams.c) replaces the
 	 * view origin/angles for a few seconds after the own death. No-op
 	 * unless the server allows it and the player did not opt out. */
@@ -2672,6 +2701,10 @@ void CG_DrawActiveFrame(int serverTime, qboolean demoPlayback)
 
 	// update cg.predictedPlayerState
 	CG_PredictPlayerState();
+	/* VanguardMod fun aim down sights: the shown aim fraction from the
+	 * just predicted (or interpolated) playerState, before CG_CalcFov
+	 * and CG_AddViewWeapon use it this frame (cg_vg_ads.c). */
+	CG_VgAds_Frame();
 
 	DEBUGTIME
 
@@ -2714,6 +2747,13 @@ void CG_DrawActiveFrame(int serverTime, qboolean demoPlayback)
 		 * "mirrors only" flag, normal LOD), no first-person weapon, and
 		 * CG_VG_HideCam_View places the orbit camera. */
 		if (CG_VG_HideCam_Active())
+		{
+			cg.renderingThirdPerson = qtrue;
+		}
+		/* VanguardMod Blueprint victory camera (cg_vg_blueprint.c): the
+		 * same third person without the cheat cvar, so no first-person
+		 * weapon floats in front of the orbit. */
+		if (CG_VG_BP_CamActive())
 		{
 			cg.renderingThirdPerson = qtrue;
 		}
@@ -2769,8 +2809,8 @@ void CG_DrawActiveFrame(int serverTime, qboolean demoPlayback)
 		if (!cg.hyperspace)
 		{
 			CG_AddPacketEntities();         // after calcViewValues, so predicted player state is correct
-			CG_VanguardDev_DrawHitboxes();  // VanguardMod: client-side hitbox visualisation, gated on cgs.vanguardDev
 			CG_VG_Trickjump_AddScene();     // VanguardMod game mode Trickjump: zone outlines (cg_vg_trickjump.c), no-op otherwise
+			CG_VG_BP_AddScene();            // VanguardMod game mode Blueprint: Foundry / site cylinders (cg_vg_blueprint.c), no-op otherwise
 			CG_AddMarks();
 
 			DEBUGTIME

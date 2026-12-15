@@ -40,6 +40,7 @@
 #include "cg_vg_funcams.h" /* VanguardMod: /vg_killercam, /vg_missilecam (key bindings menu) */
 #include "cg_vg_hns.h"     /* VanguardMod: /vg_hidecam, Hide 'n Seek hider cam (v0.17.1) */
 #include "cg_vg_chat.h"    /* VanguardMod chat makeover: /vg_chatchannel, /vg_chattab */
+#include "cg_vg_ads.h"     /* VanguardMod fun aim down sights: +vg_ads / -vg_ads */
 
 char *Binding_FromName(const char *cvar);
 
@@ -3660,6 +3661,11 @@ static consoleCommand_t commands[] =
 	 * toggle goes to the server, which decides every use; "in" / "out"
 	 * zoom the running cam locally. F5 by default where it is free. */
 	{ "vg_hidecam",             CG_VG_HideCam_f              },
+	/* VanguardMod v0.25.0-dev3: aim down sights (cg_vg_ads.c). Presses
+	 * the engine's +useitem button (hold or toggle, cg_vgAdsToggle);
+	 * the server decides whether the sights come up (vg_fun_ads). */
+	{ "+vg_ads",                CG_VgAds_Down_f              },
+	{ "-vg_ads",                CG_VgAds_Up_f                },
 	/* VanguardMod menu redesign stage 3: open a debriefing panel by
 	 * name or number (bindable, and the keyboard way to the panels the
 	 * PANELS rail offers to the mouse), see CG_VgDebriefing_Panel_f */

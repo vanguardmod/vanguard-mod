@@ -264,6 +264,110 @@ int vg_INS_NewValue(const vg_ins_feature_t *f, int cvarValue, int on);
 int vg_INS_ParseSwitch(const char *s);
 
 /* ------------------------------------------------------------------ */
+/* !insanity firesupport: the no-charge fire-support budget            */
+/* (v0.25.0-dev2, cvar vg_fun_nocharge_firesupport)                    */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Why this exists
+ * ---------------
+ * Airstrikes and artillery have two limits in stock ET: the field op's
+ * charge bar and a TEAM budget per minute (g_weapon.c,
+ * G_AddAirstrikeToCounters / G_AddArtilleryToCounters: team_maxAirstrikes
+ * / team_maxArtillery, or, while those are 0, the formula
+ * clamp(field ops, 2..6) x team players x g_heavyWeaponRestriction %).
+ * With vg_fun_nocharge the charge bar is gone and the team budget is the
+ * only limit left. Omni-bot field ops then call strikes non-stop and the
+ * budget is empty most of the time: players read "All available planes
+ * are already en-route" / "Insufficient fire support" on almost every
+ * try (owner report, 2026-12-13). The fun setting raises that budget
+ * while no charge cost is on.
+ *
+ * Why these helpers live here (SDK-free) and not in g_weapon.c: the
+ * value words of the admin command and the budget maths are pure rules
+ * that tests/funwar pins with a bare C90 compiler, like the !insanity
+ * whitelist above. qagame (g_weapon.c, g_vg_fun_warcmds.c,
+ * g_vg_fun_insanity.c) and the ui (admin FUN panel buttons) read the
+ * same functions, so the menu can never send a value the server rejects.
+ *
+ * Why it is NOT a row of the switch table: the table's features are
+ * on/off switches whose state goes to the admin panel as one bit each.
+ * Fire support takes a number (standard / N per minute / no limit), so
+ * it has its own whitelist entry below (one word, one cvar) and its own
+ * field in the panel's state line (vgadm_war, fourth number).
+ */
+
+/* vg_fun_nocharge_firesupport values (strikes per team per minute). */
+#define VG_FS_STOCK     0    /* stock limits (team_max*, g_heavyWeaponRestriction) */
+#define VG_FS_NOLIMIT   (-1) /* no team budget (the entity guard still applies)    */
+#define VG_FS_MAX       600  /* largest per-minute value (10 a second)             */
+
+/* The !insanity word and the only cvar it may write (the whitelist of
+ * this setting, see the security note at the top of g_vg_fun_warcmds.c). */
+#define VG_FS_WORD      "firesupport"
+#define VG_FS_CVAR      "vg_fun_nocharge_firesupport"
+
+/**
+ * @brief Is s the fire-support word of !insanity (case-insensitive;
+ *        aliases "fire", "strikes", "airstrikes", "airstrike",
+ *        "artillery", "arty")? 1 = yes, 0 = no (then it may still be a
+ *        switch of the table).
+ */
+int vg_FS_IsWord(const char *s);
+
+/**
+ * @brief Parse the value of "!insanity firesupport <value>".
+ *
+ * Accepted (case-insensitive):
+ *   "default", "standard", "stock", "normal", "std", "off", "0"
+ *                              -> VG_FS_STOCK (0)
+ *   "nolimit", "unlimited", "unbegrenzt", "infinite", "max", "-1"
+ *                              -> VG_FS_NOLIMIT (-1)
+ *   a whole number 1..VG_FS_MAX (digits only, optional leading '+')
+ *                              -> that number
+ * Anything else (letters, 601, -2, "1.5", "") is rejected so a typo
+ * never sets a surprising budget.
+ *
+ * @param s    the argument (NULL counts as rejected)
+ * @param out  receives the value on success (may be NULL)
+ * @return 1 = valid, 0 = rejected (*out unchanged)
+ */
+int vg_FS_Parse(const char *s, int *out);
+
+/**
+ * @brief Clamp a raw cvar integer to the valid range: below -1 counts as
+ *        "no limit" (-1), above VG_FS_MAX as VG_FS_MAX. 0 stays 0.
+ */
+int vg_FS_Clamp(int v);
+
+/**
+ * @brief Counter step in ms for ONE airstrike / artillery call under
+ *        the fun budget.
+ *
+ * The stock counter works like this: every call adds 60000 / budget ms
+ * to the team's counter, the server frame takes frameTime ms off again
+ * (g_main.c), and a new call is refused while the counter is above
+ * 60000. So about "budget" calls fit into one minute. A step of 0 means
+ * "no budget at all" (the caller sets the counter to 0, as the stock
+ * code does for g_heavyWeaponRestriction 0).
+ *
+ * The fun value only ever RAISES the budget: the effective budget is the
+ * larger of the stock one and the fun one, so a server whose operator
+ * already allows more (team_maxAirstrikes 100) keeps that, and a server
+ * without any stock limit stays without one.
+ *
+ * @param stockPerMinute the stock budget of this call: team_maxAirstrikes
+ *                       / team_maxArtillery when set, else the
+ *                       g_heavyWeaponRestriction formula; <= 0 = the stock
+ *                       rule has no limit
+ * @param funPerMinute   vg_FS_Clamp()ed cvar value: VG_FS_NOLIMIT, or
+ *                       1..VG_FS_MAX (VG_FS_STOCK is never passed: the
+ *                       caller runs the stock code then)
+ * @return ms to add to the team counter, 0 = no limit (reset it to 0)
+ */
+int vg_FS_Step(float stockPerMinute, int funPerMinute);
+
+/* ------------------------------------------------------------------ */
 /* Cameras (client side, cgame)                                        */
 /* ------------------------------------------------------------------ */
 

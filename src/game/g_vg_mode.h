@@ -72,6 +72,57 @@ struct usercmd_s;
 #define VG_MODE_TEAM_OK       1   /* stock rules continue (*team may be rewritten)          */
 #define VG_MODE_TEAM_PLACED   2   /* the mode chose *team: join it without the balance check */
 
+/* vg_mode_def_t.damageAllowed answers. Older modes answer only 0 / 1.
+ * FORCE (Freeze Tag's vg_mode_ft_teamdamage 1, "team mates always hurt
+ * each other") lets a hit between team mates through the stock
+ * friendly-fire gate of G_Damage whatever g_friendlyFire says; the
+ * cvar itself is never touched, so nothing has to be restored. It does
+ * NOT make the pair rivals (that is VG_MODE_F_FFA): a kill stays a
+ * teamkill with its obituary and penalties, and bots stay allied. */
+#define VG_MODE_DAMAGE_REFUSE  0   /* no damage at all                            */
+#define VG_MODE_DAMAGE_OK      1   /* stock rules continue                         */
+#define VG_MODE_DAMAGE_FORCE   2   /* stock rules, but friendly fire always applies */
+
+/* Why vg_Mode_HoldDown is asked (the "why" argument of the holdDown
+ * hook, added with Freeze Tag). The mode answers the same in every
+ * case; "why" only tells it whether the player tried something himself
+ * and should be told why it does not work. */
+#define VG_MODE_HOLD_THINK    0   /* ClientThink_real: g_forcerespawn / gib-health limbo (silent)   */
+#define VG_MODE_HOLD_TAPOUT   1   /* ClientThink_real: the player pressed jump to tap out;
+                                   * also Omni-bot's ET_MSG_GOTOLIMBO (a bot taps out at the
+                                   * wave) - g_etbot_interface.cpp passes the literal 1 because
+                                   * that C++ file does not include this header: keep it 1    */
+#define VG_MODE_HOLD_CMD      2   /* /kill or /forcetapout while downed; also a multiview add
+                                   * (G_smvAddView), which sends a team player to limbo       */
+#define VG_MODE_HOLD_DEATH    3   /* player_die: the /kill death would go to limbo at once (silent) */
+
+/* vg_mode_def_t.reviveRule answers (added with Freeze Tag). */
+#define VG_MODE_REVIVE_STOCK    -1   /* no opinion: the stock revive runs                     */
+#define VG_MODE_REVIVE_REFUSE    0   /* no revive; the jab is refunded like an invalid target */
+#define VG_MODE_REVIVE_HANDLED   1   /* the mode did everything itself (the jab is used up)   */
+
+/* vg_mode_def_t.botQuery questions (added with Blueprint). Omni-bot's
+ * stock goal scripts decide only through five interface answers; a mode
+ * that registers goals on its own entities (Blueprint: the Foundry, the
+ * build sites, salvage piles) answers them for those entities and its
+ * carriers. g_etbot_interface.cpp is C++ and does not include this C
+ * header: g_etbot_interface.h repeats the numbers as VG_BOTQ_* (the
+ * bots work package's names), so both lists must stay equal and the
+ * numbers must never change.
+ *   HASFLAG    bot set, target NULL: *answer 1 = the bot carries the
+ *              mode's "flag" (salvage), 0 = not
+ *   CANGRAB    bot, target: 1 = the bot may take what target offers now
+ *   CONSTRUCT  bot, target: 1 = buildable now, 0 = built / not now,
+ *              -1 = not a constructible
+ *   DESTROY    bot, target: 1 = can be sabotaged now, 0 = not
+ *   CTRLTEAM   bot NULL, target: the game team controlling target
+ *              (TEAM_AXIS / TEAM_ALLIES / TEAM_FREE)                    */
+#define VG_MODE_BOTQ_HASFLAG    1
+#define VG_MODE_BOTQ_CANGRAB    2
+#define VG_MODE_BOTQ_CONSTRUCT  3
+#define VG_MODE_BOTQ_DESTROY    4
+#define VG_MODE_BOTQ_CTRLTEAM   5
+
 /**
  * @brief One game mode: its name and callbacks. Every callback may be
  *        NULL (= no opinion / nothing to do). The callbacks are called
@@ -144,6 +195,44 @@ typedef struct vg_mode_def_s
 	 * which the framework needs for the "0 needs a round limit" safety
 	 * rule. NULL (Lua modes, older tables) = -1: the map's clock. */
 	int (*mapClock)(int *roundLimit);
+
+	/* Added with Freeze Tag (v0.25.0 dev line), appended for the same
+	 * reason as every block above: all older tables (and the Lua modes,
+	 * whose definition is zeroed before it is filled) end before them,
+	 * so they are NULL there and the stock behaviour stays. */
+	int (*holdDown)(struct gentity_s *ent, int why);
+	                                                     /* 1 = this downed player keeps his body
+	                                                      * (no tap-out, no forced limbo), see
+	                                                      * vg_Mode_HoldDown; why = VG_MODE_HOLD_* */
+	int (*reviveRule)(struct gentity_s *medic, struct gentity_s *target);
+	                                                     /* Weapon_Syringe on a downed team mate:
+	                                                      * VG_MODE_REVIVE_*, see vg_Mode_ReviveRule */
+
+	/* Added with Blueprint (v0.25.0 dev line), appended for the same
+	 * reason as every block above: all older tables and the zeroed Lua
+	 * definitions end before them (NULL = the stock behaviour). The
+	 * vectors are plain float pointers (a vec3_t decays to one), so
+	 * this header keeps needing nothing but bg_vg_mode.h. */
+	int (*pliers)(struct gentity_s *ent);
+	                                                     /* Weapon_Engineer found no stock target:
+	                                                      * 1 = the mode used the pliers action */
+	void (*explosion)(struct gentity_s *missile, struct gentity_s *attacker, const float *origin, int mod);
+	                                                     /* G_ExplodeMissile, before the splash   */
+	int (*spawnPoint)(struct gentity_s *ent, float *origin, float *angles);
+	                                                     /* ClientSpawn (not a revive): 1 = the
+	                                                      * mode chose origin / angles          */
+	void (*cursorHint)(struct gentity_s *ent, int *hint, int *val);
+	                                                     /* G_CheckForCursorHints, only when no
+	                                                      * stock hint was set                  */
+	int (*botQuery)(int what, struct gentity_s *bot, struct gentity_s *target, int *answer);
+	                                                     /* Omni-bot interface: VG_MODE_BOTQ_*;
+	                                                      * 1 = answered                         */
+	int (*intermissionPoint)(float *origin, float *angles);
+	                                                     /* FindIntermissionPoint: 1 = the mode
+	                                                      * chose the camera                     */
+	int (*voteCheck)(char *why, int size);
+	                                                     /* asked of the mode a vote / !mode
+	                                                      * switches to: 0 + why = not now       */
 } vg_mode_def_t;
 
 /* ------------------------------------------------------------------ */
@@ -190,6 +279,12 @@ void vg_Mode_PreMove(struct gentity_s *ent, struct usercmd_s *ucmd);
 int vg_Mode_SpawnRule(struct gentity_s *ent);
 void vg_Mode_PlayerDie(struct gentity_s *self, struct gentity_s *attacker, int meansOfDeath);
 void vg_Mode_ClientDisconnect(int clientNum);
+/**
+ * @brief G_Damage, before any stock rule: VG_MODE_DAMAGE_REFUSE when any
+ *        mode refuses the hit, VG_MODE_DAMAGE_FORCE when a mode forces
+ *        friendly fire for it (and none refuses), else VG_MODE_DAMAGE_OK.
+ *        Older hooks answer 0 / 1 and keep working unchanged.
+ */
 int vg_Mode_DamageAllowed(struct gentity_s *targ, struct gentity_s *attacker);
 int vg_Mode_SpawnWeapons(struct gclient_s *client);
 int vg_Mode_CanPickupWeapon(struct gentity_s *ent);
@@ -298,6 +393,100 @@ int vg_Mode_SameTeamCombat(struct gentity_s *a, struct gentity_s *b);
 int vg_Mode_FfaTeammate(struct gentity_s *a, struct gentity_s *b);
 
 /**
+ * @brief Freeze Tag (added with the mode): must this downed player
+ *        (health <= 0) keep his body instead of going to limbo? The
+ *        stock sites ask it before every "to limbo" of a downed player:
+ *        ClientThink_real (tap-out with jump, g_forcerespawn, gib
+ *        health), Cmd_Kill_f / Cmd_ForceTapout_f (dead branch) and
+ *        player_die (the /kill death goes to limbo at once). 1 when any
+ *        mode holds him (Freeze Tag: a FROZEN player during a round);
+ *        0 for every downed player while no mode runs, so the stock
+ *        behaviour stays exactly as before. With VG_MODE_HOLD_TAPOUT /
+ *        VG_MODE_HOLD_CMD the holding mode tells the player why.
+ * @param why VG_MODE_HOLD_*
+ */
+int vg_Mode_HoldDown(struct gentity_s *ent, int why);
+
+/**
+ * @brief Freeze Tag (added with the mode): Weapon_Syringe found a
+ *        downed team mate (PM_DEAD, same team) and asks before the
+ *        stock ReviveEntity. The first mode with an opinion
+ *        (not VG_MODE_REVIVE_STOCK) decides; without one - always while
+ *        no mode runs - the stock revive with its XP, stats and texts
+ *        runs exactly as before.
+ * @return VG_MODE_REVIVE_*
+ */
+int vg_Mode_ReviveRule(struct gentity_s *medic, struct gentity_s *target);
+
+/**
+ * @brief Blueprint (added with the mode): Weapon_Engineer found no stock
+ *        pliers target - no emplaced gun to repair, no landmine, satchel,
+ *        trip mine or dynamite in reach - and would now fall back to the
+ *        touched trigger_objective_info (or do nothing without one). The
+ *        first mode that answers 1 used the action (Blueprint: an
+ *        engineer building at his own site); the stock fallback is then
+ *        skipped. 0 while no mode runs: stock.
+ */
+int vg_Mode_Pliers(struct gentity_s *ent);
+
+/**
+ * @brief Blueprint (added with the mode): a missile explodes
+ *        (G_ExplodeMissile, before its splash damage). Every mode is
+ *        told (no answer); Blueprint looks for an enemy satchel or armed
+ *        dynamite inside a build site. Satchels arrive here too
+ *        (G_ExplodeSatchels -> think -> G_ExplodeMissile).
+ * @param attacker the missile's parent (may be NULL)
+ * @param mod      the missile's methodOfDeath
+ */
+void vg_Mode_Explosion(struct gentity_s *missile, struct gentity_s *attacker, const float *origin, int mod);
+
+/**
+ * @brief Blueprint (added with the mode): ClientSpawn asks before the
+ *        stock SelectCTFSpawnPoint (never for a revive). The first mode
+ *        that answers 1 chose origin (already the player origin, nothing
+ *        is added) and angles (Blueprint: a free point of the team base's
+ *        spawn pool); 0 = the stock selection.
+ */
+int vg_Mode_SpawnPoint(struct gentity_s *ent, float *origin, float *angles);
+
+/**
+ * @brief Blueprint (added with the mode): the end of
+ *        G_CheckForCursorHints, only when the stock code set no hint
+ *        (HINT_NONE). Every mode is told and may set *hint / *val
+ *        (Blueprint: the stock construction bar for a builder, the
+ *        dynamite / satchel icon at a sabotageable enemy site).
+ */
+void vg_Mode_CursorHint(struct gentity_s *ent, int *hint, int *val);
+
+/**
+ * @brief Blueprint (added with the mode): the Omni-bot interface asks a
+ *        VG_MODE_BOTQ_* question about one of a mode's own entities. The
+ *        first mode that answers 1 decides (*answer set); 0 = the stock
+ *        answer. Idle modes answer 0, so normal play is unchanged.
+ */
+int vg_Mode_BotQuery(int what, struct gentity_s *bot, struct gentity_s *target, int *answer);
+
+/**
+ * @brief Blueprint (added with the mode): FindIntermissionPoint asks
+ *        first; the first mode that answers 1 chose the intermission
+ *        camera (origin = the view point, angles = the view). 0 = the
+ *        map's info_player_intermission as before.
+ */
+int vg_Mode_IntermissionPoint(float *origin, float *angles);
+
+/**
+ * @brief Blueprint (added with the mode): may the game switch to mode m
+ *        now? Asked of m only (the mode a vote or !mode wants to switch
+ *        to; the "any refusal wins" rule of the concept therefore
+ *        reduces to m's own answer). 1 = yes; 0 = no, and why gets the
+ *        reason as a vg_Tr text (Blueprint: the map has no layout, the
+ *        Stopwatch gametype). "callvote mode" refuses on 0; !mode warns
+ *        but switches anyway, so an admin can select the mode and then
+ *        place its layout. NULL m (the normal game) is always allowed.
+ */
+int vg_Mode_CheckSwitch(const vg_mode_def_t *m, char *why, int size);
+
+/**
  * @brief The map's EFFECTIVE timelimit in minutes (v0.22.0): the
  *        timelimit cvar, unless the running mode's map-time setting
  *        overrides it (0 = no map clock, or a limit counted from the
@@ -384,6 +573,13 @@ const vg_mode_def_t *vg_ModeLms_Def(void);
 /** @brief One in the Chamber, mode "oitc" (g_vg_mode_oitc.c, v0.22.0). */
 const vg_mode_def_t *vg_ModeOitc_Def(void);
 
+/** @brief Juggernaut, mode "juggernaut" (g_vg_mode_juggernaut.c). */
+const vg_mode_def_t *vg_ModeJuggernaut_Def(void);
+
+/** @brief Freeze Tag, mode "freezetag" (g_vg_mode_freezetag.c). */
+const vg_mode_def_t *vg_ModeFreezeTag_Def(void);
+
+
 /** @brief 1v1 Duel, mode "duel" (g_vg_mode_duel.c). */
 const vg_mode_def_t *vg_ModeDuel_Def(void);
 
@@ -394,5 +590,49 @@ const vg_mode_def_t *vg_ModeDuel_Def(void);
  */
 void vg_ModeDuel_JoinCmd(struct gentity_s *ent, unsigned int dwCommand, int value);
 void vg_ModeDuel_LeaveCmd(struct gentity_s *ent, unsigned int dwCommand, int value);
+
+/** @brief Blueprint, mode "blueprint" (g_vg_mode_blueprint.c). */
+const vg_mode_def_t *vg_ModeBlueprint_Def(void);
+
+/**
+ * @brief Blueprint client commands (g_cmds_ext.c table): /vg_bp_place
+ *        places the map's layout (admin permission "mode" or referee,
+ *        checked inside), /vg_bp_drop drops the carried salvage as a
+ *        pile. Both answer the player (also "not running").
+ */
+void vg_ModeBlueprint_PlaceCmd(struct gentity_s *ent, unsigned int dwCommand, int value);
+void vg_ModeBlueprint_DropCmd(struct gentity_s *ent, unsigned int dwCommand, int value);
+
+/**
+ * @brief Blueprint's scoreboard companion "vgbps" to one client, next to
+ *        every score update (g_cmds.c, the dog-tag "vgdt" pattern).
+ *        Nothing is sent while the mode is not selected.
+ */
+void vg_ModeBlueprint_SendScores(struct gentity_s *ent);
+
+/**
+ * @brief The weapon-stats tail " vgbp <builtMille> <hauled> <sabotages>"
+ *        (g_match.c ws / wws / gstats, after the dog-tag tail); "" while
+ *        the mode is not selected. A static buffer of its own.
+ */
+const char *vg_ModeBlueprint_WsTail(struct gentity_s *target);
+
+/**
+ * @brief The three Blueprint end-of-map awards (Master Builder, Pack
+ *        Mule, Saboteur) appended to CS_ENDGAME_STATS after the dog-tag
+ *        award (g_stats.c), only while the mode is selected. When the
+ *        dog-tag award is off it first writes its "-1 0 0 " placeholder,
+ *        so our triples always sit at the same position for the cgame.
+ */
+void vg_ModeBlueprint_AppendEndgameAwards(char *buffer, int size);
+
+/**
+ * @brief 1 while Blueprint holds the players in place (its countdown,
+ *        vg_BP_HoldInPlace). Asked by the bot command filter
+ *        (g_vg_botfreeze.c vg_BotFreeze_BotCommand): Omni-bot's stuck
+ *        check would otherwise send "kill" for a held bot.
+ */
+int vg_ModeBlueprint_HoldsPlayers(void);
+
 
 #endif /* VANGUARD_GAME_G_VG_MODE_H */

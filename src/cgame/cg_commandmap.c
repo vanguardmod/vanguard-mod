@@ -33,6 +33,8 @@
  */
 
 #include "cg_local.h"
+#include "cg_vg_freezetag.h"   /* VanguardMod Freeze Tag: frozen team mates on the map for every class */
+#include "cg_vg_blueprint.h"   /* VanguardMod Blueprint: Foundry, build sites, alerts, carriers */
 
 static mapEntityData_t mapEntities[MAX_GENTITIES];
 static int             mapEntityCount = 0;
@@ -857,7 +859,13 @@ static void CG_DrawMapEntity(mapEntityData_t *mEnt, float x, float y, float w, f
 		else
 		{
 			// only see revivables for own team, unless shoutcaster or in same fireteam
-			if (mEnt->type == ME_PLAYER_REVIVE && !CG_IsShoutcaster() && !CG_IsOnSameFireteam(cg.clientNum, mEnt->data))
+			/* VanguardMod game mode Freeze Tag (cg_vg_freezetag.c): a
+			 * frozen team mate is shown wherever he lies (from the team
+			 * info position), also outside the PVS and outside the own
+			 * fireteam: the whole team must be able to find every body
+			 * to thaw it (vg_mode_ft_markers 1). Stock rule otherwise. */
+			if (mEnt->type == ME_PLAYER_REVIVE && !CG_IsShoutcaster() && !CG_IsOnSameFireteam(cg.clientNum, mEnt->data)
+			    && !CG_VG_FT_MapMarker(mEnt->data))
 			{
 				return;
 			}
@@ -1473,6 +1481,54 @@ qboolean CG_DisguiseMapCheck(mapEntityData_t *mEnt)
  * @param[in] borderblend
  * @param[in] pointTowardNorth
  */
+/**
+ * @brief VanguardMod game mode Blueprint: the mode's icons on the command
+ * map and the automap (cg_vg_blueprint.c CG_VG_BP_MapIcons decides what:
+ * the Foundry flag in its owner's colour, both build sites, the alert on
+ * a site under attack, team-mate carriers). Drawn here because the map
+ * transform, the automap scissor and the rotation are this file's own
+ * helpers; the same steps as the mortar marker below. Nothing without
+ * the mode.
+ */
+static void CG_DrawVgBpIcons(float px, float py, float pw, float ph, mapScissor_t *scissor, qboolean pointTowardNorth)
+{
+	cg_vgbp_mapicon_t icons[CG_VGBP_MAX_MAPICONS];
+	vec2_t            point, extends;
+	float             s;
+	int               i, n = CG_VG_BP_MapIcons(icons, CG_VGBP_MAX_MAPICONS);
+
+	for (i = 0; i < n; i++)
+	{
+		/* a little smaller on the round automap, like the stock icons */
+		s = scissor ? icons[i].size * .75f : icons[i].size;
+		if (scissor)
+		{
+			point[0] = ((icons[i].origin[0] - cg.mapcoordsMins[0]) * cg.mapcoordsScale[0]) * pw * scissor->zoomFactor;
+			point[1] = ((icons[i].origin[1] - cg.mapcoordsMins[1]) * cg.mapcoordsScale[1]) * ph * scissor->zoomFactor;
+			extends[0] = s;
+			extends[1] = s;
+			if (CG_ScissorPointIsCulled(point, scissor, extends))
+			{
+				continue;
+			}
+			point[0] += px - scissor->tl[0];
+			point[1] += py - scissor->tl[1];
+		}
+		else
+		{
+			point[0] = px + (((icons[i].origin[0] - cg.mapcoordsMins[0]) * cg.mapcoordsScale[0]) * pw);
+			point[1] = py + (((icons[i].origin[1] - cg.mapcoordsMins[1]) * cg.mapcoordsScale[1]) * ph);
+		}
+		if (!pointTowardNorth)
+		{
+			CG_RotateMapEntCoordinatePoint(px, py, pw, ph, &point, cg.refdefViewAngles[YAW] - 90);
+		}
+		trap_R_SetColor(icons[i].color);
+		CG_DrawPic(point[0] - s * .5f, point[1] - s * .5f, s, s, icons[i].shader);
+		trap_R_SetColor(NULL);
+	}
+}
+
 void CG_DrawMap(float x, float y, float w, float h, int mEntFilter, mapScissor_t *scissor, qboolean interactive, float alpha, qboolean borderblend, qboolean pointTowardNorth)
 {
 	int             i;
@@ -1606,6 +1662,10 @@ void CG_DrawMap(float x, float y, float w, float h, int mEntFilter, mapScissor_t
 	// mortar impact markers
 	CG_DrawMortarMarker(x, y, w, h, qtrue, scissor, exspawn, pointTowardNorth);
 
+	/* VanguardMod game mode Blueprint: Foundry, sites, alerts, carriers;
+	 * under the player icons, which follow. */
+	CG_DrawVgBpIcons(x, y, w, h, scissor, pointTowardNorth);
+
 	// entnfo players data
 	for (i = 0, mEnt = &mapEntities[0]; i < mapEntityCount; ++i, ++mEnt)
 	{
@@ -1728,6 +1788,31 @@ void CG_DrawMap(float x, float y, float w, float h, int mEntFilter, mapScissor_t
 	}
 }
 
+/* VanguardMod: where the expanded map was drawn, for the shared
+ * game-mode HUD (cg_vg_mode.c CG_VG_Mode_CenterX), which moves its
+ * centred lines out from under the map (Freeze Tag rig QA on 005fc25:
+ * the mode lines ran into the map). Recorded by the drawing itself, so
+ * it is exactly what is on screen: the map is not drawn when the
+ * player's HUD hides the compass component, and then nothing moves.
+ * Written per frame; read in the same frame (CG_DrawActiveHud draws
+ * the compass before CG_VG_Mode_Draw2D, cg_draw.c CG_Draw2D). */
+static int   s_vgMapFrame = -1;   /* cg.clientFrame of the last draw, -1 = never */
+static float s_vgMapLeft, s_vgMapTop, s_vgMapBottom;
+
+qboolean CG_ExpandedAutoMapRect(float *left, float *top, float *bottom)
+{
+	/* Only a map drawn in THIS frame counts: one that was closed in the
+	 * last frame must not keep the lines moved. */
+	if (s_vgMapFrame != cg.clientFrame)
+	{
+		return qfalse;
+	}
+	*left   = s_vgMapLeft;
+	*top    = s_vgMapTop;
+	*bottom = s_vgMapBottom;
+	return qtrue;
+}
+
 /**
  * @brief CG_DrawExpandedAutoMap
  */
@@ -1762,6 +1847,14 @@ void CG_DrawExpandedAutoMap(void)
 			return;
 		}
 	}
+
+	/* VanguardMod: record the drawn rectangle with its 8-unit border
+	 * (the corner and edge pieces below), also while it slides in or
+	 * out, so the mode lines move exactly when the map reaches them. */
+	s_vgMapFrame  = cg.clientFrame;
+	s_vgMapLeft   = x - 8.f;
+	s_vgMapTop    = y - 8.f;
+	s_vgMapBottom = y + h + 8.f;
 
 	CG_DrawMap(x, y, w, h, cgs.ccFilter, NULL, qfalse, .7f, qfalse, qtrue);
 

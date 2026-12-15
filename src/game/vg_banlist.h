@@ -9,11 +9,17 @@
  * vg_banlist.h — the signed global VanguardMod ban list: parser,
  * verifier and lookup (the SDK-free core).
  *
- * WHAT: every VanguardMod server fetches one list from vanguardmod.com
- * (vg_banlist_io.c does the HTTP part in a worker thread,
- * vg_banlist_game.c is the game glue) and refuses the players on it.
- * This file only turns bytes into a verified, sorted table and answers
- * "is this guid_sha256 banned right now?". It has no game headers and
+ * WHAT: every VanguardMod server enforces one list signed by
+ * vanguardmod.com and refuses the players on it. The mod itself does
+ * not download it: a small fetcher outside the game (the Pterodactyl
+ * egg's start script, or vanguard-tools' banlist/fetch-banlist.sh for
+ * other hosts) keeps the signed file on disk current;
+ * vg_banlist_io.c reads that file and vg_banlist_game.c is the game
+ * glue (load at map start, re-check the file every 60 s, refuse at
+ * connect, drop listed players). This file only turns bytes into a
+ * verified, sorted table, answers "is this guid_sha256 banned right
+ * now?" and decides whether a freshly read list may replace the
+ * enforced one (VG_Bl_Adopt). It has no game headers and
  * no OS headers, so tests/vg_banlist/run_tests.sh compiles it
  * standalone (as C90 with -pedantic -Werror, like qagame compiles it)
  * and pins it with test vectors, and the offline key tool reuses the
@@ -185,6 +191,40 @@ const vg_bl_entry_t *VG_Bl_Find(const vg_bl_list_t *l, const unsigned char hash[
 
 /* 1 if l is loaded and not expired at now (= enforced). */
 int VG_Bl_Active(const vg_bl_list_t *l, unsigned long now);
+
+/* Outcomes of VG_Bl_Adopt: may a list just read from disk replace the
+ * list the server enforces right now? Everything except INSTALL keeps
+ * the enforced list untouched. */
+#define VG_BL_ADOPT_INSTALL   0   /* take the new list (enforce it, or - if
+                                   * it is expired and nothing is enforced
+                                   * anyway - keep its header for status) */
+#define VG_BL_ADOPT_INVALID   1   /* the file failed parse / verification  */
+#define VG_BL_ADOPT_ROLLBACK  2   /* serial older than one already accepted */
+#define VG_BL_ADOPT_STALE     3   /* the file is expired while the enforced
+                                   * list is still active                    */
+
+/* The adoption rule for a re-read list, shared by every load path (map
+ * start, vg_banlist_refresh, the 60 s on-disk re-check) so they can
+ * never disagree. parseRc is VG_Bl_Parse's result for cand, cur the
+ * list enforced now (may be empty), accepted the persisted highest
+ * serial ("" = none), now the Unix time.
+ *
+ * WHY THESE RULES: the file on disk is replaced by an outside fetcher
+ * while the server runs, so a broken download, a half-copied file, a
+ * replayed old list or a stale file must NEVER unban a player who is
+ * kept out by a valid list right now:
+ *   - a file that does not parse or verify     -> INVALID  (keep cur);
+ *   - a serial below accepted OR below cur's    -> ROLLBACK (keep cur);
+ *     (cur's serial counts too, so a failed write of banlist.serial
+ *     cannot open a rollback window while the server runs);
+ *   - an expired file while cur is still active -> STALE    (keep cur
+ *     until cur itself expires - expiry still ends enforcement, exactly
+ *     as before, just on cur's own date);
+ *   - otherwise                                 -> INSTALL.
+ * A valid newer list with FEWER entries is installed: that is how a
+ * lifted ban or a granted appeal reaches the servers. */
+int VG_Bl_Adopt(int parseRc, const vg_bl_list_t *cand, const vg_bl_list_t *cur,
+                const char *accepted, unsigned long now);
 
 /* 1 if s is a canonical serial: 1..20 digits, no leading zero (except
  * "0" itself), at most 18446744073709551615. */

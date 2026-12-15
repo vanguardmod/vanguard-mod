@@ -5,11 +5,21 @@
 # Release workflow — tag-triggered build + package + GitHub Release.
 #
 # Pushing a tag matching `v*` (e.g. v0.8.0, v0.8.0-rc1) builds the mod
-# for every platform and publishes a GitHub Release with two ZIP assets:
+# for every platform and publishes a GitHub Release with these assets:
 #   * vanguard-vX.Y.Z-server.zip — loose qagame + tvgame for every
 #     platform, the multi-platform mod pk3, description.txt,
 #     the Omni-bot runtime
 #   * vanguard-vX.Y.Z-client.zip — the pk3 + description.txt
+#   * vanguard_vXXX.YYY.ZZZ.pk3 — the same pk3 on its own (cut out of
+#     the server ZIP), and SHA256SUMS — sha256 of that pk3 and of both
+#     ZIPs (`sha256sum -c SHA256SUMS`). Both are written AND checked by
+#     scripts/ci/release-assets.sh right before the release is created:
+#     the run fails if the pk3 in the server ZIP, the pk3 in the client
+#     ZIP, the standalone pk3 and SHA256SUMS disagree. Until v0.24.1
+#     these two files were attached by hand and went stale when the ZIPs
+#     were re-cut; now the tooling owns them (the macOS backfill below
+#     regenerates them too). The manual PDFs are not in SHA256SUMS (why:
+#     release-assets.sh header).
 # The pk3 is vanguard_vXXX.YYY.ZZZ.pk3 since v0.16.0 (numbers zero-padded
 # so the engine's name-ordered pk3 search picks the newest release, see
 # scripts/ci/pk3-name.sh); up to v0.15.0 it was vanguard_vX.Y.Z.pk3.
@@ -54,7 +64,9 @@
 # "Completes" = scripts/ci/backfill-macos.sh: it adds
 # zzz_vanguard_modules_<padded tag>.pk3 (cgame + ui for all platforms) and
 # qagame_mac/tvgame_mac to the ZIPs and never changes the published
-# main pk3 (its checksum stays valid on every server). Why a
+# main pk3 (its checksum stays valid on every server). It re-attaches
+# the standalone pk3 and a regenerated SHA256SUMS with the new ZIPs
+# (same release-assets.sh generate + check, before any upload). Why a
 # second pk3 and not a rebuilt main pk3 (sv_pure + client re-download
 # analysis): script header and docs/RELEASE_PROCESS.md "macOS backfill".
 #
@@ -110,7 +122,12 @@ jobs:
   # -------------------------------------------------------------------
   plan:
     name: Plan
-    runs-on: ubuntu-22.04
+    # Runner: the repository variable VG_RUNS_ON (= ["self-hosted","vgm-self"])
+    # sends this job to the org's self-hosted runner vgm-dev-1, because
+    # GitHub refuses hosted-runner jobs in this PRIVATE repo (billing,
+    # 2026-12-13). Without the variable (e.g. in the public vanguard-mod
+    # repo) it runs on ubuntu-22.04 as before. docs/CI.md "Self-hosted runner".
+    runs-on: ${{ fromJSON(vars.VG_RUNS_ON || '"ubuntu-22.04"') }}
     timeout-minutes: 5
     outputs:
       tag: ${{ steps.plan.outputs.tag }}
@@ -167,9 +184,15 @@ jobs:
   # continue-on-error). On a tag push it runs next to `build`; in a
   # backfill it is the only build, checked out AT the tag.
   # -------------------------------------------------------------------
+  #
+  # Private repo (this dev repo): SKIPPED (2026-12-13) - no hosted macOS
+  # minutes for private repos, and the self-hosted runner is Linux-only.
+  # Dev releases then go out with "macOS: not included yet"; `complete`
+  # does not run. The public vanguard-mod repo keeps its macOS build.
   macos:
     name: macOS
     needs: plan
+    if: ${{ !github.event.repository.private }}
     uses: ./.github/workflows/build-macos.yml
     with:
       tag: ${{ needs.plan.outputs.tag }}
@@ -184,7 +207,12 @@ jobs:
     name: Publish GitHub Release
     needs: [plan, build]
     if: github.event_name == 'push'
-    runs-on: ubuntu-22.04
+    # Runner: the repository variable VG_RUNS_ON (= ["self-hosted","vgm-self"])
+    # sends this job to the org's self-hosted runner vgm-dev-1, because
+    # GitHub refuses hosted-runner jobs in this PRIVATE repo (billing,
+    # 2026-12-13). Without the variable (e.g. in the public vanguard-mod
+    # repo) it runs on ubuntu-22.04 as before. docs/CI.md "Self-hosted runner".
+    runs-on: ${{ fromJSON(vars.VG_RUNS_ON || '"ubuntu-22.04"') }}
     timeout-minutes: 15
     permissions:
       contents: write   # required for softprops/action-gh-release
@@ -195,11 +223,44 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Into their own directory (not the checkout root): release-assets.sh
+      # treats every vanguard-<tag>-<kind>.zip in that directory as a
+      # release asset and writes the standalone pk3 + SHA256SUMS next to
+      # them, so nothing else may lie there.
+      # Local hand-off (self-hosted runner, see build-all.yml "Local
+      # hand-off"): the package job put the ZIPs and the manual into
+      # $VG_HANDOFF_DIR/<owner/repo>/<run id>/ because the private repo
+      # cannot store artifacts (quota). Same target dirs as the downloads.
+      - name: Take over release ZIPs + manual (local hand-off)
+        id: handoff
+        if: runner.environment == 'self-hosted'
+        env:
+          TAG: ${{ needs.plan.outputs.tag }}
+          MANUAL: ${{ needs.build.outputs.manual }}
+        run: |
+          set -euo pipefail
+          H="${VG_HANDOFF_DIR:-}/${GITHUB_REPOSITORY}/${GITHUB_RUN_ID}"
+          if [ -z "${VG_HANDOFF_DIR:-}" ] || [ ! -d "${H}/release-zips" ]; then
+            echo "used=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          mkdir -p release-assets
+          cp -p "${H}/release-zips/"*.zip release-assets/
+          test -f "release-assets/vanguard-${TAG}-server.zip"
+          test -f "release-assets/vanguard-${TAG}-client.zip"
+          if [ -n "${MANUAL}" ]; then
+            mkdir -p manual-assets
+            cp -p "${H}/manual/"*.pdf manual-assets/
+          fi
+          ls -l release-assets manual-assets 2>/dev/null || true
+          echo "used=true" >> "$GITHUB_OUTPUT"
+
       - name: Download release ZIPs
+        if: steps.handoff.outputs.used != 'true'
         uses: actions/download-artifact@v4
         with:
           name: release-zips
-          path: .
+          path: release-assets
 
       # The manual PDF, also attached as a separate release asset
       # (so the manual can be read/linked without unzipping a mod ZIP).
@@ -207,7 +268,7 @@ jobs:
       # empty for an rc tag packaged without manual, and then the
       # artifact does not exist (download-artifact would fail on it).
       - name: Download manual
-        if: needs.build.outputs.manual != ''
+        if: needs.build.outputs.manual != '' && steps.handoff.outputs.used != 'true'
         uses: actions/download-artifact@v4
         with:
           name: manual
@@ -215,7 +276,10 @@ jobs:
 
       # softprops' `files:` cannot be conditional per line, and
       # fail_on_unmatched_files must stay on for the ZIPs, so the asset
-      # list is built here: ZIPs always, the manual only when present.
+      # list is built here: ZIPs, standalone pk3 and SHA256SUMS always
+      # (the last two are written by the "Standalone pk3 + SHA256SUMS"
+      # step below; a missing one fails the upload), the manual only when
+      # present.
       - name: List release assets
         id: assets
         env:
@@ -225,8 +289,10 @@ jobs:
           set -euo pipefail
           {
             echo "files<<VG_ASSETS_EOF"
-            echo "vanguard-${TAG}-server.zip"
-            echo "vanguard-${TAG}-client.zip"
+            echo "release-assets/vanguard-${TAG}-server.zip"
+            echo "release-assets/vanguard-${TAG}-client.zip"
+            echo "release-assets/$(scripts/ci/pk3-name.sh main "${TAG}")"
+            echo "release-assets/SHA256SUMS"
             if [ -n "${MANUAL}" ]; then
               echo "manual-assets/vanguardmod-manual-${MANUAL}.pdf"
               # German manual, bundled since v0.10.0.
@@ -283,6 +349,10 @@ jobs:
             printf '## Downloads\n\n'
             printf -- '- `vanguard-%s-server.zip` — server modules (qagame/tvgame) for every platform + multi-platform pk3 + Omni-bot\n' "${TAG}"
             printf -- '- `vanguard-%s-client.zip` — client pk3 only\n' "${TAG}"
+            # Written by release-assets.sh (see the step before the release
+            # is created). German gloss like the manual lines below.
+            printf -- '- `%s` — the mod pk3 on its own, byte-identical to the one in both ZIPs (das Mod-pk3 einzeln, identisch mit dem in beiden ZIPs)\n' "$(scripts/ci/pk3-name.sh main "${TAG}")"
+            printf -- '- `SHA256SUMS` — SHA-256 of the pk3 and both ZIPs; check a download with `sha256sum -c SHA256SUMS` (SHA-256-Prüfsummen von pk3 und ZIPs)\n'
             # Manual line only when it was bundled (rc tags may lack it).
             if [ -n "${MANUAL}" ]; then
               printf -- '- `vanguardmod-manual-%s.pdf` — the VanguardMod manual %s, English (also inside the server ZIP under `manual/`)\n' "${MANUAL}" "${MANUAL}"
@@ -306,6 +376,19 @@ jobs:
           head -30 release_body.md
           echo "--- (truncated) ---"
 
+      # The release tooling owns the standalone pk3 and SHA256SUMS (until
+      # v0.24.1 they were attached by hand and went stale when the ZIPs
+      # were re-cut). generate cuts the pk3 out of the server ZIP, writes
+      # SHA256SUMS over it + every ZIP, and ends with the check: the run
+      # FAILS here, before any release exists, if the pk3 in the server
+      # ZIP, the pk3 in the client ZIP, the standalone pk3 and SHA256SUMS
+      # disagree. Directly before the release step on purpose: nothing
+      # can touch release-assets/ between the check and the upload.
+      - name: Standalone pk3 + SHA256SUMS (generate + check)
+        env:
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: scripts/ci/release-assets.sh generate release-assets "${TAG}"
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -319,13 +402,16 @@ jobs:
           tag_name: ${{ needs.plan.outputs.tag }}
           name: VanguardMod ${{ needs.plan.outputs.tag }}
           body_path: release_body.md
-          # ZIPs + (if bundled) manual PDF, see "List release assets".
+          # ZIPs + standalone pk3 + SHA256SUMS + (if bundled) manual
+          # PDFs, see "List release assets".
           files: ${{ steps.assets.outputs.files }}
           fail_on_unmatched_files: true
 
   # -------------------------------------------------------------------
   # complete — add the macOS modules to an already published release
-  # (scripts/ci/backfill-macos.sh). Two cases, one job:
+  # (scripts/ci/backfill-macos.sh; it also re-attaches the standalone pk3
+  # and a regenerated SHA256SUMS, checked before any upload). Two cases,
+  # one job:
   #   * tag push: packaging stopped waiting for macOS (build output
   #     macos=missing), but the macOS job of this same run succeeded
   #     afterwards -> complete the release right away.
@@ -343,7 +429,15 @@ jobs:
       always() && needs.plan.result == 'success' && needs.macos.result == 'success' &&
       ((github.event_name == 'push' && needs.publish.result == 'success' && needs.build.outputs.macos == 'missing') ||
        github.event_name == 'workflow_dispatch')
-    runs-on: ubuntu-22.04
+    # Only runs after a successful macOS build, which private repos skip;
+    # configurable like the other jobs anyway (it would need llvm, which
+    # the self-hosted host lacks - see "Install tools").
+    # Runner: the repository variable VG_RUNS_ON (= ["self-hosted","vgm-self"])
+    # sends this job to the org's self-hosted runner vgm-dev-1, because
+    # GitHub refuses hosted-runner jobs in this PRIVATE repo (billing,
+    # 2026-12-13). Without the variable (e.g. in the public vanguard-mod
+    # repo) it runs on ubuntu-22.04 as before. docs/CI.md "Self-hosted runner".
+    runs-on: ${{ fromJSON(vars.VG_RUNS_ON || '"ubuntu-22.04"') }}
     timeout-minutes: 15
     permissions:
       contents: write   # gh release upload / edit
@@ -379,8 +473,11 @@ jobs:
             echo "found=false" >> "$GITHUB_OUTPUT"
           fi
 
+      # Needs sudo (hosted runners only). On the self-hosted runner llvm is
+      # missing, so the Mach-O steps below would fail there - unreachable
+      # today, because private repos skip macOS and so this job.
       - name: Install tools
-        if: steps.art.outputs.found == 'true'
+        if: steps.art.outputs.found == 'true' && runner.environment != 'self-hosted'
         run: |
           sudo apt-get update -qq
           # llvm: llvm-nm/llvm-objdump for the Mach-O/PE verification;

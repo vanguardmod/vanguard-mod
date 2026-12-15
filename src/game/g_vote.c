@@ -982,6 +982,30 @@ int G_Nextmap_v(gentity_t *ent, unsigned int dwVoteIndex, char *arg, char *arg2,
 }
 
 /**
+ * @brief VanguardMod v0.25.0: does the caller of a referee / unreferee
+ * vote have referee rights?
+ *
+ * Why this exists: "rcon ref referee <name>" (and "ref unreferee") reach
+ * these handlers from the server console through Svcmd_Ref_f ->
+ * G_ref_cmd(NULL) -> Cmd_CallVote_f(NULL, 0, qtrue), so ent is NULL.
+ * Stock ET: Legacy (still so on its master) read ent->client->sess.referee
+ * without a check and qagame died with SIGSEGV (found on stable v0.24.1,
+ * 2026-12-14). Every other handler in this file already guards with
+ * "ent && ...". The console holds every right (it knows the rcon
+ * password), so it counts as a referee: it skips the player-only gates
+ * (vote_allow_referee, three playing clients) exactly like a referee does,
+ * and a bare "ref referee" gets the "players" hint instead of picking a
+ * slot from the (NULL) caller. For a player nothing changes:
+ * sess.referee != RL_NONE is the same truth test as before.
+ * @param[in] ent caller, NULL = server console
+ * @return qtrue for the console and for referees
+ */
+static qboolean G_voteCallerIsRef(gentity_t *ent)
+{
+	return (ent == NULL || ent->client->sess.referee != RL_NONE) ? qtrue : qfalse;
+}
+
+/**
  * @brief Referee voting
  * @param[in] ent
  * @param[in] dwVoteIndex
@@ -997,25 +1021,31 @@ int G_Referee_v(gentity_t *ent, unsigned int dwVoteIndex, char *arg, char *arg2,
 	{
 		int pid;
 
-		if (!vote_allow_referee.integer && !ent->client->sess.referee)
+		/* VanguardMod v0.25.0: G_voteCallerIsRef() instead of the stock
+		 * ent->client->sess.referee, which crashed qagame when the
+		 * command came from the server console (ent == NULL). Why and
+		 * what the console may do: see G_voteCallerIsRef(). */
+		if (!vote_allow_referee.integer && !G_voteCallerIsRef(ent))
 		{
 			G_voteDisableMessage(ent, arg);
 			return G_INVALID;
 		}
 
-		if (!ent->client->sess.referee && level.numPlayingClients < 3)
+		if (!G_voteCallerIsRef(ent) && level.numPlayingClients < 3)
 		{
 			G_refPrintf(ent, "Sorry, not enough clients in the game to vote for a referee");
 			return G_INVALID;
 		}
 
-		if (ent->client->sess.referee && trap_Argc() == 2)
+		if (G_voteCallerIsRef(ent) && trap_Argc() == 2)
 		{
 			G_playersMessage(ent);
 			return G_INVALID;
 		}
 		else if (trap_Argc() == 2)
 		{
+			/* only a non-referee PLAYER gets here (the console counts as
+			 * a referee above), so ent is never NULL in this branch */
 			pid = ent - g_entities;
 		}
 		else if (G_voteDescription(ent, fRefereeCmd, dwVoteIndex))
@@ -1472,19 +1502,23 @@ int G_Unreferee_v(gentity_t *ent, unsigned int dwVoteIndex, char *arg, char *arg
 	{
 		int pid;
 
-		if (!vote_allow_referee.integer && !ent->client->sess.referee)
+		/* VanguardMod v0.25.0: same console crash as in G_Referee_v
+		 * ("rcon ref unreferee <name>", ent == NULL); see
+		 * G_voteCallerIsRef(). */
+		if (!vote_allow_referee.integer && !G_voteCallerIsRef(ent))
 		{
 			G_voteDisableMessage(ent, arg);
 			return G_INVALID;
 		}
 
-		if (ent->client->sess.referee && trap_Argc() == 2)
+		if (G_voteCallerIsRef(ent) && trap_Argc() == 2)
 		{
 			G_playersMessage(ent);
 			return G_INVALID;
 		}
 		else if (trap_Argc() == 2)
 		{
+			/* a non-referee player only: ent is never NULL here */
 			pid = ent - g_entities;
 		}
 		else if (G_voteDescription(ent, fRefereeCmd, dwVoteIndex))
@@ -1836,6 +1870,17 @@ int G_Surrender_v(gentity_t *ent, unsigned int dwVoteIndex, char *arg, char *arg
 		}
 		if (g_gamestate.integer != GS_PLAYING)
 		{
+			return G_INVALID;
+		}
+		/* VanguardMod v0.25.0: a surrender belongs to the caller's team,
+		 * and the server console ("rcon ref surrender", ent == NULL) has
+		 * none. Stock ET: Legacy read ent->client below without a check
+		 * and qagame died with SIGSEGV during a running match (default
+		 * vote_allow_surrender 1). Refuse it with a hint instead; a
+		 * player or referee in game can still call it. */
+		if (!ent)
+		{
+			G_refPrintf(ent, "surrender needs a team: call it from a player in the game, not from the server console");
 			return G_INVALID;
 		}
 		Q_strncpyz(arg2,

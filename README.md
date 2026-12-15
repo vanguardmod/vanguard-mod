@@ -21,18 +21,20 @@ Website: <https://vanguardmod.com>
      the first thing people read, and the old README claimed
      "no gameplay code yet" long after v0.7 shipped. -->
 
-- **Latest release: [v0.24.1](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.24.1)**
+- **Latest release: [v0.25.0](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.25.0)**
+  (2026-12-15): **Juggernaut, Freeze Tag and Blueprint.** Three new game
+  modes for fun servers (`/callvote mode juggernaut|freezetag|blueprint`,
+  VOTE > MISC > GAME MODE), aim down sights on the Alt Weapon key
+  (`vg_fun_ads`, off by default), bot freeze for aim practice
+  (`vg_bot_freeze`, `!bot freeze`), more fire support with no charge
+  cost, medal icons and a new `+stats` window. ET: Legacy clients are
+  recognised again. Dev functions removed: `vanguard_dev`,
+  `vanguard_hitbox_debug`, `vanguard_diag_dump` and the hitbox debug
+  overlay are gone. Pk3: `vanguard_v000.025.000.pk3`.
+- **Previous:** [v0.24.1](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.24.1)
   (2026-12-09): **Map veto and knife round texts.** Bugfix release for
   v0.24.0: the German veto panel and veto / knife round messages name
-  both teams correctly ("Wahl der Alliierten", "Bann der Achse"), and
-  `ref veto status` no longer prints "Allies's turn to ban". Same cvars,
-  commands and defaults as v0.24.0. Pk3: `vanguard_v000.024.001.pk3`.
-- **Previous:** [v0.24.0](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.24.0)
-  (2026-12-09): **Knife round, map veto and fun movement.** Cup servers
-  can play a knife round for the side (`vg_kniferound 1`, `/side`) and
-  run a ban/pick map veto (`ref veto start bo3`, `vg_veto_pool`); fun
-  servers get air control (`vg_fun_aircontrol`) and a crouch slide
-  (`vg_fun_slide`). Pterodactyl needs egg
+  both teams correctly. Pterodactyl needs egg
   v1.3.1 or later since v0.16.0 (in the panel: **Update Egg**, never
   Import Egg).
 
@@ -280,7 +282,12 @@ features (all off / at cup values unless `vg_fun 1`):
 | Last Man Standing (game mode `vg_mode lms`, also `!mode lms` / `/callvote mode lms`): rounds without respawn (`_lives`, default 1), free-for-all or team variant (`_teams 1`, medics revive within `_revivetime`), the last one standing wins; hurry-up damage that rises until the round ends, round HUD (who is left, round, clock), winner banner, XP for kills, survival and the win, configurable loadout; `VG_LMS` log lines; Omni-bots play | `vg_mode_lms_teams`, `_lives`, `_respawn`, `_revivetime`, `_roundtime`, `_hurryup`, `_hurrydamage`, `_hurrytick`, `_rounds`, `_preptime`, `_endtime`, `_minplayers`, `_weapon`, `_xp_kill`, `_xp_survive`, `_xp_win` (see `docs/GAME_MODES.md`) | v0.21.0 |
 | One in the Chamber (game mode `vg_mode oitc`, also `!mode oitc` / `/callvote mode oitc`, VOTE > MISC button): free-for-all rounds, the knife and one pistol with one bullet and no reserve, a pistol hit kills (optional headshot-only), a kill puts the bullet back, lives per round, the last one standing wins (clock end: most lives, then most kills), Last Man Standing's hurry-up; HUD with own lives / bullets / kills, banners, XP; `VG_OITC` log lines; Omni-bots hold the pistol when loaded and the knife when empty | `vg_mode_oitc_lives`, `_respawn`, `_roundtime`, `_hurryup`, `_hurrydamage`, `_hurrytick`, `_rounds`, `_preptime`, `_endtime`, `_minplayers`, `_bullets`, `_refund`, `_knife`, `_headshot`, `_xp_kill`, `_xp_win`, `_weapon` (see `docs/GAME_MODES.md`) | v0.22.0 |
 | 1v1 Duel (game mode `vg_mode duel`, also `!mode duel` / `/callvote mode duel`): two players fight, the others queue as spectators (`/duel`, `/leave`), first to N round wins, winner stays or both rotate, countdown per round, the same loadout and full health for both, fixed or automatic spawn points far apart; HUD with score and queue place, banners, XP; `VG_Duel` log lines; Omni-bots queue and duel | `vg_mode_duel_wins`, `_rotation`, `_countdown`, `_roundtime`, `_endtime`, `_matchend`, `_matches`, `_weapon`, `_spawn1`, `_spawn2`, `_spawndist`, `_xp_round`, `_xp_match` (see `docs/GAME_MODES.md`) | v0.21.0 |
+| Juggernaut (game mode `vg_mode juggernaut`, also `!mode juggernaut` / `/callvote mode juggernaut`, VOTE > MISC and admin FUN buttons): free-for-all, one player wears the crown as the Juggernaut (more health, takes less and deals more damage, a little faster, own weapon, default the flamethrower); whoever kills him takes the crown and a bounty; points per second with the crown and per kill, first to the win score (or the best at the map clock) wins; HUD with crown holder and scores; `VG_Jug` log lines; Omni-bots play; cup servers refuse it | `vg_mode_jug_health`, `_dmg_taken`, `_dmg_dealt`, `_speed`, `_weapon`, `_score_sec`, `_score_kill`, `_bounty`, `_winscore`, `_startdelay`, `_minplayers`, `_maptime` (see `docs/GAME_MODES.md`) | v0.25.0 |
+| Freeze Tag (game mode `vg_mode freezetag`, also `!mode freezetag` / `/callvote mode freezetag`, VOTE > MISC and admin FUN buttons): team rounds, a killed player is frozen where they fell instead of dying (never gibbed, no tap-out, no damage), team mates thaw them by standing close (3 s alone, faster with more thawers, the bar decays when nobody is near), a medic's syringe adds 50 %, auto-thaw after 90 s, sudden death (no thaws) in the last 60 s; the team that freezes the whole enemy team wins the round, best of 9; ice tint, thaw bar, frozen markers on screen and command map, orbit camera while frozen; bodies in death zones / water / pits move to a dry team spawn; late joiners play from the next round; `VG_FT` log lines; Omni-bots play (only medic bots thaw so far); cup servers refuse it | `vg_mode_ft_thawtime`, `_thawradius`, `_thawsight`, `_thawstack`, `_thawmax`, `_thawdecay`, `_thawhealth`, `_thawprotect`, `_thawspot`, `_autothaw`, `_suddendeath`, `_syringe`, `_syringeboost`, `_hazard`, `_hazarddelay`, `_latejoin`, `_wins`, `_rounds`, `_roundtime`, `_timewin`, `_preptime`, `_endtime`, `_minplayers`, `_maptime`, `_weapon`, `_teamdamage`, `_mines`, `_airstrikes`, `_cleanup`, `_markers`, `_tint`, `_frozenview`, `_xp_thaw`, `_xp_survive`, `_xp_win`; client `cg_vgFtHud`, `cg_vgFtCam` (see `docs/GAME_MODES.md`) | v0.25.0 |
+| Blueprint (game mode `vg_mode blueprint`, also `!mode blueprint` / `/callvote mode blueprint`, VOTE > MISC and admin FUN buttons): two teams race to build a five-stage structure (Frame, Walls, Power coupling, Antenna, Power-on) at their own build site; salvage comes from one contested Foundry (capture meter, 1 salvage per 10 s into a stock of 6 while held, catch-up for the trailing owner) and from enemy kills, and is carried on foot (a revived carrier keeps it, otherwise it drops as a pile anybody can take); engineers build with the pliers (charge bar, faster with more engineers and field-ops ammo packs), an enemy satchel or dynamite knocks a site back exactly one stage (30 s shield), a power-on that survives a 30 s countdown wins at once, otherwise stages, salvage and Foundry hold time decide after 20 minutes; base spawns, 10 s respawn; stock ET models with ET's construction look, HUD bars, world markers, zone outlines, victory camera; per-map layouts (oasis, radar, railgun, goldrush shipped) placed in game with `/vg_bp_place`, `/vg_bp_drop`; `VG_BP` log lines; Omni-bots take the Foundry, haul, build, sabotage and defuse; cup servers refuse it | `vg_mode_bp_rounds`, `_wins`, `_roundtime`, `_overtime`, `_preptime`, `_endtime`, `_minplayers`, `_maptime`, `_nosites`, `_respawn`, `_spawns`, `_spawnradius`, `_stages`, `_cost`, `_coststep`, `_buildtime`, `_buildstep`, `_buildstack`, `_buildmax`, `_chargecost`, `_builddecay`, `_powerbuild`, `_powertime`, `_powercost`, `_satchel`, `_dynamite`, `_knockdown`, `_sabotagecd`, `_sabotagefloor`, `_sabotagemargin`, `_tick`, `_stockmax`, `_capturetime`, `_capturedecay`, `_contestpause`, `_carry`, `_pickupms`, `_killdrop`, `_killdropmode`, `_killdropprot`, `_droplife`, `_dropmax`, `_carrytimeout`, `_carryspeed`, `_catchup`, `_catchupmax`, `_supplyboost`, `_supplytime`, `_supplycap`, `_siteradius`, `_foundryradius`, `_zoneheight`, `_weapon`, `_mines`, `_airstrikes`, `_cleanup`, `_xp_build`, `_xp_haul`, `_xp_sabotage`, `_xp_capture`, `_xp_save`, `_xp_win`, `_markers`, `_carriervisible`, `_victorycam`; client `cg_vgBpHud` (see `docs/GAME_MODES.md`) | v0.25.0 |
 | Air control (steer in the air) and crouch slide (crouch while sprinting forward: a short slide with a fading speed boost, cooldown, no chaining); client-predicted, `!insanity aircontrol` / `!insanity slide` and the FUN panel, off in Trickjump so records stay fair | `vg_fun_aircontrol`, `_accel`, `_turn`; `vg_fun_slide`, `_boost`, `_time`, `_friction`, `_cooldown`, `_minspeed` (see `docs/VG_FUN_MODE.md`) | v0.24.0 |
+| Aim down sights: the weapon comes up to the eye, slight zoom, less spread, slower walk, no sprint; per-weapon sight poses for pistols, SMGs, Kar98 / Carbine, carried MGs (sniper rifles and FG42 only if the admin adds them: off by default); the stock Alt Weapon key (MOUSE2) aims on weapons without an alt function and keeps scope / rifle grenade / silencer / MG bipod elsewhere (no rebinding), plus an optional own key `+vg_ads`; hold or toggle, client-predicted, bots never use it, `!insanity ads` and the FUN panel, off in Trickjump | `vg_fun_ads`, `_spread`, `_speed`, `_zoom`, `_time`, `_weapons` (default 23); client `cg_vgAdsToggle`, `cg_vgAdsSensitivity`, `cg_vgAdsCrosshair`, `cg_vgAdsOnAlt` (see `docs/VG_FUN_MODE.md`) | v0.25.0 |
+| Aim down sights, sight polish: each weapon's pose is solved from its own rear and front sight, so the sights sit on the screen centre at every fov, aspect ratio and view angle; the sleeve (FG42: the left hand) fades out while the sights come up; the hand's recoil is damped to a quarter at full aim; the K43 stays without ADS (sniper rifles are off by default, and its stock scope mount would cover the aim point) | none of its own (the ADS settings above) | v0.25.0 |
 | Map time per game mode: while a mode runs it sets the map clock itself (-1 = the map's timelimit, 0 = no clock, the mode's round or match limit ends the map, N = minutes from the mode start); when such a mode ends mid-map the map clock restarts with the full timelimit; `VG_Mode: mapclock` log line | `vg_fun_hns_maptime` (default 0), `vg_mode_<mode>_maptime` for `gungame`, `zombie`, `lms`, `duel`, `oitc`, `trickjump` (default -1; Trickjump has no rounds, so 0 falls back to the timelimit) (see `docs/GAME_MODES.md` "Map time") | v0.22.0 |
 
 `vg_status` (server console) prints the mode and every registered
@@ -389,7 +396,7 @@ data: [`docs/HITS_FORMAT.md`](docs/HITS_FORMAT.md).
 ### Global ban list
 
 Every server can enforce VanguardMod's **signed global ban list**. The
-public mod does **not** download anything: it loads a signed list file
+mod itself does **not** download anything: it loads a signed list file
 from disk, verifies its Ed25519 signature against the project root keys
 compiled into the mod, and refuses listed players at connect with a
 neutral message, a `WG-XXXX-XXXX` ban id and an appeal link. The list is
@@ -398,25 +405,65 @@ older serial. It contains only SHA-256 hashes of player GUIDs and public
 ban ids — no names, IPs or reasons. Enforcement is on by default
 (`vg_banlist 1`); the read-only serverinfo key `vg_bl` holds the serial.
 
-**Refreshing the list (operator).** Drop the signed file at
-`<fs_homepath>/vanguard/vanguardmod/banlist.txt` (plus `banlist.serial`)
-and tell a running server to re-read it — no restart, no network access
-from the game:
+**New bans apply within minutes, without a map change.** The mod checks
+the list file once a minute; when it changed, the new list is verified
+and players on it who are already on the server are dropped with the
+normal ban message. A missing, broken, older (rollback) or expired file
+never unbans anyone the current list keeps out — not even after a map
+change or restart: the server keeps its own copy of the last valid list
+(`banlist.good`, re-verified on every use) and enforces that until a
+valid new file arrives.
+
+**Keeping the file current (operator).** Something outside the game
+must download the signed list to
+`<fs_homepath>/<fs_game>/vanguardmod/banlist.txt` (usually
+`<fs_homepath>/vanguard/vanguardmod/banlist.txt`):
+
+- **Pterodactyl:** the VanguardMod egg does it for you while
+  `VG_BANLIST=1` — at start-up and every 5 minutes.
+- **Any other host:** run
+  [`banlist/fetch-banlist.sh`](https://github.com/vanguardmod/vanguard-tools/tree/main/banlist)
+  from vanguard-tools every 5 minutes (cron or the included systemd
+  timer). It downloads `https://vanguardmod.com/api/v1/banlist`, checks
+  that the answer is a ban list and replaces the file atomically.
+- **By hand:**
 
 ```bash
-# fetch the signed file, e.g. from a cron job
-curl -fsSL https://vanguardmod.com/banlist.txt    -o "$HOME/.etlegacy/vanguard/vanguardmod/banlist.txt"
-curl -fsSL https://vanguardmod.com/banlist.serial -o "$HOME/.etlegacy/vanguard/vanguardmod/banlist.serial"
-# then, in the server console / rcon:
+curl -fsS --proto =https https://vanguardmod.com/api/v1/banlist \
+     -o "$HOME/.etlegacy/vanguard/vanguardmod/banlist.txt.tmp" \
+  && mv -f "$HOME/.etlegacy/vanguard/vanguardmod/banlist.txt.tmp" \
+           "$HOME/.etlegacy/vanguard/vanguardmod/banlist.txt"
+# optional - apply it now instead of within the next minute (console / rcon):
 vg_banlist_refresh
 ```
 
-**Liste aktualisieren (Betreiber).** Lege die signierte Datei unter
-`<fs_homepath>/vanguard/vanguardmod/banlist.txt` (plus `banlist.serial`)
-ab und lass einen laufenden Server sie neu einlesen — ohne Neustart und
-ohne dass das Spiel selbst ins Netz geht: dieselben `curl`-Befehle wie
-oben (z. B. per Cronjob), danach in der Server-Konsole / per rcon
-`vg_banlist_refresh`.
+Do not copy `banlist.serial` or `banlist.good`: the server writes them
+itself (the highest serial it accepted, so an older list is refused, and
+its copy of the last valid list).
+
+**Neue Sperren greifen innerhalb von Minuten, ohne Kartenwechsel.** Die
+Mod prüft die Listendatei einmal pro Minute; hat sie sich geändert, wird
+die neue Liste geprüft und Spieler darauf, die schon auf dem Server sind,
+werden mit der normalen Sperrmeldung getrennt. Eine fehlende, kaputte,
+ältere (Rollback) oder abgelaufene Datei entsperrt niemanden, den die
+aktuelle Liste aussperrt — auch nicht nach Kartenwechsel oder Neustart:
+Der Server hält eine eigene Kopie der letzten gültigen Liste
+(`banlist.good`, bei jeder Nutzung neu geprüft) und setzt diese durch,
+bis eine gültige neue Datei kommt.
+
+**Datei aktuell halten (Betreiber).** Etwas außerhalb des Spiels muss die
+signierte Liste nach `<fs_homepath>/<fs_game>/vanguardmod/banlist.txt`
+laden (meist `<fs_homepath>/vanguard/vanguardmod/banlist.txt`):
+**Pterodactyl:** das VanguardMod-Egg erledigt das bei `VG_BANLIST=1`
+selbst — beim Start und alle 5 Minuten. **Andere Hosts:**
+[`banlist/fetch-banlist.sh`](https://github.com/vanguardmod/vanguard-tools/tree/main/banlist)
+aus vanguard-tools alle 5 Minuten starten (Cron oder der mitgelieferte
+systemd-Timer); es lädt `https://vanguardmod.com/api/v1/banlist`, prüft,
+dass die Antwort eine Sperrliste ist, und ersetzt die Datei atomar.
+**Von Hand:** die `curl`-Zeile oben, danach optional
+`vg_banlist_refresh` in der Server-Konsole / per rcon, damit die Liste
+sofort statt innerhalb der nächsten Minute gilt. `banlist.serial` und
+`banlist.good` nicht kopieren — die schreibt der Server selbst.
 
 | Cvar | Default | What it does |
 |------|---------|--------------|
@@ -426,7 +473,7 @@ oben (z. B. per Cronjob), danach in der Server-Konsole / per rcon
 | Command | Who | What it does |
 |---------|-----|--------------|
 | `vg_banlist_status` (rcon/console) | admin | global ban list: serial, entries, expiry, last load result |
-| `vg_banlist_refresh` (rcon/console) | admin | re-read the signed list file from disk now (`vg_banlist refresh` works too) |
+| `vg_banlist_refresh` (rcon/console) | admin | re-read the signed list file from disk now instead of at the next once-a-minute check (`vg_banlist refresh` works too) |
 
 The mod also exposes a neutral, server-side **extension hook**
 (`src/game/g_vg_ext.h`, no-op by default) where an optional, private
@@ -475,6 +522,13 @@ default only levels 4 and 5), and `!war` / `!insanity` for fun servers
 (permissions `war` / `X` and `insanity` / `N`, by default only `*`);
 since v0.16.0 also `!hns` for Hide 'n Seek (permission
 `insanity`).
+Since v0.25.0: **bot freeze**, a test / practice
+switch for aim tests — `vg_bot_freeze` (bit mask: `1` bots don't move,
+`2` hold fire, `4` don't turn; `3` = standing targets, `7` = statues;
+default `0` = off), also `!bot freeze ...` and the admin menu's own
+**BOT FREEZE** page. Humans are never affected; frozen bots still take
+damage and respawn frozen; every change is announced and logged
+([`docs/ADMIN.md`](docs/ADMIN.md#bot-freeze-v0250-test--practice)).
 Since v0.16.0: **server banners** — rotating messages in chat, centre,
 top line, popup or console, each with its own conditions (game phase,
 cup/fun mode, team, player count), placeholders (`{hostname}`, `{map}`,
@@ -631,8 +685,7 @@ pool of a 32-bit build too (`tests/uipool/`, `docs/TESTING.md`).
 ## Testing locally
 
 [`docs/TESTING.md`](docs/TESTING.md) sets up a local `etlded` server
-(`scripts/testserver/run.sh`), the client, Omni-bot bots and the
-`vanguard_dev` hitbox visualisation. You need the original ET paks
+(`scripts/testserver/run.sh`), the client and Omni-bot bots. You need the original ET paks
 (`pak0-2.pk3`); they are never committed.
 
 ## Project repositories

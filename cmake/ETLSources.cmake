@@ -144,6 +144,11 @@ FILE(GLOB UI_SRC
 	# the war-mode and !insanity tables the server uses (SDK-free, pinned
 	# by tests/funwar), so a new mode or switch needs no UI table.
 	"src/game/bg_vg_funwar.c"
+	# VanguardMod v0.25.0-dev4: ET: Legacy client engine detection
+	# (MOD_CHECK_ETLEGACY in q_shared.h, uiInfo.etLegacyClient). The
+	# same SDK-free parser as cgame's (bg_*.c glob), pinned by
+	# tests/etlclient - ui and cgame must never disagree on the engine.
+	"src/game/bg_vg_etlclient.c"
 	# VanguardMod v0.17: raw inflate for the levelshot of a downloaded
 	# map pk3 (ui_vg_zipshot.c / ui_vg_hub.c). The engine tree's puff.c
 	# (Mark Adler, zlib licence) - the renderer modules already link it

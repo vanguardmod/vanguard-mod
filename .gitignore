@@ -10,6 +10,8 @@
 # Test rig output (scripts/testserver/README.md): client log + screenshots
 /scripts/testserver/client.log
 /scripts/testserver/shots/
+# banlist-live-check.sh scratch run (servers, homepaths, logs)
+/scripts/testserver/banlist-run/
 /vanguard
 /omni-bot
 *.qvm

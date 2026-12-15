@@ -155,6 +155,9 @@ on it. The first vg_fun-controlled feature ships in v0.7.1:
 | v0.21.0 | Trickjump (`trickjump`, the fourth mode): no damage, timed runs over a course of start / finish / checkpoint zones (`/vg_tj_zone`, stored per map), splits against PB and server record, records per course in `fs_homepath`, `/save` `/load` `/tjreset` `/tjtop`, HUD timer + speed meter, zone outlines, 16 `vg_mode_trickjump_*` cvars, `VG_Trickjump:` log lines, bots off by default; see [GAME_MODES.md](GAME_MODES.md#trickjump) | shipped |
 | v0.21.0 | Last Man Standing (`lms`): no respawn within a round (`_lives`), free-for-all or team variant, rising hurry-up damage, winner banner, XP, 16 `vg_mode_lms_*` cvars, `VG_LMS:` log lines; 1v1 Duel (`duel`): two players fight, the others queue with `/duel` (`/leave`), first to N round wins, winner stays or both rotate, equal loadout, 13 `vg_mode_duel_*` cvars, `VG_Duel:` log lines; see [GAME_MODES.md](GAME_MODES.md#last-man-standing) | shipped |
 | v0.22.0 | One in the Chamber (`oitc`, built in; before only the Lua example): free-for-all rounds, knife and one pistol bullet, a pistol hit kills (optional headshot-only), a kill gives the bullet back, lives per round, clock winner by lives then kills, Last Man Standing's round machine and hurry-up reused, bots hold the pistol when loaded and the knife when empty, 17 `vg_mode_oitc_*` cvars, `VG_OITC:` log lines; see [GAME_MODES.md](GAME_MODES.md#one-in-the-chamber) | shipped |
+| v0.25.0 | Juggernaut (`juggernaut`): one buffed player wears the crown, whoever kills him inherits it, score per second held and per kill, 12 `vg_mode_jug_*` cvars, `VG_Jug:` log lines; vote and admin buttons since the Freeze Tag build; see [GAME_MODES.md](GAME_MODES.md#juggernaut) | dev |
+| v0.25.0 | Freeze Tag (`freezetag`): team rounds on Last Man Standing's round machine, a killed player is frozen (ET's wounded state, held down; explosives cannot gib him) and his team mates thaw him by standing next to him (3 s, faster with more thawers, decays when nobody is near), medic syringe boosts the bar, auto-thaw after 90 s, sudden death in the last 60 s, the team with nobody standing loses the round, best of 9; ice tint, thaw bar, markers for every class, orbit camera; 35 `vg_mode_ft_*` cvars, `cg_vgFtHud` / `cg_vgFtCam`, `VG_FT:` log lines; vote page third GAME MODE row and admin FUN button; see [GAME_MODES.md](GAME_MODES.md#freeze-tag) | dev |
+| v0.25.0 | Blueprint (`blueprint`): two teams race to build a five-stage structure (Frame, Walls, Power coupling, Antenna, Power-on) at their own build site; salvage comes from one contested Foundry (capture meter, +1 per 10 s into a stock of 6, catch-up for the trailing owner) and from kills of the leading team's players (catch-up salvage, `_killdropmode`), and is carried on foot (3 at most; a downed carrier keeps it when revived, drops it in limbo; piles anybody can take); engineers build with the pliers (charge bar, faster with more engineers and field-ops supply), an enemy satchel or dynamite knocks a site back exactly one stage (30 s shield), the power-on (arm 5 s + a 30 s defended countdown) wins at once, otherwise stages → salvage → Foundry hold time at the 20-minute clock; base spawns, 10 s respawn; per-map layouts `blueprint/<map>.vgbp` (shipped: oasis, radar, railgun, goldrush) placed in game with `/vg_bp_place`, `/vg_bp_drop`; stock pak0 models only; 65 `vg_mode_bp_*` cvars, `cg_vgBpHud`, `VG_BP:` log lines; vote page third GAME MODE row and admin FUN button (second row); see [GAME_MODES.md](GAME_MODES.md#blueprint) | dev |
 | v0.7.x | XP-save (`vg_fun_xpsave_persist_across_maps`): superseded in v0.15.0 by ETLegacy's own `g_xpSaver`, which the release builds now carry (README "XP save, prestige, skill rating and Lua") | dropped |
 | v0.7.x | Class modifiers (`vg_fun_classmod_*`): skill carry-over `vg_fun_classmod_carry` done in v0.13.0; max HP per class open | backlog |
 
@@ -557,13 +560,6 @@ VG_ThrowKnife: rest knife=320 pos=(3731 7291 -495) expires_in=29550ms
 VG_ThrowKnife: pickup client=0 knife=315 left=1
 VG_ThrowKnife: expire knife=298
 ```
-
-### Known limitation (dev mode only)
-
-On the test rig with `vanguard_dev 1` (client hitbox wireframes) the
-first-person weapon and the HUD head were not drawn while a thrown
-knife existed. Not reproducible with `vanguard_dev 0` (the production
-setting); not investigated further.
 
 ## Fun-mode feature pack (v0.10.0)
 
@@ -984,7 +980,7 @@ screens.
 | Where | What | How it gets there |
 |---|---|---|
 | Scoreboard (TAB) | column **Tags** (DE *Marken*) between class/rank and XP: tags collected this map; the name column is 24 px narrower while it is shown, XP/ping/lives stay in place | server command `vgdt <k> {<client> <collected> <denied>}*k`, sent with every `sc0`/`sc1` update (`G_SendScore` -> `vg_FunDT_SendScores`) |
-| +stats panel and `/wstats`, `/statsall`, end-of-round stats | row `Dog tags: n    Denied: n` (DE `Hundemarken: … Verhindert: …`) under rank/XP | tail ` vgdt <collected> <denied>` after the last field of `gstats`/`wws`/`ws` (`vg_FunDT_WsTail`); **not** added to the `WeaponStats:` log line |
+| +stats panel and `/wstats`, `/statsall`, end-of-round stats | row `Dog tags: n    Denied: n` (DE `Hundemarken: … Verhindert: …`) under rank/XP; since v0.25.0 the redesigned +stats window shows them as the pairs **Dog tags** / **Denied** in its RANK section | tail ` vgdt <collected> <denied>` after the last field of `gstats`/`wws`/`ws` (`vg_FunDT_WsTail`); **not** added to the `WeaponStats:` log line |
 | Intermission awards | **Soul Collector** (DE *Seelensammler*) after the stock awards: most collected; tie -> more denied; then the lower client number; nobody with a tag -> no award | one extra `<client> <value> <team>` triple at the end of `CS_ENDGAME_STATS` (`vg_FunDT_AppendEndgameAward`) |
 | games.log | stats block (below) | `vg_DT_LogStats` at intermission start |
 
@@ -1115,6 +1111,7 @@ texture, no new `MOD_*`.
 | `vg_fun_nocharge` | 0 | 0/1 | The charge bar never empties (packs, mines, airstrikes, panzer, ...) |
 | `vg_fun_nocharge_classes` | 0 | 0..31 | Class bitmask: 1 soldier, 2 medic, 4 engineer, 8 field ops, 16 covert ops (0 = all) |
 | `vg_fun_nocharge_reserve` | 128 | 64..512 | Free entity slots to keep: below that, no-charge and infinite grenades pause (anti-crash) |
+| `vg_fun_nocharge_firesupport` | 30 | -1, 0, 1..600 | Fire support while no charge cost is on: airstrikes and artillery per team and minute (each its own budget). 0 = the stock budget, -1 = no limit. Never lowers the stock budget (v0.25.0, [fire support](#fire-support-with-no-charge-cost-v0250)) |
 | `vg_fun_crazygravity` | 0 | 0/1 | A new random player gravity every interval |
 | `vg_fun_crazygravity_min` | 200 | 100..1600 | Lowest gravity |
 | `vg_fun_crazygravity_max` | 1200 | 100..1600 | Highest gravity |
@@ -1200,12 +1197,56 @@ normal suicide. Log line: `VG_Fear: victim=5 killer=2 mod=8 ago=640`.
   bar.
 - **No charge cost** keeps the charge bar full by resetting it every
   frame, exactly like the stock cheat `nostamina` does. The stock team
-  limits (`team_maxMines`, `team_maxAirstrikes`, `team_maxArtillery`,
-  ...) stay in force.
+  limits (`team_maxMines`, ...) stay in force; the airstrike and
+  artillery budget is raised by `vg_fun_nocharge_firesupport` (below).
 - **Anti-crash:** ET has 1024 entities and the server stops with
   "G_Spawn: no free entities" when they run out. While fewer than
   `vg_fun_nocharge_reserve` slots are free, no-charge and infinite
   grenades pause until packs and grenades have disappeared again.
+
+### Fire support with no charge cost (v0.25.0)
+
+Airstrikes and artillery have two limits in ET: the field op's charge
+bar and a **team budget per minute**. With `vg_fun_nocharge 1` the bar
+is gone, so only the team budget is left, and field ops (Omni-bots in
+particular) use it up within seconds: everybody else then reads "All
+available planes are already en-route" or "Insufficient fire support".
+
+`vg_fun_nocharge_firesupport` raises that budget while no charge cost
+is on:
+
+| Value | Budget per team and minute |
+|---|---|
+| `0` | the stock budget (below) |
+| `30` (default) | at least 30 airstrikes **and** 30 artillery strikes |
+| `60` | at least 60 of each |
+| `1`..`600` | at least that many of each |
+| `-1` | no limit |
+
+- **The stock budget** (what `0` keeps): `team_maxAirstrikes` /
+  `team_maxArtillery` when set; when they are `0` (the default) the
+  stock formula: field ops in the team (counted 2 to 6) x players in the
+  team x `g_heavyWeaponRestriction` % per minute; with
+  `g_heavyWeaponRestriction 0` as well there is no limit at all.
+- **Never lower:** the effective budget is the larger of the stock
+  budget and this value, so a server that allows more already
+  (`team_maxAirstrikes 100`) keeps it, and a server without a limit
+  stays without one.
+- **Only with no charge cost:** the raised budget counts for a call
+  only while the caller's charge bar is covered by `vg_fun_nocharge`
+  (fun mode on, his class in `vg_fun_nocharge_classes`). Otherwise the
+  stock rule decides, unchanged. A cup server (`vg_fun 0`) never reads
+  the cvar.
+- **Anti-crash:** every strike spawns about a dozen bombs. While fewer
+  than `vg_fun_nocharge_reserve` entity slots are free, the stock
+  budget applies again (the same guard that pauses no charge cost).
+- **Admin:** `!insanity firesupport <default|1-600|nolimit>` (also
+  `fire`, `arty`, `airstrikes`; permission `insanity`), or the
+  **FIRE SUPPORT** buttons STANDARD / 30 / MIN / 60 / MIN / NO LIMIT in
+  the third INSANITY row of the admin menu's FUN page (the active one
+  is green). `/vg_funinfo` and the join line show "fire support 30 per
+  minute" next to "no charge cost". A map may set its own value
+  (`.vgfun`).
 
 ### Crazy gravity
 
@@ -1902,6 +1943,7 @@ are revived, go to limbo or start following someone.
 | `!insanity` | `insanity` (`N`) | lists the switches with their state |
 | `!insanity <name>` | `insanity` (`N`) | shows one switch |
 | `!insanity <name> <0\|1>` | `insanity` (`N`) | switches it (also `on/off`, `an/aus`), announces it |
+| `!insanity firesupport <default\|1-600\|nolimit>` | `insanity` (`N`) | sets `vg_fun_nocharge_firesupport`, the fire-support budget while no charge cost is on (v0.25.0, [above](#fire-support-with-no-charge-cost-v0250)); announces it |
 
 The switches (`!insanity` names; aliases in brackets) and what they set:
 
@@ -1924,6 +1966,7 @@ The switches (`!insanity` names; aliases in brackets) and what they set:
 | `hns` (`hideandseek`, `hidenseek`) | `vg_fun_hns` | 1 (v0.16.0, [Hide 'n Seek](#hide-n-seek-v0160)); also `!hns on/off`; switching it off cancels the round and restores the teams |
 | `aircontrol` (`air`, `airaccel`) | `vg_fun_aircontrol` | 1 ([air control](#fun-mode-air-control-and-crouch-slide)); strength stays as configured |
 | `slide` (`crouchslide`, `sliding`) | `vg_fun_slide` | 1 ([crouch slide](#fun-mode-air-control-and-crouch-slide)); strength stays as configured |
+| `ads` (`aimdownsights`, `ironsights`, `sights`) | `vg_fun_ads` | 1 (v0.25.0, [aim down sights](#fun-mode-aim-down-sights-v0250)); spread, speed, zoom, time and weapons stay as configured |
 
 The announcement does not print the name column: each switch also has
 a player label (`label` in `vg_ins_features[]`, `src/game/bg_vg_funwar.c`,
@@ -1934,7 +1977,8 @@ new switch needs a label and a `de.po` entry (`tests/i18n` and
 `tests/funwar` fail otherwise).
 
 - **Whitelist:** the commands can only set the cvars of these two
-  tables; no cvar name is ever taken from the admin. All other settings
+  tables and `vg_fun_nocharge_firesupport` (values: `default`,
+  `1`..`600`, `nolimit`); no cvar name is ever taken from the admin. All other settings
   of a feature (damage, delays, ...) stay as the operator configured
   them.
 - **Gates:** the permission; fun mode (`vg_fun 1`, on a cup server the
@@ -1947,7 +1991,8 @@ new switch needs a label and a `de.po` entry (`tests/i18n` and
   already had), the reply says "this map's settings keep ..." instead of
   pretending success.
 - The admin menu (ESC → ADMIN → FUN) has one button per war mode and per
-  switch, the active ones highlighted.
+  switch, the active ones highlighted, and the four FIRE SUPPORT buttons
+  (v0.25.0).
 
 ### Activation (example)
 
@@ -2673,6 +2718,312 @@ the same timing difference into a longer distance.
   = both off (or `vg_fun 0`, or Trickjump runs).
 - Client `\cg_showmiss 1`: prediction errors, if any.
 
+## Fun mode: aim down sights (v0.25.0)
+
+Players raise their iron sights with a key: the weapon slides from the
+hip to the eye, the view zooms in a little and the shots get more
+accurate, in exchange for walking slower and not sprinting. **Off by
+default** (`vg_fun_ads 0`), works only with `vg_fun 1`, and is **off
+while the game mode Trickjump runs** (same rule as the movement options
+above). Cup servers (`vg_fun 0`) never see it: no key, no effect, stock
+ETLegacy, the configstring key below is not even sent.
+
+**Keys.** Two ways, both work at the same time:
+
+- **The Alt Weapon key aims too** (since the owner's decision of
+  2026-12-13, nothing to bind): the stock `weapalt` - the right mouse
+  button (MOUSE2) in both stock layouts, "Switch to Alternate" in
+  Options → Controls - aims down the sights **on weapons without an alt
+  function the player can use**, and stays the stock alt everywhere
+  else. Like the fun-mode knife throw it rides on `weapalt` itself
+  (`src/cgame/cg_vg_adsalt.c`, hooked into `CG_AltWeapon_f`). See
+  [The Alt Weapon key aims too](#the-alt-weapon-key-aims-too) below.
+- **A key of its own:** bind `+vg_ads` in **Options → Controls →
+  VANGUARDMOD → Aim Down Sights**, or `bind MOUSE4 +vg_ads` in the
+  console. It aims on every ADS weapon, also on those whose alt
+  function the Alt Weapon key keeps (e.g. a covert ops' pistol). No
+  default bind: MOUSE4 / MOUSE5 are already the suggestions of other
+  VanguardMod keys.
+
+**Hold or toggle** (both keys). `cg_vgAdsToggle 0` (default): aim while
+the key is held. `cg_vgAdsToggle 1`: one press up, one press down (menu:
+"Aim: Toggle Instead of Hold"). A toggled aim drops by itself when it
+can no longer apply: weapon changed, sprint pressed while moving, death,
+limbo, spectating, a demo, or the server switching the feature off.
+
+**Weapons** (`vg_fun_ads_weapons`, a bit mask, default **`23`** = bits
+1 + 2 + 4 + 16: everything but the sniper rifles and the FG42):
+
+| Bit | Group | Weapons | Default |
+|---|---|---|---|
+| 1 | pistols | Luger, Colt, silenced Luger, silenced Colt (not the akimbo pairs: two pistols have no sight line) | on |
+| 2 | SMGs | MP40, Thompson, Sten, MP34 | on |
+| 4 | engineer rifles | Kar98, Carbine (their rifle-grenade mode has no sights) | on |
+| 8 | - | **retired** (was the FG42 until v0.25.0); ignored | - |
+| 16 | carried MGs | MG42 and Browning **while carried**; a set (deployed) MG has its own aim | on |
+| 32 | sniper rifles | the covert ops' K43 and Garand **unscoped** (their scope mode is still `weapalt`) | **off** |
+| 64 | FG42 | unscoped | **off** |
+
+**Sniper weapons are off by default** (owner, 2026-12-13: "with sniper
+weapons it must be off"): their scope already is their aim, and a second,
+faster one would make the long-range class stronger still. An admin can
+switch them back on: `vg_fun_ads_weapons 55` (+ sniper rifles), `87`
+(+ FG42) or `119` (every group). Up to v0.25.0 bit 4 also held the
+K43 and Garand and bit 8 was the FG42, default `31`. Bit 8 is retired
+rather than reused because every server that ran dev3 saved
+`vg_fun_ads_weapons 31` in its `etconfig.cfg` (archived cvars are written
+out): with bit 8 dead that stored 31 means exactly the new default 23,
+so no operator has to touch a config. The server drops bit 8 before it
+publishes the mask, so `/configstrings` shows 23 for a stored 31.
+
+Not in any group: knife, grenades, panzerfaust / bazooka, flamethrower,
+mortar, rifle grenades, scoped modes, binoculars, the Venom, tools.
+
+**When the sights cannot come up** (they go down at the same speed,
+or drop at once when the weapon changed): weapon being switched or
+reloaded, on a ladder, swimming (water above the waist), mounted on an
+MG / AA gun / tank, binoculars or a scope up, dead, in limbo, playing
+dead. **Prone is allowed** - lying down and aiming through the sights is
+the most natural aim there is, and a crawl is slow anyway. Crouching is
+allowed too. **Aiming stops the sprint**: while the key is wanted the
+sprint button is ignored (no sprint speed, no stamina drain, no slide
+start).
+
+**Bots never aim down sights**: Omni-bot does not know the feature, and
+the server clears the ADS input from every bot command before movement
+and shooting see it.
+
+### The Alt Weapon key aims too
+
+Owner decisions 2026-12-13: "It must be possible to put two functions on
+MOUSE2", smart by weapon, and "like the knife throw, it should simply be
+bound directly to the alt function". So there is no new key and no new
+bind: `weapalt` decides on each press, and never does both.
+
+| Weapon in hand (default server, `vg_fun_ads_weapons 23`) | `weapalt` does |
+|---|---|
+| MP40, Thompson, Sten, MP34 (every class) | **aim down sights** |
+| Luger / Colt of every class **but covert ops** (they own no silencer) | **aim down sights** |
+| Luger / Colt / silenced pistol of a **covert ops** | stock: silencer on / off |
+| Kar98 / Carbine **with a rifle grenade loaded** | stock: rifle grenade |
+| Kar98 / Carbine **without a rifle grenade** (none left, or a picked-up rifle that came empty) | **aim down sights** |
+| K43 / Garand / FG42 (sniper rifles; not in the default mask, and the scope is their alt anyway) | stock: scope |
+| carried MG42 / Browning | stock: set the bipod |
+| rifle-grenade mode, a scoped or set-up weapon | stock: back to the plain weapon |
+| knife (fun mode: throw), akimbo pistols, panzer / bazooka, flamethrower, mortar, grenades, binoculars, tools, the Venom | stock (knife throw, binocular zoom, `cg_weapaltReloads`, quick chat, ...) |
+| any weapon on a cup server (`vg_fun 0`), with `vg_fun_ads 0`, in Trickjump, or a group not in `vg_fun_ads_weapons` | stock |
+| spectating, following, in limbo, dead, mounted on an MG / AA gun / tank | stock ("follow the previous player", or nothing) |
+
+How it decides (`src/game/bg_vg_ads.c` `vg_ADS_AltBranch`, unit test
+`tests/ads/test_vg_adsalt.c`):
+
+1. `cg_vgAdsOnAlt 0` (menu "Aim: Also on Alt Weapon Key: No"): stock.
+2. Not an alive player in the game: stock.
+3. No ADS on this server for this weapon (no `vgads` key, or the
+   weapon's group not in `vg_fun_ads_weapons`): stock.
+4. The weapon has an alt function the player can use: stock. "Usable"
+   is the structural part of the stock alt switch's own test: the
+   weapon table's alt weapon, owned by the player (only covert ops get
+   the silencer), and for a rifle grenade a loaded one. Momentary states
+   (switch delay, a reload, a switch in progress) are not part of it: a
+   press then is the stock alt, which ignores it as always - it never
+   turns into an aim on a weapon whose key means alt.
+5. Otherwise: aim down sights. Whether the sights may come up right now
+   (reload, a weapon still being raised, ladder, swimming, binoculars,
+   play dead) is pmove's rule for both keys; a key held through such a
+   moment raises the sights as soon as it ends - the press right after
+   a weapon switch is not lost.
+
+**Hold on a press-only key.** `weapalt` is a plain command: the engine
+sends no key-up for it (only `+commands` get one). In hold mode cgame
+therefore watches the key(s) bound to `weapalt` (`trap_Key_IsDown`, a
+stock 2.60b syscall like the `trap_Key_KeysForBinding` that finds them)
+and lifts the sights when they come up. The aim also ends at once when
+the press no longer applies: a switch to a weapon whose press would be
+the stock alt (MP40 → a covert ops' K43), death, limbo, mounting a gun,
+the server switching ADS off or the player setting `cg_vgAdsOnAlt 0`;
+opening the console or a menu releases every key and so the aim too. A
+switch to another ADS weapon (MP40 → Luger) keeps aiming. The alt
+function itself is never started by a switch, only by a new press. A
+`weapalt` from the console or a script (no bound key down) is the stock
+alt. In toggle mode the press simply toggles, exactly like `+vg_ads`.
+
+**What changes for a player who used to press MOUSE2 on an SMG:** with
+`cg_weapaltReloads 1` the key reloaded weapons without an alt function;
+on a fun server with ADS it aims instead on the ADS weapons (SMGs,
+non-covert pistols, an empty Kar98 / Carbine). Reload with the reload
+key, or set `cg_vgAdsOnAlt 0` to keep the old key. Cup servers and
+servers without ADS are unchanged.
+
+### Settings
+
+| Cvar | Default | Range | What it does |
+|---|---|---|---|
+| `vg_fun_ads` | `0` | 0/1 | aim down sights on |
+| `vg_fun_ads_spread` | `0.6` | 0.1-1.0 | bullet spread at full aim (x stock; 0.6 = 40 % less). Applied after every stock modifier (air, skill, crouched MG), so it always means "this much of the same shot from the hip" |
+| `vg_fun_ads_speed` | `0.6` | 0.2-1.0 | movement speed at full aim (x stock) |
+| `vg_fun_ads_zoom` | `1.2` | 1.0-2.0 | view zoom at full aim (1.0 = none) |
+| `vg_fun_ads_time` | `200` | 0-1000 | time for the sights to come up (and down), ms; 0 = instant |
+| `vg_fun_ads_weapons` | `23` | 0-127 | weapon groups (table above; 0 = no weapon, bit 8 retired); a fraction is cut off, never rounded up into another group |
+
+All six are archived fun cvars: `vg_status` lists them, a map can set
+them ([For mappers](#for-mappers)), `!insanity ads` (FUN panel: AIM DOWN
+SIGHTS, fourth insanity row) switches `vg_fun_ads`, and `/vg_funinfo`
+lists "aim down sights" while it is on - "aim down sights, also sniper
+rifles" / "..., also FG42" / "..., also sniper rifles and FG42" while
+the server has those groups switched back on. Values outside the range
+are clamped.
+
+**Why a ramp and not a switch.** Spread, speed and zoom scale with the
+aim fraction, which rises from 0 to 1 within `vg_fun_ads_time`. With a
+switch a player could tap the key for every shot and get the full bonus
+at no cost; with the ramp the bonus needs exactly the time the sights
+need to come up - what you see is what you get.
+
+**Player options** (archived, Options menu or console):
+
+| Cvar | Default | What it does |
+|---|---|---|
+| `cg_vgAdsToggle` | `0` | 0 = hold, 1 = toggle |
+| `cg_vgAdsSensitivity` | `0` | 0 = automatic: the mouse slows by the zoom, so the aim crosses the screen at the same speed as from the hip; > 0 = own factor at full aim (0.1-2 sensible) |
+| `cg_vgAdsCrosshair` | `0` | 0 = the crosshair hides once the sights are half way up (the sights are the crosshair); 1 = keep it |
+| `cg_vgAdsOnAlt` | `1` | 1 = the Alt Weapon key (`weapalt`, MOUSE2) aims down the sights on weapons without a usable alt function; 0 = `weapalt` fully stock (menu: "Aim: Also on Alt Weapon Key") |
+
+### Netcode
+
+- **Input.** `+vg_ads` (and `weapalt` on a weapon without an alt
+  function) presses the engine's own `+useitem` button, a
+  usercmd bit that ETLegacy and 2.60b clients already send and that no
+  stock code uses. So the server's movement code and the client's
+  prediction see the same input in the same command; no new engine
+  feature, nothing for old clients to misread.
+- **State.** The aim fraction is `stats[STAT_VG_ADS]` in the player
+  state (0..30000, advanced with the command time), so it is predicted,
+  sent to spectators and followers, interpolated between snapshots for
+  them, and recorded in demos.
+- **Settings.** The server decides once per frame and sends one packed
+  key `vgads` in `CS_VG_FUN` (`on spread speed zoom time weapons`,
+  floats x100); its own movement code decodes exactly the string it sent
+  (`src/game/bg_vg_ads.c`, unit test `tests/ads/`). Absent = off.
+- **Spread** is the server's: `Bullet_Fire` multiplies with the shooter's
+  aim fraction from the same player state. The client only draws.
+
+### Sight poses
+
+*(v0.25.0: rebuilt from the owner's dev3 screenshots - the Sten's
+receiver end cap covered the aim point, the Thompson's and the M1
+Garand's sleeve and the Colt's forearm filled the lower corners.)*
+
+**What a row is.** Every ADS weapon has one row in
+`src/cgame/cg_vg_adssights.h`: its **rear sight** and **front sight**
+(model vertices of the first-person gun model: notch bottom, post tip),
+which way is **up** on that model, and the **eye relief** - how far the
+eye stays behind the rear sight. The game *solves* the weapon's place in
+front of the eye from that (`src/cgame/cg_vg_adspose.c`): the eye sits
+on the sight line, the view looks along it. So rear and front sight are
+on the screen centre - where the bullets go - **at every `cg_fov`, every
+aspect ratio and every view angle**; a higher `cg_fov` only makes the
+gun smaller, exactly like the stock weapon at the hip. The unit test
+(`tests/ads/test_vg_adspose.c`) checks this for every row at 9 view
+angles, `cg_fov` 75-160 and 16:9 / 16:10 / 4:3 / 21:9.
+
+**How the numbers were found.** On the models, not by eye: an offline
+tool read the stock models (read only - nothing is changed or
+re-exported), placed them exactly like the game (hand model,
+`tag_weapon`, the parts, the `.weap` skins) and rendered the
+first-person picture with the game's projection, including the near
+plane (`r_znear 3`). The relief was chosen per weapon on renders at
+`cg_fov` 90 / 110 / 120 in 16:10 and 4:3: short enough that the arms
+stay out of the picture (the dev3 poses had the eye 26-33 units back,
+which put sleeve and forearm between eye and gun), long enough that the
+receiver is not cut by the near plane. Then checked in the game.
+
+| Weapons | Sight picture | Relief |
+|---|---|---|
+| Luger, silenced Luger, Colt, silenced Colt | rear notch, front post | 18 |
+| MP40, Thompson | rear notch, hooded front post | 14, 10 |
+| Sten | front post **over** the rear disc (the model's peep has no hole), eye above the end cap | 14 |
+| MP34 | rear notch, front post | 16 |
+| Kar98 | rear V, front post | 26 |
+| K43 (Kar98 gun model + scope) | **stays without ADS** (owner, 2026-12-13): the row exists only for a server that switches the sniper rifles on (group 32); there the stalk of the stock scope mount stands on the screen centre - checked in the game - so it is not a usable sight picture | 26 |
+| M1 Garand, scoped Garand (same gun model) | rear peep, front post (the scoped Garand only with group 32; its scope sits up and left, the sights stay clear) | 14 |
+| FG42 (only with group 64) | front post over the receiver flat, eye in front of the built-in scope mount | 0 |
+| MG42 (carried) | rear V, front post | 32 |
+| Browning (carried) | eye on the rear leaf, front sight ring (the leaf has no aperture) | 0 |
+
+**Sleeve fade.** Seen from the eye, the left sleeve of the two-handed
+weapons hangs in the lower part of the picture. While the sights come
+up it fades out (from 25 % to 75 % of the way, smoothly): the MP40,
+Thompson, Kar98 / K43, both M1 Garands, MG42 and Browning sleeves, and
+for the FG42 the whole left hand. Text assets only: twin skins in
+`models/vanguard/ads/` list the same surfaces with the same textures as
+the stock skins, only the sleeve on a fading shader
+(`scripts/vanguard_ads.shader`). From the hip nothing changes.
+
+**Recoil.** A shot animates the hand model (the Colt's hand jumps 8.7
+units, a bolt rifle's 9.8). With the eye this close that would throw the
+rear sight into the camera, so at full aim a quarter of that animation
+stays (`VG_ADS_ANIM_KEEP`): every shot still pushes the gun, the sights
+stay on the target. The view kick stays whole: the sights dip under the
+centre and come back.
+
+**Model limits** (a true fix needs an edited model, which needs a
+licence decision first - the stock models are not ours to change):
+the Sten's rear peep is a solid disc, the Browning's rear leaf has no
+aperture, the FG42's scope mount stands where its rear sight would be.
+The K43 is the reason it stays without ADS: its scope mount covers the
+aim point, and the owner chose to keep the K43 off ADS (the sniper
+rifles are off by default anyway) rather than hide the scope in code.
+
+### Diagnostic
+
+- `\rcon vg_fun_ads`: the operator's value.
+- Client `\configstrings`, index 45: the `vgads` key (`1 60 60 120 200
+  23` with the defaults); absent = off (or `vg_fun 0`, or Trickjump).
+- Client `\cg_showmiss 1`: prediction errors, if any.
+
+### Deutsch (Kurzfassung)
+
+**Zielen über Kimme und Korn** (`vg_fun_ads`, Standard aus, nur mit
+`vg_fun 1`, aus während Trickjump; Cup-Server sehen nichts davon).
+**Die Alt-Waffe-Taste zielt mit** (rechte Maustaste, `weapalt`,
+„Schalte zur Alternative“; Entscheidung des Owners vom 13.12.2026, wie
+das Messerwerfen direkt auf `weapalt`): bei Waffen **ohne nutzbare
+Alt-Funktion** (MPs, Pistolen aller Klassen außer Covert Ops, Kar98 /
+Carbine ohne geladene Gewehrgranate) hebt sie die Visierung, sonst
+bleibt sie original (Zielfernrohr, Gewehrgranate, Schalldämpfer,
+MG-Zweibein, Messerwurf, Fernglas). Im Halten-Modus beobachtet cgame die
+auf `weapalt` gelegte Taste und senkt die Visierung beim Loslassen; ein
+Waffenwechsel zu einer Alt-Waffe, Tod, Limbo oder ein Server ohne ADS
+beenden das Zielen sofort. Abschalten: `cg_vgAdsOnAlt 0` bzw. „Zielen:
+auch mit Alt-Waffe-Taste: Nein“. Zusätzlich eine eigene Taste: `+vg_ads`
+unter **Optionen → Steuerung → VANGUARDMOD → Über Kimme und Korn
+zielen** (keine Standardtaste). `cg_vgAdsToggle 1` = Umschalten statt
+Halten (für beide Tasten). Die
+Waffe kommt zum Auge, die Sicht zoomt leicht (`vg_fun_ads_zoom` 1.2), die
+Streuung sinkt (`vg_fun_ads_spread` 0.6 = 40 % weniger), man läuft
+langsamer (`vg_fun_ads_speed` 0.6) und kann nicht sprinten. Dauer
+`vg_fun_ads_time` (200 ms), Waffengruppen `vg_fun_ads_weapons` (**23** =
+1 Pistolen + 2 MPs + 4 Kar98 / Carbine + 16 getragene MGs;
+**Scharfschützenwaffen sind standardmäßig aus**: 32 = K43 / Garand ohne
+Zielfernrohr, 64 = FG42; Bit 8 war bis dev3 das FG42 und ist
+stillgelegt, damit ein von dev3 gespeichertes 31 genau wie der neue
+Standard 23 wirkt - kein Admin muss etwas ändern). Nicht
+beim Waffenwechsel und Nachladen, auf Leitern, beim Schwimmen, an MG /
+Flak / Panzer, mit Fernglas oder Zielfernrohr, tot, im Limbo oder beim
+Totstellen; liegend geht es. Bots zielen nie über Kimme und Korn. Admins:
+`!insanity ads` oder AIM DOWN SIGHTS im FUN-Menü. Spieler-Optionen:
+`cg_vgAdsSensitivity` (0 = Maus passend zum Zoom), `cg_vgAdsCrosshair`
+(0 = Fadenkreuz aus, sobald die Visierung halb oben ist). Seit v0.25.0
+liegen Kimme und Korn bei jeder Waffe auf der Bildmitte - berechnet aus
+Kimme, Korn und Augenabstand der Waffe (`cg_vg_adssights.h`), bei jedem
+`cg_fov`, Seitenverhältnis und Blickwinkel; der Ärmel blendet beim
+Anlegen aus, der Rückstoß der Hand bleibt zu einem Viertel sichtbar.
+Grenzen der Original-Modelle: Sten-Diopter ohne Loch, Browning-Klappe
+ohne Öffnung, FG42-Zielfernrohrmontage auf der Kimme. Die K43 bleibt
+ohne Kimme und Korn (Owner-Entscheidung): der Stiel ihrer
+Zielfernrohrmontage stünde auf der Bildmitte.
+
 ## For mappers
 
 A map can choose its own fun settings: a weapon-war map that is always
@@ -2739,7 +3090,17 @@ its assets, `vg_fun_venom_available` itself is not a setting), and the
 trip mine settings (v0.15.0, `vg_fun_tripmines*` except the read-only
 `vg_fun_tripmines_assets`), and the Hide 'n Seek settings (v0.16.0,
 `vg_fun_hns*` except `vg_fun_hns_taunt_sound`), and the movement
-options (`vg_fun_aircontrol*`, `vg_fun_slide*`).
+options (`vg_fun_aircontrol*`, `vg_fun_slide*`), and aim down sights
+(v0.25.0, `vg_fun_ads*`). The game modes are map settings too
+(not `vg_fun_*` names, listed separately in `g_vg_funmap_core.c`): the
+selector `vg_mode` and every setting of a built-in mode
+(`vg_mode_gungame_*`, `vg_mode_zombie_*`, ..., since v0.25.0
+`vg_mode_jug_*`, Freeze Tag's `vg_mode_ft_*` and Blueprint's
+`vg_mode_bp_*`), see [GAME_MODES.md](GAME_MODES.md). Blueprint's
+positions (Foundry, build sites, bases) are not map settings: they live
+in the layout file `blueprint/<map>.vgbp`, because the `.vgfun` value
+rules (under 32 characters of `[A-Za-z0-9.+-]`) fit tuning values, not
+coordinates.
 
 **Never allowed** (refused and logged): `vg_fun` itself (a map can never
 turn a cup server into a fun server), `vg_fun_mapsettings` (the

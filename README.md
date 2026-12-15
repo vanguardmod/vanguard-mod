@@ -95,15 +95,15 @@ Website: <https://vanguardmod.com>
      "Trap Epic" by Anton Vlasov (Pixabay Content License, no attribution
      required; credited anyway); licence text in the media repo's
      videos/INDEX.md. -->
-<a href="https://vanguardmod.github.io/media/"><img src="https://raw.githubusercontent.com/vanguardmod/vanguard-media/main/videos/trailer-music.png" alt="VanguardMod music trailer: poster frame of a fight on oasis, click to play the video"></a>
+<a href="https://vanguardmod.github.io/vanguard-media/"><img src="https://raw.githubusercontent.com/vanguardmod/vanguard-media/main/videos/trailer-music.png" alt="VanguardMod music trailer: poster frame of a fight on oasis, click to play the video"></a>
 
-▶ **[Watch the trailer](https://vanguardmod.github.io/media/)**
+▶ **[Watch the trailer](https://vanguardmod.github.io/vanguard-media/)**
 (2:05, plays on phones too: bot battles, server hub, trip mine, Gun Game,
 hider cam, the new chat) · short feature clips (Gun Game, trip mine,
 Hide 'n Seek, menus, chat) on the
-[same page](https://vanguardmod.github.io/media/#feature-clips) and in the
+[same page](https://vanguardmod.github.io/vanguard-media/#feature-clips) and in the
 [media repo's video table](https://github.com/vanguardmod/vanguard-media#videos)
-(Deutsch: [deutsche Fassung des Trailers](https://vanguardmod.github.io/media/de/)) ·
+(Deutsch: [deutsche Fassung des Trailers](https://vanguardmod.github.io/vanguard-media/de/)) ·
 file on GitHub: [EN](https://github.com/vanguardmod/vanguard-media/blob/main/videos/trailer-music.mp4) /
 [DE](https://github.com/vanguardmod/vanguard-media/blob/main/videos/trailer-music-de.mp4).
 
@@ -723,7 +723,7 @@ pool of a 32-bit build too (`tests/uipool/`, `docs/TESTING.md`).
 | [vanguardmod/vanguard-manual](https://github.com/vanguardmod/vanguard-manual) | The manual, English and German (AsciiDoc → PDF/HTML). Releases: <https://github.com/vanguardmod/vanguard-manual/releases> |
 | [vanguardmod/vanguard-tools](https://github.com/vanguardmod/vanguard-tools) | Tools for server operators: the config builder (GUI + CLI for `server.cfg`), the updater `vanguard-update`, the stats-shipper (finished matches to vanguardmod.com) and the configuration of the official servers |
 | [vanguardmod/vanguard-egg](https://github.com/vanguardmod/vanguard-egg) | Pterodactyl egg and Docker image (`ghcr.io/vanguardmod/gameserver`) for VanguardMod game servers. MIT |
-| [vanguardmod/vanguard-media](https://github.com/vanguardmod/vanguard-media) | Screenshots and GIFs used by the manual, the website and these READMEs, the videos (trailer, gameplay videos and feature clips; player: <https://vanguardmod.github.io/media/>), plus the asset guide and check scripts for model, texture and sound makers. All rights reserved (check scripts: MIT) |
+| [vanguardmod/vanguard-media](https://github.com/vanguardmod/vanguard-media) | Screenshots and GIFs used by the manual, the website and these READMEs, the videos (trailer, gameplay videos and feature clips; player: <https://vanguardmod.github.io/vanguard-media/>), plus the asset guide and check scripts for model, texture and sound makers. All rights reserved (check scripts: MIT) |
 | [vanguardmod.com](https://vanguardmod.com) | Website. Downloads, online manual, public server list and the global ban list are being rolled out (the live site still shows "coming soon") |
 
 ## Contributing

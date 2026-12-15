@@ -105,7 +105,9 @@ Hide 'n Seek, menus, chat) on the
 [media repo's video table](https://github.com/vanguardmod/vanguard-media#videos)
 (Deutsch: [deutsche Fassung des Trailers](https://vanguardmod.github.io/vanguard-media/de/)) ·
 file on GitHub: [EN](https://github.com/vanguardmod/vanguard-media/blob/main/videos/trailer-music.mp4) /
-[DE](https://github.com/vanguardmod/vanguard-media/blob/main/videos/trailer-music-de.mp4).
+[DE](https://github.com/vanguardmod/vanguard-media/blob/main/videos/trailer-music-de.mp4) ·
+official YouTube channel:
+[youtube.com/@vanguardmod](https://youtube.com/@vanguardmod) (English).
 
 <sub>Music: "Trap Epic" by Anton Vlasov (Pixabay, Pixabay Content License; details in [videos/INDEX.md](https://github.com/vanguardmod/vanguard-media/blob/main/videos/INDEX.md#music-trailer)).</sub>
 
@@ -725,6 +727,7 @@ pool of a 32-bit build too (`tests/uipool/`, `docs/TESTING.md`).
 | [vanguardmod/vanguard-egg](https://github.com/vanguardmod/vanguard-egg) | Pterodactyl egg and Docker image (`ghcr.io/vanguardmod/gameserver`) for VanguardMod game servers. MIT |
 | [vanguardmod/vanguard-media](https://github.com/vanguardmod/vanguard-media) | Screenshots and GIFs used by the manual, the website and these READMEs, the videos (trailer, gameplay videos and feature clips; player: <https://vanguardmod.github.io/vanguard-media/>), plus the asset guide and check scripts for model, texture and sound makers. All rights reserved (check scripts: MIT) |
 | [vanguardmod.com](https://vanguardmod.com) | Website. Downloads, online manual, public server list and the global ban list are being rolled out (the live site still shows "coming soon") |
+| [YouTube: @vanguardmod](https://youtube.com/@vanguardmod) | Official YouTube channel (English): trailers, gameplay videos of the game modes and feature clips. The same videos (EN + DE) are on the media repo's player page |
 
 ## Contributing
 

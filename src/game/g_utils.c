@@ -906,12 +906,40 @@ int G_EntitiesFree(void)
 }
 
 /**
+ * @brief VanguardMod: does this constructible still have its objective trigger?
+ * @param[in] ent
+ * @return qfalse also when parent points to the entity itself, see G_FreeEntity
+ */
+qboolean G_HasObjective(const gentity_t *ent)
+{
+	return (ent->parent && ent->parent != ent && ent->parent->inuse && ent->parent->s.eType == ET_OID_TRIGGER) ? qtrue : qfalse;
+}
+
+/**
  * @brief Marks the entity as free
  *
  * @param[in,out] ent
  */
 void G_FreeEntity(gentity_t *ent)
 {
+	/* VanguardMod: a map script may remove an objective whose constructible is
+	 * still there. The constructible kept the pointer and later worked on the
+	 * empty slot or on whatever entity got it next. Its own address is the
+	 * value for "no objective" (see G_HasObjective): much code reads parent
+	 * without a test, so it must never be NULL. */
+	if (ent->s.eType == ET_OID_TRIGGER && !ent->neverFree)
+	{
+		int i;
+
+		for (i = MAX_CLIENTS; i < level.num_entities; i++)
+		{
+			if (g_entities[i].inuse && g_entities[i].parent == ent && g_entities[i].s.eType == ET_CONSTRUCTIBLE)
+			{
+				g_entities[i].parent = &g_entities[i];
+			}
+		}
+	}
+
 #ifdef FEATURE_OMNIBOT
 	Bot_Event_EntityDeleted(ent);
 #endif

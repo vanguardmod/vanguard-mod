@@ -1740,6 +1740,7 @@ gentity_t *G_PopupMessage(popupMessageType_t type);
 void G_Sound(gentity_t *ent, int soundIndex);
 void G_AnimScriptSound(int soundIndex, vec3_t org, int client);
 void G_FreeEntity(gentity_t *ent);
+qboolean G_HasObjective(const gentity_t *ent); // VanguardMod
 int G_EntitiesFree(void);
 void G_ClientSound(gentity_t *ent, int soundIndex);
 

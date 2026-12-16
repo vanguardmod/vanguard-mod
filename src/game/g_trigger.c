@@ -1530,7 +1530,7 @@ void constructible_indicator_think(gentity_t *ent)
 	gentity_t *parent        = &g_entities[ent->r.ownerNum];
 	gentity_t *constructible = parent->target_ent;
 
-	if (parent->chain)
+	if (parent->chain && constructible) // VanguardMod: the target may be gone
 	{
 		// use the target that has the same team as the indicator
 		if (constructible->s.teamNum != ent->s.teamNum)

@@ -4959,7 +4959,7 @@ void func_constructible_use(gentity_t *self, gentity_t *other, gentity_t *activa
 	trap_UnlinkEntity(self);
 
 	// relink the objective info to get our indicator back
-	if (self->parent)
+	if (G_HasObjective(self)) // VanguardMod: was "parent is set", but it may be gone
 	{
 		trap_LinkEntity(self->parent);
 		if (self->s.angles2[1] != 0.f)
@@ -5028,7 +5028,7 @@ void func_constructible_explode(gentity_t *self, gentity_t *inflictor, gentity_t
 			{
 
 				// relink the objective info to get our indicator back
-				if (self->parent)
+				if (G_HasObjective(self)) // VanguardMod: was "parent is set", but it may be gone
 				{
 					trap_LinkEntity(self->parent);
 					//if( self->s.angles2[1] ) {
@@ -5324,7 +5324,7 @@ void func_constructible_underconstructionthink(gentity_t *ent)
 			{
 				G_UseEntity(ent, ent, ent);
 
-				if (ent->parent->chain && ent->parent->count2)
+				if (G_HasObjective(ent) && ent->parent->chain && ent->parent->count2)
 				{
 					// find the constructible indicator and change team
 					gentity_t *indicator = &g_entities[ent->parent->count2];

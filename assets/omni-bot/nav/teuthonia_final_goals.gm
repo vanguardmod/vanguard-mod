@@ -1,0 +1,6608 @@
+global _MG = 
+{
+	AIRSTRIKE_Axis_Tank_MainWay_20 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.358, 0.888, 0.289),
+		},
+		Position = Vec3(-1600.792, -260.949, 65.152),
+		Roles = 
+		{
+			"DEFENDER",
+		},
+	},
+	AMMOCAB_south_ammocabinet = 
+	{
+		CreateOnLoad = 0,
+		Position = Vec3(2248.000, 469.000, 8.000),
+		TeamAvailability = 6,
+	},
+	AMMOCAB_south_ammocabinet_1 = 
+	{
+		CreateOnLoad = 0,
+		Position = Vec3(960.000, 4449.000, 24.000),
+		TeamAvailability = 6,
+	},
+	ARTILLERY_S_Allies_Barrier1_45 = 
+	{
+		Position = Vec3(234.309, 3293.389, -29.650),
+	},
+	ARTILLERY_S_Allies_Barrier1_46 = 
+	{
+		Position = Vec3(262.848, 2518.661, -8.514),
+	},
+	ARTILLERY_S_Allies_Barrier1_47 = 
+	{
+		Position = Vec3(1495.267, 3060.241, -308.251),
+	},
+	ARTILLERY_S_Axis_Barrier1_15 = 
+	{
+		Position = Vec3(1758.429, 507.735, 8.125),
+	},
+	ARTILLERY_S_Axis_Barrier1_16 = 
+	{
+		Position = Vec3(869.174, -23.468, 66.125),
+	},
+	ARTILLERY_S_Axis_Barrier2_15 = 
+	{
+		Position = Vec3(736.325, 2976.778, -319.875),
+	},
+	ARTILLERY_S_Axis_Barrier2_16 = 
+	{
+		Position = Vec3(1791.989, 2811.613, -317.648),
+	},
+	ARTILLERY_S_Axis_Barrier2_17 = 
+	{
+		Position = Vec3(227.816, 3144.375, -29.348),
+	},
+	ARTILLERY_S_Axis_PastBarr1_15 = 
+	{
+		Position = Vec3(352.477, 2844.839, -21.456),
+	},
+	ARTILLERY_S_Axis_PastBarr1_16 = 
+	{
+		Position = Vec3(103.799, 3115.311, -28.388),
+	},
+	ARTILLERY_S_Axis_PastBarr1_17 = 
+	{
+		Position = Vec3(1750.373, 3383.077, -317.864),
+	},
+	ARTILLERY_S_Axis_Tank_BackWay_25 = 
+	{
+		Position = Vec3(836.392, 1217.780, 2.125),
+		Roles = 
+		{
+			"DEFENDER3",
+		},
+	},
+	ARTILLERY_S_Axis_Tank_BackWay_26 = 
+	{
+		Position = Vec3(1880.121, 588.595, 10.317),
+		Roles = 
+		{
+			"DEFENDER3",
+		},
+	},
+	ARTILLERY_S_Axis_Tank_MainWay_35 = 
+	{
+		Position = Vec3(-1803.003, 1485.227, -189.875),
+		Roles = 
+		{
+			"DEFENDER",
+		},
+	},
+	ATTACK_Allies_Barrier1_10 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.468, 0.884, 0.014),
+			Vec3(0.951, 0.308, 0.017),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(702.124, 1027.882, 1.290),
+	},
+	ATTACK_Allies_Barrier1_11 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.949, 0.314, 0.024),
+			Vec3(-0.307, 0.952, -0.005),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(555.970, 994.140, 1.290),
+	},
+	ATTACK_Allies_Barrier1_12 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.216, 0.976, -0.016),
+			Vec3(0.974, 0.223, 0.025),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(462.919, 1036.722, 1.290),
+	},
+	ATTACK_Allies_Barrier1_13 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.856, 0.516, 0.030),
+			Vec3(-0.901, 0.434, 0.006),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1360.431, 1106.128, 1.290),
+	},
+	ATTACK_Allies_Barrier1_14 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.793, 0.609, 0.019),
+			Vec3(-0.928, 0.371, 0.005),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1512.844, 1115.241, 1.290),
+	},
+	ATTACK_Allies_Barrier1_15 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.968, 0.253, 0.009),
+			Vec3(0.468, 0.884, -0.003),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1970.868, 1106.130, 1.125),
+	},
+	ATTACK_Allies_Barrier1_16 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.995, 0.098, 0.017),
+			Vec3(0.226, 0.971, -0.074),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2184.356, 1263.655, 1.125),
+	},
+	ATTACK_Allies_Barrier1_17 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.843, -0.538, -0.026),
+			Vec3(-0.965, -0.262, 0.003),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2047.542, 1635.728, 1.125),
+	},
+	ATTACK_Allies_Barrier1_18 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.960, -0.279, -0.005),
+			Vec3(0.903, -0.423, -0.069),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1699.840, 1645.394, 45.509),
+	},
+	ATTACK_Allies_Barrier1_19 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.967, 0.256, -0.003),
+			Vec3(0.779, -0.627, -0.000),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1470.706, 1687.439, 1.125),
+	},
+	ATTACK_Allies_Barrier1_20 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.734, -0.679, -0.000),
+			Vec3(-0.988, -0.157, -0.005),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1228.171, 1886.042, 1.125),
+	},
+	ATTACK_Allies_Barrier1_21 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.729, -0.684, -0.024),
+			Vec3(-0.980, -0.198, 0.008),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1011.096, 1923.641, 1.125),
+	},
+	ATTACK_Allies_Barrier1_22 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.959, -0.284, 0.006),
+			Vec3(0.835, -0.550, -0.005),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(830.699, 1933.806, 1.125),
+	},
+	ATTACK_Allies_Barrier1_23 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.996, 0.087, -0.005),
+			Vec3(0.976, -0.217, -0.008),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1318.965, 1607.960, 1.125),
+	},
+	ATTACK_Allies_Barrier1_24 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.890, 0.456, -0.015),
+			Vec3(0.981, -0.192, 0.013),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(922.495, 1621.402, 1.125),
+	},
+	ATTACK_Allies_Barrier1_25 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.969, -0.245, 0.011),
+			Vec3(-0.971, -0.241, -0.007),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(625.761, 1645.864, 1.125),
+	},
+	ATTACK_Allies_Barrier1_26 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.100, 0.995, -0.000),
+			Vec3(0.994, 0.113, 0.009),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(369.014, 1119.544, 1.125),
+	},
+	ATTACK_Allies_Barrier1_27 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.014, 1.000, -0.018),
+			Vec3(0.976, 0.214, 0.022),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(241.845, 1106.127, 1.125),
+	},
+	ATTACK_Allies_Barrier1_28 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.102, 0.995, -0.019),
+			Vec3(0.996, 0.090, 0.011),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(58.809, 1188.427, 1.125),
+	},
+	ATTACK_Allies_Barrier1_29 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.912, -0.409, 0.001),
+			Vec3(-0.434, -0.900, -0.023),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(466.125, 1933.875, 1.125),
+	},
+	ATTACK_Allies_Barrier1_30 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.948, -0.320, -0.010),
+			Vec3(0.772, -0.636, -0.015),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(713.535, 1933.801, 1.125),
+	},
+	ATTACK_Allies_Barrier2_10 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.220, -0.971, -0.097),
+			Vec3(0.312, 0.944, 0.112),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1554.129, 4072.764, -242.079),
+	},
+	ATTACK_Allies_Barrier2_11 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.551, -0.832, -0.054),
+			Vec3(-0.618, 0.783, 0.074),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2023.521, 4221.559, -217.572),
+	},
+	ATTACK_Allies_Barrier2_12 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.957, 0.271, 0.106),
+			Vec3(-0.422, -0.904, -0.064),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2029.820, 4446.213, -206.875),
+	},
+	ATTACK_Allies_Barrier2_13 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.996, 0.016, 0.085),
+			Vec3(-0.366, -0.929, -0.049),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2043.974, 4648.436, -206.875),
+	},
+	ATTACK_Allies_Barrier2_14 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.995, -0.058, 0.085),
+			Vec3(-0.225, -0.974, -0.033),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1961.132, 4800.263, -206.875),
+	},
+	ATTACK_Allies_Barrier2_15 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.973, -0.214, 0.092),
+			Vec3(-0.367, -0.930, -0.022),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2096.069, 5084.950, -206.875),
+	},
+	ATTACK_Allies_Barrier2_16 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.992, -0.130, -0.006),
+			Vec3(-0.884, 0.400, 0.240),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1479.628, 4587.686, -202.427),
+	},
+	ATTACK_Allies_Barrier2_17 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.660, 0.506, 0.556),
+			Vec3(0.986, 0.164, -0.016),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1301.535, 4624.276, -188.549),
+	},
+	ATTACK_Allies_Barrier2_18 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.971, -0.235, 0.055),
+			Vec3(-0.195, -0.980, -0.039),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1977.089, 5161.839, -206.875),
+	},
+	ATTACK_Allies_Barrier2_19 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.042, -0.999, -0.028),
+			Vec3(-0.947, -0.314, 0.065),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1755.563, 5256.994, -206.875),
+	},
+	ATTACK_Allies_Barrier2_20 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.931, 0.347, -0.116),
+			Vec3(-0.943, 0.331, -0.038),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(922.125, 4562.125, -62.875),
+	},
+	ATTACK_Allies_Barrier2_21 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.948, 0.315, -0.046),
+			Vec3(0.926, 0.372, -0.068),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(730.125, 4562.125, -62.875),
+	},
+	ATTACK_Allies_Barrier2_22 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.069, -0.995, 0.076),
+			Vec3(0.953, -0.291, -0.081),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(437.239, 5100.252, -99.080),
+	},
+	ATTACK_Allies_Barrier2_23 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.956, -0.294, -0.009),
+			Vec3(0.343, -0.935, 0.090),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(305.898, 4973.866, -94.875),
+	},
+	ATTACK_Allies_Barrier2_24 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.996, -0.069, -0.052),
+			Vec3(0.339, -0.939, 0.055),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(129.353, 4847.889, -94.875),
+	},
+	ATTACK_Allies_Barrier2_25 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.997, 0.059, 0.042),
+			Vec3(-0.972, -0.005, 0.235),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1096.840, 4690.125, -172.447),
+	},
+	ATTACK_Allies_Barrier2_26 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.783, -0.621, 0.004),
+			Vec3(-0.359, -0.928, 0.098),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(722.109, 5146.947, -134.260),
+	},
+	ATTACK_Allies_Barrier2_27 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.635, -0.772, 0.033),
+			Vec3(-0.694, -0.715, 0.090),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(970.716, 5164.669, -162.655),
+	},
+	ATTACK_Allies_Barrier2_28 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.739, -0.659, 0.140),
+			Vec3(0.537, -0.843, -0.019),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1226.400, 5159.725, -182.578),
+	},
+	ATTACK_Allies_Barrier2_29 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.782, -0.608, 0.141),
+			Vec3(0.128, -0.992, -0.015),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1510.843, 5171.626, -204.742),
+	},
+	ATTACK_Allies_Bridge_00 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.627, 0.779, 0.005),
+			Vec3(0.588, -0.808, 0.039),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(58.125, 4140.125, -76.327),
+	},
+	ATTACK_Allies_Bridge_01 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.997, 0.078, 0.005),
+			Vec3(0.224, -0.973, 0.045),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(58.126, 4542.938, -94.806),
+	},
+	ATTACK_Allies_Bridge_02 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.989, -0.145, 0.015),
+			Vec3(0.220, -0.974, 0.053),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(58.152, 4714.881, -94.806),
+	},
+	ATTACK_Allies_Bridge_03 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.449, 0.892, -0.055),
+			Vec3(-0.258, -0.966, 0.001),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(565.875, 3973.875, -18.875),
+	},
+	ATTACK_Allies_Bridge_04 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.290, 0.955, -0.057),
+			Vec3(-0.159, -0.987, 0.010),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(565.875, 3757.588, -18.875),
+	},
+	ATTACK_Allies_Bridge_05 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.599, -0.784, -0.160),
+			Vec3(-0.020, 0.997, -0.070),
+		},
+		DisableCM = 1,
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(466.228, 3748.834, -18.875),
+	},
+	ATTACK_Allies_Bridge_06 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.223, -0.974, 0.036),
+			Vec3(0.645, 0.764, 0.001),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(67.396, 3995.774, -58.771),
+	},
+	ATTACK_Allies_Bridge_07 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.209, -0.978, 0.026),
+			Vec3(0.707, 0.707, -0.009),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(58.126, 3815.875, -36.629),
+	},
+	ATTACK_Allies_Bridge_08 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.666, -0.746, -0.031),
+			Vec3(0.465, 0.884, -0.035),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(54.067, 3677.461, -30.875),
+	},
+	ATTACK_Allies_Bridge_09 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.131, -0.990, -0.059),
+			Vec3(0.472, 0.879, 0.071),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(422.125, 3685.875, -46.875),
+	},
+	ATTACK_Allies_Bridge_10 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.171, -0.984, -0.055),
+			Vec3(-0.160, 0.987, -0.006),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(422.125, 3566.323, -46.875),
+	},
+	ATTACK_Allies_Bridge_11 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.141, 0.977, -0.162),
+			Vec3(-0.546, -0.838, -0.023),
+		},
+		DisableCM = 1,
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(381.875, 2162.483, 1.125),
+	},
+	ATTACK_Allies_Bridge_12 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.234, 0.972, -0.019),
+			Vec3(0.536, -0.844, 0.004),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(29.764, 2745.875, -17.097),
+	},
+	ATTACK_Allies_Bridge_13 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.782, -0.623, 0.007),
+			Vec3(0.276, 0.961, -0.001),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-13.228, 2602.072, -12.343),
+	},
+	ATTACK_Allies_Bridge_14 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.907, -0.420, -0.006),
+			Vec3(0.248, 0.969, -0.012),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-33.862, 2454.180, -7.454),
+	},
+	ATTACK_Allies_Bridge_15 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.903, -0.429, -0.025),
+			Vec3(0.269, 0.963, -0.020),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-2.842, 2294.268, -2.168),
+	},
+	ATTACK_Allies_Bridge_16 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.254, 0.967, -0.027),
+			Vec3(0.884, -0.466, -0.039),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(58.125, 2154.125, 1.125),
+	},
+	ATTACK_Allies_Bridge_17 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.375, 0.927, -0.023),
+			Vec3(0.798, -0.602, -0.004),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(58.128, 1845.922, 1.125),
+	},
+	ATTACK_Allies_Bridge_18 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.351, 0.936, -0.020),
+			Vec3(0.987, -0.161, -0.004),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(58.158, 1676.251, 1.125),
+	},
+	ATTACK_Allies_Bridge_19 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.022, 1.000, -0.022),
+			Vec3(0.969, 0.246, -0.006),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(334.876, 1106.125, 1.181),
+	},
+	ATTACK_Allies_FinalTurn_00 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.385, 0.923, -0.007),
+			Vec3(0.943, 0.333, 0.013),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(635.057, 994.125, 1.147),
+	},
+	ATTACK_Allies_FinalTurn_01 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.956, 0.294, 0.012),
+			Vec3(-0.524, 0.851, 0.001),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(717.953, 1111.402, 1.147),
+	},
+	ATTACK_Allies_FinalTurn_02 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.515, 0.857, 0.017),
+			Vec3(0.992, 0.122, 0.001),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(809.470, 1264.678, 1.147),
+	},
+	ATTACK_Allies_FinalTurn_03 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.989, 0.146, 0.012),
+			Vec3(-0.524, 0.852, 0.007),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(943.096, 1327.275, 1.147),
+	},
+	ATTACK_Allies_FinalTurn_04 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.728, 0.685, 0.020),
+			Vec3(0.936, 0.352, -0.003),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1133.171, 1199.712, 1.147),
+	},
+	ATTACK_Allies_FinalTurn_05 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.422, 0.907, -0.007),
+			Vec3(0.230, -0.972, 0.045),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(802.125, 865.486, 9.848),
+	},
+	ATTACK_Allies_FinalTurn_06 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.286, -0.958, 0.031),
+			Vec3(0.396, 0.918, -0.027),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(802.125, 707.187, 22.264),
+	},
+	ATTACK_Allies_FinalTurn_07 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.327, 0.944, -0.036),
+			Vec3(0.243, -0.969, 0.047),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(802.125, 606.684, 30.147),
+	},
+	ATTACK_Allies_FinalTurn_08 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.326, -0.945, 0.023),
+			Vec3(0.274, 0.959, -0.076),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(802.125, 482.534, 40.090),
+	},
+	ATTACK_Allies_FinalTurn_09 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.592, -0.806, 0.017),
+			Vec3(0.297, 0.952, -0.075),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(810.125, 326.773, 52.307),
+	},
+	ATTACK_Allies_FinalTurn_10 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.850, -0.527, -0.031),
+			Vec3(0.194, 0.980, -0.041),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(810.125, 199.402, 62.297),
+	},
+	ATTACK_Allies_FinalTurn_11 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.396, 0.918, -0.027),
+			Vec3(-0.938, 0.345, 0.020),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1510.638, -137.875, 38.825),
+	},
+	ATTACK_Allies_FinalTurn_12 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.992, 0.117, 0.036),
+			Vec3(0.114, 0.992, -0.052),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1708.812, -97.813, 33.125),
+	},
+	ATTACK_Allies_FinalTurn_13 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.604, 0.796, -0.043),
+			Vec3(-0.931, 0.365, 0.010),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1386.072, -135.646, 46.531),
+	},
+	ATTACK_Allies_FinalTurn_14 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.731, 0.681, -0.044),
+			Vec3(0.849, 0.523, -0.071),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1251.877, -137.872, 60.782),
+	},
+	ATTACK_Allies_FinalTurn_15 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.043, 0.999, -0.031),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1091.047, -758.438, 65.125),
+	},
+	ATTACK_Allies_FinalTurn_16 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.102, 0.995, -0.017),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(867.436, -816.454, 65.125),
+	},
+	ATTACK_Allies_FinalTurn_17 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.230, 0.972, -0.043),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(756.731, -785.618, 81.125),
+	},
+	ATTACK_Allies_FinalTurn_18 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.530, 0.847, -0.030),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(791.537, -419.789, 65.125),
+	},
+	ATTACK_Allies_PastBarr1_10 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.889, 0.457, 0.037),
+			Vec3(0.400, 0.915, -0.049),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(58.125, 3900.127, -46.895),
+	},
+	ATTACK_Allies_PastBarr1_11 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.988, 0.127, 0.084),
+			Vec3(0.499, 0.867, -0.014),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(58.125, 4156.500, -78.448),
+	},
+	ATTACK_Allies_PastBarr1_12 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.045, 0.999, -0.028),
+			Vec3(-0.835, 0.545, -0.076),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(466.996, 3747.495, -19.875),
+	},
+	ATTACK_Allies_PastBarr1_13 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.317, 0.948, -0.020),
+			Vec3(0.779, 0.627, 0.017),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(38.682, 3684.518, -30.875),
+	},
+	ATTACK_Allies_PastBarr1_14 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.929, -0.369, -0.031),
+			Vec3(-0.344, 0.937, -0.070),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(555.573, 3907.580, -18.875),
+	},
+	ATTACK_Allies_PastBarr1_15 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.246, 0.959, -0.140),
+			Vec3(-0.055, -0.998, -0.004),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(541.014, 4394.719, -18.875),
+	},
+	ATTACK_Allies_PastBarr1_16 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.907, -0.400, 0.132),
+			Vec3(0.533, 0.846, -0.001),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(60.283, 4283.683, -94.207),
+	},
+	ATTACK_Allies_PastBarr1_17 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.940, 0.338, -0.044),
+			Vec3(0.709, -0.694, 0.125),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(58.202, 4542.656, -94.875),
+	},
+	ATTACK_Allies_PastBarr1_18 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.983, 0.175, -0.059),
+			Vec3(0.277, -0.959, 0.060),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(58.125, 4689.805, -94.875),
+	},
+	ATTACK_Allies_PastBarr1_19 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.294, -0.955, 0.042),
+			Vec3(0.996, 0.076, -0.036),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(91.650, 4842.573, -94.875),
+	},
+	ATTACK_Allies_PastBarr1_20 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.295, -0.953, 0.066),
+			Vec3(0.975, -0.215, -0.065),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(146.601, 4947.073, -94.875),
+	},
+	ATTACK_Allies_PastBarr1_21 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.171, -0.984, 0.042),
+			Vec3(0.971, -0.225, -0.079),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(217.867, 4973.875, -94.875),
+	},
+	ATTACK_Allies_PastBarr1_22 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.156, -0.983, 0.101),
+			Vec3(0.984, -0.156, -0.086),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(310.533, 4973.875, -94.875),
+	},
+	ATTACK_Allies_PastBarr1_23 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.886, -0.461, 0.042),
+			Vec3(-0.224, -0.973, 0.058),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(519.478, 5046.208, -109.341),
+	},
+	ATTACK_Allies_PastBarr1_24 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.283, -0.957, 0.071),
+			Vec3(0.949, -0.308, -0.073),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(650.761, 5078.452, -125.499),
+	},
+	ATTACK_Allies_PastBarr1_25 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.996, -0.077, 0.055),
+			Vec3(-0.242, -0.933, 0.267),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(525.759, 4713.716, -110.113),
+	},
+	ATTACK_Allies_PastBarr1_26 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.984, 0.169, -0.055),
+			Vec3(-0.241, -0.969, 0.052),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(574.396, 4590.585, -62.847),
+	},
+	ATTACK_Allies_PastBarr1_27 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.976, -0.214, -0.038),
+			Vec3(-0.171, 0.984, -0.041),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(522.738, 3807.821, -18.875),
+	},
+	ATTACK_Allies_PastBarr1_28 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.907, -0.421, 0.001),
+			Vec3(-0.112, -0.993, 0.036),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(414.953, 5021.867, -94.875),
+	},
+	ATTACK_Allies_PastBarr2_10 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.044, -0.999, -0.001),
+			Vec3(-0.949, -0.297, 0.111),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1668.544, 4980.892, -206.875),
+	},
+	ATTACK_Allies_PastBarr2_11 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.879, -0.461, 0.117),
+			Vec3(0.166, -0.986, 0.025),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1511.144, 5130.679, -204.883),
+	},
+	ATTACK_Allies_PastBarr2_12 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.075, -0.997, -0.016),
+			Vec3(-0.884, -0.444, 0.149),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1852.694, 5023.754, -206.875),
+	},
+	ATTACK_Allies_PastBarr2_13 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.286, -0.957, -0.039),
+			Vec3(-0.995, -0.046, 0.087),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1989.250, 4758.511, -206.875),
+	},
+	ATTACK_Allies_PastBarr2_14 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.977, 0.179, 0.116),
+			Vec3(-0.313, -0.949, -0.044),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1996.352, 4556.453, -206.875),
+	},
+	ATTACK_Allies_PastBarr2_15 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.738, 0.587, 0.332),
+			Vec3(-0.441, -0.895, -0.070),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1990.009, 4308.415, -206.875),
+	},
+	ATTACK_Allies_PastBarr2_16 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.569, 0.662, 0.488),
+			Vec3(-0.568, -0.821, -0.055),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1959.105, 4106.848, -236.384),
+	},
+	ATTACK_Allies_PastBarr2_17 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.125, -0.991, -0.057),
+			Vec3(0.167, 0.985, 0.041),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1554.125, 4465.929, -206.875),
+	},
+	ATTACK_Allies_PastBarr2_18 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.180, -0.980, -0.091),
+			Vec3(0.271, 0.961, 0.052),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1554.125, 4261.692, -210.964),
+	},
+	ATTACK_Allies_PastBarr2_19 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.238, -0.964, -0.118),
+			Vec3(0.203, 0.972, 0.120),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1554.131, 3900.207, -270.502),
+	},
+	ATTACK_Allies_PastBarr2_20 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.997, 0.074, 0.026),
+			Vec3(-0.292, 0.847, 0.444),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1912.898, 3520.785, -318.875),
+	},
+	ATTACK_Allies_PastBarr2_21 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.981, 0.193, 0.018),
+			Vec3(-0.412, 0.886, 0.214),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2023.830, 3289.714, -318.875),
+	},
+	ATTACK_Allies_PastBarr2_22 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.806, 0.591, 0.029),
+			Vec3(-0.372, 0.921, 0.116),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2101.706, 3031.643, -318.875),
+	},
+	ATTACK_Allies_PastBarr2_23 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.286, 0.955, 0.077),
+			Vec3(-0.737, 0.675, 0.020),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2155.428, 2611.720, -318.875),
+	},
+	ATTACK_Allies_PastBarr2_24 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.210, 0.975, -0.071),
+			Vec3(0.092, 0.996, 0.015),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1554.964, 2440.395, -222.875),
+	},
+	ATTACK_Allies_PastBarr2_25 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.248, 0.969, -0.015),
+			Vec3(-0.579, 0.804, -0.137),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2192.639, 2220.676, -102.875),
+	},
+	ATTACK_Allies_PastBarr2_26 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.143, 0.989, -0.030),
+			Vec3(0.280, 0.959, 0.031),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1287.362, 2513.646, -254.875),
+	},
+	ATTACK_Allies_PastBarr2_27 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.195, 0.980, -0.033),
+			Vec3(0.404, 0.915, 0.010),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1078.482, 2507.189, -254.875),
+	},
+	ATTACK_Allies_PastBarr2_28 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.370, 0.928, 0.045),
+			Vec3(0.073, 0.996, 0.053),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1523.720, 2566.611, -318.875),
+	},
+	ATTACK_Allies_PastBarr2_29 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.047, 0.996, 0.076),
+			Vec3(-0.602, 0.798, 0.039),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1746.314, 2522.152, -318.875),
+	},
+	ATTACK_Allies_Tank_00 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.622, -0.781, 0.059),
+			Vec3(0.939, 0.340, 0.053),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-1186.030, -210.603, 65.172),
+	},
+	ATTACK_Allies_Tank_01 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.207, -0.976, 0.070),
+			Vec3(0.991, -0.137, 0.006),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-605.728, -164.527, 65.172),
+	},
+	ATTACK_Allies_Tank_02 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.987, -0.158, 0.011),
+			Vec3(0.030, -0.998, 0.064),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-418.160, -145.388, 65.172),
+	},
+	ATTACK_Allies_Tank_03 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.963, -0.270, 0.002),
+			Vec3(-0.200, -0.978, 0.058),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-268.619, -130.908, 65.125),
+	},
+	ATTACK_Allies_Tank_04 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.572, -0.816, 0.080),
+			Vec3(0.998, 0.064, 0.013),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-1252.919, -370.129, 65.125),
+	},
+	ATTACK_Allies_Tank_05 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.968, 0.249, 0.016),
+			Vec3(0.698, -0.699, 0.153),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-1168.679, -690.042, 65.125),
+	},
+	ATTACK_Allies_Tank_06 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.915, -0.394, 0.093),
+			Vec3(0.825, 0.565, -0.000),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-1188.615, -1054.089, 76.765),
+	},
+	ATTACK_Allies_Tank_07 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.336, -0.939, 0.070),
+			Vec3(0.935, -0.355, 0.008),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-127.441, -171.098, 65.125),
+	},
+	ATTACK_Allies_Tank_08 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.974, -0.196, 0.117),
+			Vec3(0.794, 0.608, 0.013),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(222.211, -897.536, 65.125),
+	},
+	ATTACK_Allies_Tank_09 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.516, 0.857, -0.003),
+			Vec3(-0.983, 0.177, 0.040),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(543.771, -987.452, 67.444),
+	},
+	ATTACK_Allies_Tank_10 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.977, 0.208, -0.037),
+			Vec3(0.605, 0.794, -0.053),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(82.198, -1116.160, 135.125),
+	},
+	ATTACK_Allies_Tank_11 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.452, 0.892, -0.018),
+			Vec3(-0.974, -0.220, 0.058),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(479.153, -806.747, 81.125),
+	},
+	ATTACK_Allies_Tank_12 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.978, -0.201, 0.048),
+			Vec3(0.170, 0.985, -0.035),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(745.137, -668.906, 69.172),
+	},
+	ATTACK_Allies_Tank_13 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.634, -0.771, 0.061),
+			Vec3(0.987, -0.162, -0.018),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(239.381, -146.752, 93.841),
+	},
+	ATTACK_Allies_Tank_14 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.790, -0.610, 0.056),
+			Vec3(0.959, 0.283, -0.018),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(407.627, -292.918, 65.125),
+	},
+	ATTACK_Allies_Tank_15 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.875, 0.482, -0.030),
+			Vec3(-0.846, -0.531, 0.046),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(576.803, -331.711, 65.125),
+	},
+	ATTACK_Allies_Tank_16 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.966, -0.257, 0.038),
+			Vec3(0.435, 0.900, -0.034),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(791.777, -426.296, 65.125),
+	},
+	ATTACK_Allies_Tank_17 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.088, -0.994, 0.072),
+			Vec3(0.795, -0.606, 0.030),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-500.303, 94.972, 65.125),
+	},
+	ATTACK_Allies_Tank_18 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.505, -0.859, 0.078),
+			Vec3(0.954, -0.299, -0.008),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(97.019, -157.995, 65.125),
+	},
+	ATTACK_Allies_TruckBarrier_10 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.615, -0.788, 0.014),
+			Vec3(-0.870, 0.493, 0.023),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2890.724, 4616.902, -194.739),
+	},
+	ATTACK_Allies_TruckBarrier_11 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.354, 0.935, -0.002),
+			Vec3(0.650, -0.760, -0.009),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3035.840, 4331.782, -193.310),
+	},
+	ATTACK_Allies_TruckBarrier_12 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.999, -0.032, 0.012),
+			Vec3(-0.066, -0.997, -0.033),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3464.246, 4956.096, -165.488),
+		Stance = "crouch",
+	},
+	ATTACK_Allies_TruckBarrier_13 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.973, -0.226, 0.047),
+			Vec3(0.075, -0.997, -0.027),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3324.042, 5231.021, -194.077),
+	},
+	ATTACK_Allies_TruckBarrier_14 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.975, -0.215, 0.065),
+			Vec3(0.299, -0.954, 0.001),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3043.936, 5212.523, -190.875),
+		Stance = "crouch",
+	},
+	ATTACK_Allies_TruckBarrier_15 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.205, -0.979, 0.001),
+			Vec3(-0.999, -0.018, 0.049),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3195.985, 4956.060, -206.875),
+		Stance = "crouch",
+	},
+	ATTACK_Allies_TruckBarrier_16 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.996, 0.091, 0.025),
+			Vec3(-0.104, -0.994, -0.025),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3463.109, 4814.897, -192.491),
+	},
+	ATTACK_Allies_TruckBarrier_17 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.005, -1.000, -0.001),
+			Vec3(-0.986, 0.164, 0.031),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3427.357, 4702.673, -192.271),
+		Stance = "crouch",
+	},
+	ATTACK_Allies_TruckBarrier_18 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.871, 0.490, 0.026),
+			Vec3(-0.196, -0.977, -0.083),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3515.203, 4249.649, -196.402),
+	},
+	ATTACK_Allies_TruckBarrier_19 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.495, -0.865, -0.079),
+			Vec3(-0.817, 0.577, 0.012),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3708.204, 4092.489, -193.306),
+	},
+	ATTACK_Allies_TruckBarrier_20 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.337, 0.941, 0.028),
+			Vec3(0.963, 0.268, 0.004),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3225.770, 3922.125, -197.393),
+	},
+	ATTACK_Allies_TruckBarrier_21 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.789, -0.615, -0.007),
+			Vec3(-0.270, 0.962, 0.026),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3113.646, 4121.681, -193.117),
+	},
+	ATTACK_Allies_TruckBarrier_22 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.172, 0.985, 0.015),
+			Vec3(0.752, -0.659, -0.014),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3065.413, 4231.527, -192.921),
+	},
+	ATTACK_Allies_TruckBarrier_23 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.430, -0.903, -0.011),
+			Vec3(-0.959, -0.278, 0.049),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2805.206, 5206.970, -190.875),
+	},
+	ATTACK_Allies_TruckBarrier_24 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.518, -0.855, -0.006),
+			Vec3(-0.926, -0.372, 0.058),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2654.404, 5228.137, -190.745),
+	},
+	ATTACK_Allies_TruckBarrier_25 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.289, -0.957, -0.022),
+			Vec3(0.734, -0.679, -0.004),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2308.377, 5276.014, -194.046),
+	},
+	ATTACK_Allies_TruckBarrier_26 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.844, -0.536, 0.002),
+			Vec3(0.094, -0.994, -0.062),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2217.220, 5194.034, -185.960),
+	},
+	ATTACK_Allies_TruckBarrier_27 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.492, 0.871, -0.015),
+			Vec3(0.988, 0.151, -0.011),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2286.180, 4744.966, -194.248),
+	},
+	ATTACK_Allies_TruckBarrier_28 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.940, 0.340, 0.039),
+			Vec3(0.990, -0.120, 0.076),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2463.655, 4772.305, -197.612),
+		Stance = "crouch",
+	},
+	ATTACK_Allies_TruckBarrier_29 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.796, -0.605, -0.007),
+			Vec3(0.624, -0.781, 0.007),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2501.469, 5248.002, -190.875),
+	},
+	ATTACK_Allies_TruckStolen_10 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.163, -0.978, -0.130),
+			Vec3(0.317, 0.948, 0.031),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(3324.258, 3710.484, -214.923),
+	},
+	ATTACK_Allies_TruckStolen_11 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.693, 0.718, 0.058),
+			Vec3(-0.729, -0.679, -0.087),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(3685.034, 3704.139, -215.716),
+	},
+	ATTACK_Allies_TruckStolen_12 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.773, -0.631, -0.067),
+			Vec3(-0.839, 0.543, 0.047),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(3764.183, 3659.615, -209.271),
+	},
+	ATTACK_Allies_TruckStolen_13 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.545, 0.835, 0.079),
+			Vec3(-0.831, -0.549, -0.092),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(3728.057, 3518.109, -229.753),
+	},
+	ATTACK_Allies_TruckStolen_14 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.382, -0.919, -0.100),
+			Vec3(0.415, 0.909, 0.046),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(3273.127, 3581.603, -210.310),
+	},
+	ATTACK_Allies_TruckStolen_15 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.859, -0.507, -0.071),
+			Vec3(-0.414, 0.906, 0.092),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(3640.469, 3442.165, -246.169),
+	},
+	ATTACK_Allies_TruckStolen_16 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.131, 0.983, 0.132),
+			Vec3(-0.823, -0.566, -0.041),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(3518.160, 3348.704, -271.768),
+	},
+	ATTACK_Allies_TruckStolen_17 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.067, 0.983, 0.170),
+			Vec3(-0.782, -0.623, -0.017),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(3415.778, 3252.646, -292.780),
+	},
+	ATTACK_Allies_TruckStolen_18 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.334, -0.942, -0.025),
+			Vec3(0.649, 0.751, 0.117),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(3227.594, 3438.035, -253.840),
+	},
+	ATTACK_Allies_TruckStolen_19 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.653, -0.756, -0.055),
+			Vec3(0.818, 0.567, 0.097),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(3098.925, 3373.400, -257.644),
+	},
+	ATTACK_Allies_TruckStolen_20 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.234, 0.958, 0.168),
+			Vec3(-0.982, -0.188, 0.034),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(3304.751, 3119.879, -318.875),
+	},
+	ATTACK_Allies_TruckStolen_21 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.533, -0.846, -0.022),
+			Vec3(0.872, 0.483, 0.079),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2969.045, 3305.846, -261.716),
+	},
+	ATTACK_Allies_TruckStolen_22 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.999, -0.029, 0.025),
+			Vec3(0.119, 0.983, 0.136),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(3281.363, 2971.426, -318.874),
+	},
+	ATTACK_Allies_TruckStolen_23 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.974, 0.224, 0.042),
+			Vec3(0.317, 0.943, 0.105),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(3109.839, 2821.278, -318.874),
+	},
+	ATTACK_Allies_TruckStolen_24 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.454, -0.889, -0.055),
+			Vec3(-0.681, 0.732, 0.023),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(3608.724, 3994.411, -206.875),
+	},
+	ATTACK_Allies_TruckStolen_25 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.836, 0.547, 0.042),
+			Vec3(-0.365, -0.929, -0.062),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(3637.606, 4145.542, -196.380),
+	},
+	ATTACK_Allies_TruckStolen_26 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.797, 0.604, 0.021),
+			Vec3(-0.020, -0.999, -0.038),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(3489.310, 4297.442, -197.713),
+	},
+	ATTACK_Allies_TruckStolen_27 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.565, 0.825, 0.010),
+			Vec3(0.498, -0.867, -0.027),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(3217.403, 4164.101, -206.271),
+	},
+	ATTACK_Allies_TruckStolen_28 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.172, 0.983, 0.063),
+			Vec3(-0.455, 0.890, 0.031),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2019.863, 2445.154, -318.827),
+	},
+	ATTACK_Allies_TruckStolen_29 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.187, 0.980, -0.070),
+			Vec3(0.830, 0.556, -0.046),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1571.186, 2338.357, -222.875),
+	},
+	ATTACK_Allies_Truck_00 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.516, 0.852, 0.084),
+			Vec3(0.025, 0.996, 0.089),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1583.563, 2605.369, -318.875),
+	},
+	ATTACK_Allies_Truck_01 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.683, 0.727, 0.068),
+			Vec3(-0.091, 0.993, 0.071),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1778.784, 2553.375, -318.875),
+	},
+	ATTACK_Allies_Truck_02 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.226, 0.964, 0.136),
+			Vec3(0.416, 0.909, 0.009),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1049.858, 2537.004, -254.875),
+	},
+	ATTACK_Allies_Truck_03 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.635, 0.771, 0.049),
+			Vec3(-0.327, 0.889, 0.320),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(807.633, 2783.398, -318.875),
+	},
+	ATTACK_Allies_Truck_04 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.275, 0.961, 0.023),
+			Vec3(-0.584, 0.796, 0.158),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1236.334, 2570.802, -254.875),
+	},
+	ATTACK_Allies_Truck_05 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.789, 0.612, 0.057),
+			Vec3(-0.610, 0.763, 0.212),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(804.771, 3081.844, -318.875),
+	},
+	ATTACK_Allies_Truck_06 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.670, 0.733, 0.119),
+			Vec3(0.004, 1.000, 0.018),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1596.959, 2436.603, -222.875),
+	},
+	ATTACK_Allies_Truck_07 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.739, 0.673, 0.026),
+			Vec3(-0.257, 0.966, -0.025),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2197.400, 2240.755, -102.875),
+	},
+	ATTACK_Allies_Truck_08 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.223, 0.973, 0.063),
+			Vec3(-0.798, 0.587, 0.138),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2088.063, 2375.077, -318.875),
+	},
+	ATTACK_Allies_Truck_09 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.388, 0.920, 0.058),
+			Vec3(-0.888, 0.458, 0.034),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2323.284, 2479.993, -318.875),
+	},
+	ATTACK_Allies_Truck_10 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.955, 0.297, 0.017),
+			Vec3(-0.416, 0.889, 0.193),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2269.492, 2711.211, -318.875),
+	},
+	ATTACK_Allies_Truck_11 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.795, 0.547, 0.262),
+			Vec3(-0.983, 0.180, 0.026),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2283.336, 3291.930, -300.402),
+	},
+	ATTACK_Allies_Truck_12 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.992, 0.126, -0.006),
+			Vec3(-0.617, -0.786, 0.039),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2083.947, 3546.986, -297.919),
+	},
+	ATTACK_Allies_Truck_13 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.031, 0.998, 0.050),
+			Vec3(0.845, 0.526, -0.094),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(448.104, 2418.542, -126.875),
+	},
+	ATTACK_Allies_Truck_14 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.960, 0.238, -0.149),
+			Vec3(0.108, 0.994, -0.009),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(368.246, 2515.699, -9.484),
+	},
+	ATTACK_Allies_Truck_15 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.308, 0.950, -0.043),
+			Vec3(0.982, 0.126, -0.138),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(369.811, 2688.912, -15.210),
+	},
+	ATTACK_Allies_Truck_16 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.881, 0.419, -0.219),
+			Vec3(0.121, 0.993, 0.005),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(369.875, 2882.506, -21.610),
+	},
+	ATTACK_Allies_Truck_17 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.194, 0.981, -0.007),
+			Vec3(0.989, -0.051, -0.140),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(354.714, 3154.279, -30.594),
+	},
+	ATTACK_Allies_Truck_18 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.958, -0.284, 0.025),
+			Vec3(-0.976, -0.219, 0.002),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(975.490, 3658.375, -318.875),
+	},
+	ATTACK_Allies_Truck_19 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.590, 0.739, 0.325),
+			Vec3(-0.978, 0.207, 0.029),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2151.560, 3142.805, -318.875),
+	},
+	BUILD_Command_Post = 
+	{
+		CreateOnLoad = 0,
+		Position = Vec3(1680.000, 1836.000, 52.000),
+		TeamAvailability = 6,
+	},
+	BUILD_Tank = 
+	{
+		CreateOnLoad = 0,
+		Mobile = 1,
+		Offsets = 
+		{
+			Vec3(125.071, 59.697, -29.876),
+			Vec3(129.150, -91.907, -29.876),
+			Vec3(1.248, -219.657, -29.876),
+			Vec3(-132.987, -90.862, -29.876),
+			Vec3(-129.285, 56.513, -29.875),
+		},
+		Position = Vec3(-754.000, -35.000, 134.000),
+		TeamAvailability = 4,
+		Vehicle = "MOVER_tank",
+	},
+	BUILD_Tank_Barrier_1 = 
+	{
+		CreateOnLoad = 0,
+		Position = Vec3(1200.000, 1140.000, 68.000),
+		TeamAvailability = 2,
+	},
+	BUILD_Tank_Barrier_2 = 
+	{
+		CreateOnLoad = 0,
+		Position = Vec3(1972.000, 4040.000, -188.000),
+		TeamAvailability = 2,
+	},
+	BUILD_Truck = 
+	{
+		CreateOnLoad = 0,
+		Mobile = 1,
+		Offsets = 
+		{
+			Vec3(88.860, 39.179, -32.375),
+			Vec3(88.743, -77.953, -32.375),
+			Vec3(4.372, -170.995, -32.375),
+			Vec3(-86.923, -76.353, -32.375),
+			Vec3(-87.432, 38.448, -32.375),
+		},
+		Position = Vec3(2300.000, 2958.000, -282.000),
+		TeamAvailability = 4,
+		Vehicle = "MOVER_truck",
+	},
+	BUILD_Truck_Barrier = 
+	{
+		CreateOnLoad = 0,
+		Position = Vec3(2028.000, 5236.000, -152.000),
+		TeamAvailability = 2,
+	},
+	CALLARTILLERY_Allies_Barrier1_40 = 
+	{
+		Position = Vec3(249.299, 1242.834, 1.125),
+	},
+	CALLARTILLERY_Allies_Barrier1_41 = 
+	{
+		Position = Vec3(2337.848, 1674.696, -2.080),
+	},
+	CALLARTILLERY_Axis_Barrier1_10 = 
+	{
+		Position = Vec3(2355.391, 1082.468, 0.125),
+	},
+	CALLARTILLERY_Axis_Barrier1_11 = 
+	{
+		Position = Vec3(1125.761, 1178.755, 3.125),
+	},
+	CALLARTILLERY_Axis_Barrier2_10 = 
+	{
+		Position = Vec3(1923.083, 4049.606, -245.895),
+	},
+	CALLARTILLERY_Axis_Barrier2_11 = 
+	{
+		Position = Vec3(1881.975, 4526.274, -206.875),
+	},
+	CALLARTILLERY_Axis_Barrier2_12 = 
+	{
+		Position = Vec3(398.789, 5007.988, -94.875),
+	},
+	CALLARTILLERY_Axis_PastBarr1_10 = 
+	{
+		Position = Vec3(371.297, 4661.780, -95.875),
+	},
+	CALLARTILLERY_Axis_PastBarr1_11 = 
+	{
+		Position = Vec3(72.515, 4653.214, -94.875),
+	},
+	CALLARTILLERY_Axis_PastBarr1_12 = 
+	{
+		Position = Vec3(1625.622, 4640.690, -206.875),
+	},
+	CALLARTILLERY_Axis_Tank_BackWay_20 = 
+	{
+		Position = Vec3(1063.317, -227.882, 65.125),
+		Roles = 
+		{
+			"DEFENDER3",
+		},
+	},
+	CALLARTILLERY_Axis_Tank_BackWay_21 = 
+	{
+		Position = Vec3(863.728, -49.218, 65.125),
+		Roles = 
+		{
+			"DEFENDER3",
+		},
+	},
+	CALLARTILLERY_Axis_Tank_BackWay_22 = 
+	{
+		Position = Vec3(1432.803, -92.639, 43.610),
+		Roles = 
+		{
+			"DEFENDER3",
+		},
+	},
+	CALLARTILLERY_Axis_Tank_MainWay_30 = 
+	{
+		Position = Vec3(-2032.054, -97.930, 65.152),
+		Roles = 
+		{
+			"DEFENDER",
+		},
+	},
+	CALLARTILLERY_Axis_Tank_MainWay_31 = 
+	{
+		Position = Vec3(-1840.305, -168.698, 65.152),
+		Roles = 
+		{
+			"DEFENDER",
+		},
+	},
+	CAPPOINT_Truck = 
+	{
+		Position = Vec3(2119.874, 2953.460, -318.875),
+	},
+	DEFEND_Axis_Barrier1_30 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.926, -0.376, 0.021),
+			Vec3(0.833, -0.552, 0.042),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1565.387, 1645.842, 17.200),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Barrier1_31 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.757, -0.653, -0.022),
+			Vec3(-0.903, -0.429, -0.008),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1744.653, 1639.993, 40.258),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Barrier1_32 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.168, -0.985, 0.036),
+			Vec3(0.710, -0.704, 0.021),
+			Vec3(-0.986, -0.168, 0.005),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1223.974, 1933.872, 1.125),
+	},
+	DEFEND_Axis_Barrier1_33 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.035, -0.998, 0.048),
+			Vec3(0.841, -0.541, -0.003),
+			Vec3(-0.963, -0.268, 0.015),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(836.062, 1933.874, 1.125),
+	},
+	DEFEND_Axis_Barrier1_34 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.975, -0.223, 0.008),
+			Vec3(0.884, -0.468, -0.005),
+			Vec3(-0.026, -0.998, 0.048),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(985.763, 1914.403, 1.125),
+	},
+	DEFEND_Axis_Barrier1_35 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.040, -0.997, 0.065),
+			Vec3(0.949, -0.311, 0.040),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(969.704, 1692.788, 0.125),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Barrier1_36 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.730, -0.682, 0.045),
+			Vec3(-0.947, -0.320, 0.039),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(597.320, 1645.874, 1.125),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Barrier1_37 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.933, -0.357, 0.040),
+			Vec3(0.773, -0.632, 0.061),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(491.890, 1645.875, 1.125),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Barrier1_38 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.701, -0.713, -0.009),
+			Vec3(-0.917, -0.399, 0.015),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1897.053, 1645.875, 6.661),
+	},
+	DEFEND_Axis_Barrier1_39 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.444, -0.895, 0.042),
+			Vec3(0.894, -0.448, 0.034),
+			Vec3(-0.990, -0.139, 0.026),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1316.848, 1639.411, 1.125),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Barrier1_40 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.956, 0.294, 0.016),
+			Vec3(0.944, 0.327, 0.032),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1559.661, 1106.139, 19.851),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Barrier1_41 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.933, 0.347, -0.099),
+			Vec3(-0.960, 0.280, -0.025),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1697.998, 1111.203, 53.125),
+	},
+	DEFEND_Axis_Barrier1_42 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.199, 0.980, 0.005),
+			Vec3(1.000, 0.011, -0.022),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(442.125, 1037.366, 1.125),
+	},
+	DEFEND_Axis_Barrier1_43 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.360, 0.933, 0.004),
+			Vec3(0.979, 0.205, 0.002),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(530.263, 995.011, 1.125),
+	},
+	DEFEND_Axis_Barrier1_44 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.995, 0.094, 0.034),
+			Vec3(-0.164, 0.986, 0.029),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(349.220, 1106.125, 1.125),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Barrier1_45 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.996, 0.084, 0.010),
+			Vec3(0.005, 1.000, -0.017),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(205.656, 1106.130, 1.125),
+	},
+	DEFEND_Axis_Barrier1_46 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.099, -0.994, 0.048),
+			Vec3(-0.981, -0.193, 0.005),
+			Vec3(0.807, -0.591, 0.013),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1081.945, 1933.862, 1.125),
+	},
+	DEFEND_Axis_Barrier1_47 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.853, -0.521, 0.037),
+			Vec3(-0.995, 0.095, 0.021),
+			Vec3(-0.123, -0.990, 0.063),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1092.065, 1759.092, 1.125),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Barrier1_48 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.925, -0.380, 0.007),
+			Vec3(0.958, -0.285, 0.010),
+			Vec3(0.295, -0.955, 0.032),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(672.345, 1645.875, 1.125),
+	},
+	DEFEND_Axis_Barrier1_49 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.990, 0.133, 0.046),
+			Vec3(-0.509, 0.860, 0.023),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(693.705, 994.128, 1.125),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Barrier2_20 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.183, -0.982, 0.048),
+			Vec3(0.917, -0.395, -0.064),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(489.944, 5153.838, -105.808),
+		Roles = 
+		{
+			"DEFENDER",
+			"DEFENDER1",
+		},
+	},
+	DEFEND_Axis_Barrier2_21 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.993, -0.119, -0.027),
+			Vec3(-0.494, 0.868, -0.058),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(613.875, 4114.125, -18.875),
+		Roles = 
+		{
+			"DEFENDER",
+			"DEFENDER1",
+		},
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Barrier2_22 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.022, -0.999, 0.045),
+			Vec3(0.993, -0.110, -0.035),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(118.317, 4912.485, -94.875),
+		Roles = 
+		{
+			"DEFENDER",
+			"DEFENDER1",
+		},
+	},
+	DEFEND_Axis_Barrier2_23 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.999, 0.020, -0.045),
+			Vec3(0.092, -0.994, 0.053),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(58.127, 4762.998, -94.875),
+		Roles = 
+		{
+			"DEFENDER",
+			"DEFENDER1",
+		},
+	},
+	DEFEND_Axis_Barrier2_24 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.993, 0.097, -0.071),
+			Vec3(0.931, 0.353, -0.095),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(629.875, 4562.125, -62.802),
+		Roles = 
+		{
+			"DEFENDER",
+			"DEFENDER1",
+		},
+	},
+	DEFEND_Axis_Barrier2_25 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.157, -0.987, 0.016),
+			Vec3(-0.744, 0.667, -0.034),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(565.875, 4357.875, -18.875),
+		Roles = 
+		{
+			"DEFENDER",
+			"DEFENDER1",
+		},
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Barrier2_26 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.442, -0.895, 0.057),
+			Vec3(0.893, -0.448, -0.051),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(683.712, 5152.704, -129.656),
+		Roles = 
+		{
+			"DEFENDER",
+			"DEFENDER1",
+		},
+	},
+	DEFEND_Axis_Barrier2_27 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.896, 0.431, -0.111),
+			Vec3(-0.934, 0.354, -0.048),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(821.875, 4562.125, -62.848),
+		Roles = 
+		{
+			"DEFENDER",
+			"DEFENDER1",
+		},
+	},
+	DEFEND_Axis_Barrier2_28 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.822, 0.549, -0.153),
+			Vec3(-0.956, 0.291, -0.047),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1027.872, 4562.125, -62.848),
+		Roles = 
+		{
+			"DEFENDER",
+			"DEFENDER1",
+		},
+	},
+	DEFEND_Axis_Barrier2_29 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.011, -0.999, 0.050),
+			Vec3(0.967, -0.249, -0.052),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(267.875, 4973.875, -94.875),
+		Roles = 
+		{
+			"DEFENDER",
+			"DEFENDER1",
+		},
+	},
+	DEFEND_Axis_Barrier2_30 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.592, -0.803, -0.071),
+			Vec3(-0.409, 0.911, 0.052),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2025.468, 4137.484, -231.332),
+		Roles = 
+		{
+			"DEFENDER2",
+			"DEFENDER3",
+		},
+	},
+	DEFEND_Axis_Barrier2_31 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.816, 0.577, 0.037),
+			Vec3(-0.472, -0.879, -0.071),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2029.875, 4301.428, -206.875),
+		Roles = 
+		{
+			"DEFENDER2",
+			"DEFENDER3",
+		},
+	},
+	DEFEND_Axis_Barrier2_32 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.996, 0.020, 0.082),
+			Vec3(-0.328, -0.943, -0.054),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2069.875, 4781.875, -206.875),
+		Roles = 
+		{
+			"DEFENDER2",
+			"DEFENDER3",
+		},
+	},
+	DEFEND_Axis_Barrier2_33 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.945, -0.319, 0.076),
+			Vec3(-0.043, -0.999, -0.017),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1877.875, 5335.875, -206.875),
+		Roles = 
+		{
+			"DEFENDER2",
+			"DEFENDER3",
+		},
+	},
+	DEFEND_Axis_Barrier2_34 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.415, -0.910, 0.021),
+			Vec3(-0.918, -0.386, 0.085),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1697.226, 5329.002, -206.875),
+		Roles = 
+		{
+			"DEFENDER2",
+			"DEFENDER3",
+		},
+	},
+	DEFEND_Axis_Barrier2_35 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.478, -0.878, 0.001),
+			Vec3(-0.901, -0.419, 0.111),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1563.136, 5301.875, -206.875),
+		Roles = 
+		{
+			"DEFENDER2",
+			"DEFENDER3",
+		},
+	},
+	DEFEND_Axis_Barrier2_36 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.996, 0.073, -0.043),
+			Vec3(-0.060, 0.696, 0.715),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1242.125, 4615.562, -183.688),
+		Roles = 
+		{
+			"DEFENDER2",
+			"DEFENDER3",
+		},
+	},
+	DEFEND_Axis_Barrier2_37 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.188, -0.982, 0.036),
+			Vec3(0.692, -0.722, 0.005),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1255.177, 5389.514, -154.875),
+		Roles = 
+		{
+			"DEFENDER2",
+			"DEFENDER3",
+		},
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Barrier2_38 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.747, -0.656, 0.106),
+			Vec3(0.520, -0.854, -0.005),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1387.583, 5415.067, -195.074),
+		Roles = 
+		{
+			"DEFENDER2",
+			"DEFENDER3",
+		},
+	},
+	DEFEND_Axis_Barrier2_39 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.962, -0.260, 0.082),
+			Vec3(-0.224, -0.975, -0.006),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2041.193, 5170.031, -206.875),
+		Roles = 
+		{
+			"DEFENDER2",
+			"DEFENDER3",
+		},
+	},
+	DEFEND_Axis_Bridge_00 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.122, -0.993, 0.008),
+			Vec3(0.796, -0.595, -0.109),
+			Vec3(-0.532, 0.841, -0.099),
+		},
+		DisableCM = 1,
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(467.722, 3733.591, -18.688),
+	},
+	DEFEND_Axis_Bridge_01 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.643, 0.763, -0.070),
+			Vec3(0.723, -0.690, -0.027),
+			Vec3(-0.202, -0.979, 0.002),
+		},
+		DisableCM = 1,
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(565.875, 3734.144, -18.875),
+	},
+	DEFEND_Axis_Bridge_02 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.315, -0.949, 0.034),
+			Vec3(0.469, 0.882, -0.041),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-33.875, 2738.125, -16.671),
+	},
+	DEFEND_Axis_Bridge_03 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.491, 0.871, -0.014),
+			Vec3(0.728, -0.685, 0.034),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-33.817, 2623.335, -12.887),
+	},
+	DEFEND_Axis_Bridge_04 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.493, -0.870, 0.012),
+			Vec3(0.980, 0.201, 0.004),
+		},
+		DisableCM = 1,
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-248.397, 3634.125, -30.875),
+	},
+	DEFEND_Axis_Bridge_05 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.745, -0.667, 0.010),
+			Vec3(0.215, 0.976, -0.011),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-33.875, 2476.458, -8.070),
+	},
+	DEFEND_Axis_Bridge_06 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.807, -0.590, 0.009),
+			Vec3(0.359, 0.933, -0.031),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-29.849, 2351.928, -3.954),
+	},
+	DEFEND_Axis_Bridge_07 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.196, 0.980, -0.027),
+			Vec3(0.954, -0.300, 0.001),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1.202, 2240.432, -0.248),
+	},
+	DEFEND_Axis_Bridge_08 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.795, -0.606, -0.011),
+			Vec3(0.591, 0.806, -0.023),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(58.125, 2154.130, 1.125),
+	},
+	DEFEND_Axis_Bridge_09 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.686, -0.728, 0.002),
+			Vec3(0.149, 0.975, -0.165),
+		},
+		DisableCM = 1,
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(381.873, 2162.677, 1.125),
+	},
+	DEFEND_Axis_Bridge_10 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.729, -0.685, -0.003),
+			Vec3(0.460, 0.888, 0.007),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(58.206, 1902.876, 1.125),
+	},
+	DEFEND_Axis_Bridge_11 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.259, 0.966, -0.006),
+			Vec3(0.836, -0.548, -0.006),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(58.128, 1790.384, 1.125),
+	},
+	DEFEND_Axis_Bridge_12 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.743, -0.669, -0.006),
+			Vec3(-0.850, -0.527, 0.002),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(616.379, 3693.851, -46.730),
+	},
+	DEFEND_Axis_Bridge_13 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.242, -0.967, -0.084),
+			Vec3(-0.994, 0.101, 0.039),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(644.658, 3564.246, -53.274),
+	},
+	DEFEND_Axis_Bridge_14 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.176, -0.984, 0.005),
+			Vec3(-0.451, 0.890, -0.060),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(422.125, 3685.875, -46.867),
+	},
+	DEFEND_Axis_Bridge_15 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.551, 0.834, 0.001),
+			Vec3(-0.179, -0.983, 0.031),
+			Vec3(0.828, -0.548, -0.115),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(559.704, 3450.805, -46.848),
+	},
+	DEFEND_Axis_Bridge_16 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.853, -0.521, 0.015),
+			Vec3(0.272, 0.962, -0.007),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(58.130, 1617.760, 1.125),
+	},
+	DEFEND_Axis_Bridge_17 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.115, 0.993, -0.007),
+			Vec3(0.902, -0.432, -0.001),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(70.896, 1477.464, 1.125),
+	},
+	DEFEND_Axis_Bridge_18 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.011, 0.999, -0.030),
+			Vec3(0.970, 0.244, 0.002),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(85.165, 1106.166, 1.125),
+	},
+	DEFEND_Axis_Bridge_19 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.985, 0.172, 0.005),
+			Vec3(-0.037, 0.999, -0.012),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(326.134, 1107.644, 1.125),
+	},
+	DEFEND_Axis_FinalTurn_10 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.116, -0.991, -0.060),
+			Vec3(0.955, -0.291, -0.060),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(729.060, 45.875, 113.177),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_FinalTurn_11 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.523, -0.852, -0.004),
+			Vec3(0.428, 0.902, -0.062),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(795.390, 114.429, 65.125),
+	},
+	DEFEND_Axis_FinalTurn_12 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.224, -0.972, 0.065),
+			Vec3(0.295, 0.955, -0.030),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(802.125, 500.981, 38.490),
+	},
+	DEFEND_Axis_FinalTurn_13 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.281, 0.959, -0.043),
+			Vec3(0.205, -0.975, 0.085),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(802.125, 644.638, 27.223),
+	},
+	DEFEND_Axis_FinalTurn_14 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.338, 0.939, -0.062),
+			Vec3(0.188, -0.979, 0.079),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(802.125, 749.320, 19.013),
+	},
+	DEFEND_Axis_FinalTurn_15 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.056, -0.998, 0.042),
+			Vec3(-0.949, 0.315, -0.007),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1118.939, 1339.830, 1.374),
+	},
+	DEFEND_Axis_FinalTurn_16 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.047, -0.998, 0.047),
+			Vec3(-0.862, 0.507, 0.009),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(996.776, 1270.431, 1.374),
+	},
+	DEFEND_Axis_FinalTurn_17 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.746, 0.666, 0.015),
+			Vec3(0.084, -0.995, 0.047),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(864.683, 1189.853, 1.374),
+	},
+	DEFEND_Axis_FinalTurn_18 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.200, 0.979, -0.043),
+			Vec3(0.144, -0.989, 0.042),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(810.125, 329.215, 52.098),
+	},
+	DEFEND_Axis_FinalTurn_19 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.824, -0.565, 0.050),
+			Vec3(0.970, -0.241, -0.031),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1263.298, 33.870, 59.549),
+	},
+	DEFEND_Axis_FinalTurn_20 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.848, -0.519, -0.105),
+			Vec3(-0.913, -0.406, 0.042),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1377.382, 33.872, 47.183),
+	},
+	DEFEND_Axis_FinalTurn_21 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.609, 0.792, -0.038),
+			Vec3(-0.952, 0.305, 0.031),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1386.483, -135.246, 46.565),
+	},
+	DEFEND_Axis_FinalTurn_22 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.020, 0.999, 0.047),
+			Vec3(-0.738, -0.353, 0.575),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(736.860, -797.864, 81.125),
+		Stance = "prone",
+	},
+	DEFEND_Axis_FinalTurn_23 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.867, 0.498, 0.034),
+			Vec3(-0.039, 0.999, -0.006),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1022.125, -1061.875, 65.268),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_FinalTurn_24 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.991, 0.130, 0.042),
+			Vec3(-0.116, 0.993, 0.001),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1137.075, -1037.875, 65.268),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_FinalTurn_25 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.985, 0.174, -0.001),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1709.844, -703.875, 65.268),
+	},
+	DEFEND_Axis_FinalTurn_26 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.995, 0.098, 0.026),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1568.266, -703.875, 65.268),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_FinalTurn_27 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.419, -0.908, 0.026),
+			Vec3(-0.359, 0.932, -0.044),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1109.714, 471.562, 40.851),
+	},
+	DEFEND_Axis_Gold_10 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.907, 0.421, 0.025),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1865.601, 1510.844, -254.875),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Gold_11 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.338, 0.941, 0.038),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1677.662, 1309.128, -254.875),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Gold_12 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.168, 0.984, 0.064),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1506.130, 1544.552, -254.875),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Gold_13 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.987, -0.159, 0.016),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1877.875, 1852.242, -254.875),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Gold_14 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-1.000, 0.030, -0.002),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1877.875, 1733.911, -254.875),
+	},
+	DEFEND_Axis_Gold_15 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.830, -0.558, -0.002),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1703.778, 1917.875, -254.875),
+	},
+	DEFEND_Axis_Gold_16 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.177, 0.984, -0.026),
+		},
+		DisableCM = 1,
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1054.125, 1554.125, -206.875),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Gold_17 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.730, 0.683, 0.022),
+			Vec3(-0.120, 0.992, 0.025),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1273.930, 1554.127, -254.875),
+	},
+	DEFEND_Axis_Gold_18 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.970, -0.242, -0.011),
+			Vec3(-0.659, -0.752, 0.006),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1461.875, 2221.875, -254.875),
+	},
+	DEFEND_Axis_Gold_19 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.541, -0.840, 0.049),
+			Vec3(-0.983, -0.139, 0.118),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1359.135, 2221.875, -254.875),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Gold_20 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.627, -0.778, -0.035),
+			Vec3(0.976, -0.207, -0.063),
+		},
+		DisableCM = 1,
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(914.125, 2221.875, -206.875),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Gold_21 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.872, 0.489, 0.011),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(914.125, 2002.125, -254.875),
+	},
+	DEFEND_Axis_Gold_22 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.863, 0.505, -0.029),
+			Vec3(0.870, -0.492, -0.010),
+		},
+		DisableCM = 1,
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(914.125, 2074.063, -222.875),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Gold_23 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.347, -0.937, 0.037),
+			Vec3(0.960, -0.239, 0.143),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1021.766, 2221.875, -254.875),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Gold_24 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.970, 0.240, 0.041),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1837.868, 1619.535, -254.875),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Gold_25 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.162, -0.985, -0.060),
+		},
+		DisableCM = 1,
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1506.126, 1917.857, -206.875),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Gold_26 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.647, -0.762, -0.004),
+		},
+		DisableCM = 1,
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1618.460, 1917.875, -222.875),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Gold_27 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.300, 0.954, 0.010),
+			Vec3(-0.911, -0.412, -0.001),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1321.858, 1874.126, -254.875),
+	},
+	DEFEND_Axis_Gold_28 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.151, -0.986, 0.068),
+			Vec3(-0.976, 0.207, 0.071),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1424.748, 3917.240, -318.869),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Gold_29 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.990, -0.142, -0.009),
+			Vec3(-0.137, -0.990, 0.039),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1427.527, 4070.518, -306.875),
+	},
+	DEFEND_Axis_PastBarr1_20 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.084, -0.995, 0.044),
+			Vec3(0.997, 0.055, -0.046),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(58.125, 4781.875, -94.875),
+	},
+	DEFEND_Axis_PastBarr1_21 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.976, -0.208, -0.058),
+			Vec3(0.006, -0.999, 0.046),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(196.489, 4973.861, -94.875),
+	},
+	DEFEND_Axis_PastBarr1_22 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.053, -0.997, 0.047),
+			Vec3(0.989, -0.140, -0.057),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(299.749, 4973.875, -94.875),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_PastBarr1_23 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.187, -0.982, 0.020),
+			Vec3(-0.652, 0.755, -0.068),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(565.874, 3882.126, -18.875),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_PastBarr1_24 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.592, -0.799, -0.105),
+			Vec3(0.943, -0.333, -0.012),
+		},
+		DisableCM = 1,
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-248.440, 3634.184, -30.875),
+	},
+	DEFEND_Axis_PastBarr1_25 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.579, -0.815, 0.019),
+			Vec3(0.529, 0.848, -0.030),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(58.125, 3815.875, -36.631),
+	},
+	DEFEND_Axis_PastBarr1_26 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.434, -0.899, 0.063),
+			Vec3(0.549, 0.836, -0.017),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(58.125, 4055.875, -66.054),
+	},
+	DEFEND_Axis_PastBarr1_27 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.176, -0.984, 0.025),
+			Vec3(-0.546, 0.836, -0.049),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(565.875, 3781.875, -18.875),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_PastBarr1_28 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.990, 0.089, -0.106),
+			Vec3(-0.263, -0.965, 0.007),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(613.875, 4317.875, -18.875),
+	},
+	DEFEND_Axis_PastBarr1_29 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.912, -0.400, -0.089),
+			Vec3(-0.130, -0.991, 0.021),
+		},
+		DisableCM = 1,
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(483.689, 5204.499, -55.732),
+	},
+	DEFEND_Axis_PastBarr1_30 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.958, 0.288, 0.007),
+			Vec3(0.111, -0.990, 0.088),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(58.125, 4554.467, -94.875),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_PastBarr1_31 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.988, 0.095, -0.120),
+			Vec3(-0.744, 0.404, -0.532),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1428.259, 4609.875, 101.125),
+		Stance = "prone",
+	},
+	DEFEND_Axis_PastBarr1_32 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.891, -0.451, -0.056),
+			Vec3(-0.591, -0.806, 0.035),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(779.379, 5217.875, -141.430),
+	},
+	DEFEND_Axis_PastBarr1_33 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.852, -0.522, -0.030),
+			Vec3(-0.679, -0.730, 0.072),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(933.556, 5217.875, -159.633),
+	},
+	DEFEND_Axis_PastBarr1_34 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.978, 0.192, -0.077),
+			Vec3(-0.978, 0.204, -0.045),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(730.125, 4562.125, -62.875),
+	},
+	DEFEND_Axis_PastBarr1_35 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.956, 0.269, -0.116),
+			Vec3(-0.972, 0.232, -0.038),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(922.125, 4562.125, -62.875),
+	},
+	DEFEND_Axis_PastBarr1_36 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.195, -0.980, 0.031),
+			Vec3(-0.639, 0.765, -0.077),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(554.701, 4076.875, -18.875),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_PastBarr1_40 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.570, -0.822, 0.007),
+			Vec3(-0.823, -0.563, 0.077),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1346.181, 5345.714, -191.796),
+		Roles = 
+		{
+			"DEFENDER2",
+			"DEFENDER3",
+		},
+	},
+	DEFEND_Axis_PastBarr1_41 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.539, -0.842, -0.007),
+			Vec3(0.928, -0.372, -0.001),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1133.274, 5346.960, -154.875),
+		Roles = 
+		{
+			"DEFENDER2",
+			"DEFENDER3",
+		},
+		Stance = "prone",
+	},
+	DEFEND_Axis_PastBarr1_42 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.252, -0.968, 0.011),
+			Vec3(-0.889, -0.450, 0.084),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1842.350, 5335.871, -206.875),
+		Roles = 
+		{
+			"DEFENDER2",
+			"DEFENDER3",
+		},
+	},
+	DEFEND_Axis_PastBarr1_43 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.059, -0.992, 0.115),
+			Vec3(0.628, -0.777, -0.044),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1213.706, 5429.875, -146.875),
+		Roles = 
+		{
+			"DEFENDER2",
+			"DEFENDER3",
+		},
+		Stance = "crouch",
+	},
+	DEFEND_Axis_PastBarr2_20 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.447, 0.883, 0.140),
+			Vec3(-0.895, 0.426, 0.132),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2437.874, 2330.125, -318.875),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_PastBarr2_21 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.560, -0.683, 0.469),
+			Vec3(-0.981, 0.183, 0.057),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2437.875, 2621.875, -318.875),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_PastBarr2_22 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.869, 0.492, -0.043),
+			Vec3(0.378, 0.925, -0.043),
+		},
+		DisableCM = 1,
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1341.875, 2482.169, -254.875),
+	},
+	DEFEND_Axis_PastBarr2_23 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.316, 0.949, -0.001),
+			Vec3(0.728, 0.685, 0.002),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1106.126, 2418.151, -254.875),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_PastBarr2_24 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.931, 0.365, -0.025),
+			Vec3(-0.230, 0.972, -0.041),
+		},
+		DisableCM = 1,
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1042.126, 2482.159, -254.875),
+	},
+	DEFEND_Axis_PastBarr2_25 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.885, 0.464, 0.029),
+			Vec3(-0.078, 0.932, 0.355),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(541.855, 2498.125, -318.875),
+	},
+	DEFEND_Axis_PastBarr2_26 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.493, 0.870, 0.004),
+			Vec3(-0.105, -0.138, 0.985),
+		},
+		DisableCM = 1,
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(650.125, 2376.874, -286.875),
+	},
+	DEFEND_Axis_PastBarr2_27 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.059, -0.985, 0.164),
+			Vec3(0.856, -0.516, 0.039),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(426.125, 3677.875, -318.875),
+	},
+	DEFEND_Axis_PastBarr2_28 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.255, -0.955, 0.148),
+			Vec3(-0.999, -0.038, 0.033),
+		},
+		DisableCM = 1,
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2436.432, 3379.611, -254.366),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_PastBarr2_29 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.962, -0.271, -0.004),
+			Vec3(-0.102, -0.988, 0.118),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2290.380, 3570.929, -223.127),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_PastBarr2_30 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.908, 0.413, 0.068),
+			Vec3(-0.408, -0.910, -0.076),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2026.776, 4392.397, -206.875),
+	},
+	DEFEND_Axis_PastBarr2_31 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.902, -0.424, 0.083),
+			Vec3(-0.031, -0.999, -0.028),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1839.860, 5335.823, -206.875),
+	},
+	DEFEND_Axis_PastBarr2_32 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.865, -0.494, 0.084),
+			Vec3(0.052, -0.999, -0.009),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1690.725, 5335.875, -206.875),
+	},
+	DEFEND_Axis_PastBarr2_33 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.260, -0.962, 0.083),
+			Vec3(0.142, 0.986, 0.091),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1554.128, 4190.855, -222.397),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_PastBarr2_34 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.960, 0.107, 0.259),
+			Vec3(0.139, 0.990, -0.004),
+		},
+		DisableCM = 1,
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1553.847, 2207.321, -222.875),
+	},
+	DEFEND_Axis_PastBarr2_35 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.762, 0.647, 0.028),
+			Vec3(-0.053, -0.049, 0.997),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2117.590, 2330.125, -318.875),
+	},
+	DEFEND_Axis_PastBarr2_36 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.622, -0.781, -0.055),
+			Vec3(-0.632, 0.770, 0.086),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2029.872, 4160.939, -227.558),
+	},
+	DEFEND_Axis_PastBarr2_37 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.339, 0.940, 0.028),
+			Vec3(0.244, -0.968, 0.052),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(1554.127, 4393.213, -206.875),
+	},
+	DEFEND_Axis_PastBarr2_38 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.314, -0.944, -0.100),
+			Vec3(0.232, -0.885, -0.404),
+		},
+		DisableCM = 1,
+		MaxCampTime = 80,
+		MinCampTime = 60,
+		Position = Vec3(1546.464, 3795.164, 106.377),
+	},
+	DEFEND_Axis_PastBarr2_39 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.283, -0.955, -0.086),
+			Vec3(0.346, 0.885, -0.311),
+		},
+		MaxCampTime = 80,
+		MinCampTime = 60,
+		Position = Vec3(1601.871, 3845.805, 101.125),
+	},
+	DEFEND_Axis_PastBarr2_40 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.967, 0.181, -0.178),
+		},
+		DisableCM = 1,
+		MaxCampTime = 80,
+		MinCampTime = 60,
+		Position = Vec3(1501.263, 4554.125, 106.748),
+	},
+	DEFEND_Axis_Tank_BackWay_10 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.573, 0.820, -0.003),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(306.139, -1004.930, 65.165),
+		Roles = 
+		{
+			"DEFENDER3",
+		},
+	},
+	DEFEND_Axis_Tank_BackWay_11 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.997, 0.030, -0.072),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(656.436, -13.875, 113.125),
+		Roles = 
+		{
+			"DEFENDER3",
+		},
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Tank_BackWay_12 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.961, -0.257, -0.107),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(726.423, 45.840, 113.125),
+		Roles = 
+		{
+			"DEFENDER3",
+		},
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Tank_BackWay_13 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.882, 0.462, 0.094),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(616.946, -205.550, 65.125),
+		Roles = 
+		{
+			"DEFENDER3",
+		},
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Tank_BackWay_14 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.162, 0.987, -0.003),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1136.937, -891.133, 65.286),
+		Roles = 
+		{
+			"DEFENDER3",
+		},
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Tank_BackWay_15 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.369, 0.929, 0.019),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(335.560, -1133.417, 65.348),
+		Roles = 
+		{
+			"DEFENDER3",
+		},
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Tank_BackWay_16 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.668, 0.744, -0.013),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(83.539, -1008.969, 135.125),
+		Roles = 
+		{
+			"DEFENDER3",
+		},
+		Stance = "prone",
+	},
+	DEFEND_Axis_Tank_BackWay_17 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.064, 0.998, 0.021),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(970.931, -892.494, 65.125),
+		Roles = 
+		{
+			"DEFENDER3",
+		},
+		Stance = "prone",
+	},
+	DEFEND_Axis_Tank_BackWay_18 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.812, 0.581, 0.061),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(573.454, -292.344, 65.125),
+		Roles = 
+		{
+			"DEFENDER3",
+		},
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Tank_InsArea_10 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.976, -0.211, 0.055),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-242.999, -290.445, 65.130),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Tank_InsArea_11 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.527, -0.850, -0.001),
+			Vec3(0.975, -0.224, 0.013),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-1212.945, -282.854, 65.172),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	DEFEND_Axis_Tank_InsArea_12 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.298, -0.954, 0.026),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-1149.579, -96.756, 65.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	DEFEND_Axis_Tank_InsArea_13 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.131, -0.991, 0.018),
+			Vec3(0.905, -0.425, 0.021),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-1318.808, -338.179, 65.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	DEFEND_Axis_Tank_InsArea_14 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.988, 0.153, 0.017),
+			Vec3(0.432, 0.902, -0.009),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-1253.875, -621.875, 65.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	DEFEND_Axis_Tank_InsArea_15 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.235, 0.972, 0.005),
+			Vec3(0.978, 0.209, 0.005),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-1193.777, -729.187, 65.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	DEFEND_Axis_Tank_InsArea_16 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.364, 0.930, 0.042),
+			Vec3(0.939, 0.342, 0.033),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-917.626, -941.853, 65.172),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Tank_InsArea_17 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.534, -0.845, 0.037),
+			Vec3(0.803, -0.596, 0.028),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-828.253, 198.110, 65.134),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	DEFEND_Axis_Tank_InsArea_18 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.338, -0.941, 0.013),
+			Vec3(0.871, -0.490, 0.013),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-947.245, 170.149, 64.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	DEFEND_Axis_Tank_InsArea_19 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.932, -0.359, 0.037),
+			Vec3(0.964, -0.265, 0.009),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-450.060, -200.410, 65.134),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	DEFEND_Axis_Tank_InsArea_20 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.900, 0.434, 0.026),
+			Vec3(-0.706, 0.707, 0.029),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-718.370, -941.857, 65.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Tank_InsArea_21 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.582, -0.788, 0.201),
+			Vec3(0.962, -0.270, 0.034),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-1071.308, -288.944, 65.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Tank_InsArea_22 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.851, 0.525, 0.012),
+			Vec3(-0.820, 0.572, 0.026),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-353.949, -940.660, 70.045),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Tank_InsArea_23 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.524, 0.851, -0.036),
+			Vec3(0.795, 0.607, -0.015),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-561.732, -1109.871, 135.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Tank_InsArea_24 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.110, -0.994, 0.001),
+			Vec3(0.985, 0.174, 0.001),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-1087.061, 106.130, 64.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	DEFEND_Axis_Tank_InsArea_25 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.949, -0.316, 0.018),
+			Vec3(-0.094, -0.996, -0.007),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-1047.867, 170.125, 64.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	DEFEND_Axis_Tank_MainWay_10 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.936, -0.350, 0.027),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-2333.875, 69.875, 65.198),
+		Roles = 
+		{
+			"DEFENDER",
+		},
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Tank_MainWay_11 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.956, -0.290, -0.050),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-1466.354, 45.841, 109.367),
+		Roles = 
+		{
+			"DEFENDER",
+		},
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Tank_MainWay_12 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.953, 0.304, 0.018),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-2452.949, -167.990, 65.125),
+		Roles = 
+		{
+			"DEFENDER",
+		},
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Tank_MainWay_13 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.228, 0.973, -0.035),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-2079.911, -769.861, 65.125),
+		Roles = 
+		{
+			"DEFENDER",
+		},
+	},
+	DEFEND_Axis_Tank_MainWay_14 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.949, -0.313, -0.030),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-1378.126, -368.520, 65.125),
+		Roles = 
+		{
+			"DEFENDER",
+		},
+	},
+	DEFEND_Axis_Tank_MainWay_15 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.455, 0.890, -0.026),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-1405.056, -653.794, 65.125),
+		Roles = 
+		{
+			"DEFENDER",
+		},
+	},
+	DEFEND_Axis_Tank_MainWay_16 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.688, 0.726, 0.005),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-1466.740, -279.713, 65.125),
+		Roles = 
+		{
+			"DEFENDER",
+		},
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Tank_MainWay_17 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.805, 0.593, 0.002),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-2373.860, -386.320, 65.125),
+		Roles = 
+		{
+			"DEFENDER",
+		},
+	},
+	DEFEND_Axis_Tank_MainWay_18 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.850, 0.522, -0.066),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(-1466.529, -131.493, 78.414),
+		Roles = 
+		{
+			"DEFENDER",
+		},
+	},
+	DEFEND_Axis_TruckBarrier_10 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.615, -0.788, 0.014),
+			Vec3(-0.870, 0.493, 0.023),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2890.724, 4616.902, -194.739),
+	},
+	DEFEND_Axis_TruckBarrier_11 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.354, 0.935, -0.002),
+			Vec3(0.650, -0.760, -0.009),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3035.840, 4331.782, -193.310),
+	},
+	DEFEND_Axis_TruckBarrier_12 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.999, -0.032, 0.012),
+			Vec3(-0.066, -0.997, -0.033),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3464.246, 4956.096, -165.488),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_TruckBarrier_13 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.973, -0.226, 0.047),
+			Vec3(0.075, -0.997, -0.027),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3324.042, 5231.021, -194.077),
+	},
+	DEFEND_Axis_TruckBarrier_14 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.975, -0.215, 0.065),
+			Vec3(0.299, -0.954, 0.001),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3043.936, 5212.523, -190.875),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_TruckBarrier_15 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.205, -0.979, 0.001),
+			Vec3(-0.999, -0.018, 0.049),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3195.985, 4956.060, -206.875),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_TruckBarrier_16 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.996, 0.091, 0.025),
+			Vec3(-0.104, -0.994, -0.025),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3463.109, 4814.897, -192.491),
+	},
+	DEFEND_Axis_TruckBarrier_17 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.005, -1.000, -0.001),
+			Vec3(-0.986, 0.164, 0.031),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3427.357, 4702.673, -192.271),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_TruckBarrier_18 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.871, 0.490, 0.026),
+			Vec3(-0.196, -0.977, -0.083),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3515.203, 4249.649, -196.402),
+	},
+	DEFEND_Axis_TruckBarrier_19 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.495, -0.865, -0.079),
+			Vec3(-0.817, 0.577, 0.012),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3708.204, 4092.489, -193.306),
+	},
+	DEFEND_Axis_TruckBarrier_20 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.337, 0.941, 0.028),
+			Vec3(0.963, 0.268, 0.004),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3225.770, 3922.125, -197.393),
+	},
+	DEFEND_Axis_TruckBarrier_21 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.789, -0.615, -0.007),
+			Vec3(-0.270, 0.962, 0.026),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3113.646, 4121.681, -193.117),
+	},
+	DEFEND_Axis_TruckBarrier_22 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.172, 0.985, 0.015),
+			Vec3(0.752, -0.659, -0.014),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3065.413, 4231.527, -192.921),
+	},
+	DEFEND_Axis_TruckBarrier_23 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.430, -0.903, -0.011),
+			Vec3(-0.959, -0.278, 0.049),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2805.206, 5206.970, -190.875),
+	},
+	DEFEND_Axis_TruckBarrier_24 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.518, -0.855, -0.006),
+			Vec3(-0.926, -0.372, 0.058),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2654.404, 5228.137, -190.745),
+	},
+	DEFEND_Axis_TruckBarrier_25 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.289, -0.957, -0.022),
+			Vec3(0.734, -0.679, -0.004),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2308.377, 5276.014, -194.046),
+	},
+	DEFEND_Axis_TruckBarrier_26 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.844, -0.536, 0.002),
+			Vec3(0.094, -0.994, -0.062),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2217.220, 5194.034, -185.960),
+	},
+	DEFEND_Axis_TruckBarrier_27 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.492, 0.871, -0.015),
+			Vec3(0.988, 0.151, -0.011),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2286.180, 4744.966, -194.248),
+	},
+	DEFEND_Axis_TruckBarrier_28 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.940, 0.340, 0.039),
+			Vec3(0.990, -0.120, 0.076),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2463.655, 4772.305, -197.612),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_TruckBarrier_29 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.796, -0.605, -0.007),
+			Vec3(0.624, -0.781, 0.007),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2501.469, 5248.002, -190.875),
+	},
+	DEFEND_Axis_TruckStolen_10 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.673, -0.732, -0.108),
+			Vec3(-0.994, 0.104, 0.010),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3685.949, 3757.868, -208.813),
+	},
+	DEFEND_Axis_TruckStolen_11 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.996, 0.082, -0.039),
+			Vec3(0.027, -0.992, -0.124),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3252.806, 3757.875, -190.875),
+	},
+	DEFEND_Axis_TruckStolen_12 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.101, -0.981, -0.163),
+			Vec3(0.657, 0.752, -0.042),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3203.030, 3577.018, -158.470),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_TruckStolen_13 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.473, 0.879, 0.066),
+			Vec3(-0.867, -0.493, -0.076),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3697.522, 3427.812, -207.343),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_TruckStolen_14 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.930, 0.362, -0.058),
+			Vec3(0.574, 0.815, 0.082),
+		},
+		DisableCM = 1,
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2706.125, 2772.532, -266.875),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_TruckStolen_15 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.995, -0.089, 0.046),
+			Vec3(-0.971, 0.233, 0.054),
+			Vec3(0.479, 0.871, 0.109),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2920.014, 2825.214, -318.875),
+	},
+	DEFEND_Axis_TruckStolen_16 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.666, -0.744, -0.052),
+			Vec3(0.916, 0.400, 0.036),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2706.125, 3215.363, -221.363),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_TruckStolen_17 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.247, -0.959, -0.140),
+			Vec3(0.969, 0.247, 0.006),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2796.030, 3322.376, -215.842),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_TruckStolen_18 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.413, 0.900, 0.136),
+			Vec3(-0.940, 0.334, 0.063),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3044.050, 2781.852, -318.875),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_TruckStolen_19 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.845, -0.533, 0.049),
+			Vec3(0.070, 0.980, 0.184),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3386.592, 3195.112, -305.515),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_TruckStolen_20 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.200, 0.972, 0.125),
+			Vec3(-0.862, -0.507, -0.006),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3532.516, 3334.339, -275.060),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_TruckStolen_21 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.475, 0.878, 0.055),
+			Vec3(-0.350, -0.931, -0.108),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3197.395, 3423.244, -256.701),
+	},
+	DEFEND_Axis_TruckStolen_22 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.029, -0.995, -0.097),
+			Vec3(0.968, 0.247, 0.041),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3026.248, 3398.421, -210.167),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_TruckStolen_23 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.854, 0.520, 0.009),
+			Vec3(-0.461, -0.885, -0.068),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3690.231, 4120.042, -193.122),
+	},
+	DEFEND_Axis_TruckStolen_24 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.868, 0.496, 0.014),
+			Vec3(-0.242, -0.969, -0.051),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3603.584, 4204.646, -192.998),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_TruckStolen_25 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.631, 0.776, 0.022),
+			Vec3(-0.531, -0.843, -0.092),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3617.814, 3848.619, -206.875),
+	},
+	DEFEND_Axis_TruckStolen_26 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.817, -0.545, 0.187),
+			Vec3(-0.243, 0.946, 0.217),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(3132.276, 2717.358, -318.875),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_TruckStolen_27 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.050, -0.994, -0.097),
+			Vec3(0.987, 0.162, -0.007),
+		},
+		MaxCampTime = 60,
+		MinCampTime = 40,
+		Position = Vec3(2930.085, 3351.081, -217.739),
+		Stance = "crouch",
+	},
+	DEFEND_Axis_Truck_00 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.039, -0.999, 0.012),
+			Vec3(-0.953, -0.303, 0.014),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1986.258, 3392.107, -318.875),
+	},
+	DEFEND_Axis_Truck_01 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.376, -0.915, 0.146),
+			Vec3(-0.773, -0.634, 0.012),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1453.821, 3676.845, -307.174),
+	},
+	DEFEND_Axis_Truck_02 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.900, 0.427, 0.084),
+			Vec3(-0.737, 0.672, 0.068),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1538.181, 2522.125, -318.875),
+	},
+	DEFEND_Axis_Truck_03 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.938, 0.344, 0.053),
+			Vec3(-0.407, 0.912, 0.042),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2388.148, 2330.183, -318.875),
+	},
+	DEFEND_Axis_Truck_10 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.200, -0.961, 0.192),
+			Vec3(-0.991, 0.123, 0.042),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2256.113, 3186.125, -318.875),
+	},
+	DEFEND_Axis_Truck_11 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.984, -0.176, -0.022),
+			Vec3(-0.192, -0.977, 0.092),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2393.455, 3467.908, -233.790),
+	},
+	DEFEND_Axis_Truck_12 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.032, -0.994, 0.109),
+			Vec3(-0.923, -0.382, -0.038),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2213.738, 3585.534, -240.911),
+	},
+	DEFEND_Axis_Truck_13 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.801, -0.598, -0.009),
+			Vec3(-0.774, -0.618, 0.140),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2304.170, 3117.875, -318.875),
+	},
+	DEFEND_Axis_Truck_14 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.956, 0.294, 0.005),
+			Vec3(-1.000, 0.008, 0.018),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2472.303, 2842.126, -318.875),
+	},
+	DEFEND_Axis_Truck_15 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.722, -0.676, 0.151),
+			Vec3(0.732, 0.681, 0.017),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(2305.011, 2786.092, -318.875),
+	},
+	DEFEND_Axis_Truck_16 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.908, 0.419, 0.025),
+			Vec3(-0.868, 0.496, 0.010),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1656.698, 2522.125, -318.875),
+	},
+	DEFEND_Axis_Truck_17 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.688, -0.707, 0.163),
+			Vec3(-0.947, -0.309, 0.086),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1673.241, 3099.418, -318.875),
+	},
+	DEFEND_Axis_Truck_18 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.581, -0.808, 0.100),
+			Vec3(-0.912, -0.407, 0.050),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1638.550, 3296.377, -318.875),
+	},
+	DEFEND_Axis_Truck_19 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.865, 0.501, -0.043),
+			Vec3(-0.405, 0.913, -0.043),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1042.125, 2482.125, -254.875),
+	},
+	DEFEND_Axis_Truck_20 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.966, -0.259, -0.012),
+			Vec3(0.757, 0.653, -0.027),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1306.123, 2496.012, -254.875),
+	},
+	DEFEND_Axis_Truck_21 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.520, 0.851, -0.076),
+			Vec3(0.975, -0.114, 0.192),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1530.127, 2292.278, -206.875),
+	},
+	DEFEND_Axis_Truck_22 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.998, 0.057, -0.002),
+			Vec3(0.156, 0.982, -0.103),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1530.125, 2412.760, -206.875),
+	},
+	DEFEND_Axis_Truck_23 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.804, 0.595, -0.006),
+			Vec3(-0.795, 0.585, 0.162),
+		},
+		MaxCampTime = 40,
+		MinCampTime = 20,
+		Position = Vec3(1935.810, 2330.125, -318.736),
+	},
+	ESCORT_Tank = 
+	{
+		Offsets = 
+		{
+			Vec3(125.071, 59.697, -29.876),
+			Vec3(129.150, -91.907, -29.876),
+			Vec3(1.248, -219.657, -29.876),
+			Vec3(-132.987, -90.862, -29.876),
+			Vec3(-129.285, 56.513, -29.875),
+		},
+		Position = Vec3(-1006.850, -380.576, 65.172),
+		Vehicle = "MOVER_tank",
+	},
+	ESCORT_Truck = 
+	{
+		Offsets = 
+		{
+			Vec3(88.860, 39.179, -32.375),
+			Vec3(88.743, -77.953, -32.375),
+			Vec3(4.372, -170.995, -32.375),
+			Vec3(-86.923, -76.353, -32.375),
+			Vec3(-87.432, 38.448, -32.375),
+		},
+		Position = Vec3(2124.078, 2782.729, -318.875),
+		Vehicle = "MOVER_truck",
+	},
+	FLAG_gold_crate = 
+	{
+		CreateOnLoad = 0,
+		Position = Vec3(1765.000, 1264.000, -202.875),
+		TeamAvailability = 4,
+	},
+	HEALTHCAB_south_healthcabinet = 
+	{
+		CreateOnLoad = 0,
+		Position = Vec3(2384.000, 469.000, 6.000),
+		TeamAvailability = 6,
+	},
+	HEALTHCAB_south_healthcabinet_1 = 
+	{
+		CreateOnLoad = 0,
+		Position = Vec3(824.000, 4449.000, 19.000),
+		TeamAvailability = 6,
+	},
+	MOBILEMG42_Axis_Barrier1_00 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.300, -0.952, 0.064),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(1339.628, 1898.859, 1.125),
+	},
+	MOBILEMG42_Axis_Barrier1_01 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.129, -0.990, 0.064),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(734.324, 1905.591, 1.125),
+	},
+	MOBILEMG42_Axis_Barrier1_02 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.551, -0.833, 0.046),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(1590.138, 1892.511, 1.125),
+	},
+	MOBILEMG42_Axis_Barrier1_03 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.073, 0.997, 0.034),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(84.100, 1134.176, 1.125),
+	},
+	MOBILEMG42_Axis_Barrier2_00 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.969, 0.225, -0.099),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(1461.463, 4604.187, 101.125),
+	},
+	MOBILEMG42_Axis_Barrier2_01 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.292, -0.956, 0.018),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(1447.036, 5402.012, -200.942),
+	},
+	MOBILEMG42_Axis_Barrier2_02 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.558, -0.829, 0.010),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(2098.860, 4599.625, -206.875),
+	},
+	MOBILEMG42_Axis_Barrier2_03 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.908, -0.406, 0.101),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(2052.106, 5315.228, -206.875),
+	},
+	MOBILEMG42_Axis_Bridge_20 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.088, -0.995, 0.045),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(68.051, 3780.986, -30.875),
+	},
+	MOBILEMG42_Axis_Bridge_21 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.077, -0.997, 0.028),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(408.306, 4468.325, -18.875),
+	},
+	MOBILEMG42_Axis_FinalTurn_00 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.962, -0.266, 0.063),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(1769.991, 79.681, 35.384),
+	},
+	MOBILEMG42_Axis_FinalTurn_01 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.991, 0.100, 0.089),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(1727.787, -107.936, 33.183),
+	},
+	MOBILEMG42_Axis_FinalTurn_02 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.926, -0.373, 0.063),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(1526.118, 38.134, 37.937),
+	},
+	MOBILEMG42_Axis_FinalTurn_03 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.131, -0.991, -0.010),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(666.583, 13.551, 113.125),
+	},
+	MOBILEMG42_Axis_Gold_00 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.960, -0.269, 0.077),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(1783.458, 1880.968, -254.702),
+	},
+	MOBILEMG42_Axis_Gold_01 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.041, 0.996, 0.083),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(1549.881, 1281.180, -254.702),
+	},
+	MOBILEMG42_Axis_Gold_02 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.616, 0.784, 0.078),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(1839.776, 1250.482, -254.705),
+	},
+	MOBILEMG42_Axis_Gold_03 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.833, 0.549, 0.069),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(1855.083, 1430.465, -254.875),
+	},
+	MOBILEMG42_Axis_PastBarr1_00 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.102, -0.993, 0.062),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(427.703, 5123.427, -97.987),
+	},
+	MOBILEMG42_Axis_PastBarr1_01 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.083, -0.995, 0.064),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(103.850, 4932.362, -94.875),
+	},
+	MOBILEMG42_Axis_PastBarr1_02 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.934, -0.358, 0.002),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(611.538, 5201.171, -121.910),
+	},
+	MOBILEMG42_Axis_PastBarr1_03 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.996, -0.094, -0.003),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(768.560, 4774.246, -141.235),
+	},
+	MOBILEMG42_Axis_PastBarr2_00 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.207, -0.976, 0.065),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(2007.281, 5390.338, -206.875),
+	},
+	MOBILEMG42_Axis_PastBarr2_01 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.492, 0.871, 0.006),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(1216.037, 2392.188, -254.875),
+	},
+	MOBILEMG42_Axis_PastBarr2_02 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.396, 0.915, 0.080),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(2327.082, 2120.616, -324.941),
+	},
+	MOBILEMG42_Axis_PastBarr2_03 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.962, -0.260, 0.084),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(2490.032, 5120.310, -206.875),
+	},
+	MOBILEMG42_Axis_PastBarr2_04 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.998, -0.041, 0.037),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(199.012, 2890.676, -318.717),
+	},
+	MOBILEMG42_Axis_PastBarr2_05 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.993, -0.095, 0.072),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(2569.098, 2865.098, -318.875),
+	},
+	MOBILEMG42_Axis_Tank_BackWay_00 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.321, 0.947, 0.014),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(719.450, -875.296, 81.125),
+		Roles = 
+		{
+			"DEFENDER3",
+		},
+	},
+	MOBILEMG42_Axis_Tank_BackWay_01 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.128, 0.992, 0.016),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(893.758, -909.743, 65.125),
+		Roles = 
+		{
+			"DEFENDER3",
+		},
+	},
+	MOBILEMG42_Axis_Tank_BackWay_02 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.035, 0.999, 0.016),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(1065.900, -932.773, 65.125),
+		Roles = 
+		{
+			"DEFENDER3",
+		},
+	},
+	MOBILEMG42_Axis_Tank_InsArea_00 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.768, 0.640, -0.013),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(-375.964, -1028.878, 135.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	MOBILEMG42_Axis_Tank_InsArea_01 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.559, -0.824, 0.098),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(-402.528, 571.602, 64.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	MOBILEMG42_Axis_Tank_InsArea_02 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.026, 0.999, 0.047),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(-1062.127, -1170.752, 65.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	MOBILEMG42_Axis_Tank_InsArea_03 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.165, 0.986, -0.003),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(-782.791, -1293.112, 135.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	MOBILEMG42_Axis_Tank_InsArea_04 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.950, 0.312, 0.021),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(547.961, -897.408, 81.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	MOBILEMG42_Axis_Tank_MainWay_00 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.279, 0.959, 0.043),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(-1510.700, -749.319, 65.198),
+		Roles = 
+		{
+			"DEFENDER",
+		},
+	},
+	MOBILEMG42_Axis_Tank_MainWay_01 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.298, 0.955, 0.014),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(-2167.797, -690.251, 65.198),
+		Roles = 
+		{
+			"DEFENDER",
+		},
+	},
+	MOBILEMG42_Axis_Tank_MainWay_02 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.457, 0.889, 0.022),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(-2291.737, -686.695, 65.198),
+		Roles = 
+		{
+			"DEFENDER",
+		},
+	},
+	MOBILEMG42_Axis_TruckBarrier_00 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.985, -0.166, 0.049),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(3202.863, 5162.706, -201.952),
+	},
+	MOBILEMG42_Axis_TruckBarrier_01 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.086, -0.996, 0.028),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(3333.239, 5098.934, -200.118),
+	},
+	MOBILEMG42_Axis_TruckBarrier_02 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.548, -0.837, 0.012),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(3005.295, 4469.997, -193.735),
+	},
+	MOBILEMG42_Axis_TruckBarrier_03 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.965, 0.253, 0.065),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(2722.409, 4724.684, -192.432),
+	},
+	MOBILEMG42_Axis_TruckStolen_00 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.757, -0.652, -0.048),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(3787.834, 3723.568, -203.358),
+	},
+	MOBILEMG42_Axis_TruckStolen_01 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.788, 0.615, 0.036),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(3748.190, 3935.990, -195.960),
+	},
+	MOBILEMG42_Axis_TruckStolen_02 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.343, 0.938, 0.049),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(3194.865, 3946.990, -192.472),
+	},
+	MOBILEMG42_Axis_TruckStolen_03 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.850, -0.524, -0.052),
+		},
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(3787.839, 3550.854, -209.203),
+	},
+	MOUNTMG42_Bridge = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.397, -0.902, -0.172),
+			Vec3(0.277, -0.961, 0.014),
+		},
+		CreateOnLoad = 0,
+		MaxCampTime = 240,
+		MinCampTime = 180,
+		Position = Vec3(-184.000, 3625.000, 36.000),
+		TeamAvailability = 6,
+	},
+	MOUNT_Tank = 
+	{
+		AimMode = "velocity",
+		Offsets = 
+		{
+			Vec3(125.071, 59.697, -29.876),
+			Vec3(129.150, -91.907, -29.876),
+			Vec3(1.248, -219.657, -29.876),
+			Vec3(-132.987, -90.862, -29.876),
+			Vec3(-129.285, 56.513, -29.875),
+		},
+		Position = Vec3(-1064.628, -345.791, 65.236),
+		Vehicle = "MOVER_tank",
+	},
+	PLANTMINE_Axis_Barrier1_20 = 
+	{
+		Position = Vec3(2134.548, 862.052, 1.125),
+	},
+	PLANTMINE_Axis_Barrier1_21 = 
+	{
+		Position = Vec3(2251.939, 945.438, 1.125),
+	},
+	PLANTMINE_Axis_Barrier1_22 = 
+	{
+		Position = Vec3(2262.881, 1108.729, 1.125),
+	},
+	PLANTMINE_Axis_Barrier1_23 = 
+	{
+		Position = Vec3(2131.226, 1013.409, 1.125),
+	},
+	PLANTMINE_Axis_Barrier1_24 = 
+	{
+		Position = Vec3(2145.090, 1158.484, 1.125),
+	},
+	PLANTMINE_Axis_Barrier1_25 = 
+	{
+		Position = Vec3(2002.987, 1167.599, 1.125),
+	},
+	PLANTMINE_Axis_Barrier1_26 = 
+	{
+		Position = Vec3(1911.004, 1277.641, 1.628),
+	},
+	PLANTMINE_Axis_Barrier1_27 = 
+	{
+		Position = Vec3(1653.338, 1590.332, 24.709),
+	},
+	PLANTMINE_Axis_Barrier1_28 = 
+	{
+		Position = Vec3(1698.309, 1239.590, 17.704),
+	},
+	PLANTMINE_Axis_CaveWay_00 = 
+	{
+		Position = Vec3(2555.313, 3053.581, -318.875),
+	},
+	PLANTMINE_Axis_CaveWay_01 = 
+	{
+		Position = Vec3(2619.309, 2859.798, -318.875),
+	},
+	PLANTMINE_Axis_CaveWay_02 = 
+	{
+		Position = Vec3(2763.035, 2866.024, -318.875),
+	},
+	PLANTMINE_Axis_CaveWay_03 = 
+	{
+		Position = Vec3(2769.711, 3063.608, -318.875),
+	},
+	PLANTMINE_Axis_CaveWay_04 = 
+	{
+		Position = Vec3(2900.516, 3110.829, -318.875),
+	},
+	PLANTMINE_Axis_CaveWay_05 = 
+	{
+		Position = Vec3(2982.094, 2898.177, -318.875),
+	},
+	PLANTMINE_Axis_CaveWay_06 = 
+	{
+		Position = Vec3(3141.178, 3001.489, -318.875),
+	},
+	PLANTMINE_Axis_CaveWay_07 = 
+	{
+		Position = Vec3(3059.813, 3256.966, -291.984),
+	},
+	PLANTMINE_Axis_CaveWay_08 = 
+	{
+		Position = Vec3(3262.019, 3145.020, -316.472),
+	},
+	PLANTMINE_Axis_CaveWay_09 = 
+	{
+		Position = Vec3(3383.558, 3292.068, -284.305),
+	},
+	PLANTMINE_Axis_CaveWay_10 = 
+	{
+		Position = Vec3(3239.228, 3454.676, -250.807),
+	},
+	PLANTMINE_Axis_CaveWay_11 = 
+	{
+		Position = Vec3(3304.179, 3559.657, -231.147),
+	},
+	PLANTMINE_Axis_CaveWay_12 = 
+	{
+		Position = Vec3(3494.456, 3477.619, -246.470),
+	},
+	PLANTMINE_Axis_CaveWay_13 = 
+	{
+		Position = Vec3(3553.909, 3690.417, -217.431),
+	},
+	PLANTMINE_Axis_CaveWay_14 = 
+	{
+		Position = Vec3(3339.572, 3733.980, -211.986),
+	},
+	PLANTMINE_Axis_CaveWay_15 = 
+	{
+		Position = Vec3(3555.205, 3845.327, -206.875),
+	},
+	PLANTMINE_Axis_CaveWay_16 = 
+	{
+		Position = Vec3(3533.005, 3974.126, -206.875),
+	},
+	PLANTMINE_Axis_CaveWay_17 = 
+	{
+		Position = Vec3(3318.707, 3953.989, -206.875),
+	},
+	PLANTMINE_Axis_CaveWay_18 = 
+	{
+		Position = Vec3(3265.834, 4082.064, -206.875),
+	},
+	PLANTMINE_Axis_CaveWay_19 = 
+	{
+		Position = Vec3(3481.362, 4120.981, -207.875),
+	},
+	PLANTMINE_Axis_CaveWay_20 = 
+	{
+		Position = Vec3(3426.888, 4248.227, -207.875),
+	},
+	PLANTMINE_Axis_CaveWay_21 = 
+	{
+		Position = Vec3(3194.437, 4233.525, -206.875),
+	},
+	PLANTMINE_Axis_CaveWay_22 = 
+	{
+		Position = Vec3(3365.995, 4383.021, -206.733),
+	},
+	PLANTMINE_Axis_Gold_30 = 
+	{
+		Position = Vec3(1839.650, 2782.183, -318.875),
+	},
+	PLANTMINE_Axis_Gold_31 = 
+	{
+		Position = Vec3(1881.214, 2929.730, -318.875),
+	},
+	PLANTMINE_Axis_Gold_32 = 
+	{
+		Position = Vec3(1944.102, 2809.056, -318.875),
+	},
+	PLANTMINE_Axis_Gold_33 = 
+	{
+		Position = Vec3(1992.087, 2918.919, -318.875),
+	},
+	PLANTMINE_Axis_Gold_34 = 
+	{
+		Position = Vec3(2043.894, 3009.930, -318.875),
+	},
+	PLANTMINE_Axis_Gold_35 = 
+	{
+		Position = Vec3(2051.240, 2864.649, -318.875),
+	},
+	PLANTMINE_Axis_Gold_36 = 
+	{
+		Position = Vec3(2015.379, 2747.083, -318.875),
+	},
+	PLANTMINE_Axis_Gold_37 = 
+	{
+		Position = Vec3(2168.093, 2829.179, -318.875),
+	},
+	PLANTMINE_Axis_Gold_38 = 
+	{
+		Position = Vec3(2214.104, 3062.337, -318.875),
+	},
+	PLANTMINE_Axis_PastBarr2_10 = 
+	{
+		Position = Vec3(1831.204, 2870.377, -318.875),
+	},
+	PLANTMINE_Axis_PastBarr2_11 = 
+	{
+		Position = Vec3(1953.906, 3013.965, -318.875),
+	},
+	PLANTMINE_Axis_PastBarr2_12 = 
+	{
+		Position = Vec3(1857.870, 2711.163, -318.875),
+	},
+	PLANTMINE_Axis_PastBarr2_13 = 
+	{
+		Position = Vec3(1939.247, 2582.774, -318.875),
+	},
+	PLANTMINE_Axis_PastBarr2_14 = 
+	{
+		Position = Vec3(2011.999, 2447.825, -318.875),
+	},
+	PLANTMINE_Axis_PastBarr2_15 = 
+	{
+		Position = Vec3(2160.662, 2547.127, -318.875),
+	},
+	PLANTMINE_Axis_PastBarr2_16 = 
+	{
+		Position = Vec3(2078.597, 2707.027, -318.875),
+	},
+	PLANTMINE_Axis_PastBarr2_17 = 
+	{
+		Position = Vec3(1997.951, 2834.091, -318.875),
+	},
+	PLANTMINE_Axis_PastBarr2_18 = 
+	{
+		Position = Vec3(2050.809, 2924.553, -318.875),
+	},
+	PLANTMINE_Axis_PastBarr2_19 = 
+	{
+		Position = Vec3(2110.472, 3063.327, -318.875),
+	},
+	PLANTMINE_Axis_Tank_InsArea_30 = 
+	{
+		Position = Vec3(-999.548, -101.984, 65.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	PLANTMINE_Axis_Tank_InsArea_31 = 
+	{
+		Position = Vec3(-964.361, 23.179, 65.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	PLANTMINE_Axis_Tank_InsArea_32 = 
+	{
+		Position = Vec3(-832.194, 74.410, 65.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	PLANTMINE_Axis_Tank_InsArea_33 = 
+	{
+		Position = Vec3(-740.222, -22.791, 65.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	PLANTMINE_Axis_Tank_InsArea_34 = 
+	{
+		Position = Vec3(-710.818, -121.364, 65.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	PLANTMINE_Axis_Tank_InsArea_35 = 
+	{
+		Position = Vec3(-1079.651, -156.072, 65.132),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	PLANTMINE_Axis_Tank_InsArea_36 = 
+	{
+		Position = Vec3(-703.268, 369.337, 65.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	PLANTMINE_Axis_Tank_InsArea_37 = 
+	{
+		Position = Vec3(-708.549, 242.258, 65.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	PLANTMINE_Axis_Tank_InsArea_38 = 
+	{
+		Position = Vec3(-501.183, 361.729, 65.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	PLANTMINE_Axis_Tank_InsArea_39 = 
+	{
+		Position = Vec3(-512.836, 246.716, 65.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	PLANTMINE_Axis_Tank_InsArea_40 = 
+	{
+		Position = Vec3(-563.315, 90.764, 65.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	PLANTMINE_Axis_Tank_InsArea_41 = 
+	{
+		Position = Vec3(-171.895, -35.136, 65.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	PLANTMINE_Axis_Tank_InsArea_42 = 
+	{
+		Position = Vec3(-249.279, 218.803, 65.125),
+		Roles = 
+		{
+			"DEFENDER1",
+			"DEFENDER2",
+		},
+	},
+	PLANT_Command_Post = 
+	{
+		CoverSpots = 
+		{
+			{
+				AimVectors = 
+				{
+					Vec3(-0.996, 0.093, -0.004),
+				},
+				position = Vec3(1707.669, 1730.420, 24.125),
+				stance = "stand",
+			},
+		},
+		CreateOnLoad = 0,
+		DetonateSpots = 
+		{
+			Vec3(1518.682, 1605.130, 24.125),
+		},
+		ExplosiveType = 3,
+		Position = Vec3(1709.500, 1839.000, 52.000),
+		TeamAvailability = 6,
+	},
+	PLANT_Tank_Barrier_1 = 
+	{
+		CoverSpots = 
+		{
+			{
+				AimVectors = 
+				{
+					Vec3(0.305, 0.952, -0.037),
+				},
+				position = Vec3(802.125, 706.925, 45.438),
+				stance = "stand",
+			},
+		},
+		CreateOnLoad = 0,
+		ExplosiveType = 1,
+		Position = Vec3(960.000, 1058.003, 28.003),
+		TeamAvailability = 4,
+	},
+	PLANT_Tank_Barrier_2 = 
+	{
+		CoverSpots = 
+		{
+			{
+				AimVectors = 
+				{
+					Vec3(-0.492, 0.866, 0.085),
+					Vec3(-0.986, 0.163, 0.019),
+				},
+				position = Vec3(1962.869, 3986.125, -233.351),
+				stance = "stand",
+			},
+			{
+				AimVectors = 
+				{
+					Vec3(-0.843, -0.538, -0.005),
+					Vec3(-0.986, 0.105, 0.133),
+				},
+				position = Vec3(2123.213, 4580.848, -183.875),
+				stance = "stand",
+			},
+		},
+		CreateOnLoad = 0,
+		ExplosiveType = 1,
+		Position = Vec3(1737.000, 4388.997, -172.996),
+		TeamAvailability = 4,
+	},
+	PLANT_Truck_Barrier = 
+	{
+		CoverSpots = 
+		{
+			{
+				AimVectors = 
+				{
+					Vec3(-0.105, -0.994, -0.013),
+				},
+				position = Vec3(2014.251, 5396.208, -183.875),
+				stance = "stand",
+			},
+			{
+				AimVectors = 
+				{
+					Vec3(-0.989, -0.151, 0.002),
+				},
+				position = Vec3(3194.263, 5146.150, -180.894),
+				stance = "stand",
+			},
+		},
+		CreateOnLoad = 0,
+		ExplosiveType = 1,
+		Position = Vec3(1960.999, 4963.000, -176.998),
+		TeamAvailability = 4,
+	},
+	REPAIRMG42_Bridge = 
+	{
+		CreateOnLoad = 0,
+		Position = Vec3(-184.000, 3625.000, 36.000),
+		TeamAvailability = 6,
+	},
+	ROUTE_Allied_FirstSpawn = 
+	{
+		Position = Vec3(-1781.183, 1249.870, -190.875),
+		Radius = 125,
+	},
+	ROUTE_Axis_Spawn_1 = 
+	{
+		Position = Vec3(227.030, 3667.322, -318.875),
+		Radius = 125,
+	},
+	ROUTE_Axis_Spawn_2 = 
+	{
+		Position = Vec3(1266.474, 4381.906, -62.875),
+		Radius = 125,
+	},
+	ROUTE_CaveDoor_1 = 
+	{
+		Position = Vec3(2595.545, 1337.218, 1.125),
+		Radius = 125,
+	},
+	ROUTE_CaveDoor_2 = 
+	{
+		Position = Vec3(3382.094, 2538.373, -318.735),
+		Radius = 125,
+	},
+	ROUTE_Cave_1 = 
+	{
+		Position = Vec3(2782.329, 1870.342, -374.875),
+		Radius = 125,
+	},
+	ROUTE_Cave_2 = 
+	{
+		Position = Vec3(1590.642, 891.511, -374.875),
+		Radius = 125,
+	},
+	ROUTE_Depot_Spawn = 
+	{
+		Position = Vec3(-237.159, -1541.473, 137.125),
+		Radius = 250,
+	},
+	ROUTE_FrontDoor = 
+	{
+		Position = Vec3(1183.406, 2389.224, -254.875),
+		Radius = 125,
+	},
+	ROUTE_MainWayStairs = 
+	{
+		Position = Vec3(570.602, 2423.152, -126.875),
+		Radius = 125,
+	},
+	ROUTE_MainWay_1 = 
+	{
+		Position = Vec3(962.287, 277.250, 55.985),
+		Radius = 125,
+	},
+	ROUTE_MainWay_2 = 
+	{
+		Position = Vec3(291.946, 2006.888, 1.125),
+		Radius = 125,
+	},
+	ROUTE_Passage_1 = 
+	{
+		Position = Vec3(-667.399, 2496.294, -238.875),
+		Radius = 125,
+	},
+	ROUTE_Passage_2 = 
+	{
+		Position = Vec3(-466.336, 4392.507, -126.875),
+		Radius = 125,
+	},
+	ROUTE_RightStairs = 
+	{
+		Position = Vec3(2135.901, 2119.079, -93.778),
+		Radius = 125,
+	},
+	ROUTE_SideDoor = 
+	{
+		Position = Vec3(631.669, 1744.145, -318.729),
+		Radius = 125,
+	},
+	ROUTE_Tunnel_1 = 
+	{
+		Position = Vec3(288.526, 2775.853, -318.729),
+		Radius = 125,
+	},
+	ROUTE_Tunnel_2 = 
+	{
+		Position = Vec3(90.255, 1947.948, -318.729),
+		Radius = 125,
+	},
+	SMOKEBOMB_Allies_Barrier1_00 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.112, 0.793, 0.598),
+		},
+		Position = Vec3(797.682, -146.125, 64.125),
+	},
+	SMOKEBOMB_Allies_Barrier1_01 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.096, 0.752, 0.652),
+		},
+		Position = Vec3(796.005, -6.476, 113.295),
+	},
+	SMOKEBOMB_Allies_Barrier2_00 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.259, 0.539, 0.801),
+		},
+		Position = Vec3(-167.569, 3161.737, -296.573),
+	},
+	SMOKEBOMB_Allies_Barrier2_01 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.421, 0.470, 0.776),
+		},
+		Position = Vec3(930.946, 2891.635, -319.875),
+	},
+	SMOKEBOMB_Allies_Barrier2_02 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.232, 0.747, 0.623),
+		},
+		Position = Vec3(2160.146, 2252.193, -102.875),
+	},
+	SMOKEBOMB_Allies_Barrier2_03 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.826, 0.127, 0.549),
+		},
+		Position = Vec3(-501.875, 4369.893, -126.875),
+	},
+	SMOKEBOMB_Allies_Gold_00 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.233, -0.787, 0.572),
+		},
+		Position = Vec3(1139.350, 2447.280, -254.875),
+	},
+	SMOKEBOMB_Allies_Gold_01 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.751, -0.086, 0.655),
+		},
+		Position = Vec3(787.588, 1810.820, -318.674),
+	},
+	SMOKEBOMB_Allies_PastBarr1_00 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.308, 0.602, 0.736),
+		},
+		Position = Vec3(-176.973, 3163.841, -296.855),
+	},
+	SMOKEBOMB_Allies_PastBarr1_01 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.179, 0.635, 0.751),
+		},
+		Position = Vec3(509.031, 3099.159, -318.875),
+	},
+	SMOKEBOMB_Allies_PastBarr1_02 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.865, -0.009, 0.502),
+		},
+		Position = Vec3(-501.223, 4429.875, -126.875),
+	},
+	SMOKEBOMB_Allies_PastBarr2_00 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.933, 0.095, 0.346),
+		},
+		Position = Vec3(702.954, 3627.269, -46.719),
+	},
+	SMOKEBOMB_Allies_PastBarr2_01 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.668, 0.169, 0.724),
+		},
+		Position = Vec3(723.603, 3465.678, -318.875),
+	},
+	SMOKEBOMB_Allies_PastBarr2_02 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.074, 0.633, 0.771),
+		},
+		Position = Vec3(2062.651, 2005.875, -69.037),
+	},
+	SMOKEBOMB_Allies_PastBarr2_03 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.197, -0.229, 0.953),
+		},
+		Position = Vec3(1357.213, 4875.032, -192.888),
+	},
+	SMOKEBOMB_Allies_Tank_30 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.858, 0.097, 0.504),
+		},
+		Position = Vec3(-1779.142, -536.647, 65.125),
+		Radius = 20,
+	},
+	SMOKEBOMB_Allies_Tank_31 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.764, 0.387, 0.517),
+		},
+		Position = Vec3(-1725.609, -707.264, 65.125),
+		Radius = 20,
+	},
+	SMOKEBOMB_Allies_Tank_32 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.129, -0.650, 0.749),
+		},
+		Position = Vec3(-685.172, 541.154, 65.125),
+	},
+	SMOKEBOMB_Allies_TruckBarrier_00 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.433, 0.708, 0.558),
+		},
+		Position = Vec3(3080.693, 3361.647, -259.988),
+	},
+	SMOKEBOMB_Allies_TruckBarrier_01 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.204, 0.741, 0.640),
+		},
+		Position = Vec3(3253.024, 3316.053, -279.059),
+	},
+	SMOKEBOMB_Allies_TruckBarrier_02 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.702, 0.382, 0.601),
+		},
+		Position = Vec3(1616.720, 4661.919, -206.875),
+	},
+	SMOKEBOMB_Allies_TruckBarrier_03 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.625, -0.463, 0.629),
+		},
+		Position = Vec3(1832.831, 5258.907, -206.875),
+	},
+	SMOKEBOMB_Allies_TruckStolen_00 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.713, 0.274, 0.646),
+		},
+		Position = Vec3(2091.043, 2812.104, -318.875),
+	},
+	SMOKEBOMB_Allies_TruckStolen_01 = 
+	{
+		AimVectors = 
+		{
+			Vec3(-0.003, 0.992, 0.127),
+		},
+		Position = Vec3(3267.846, 2259.938, -46.791),
+	},
+	SMOKEBOMB_Allies_TruckStolen_02 = 
+	{
+		AimVectors = 
+		{
+			Vec3(0.165, -0.888, 0.430),
+		},
+		Position = Vec3(3318.762, 4313.655, -206.757),
+	},
+	SWITCH_Cave_Door = 
+	{
+		AimPosition = Vec3(1471.875, 2139.920, -214.343),
+		Position = Vec3(1443.120, 2140.554, -254.875),
+	},
+	SWITCH_Secret_Passage = 
+	{
+		AimPosition = Vec3(-1032.125, 1056.035, 112.338),
+		Position = Vec3(-1058.404, 1055.666, 65.268),
+	},
+	Version = 1,
+};

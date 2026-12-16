@@ -347,6 +347,32 @@ static int vg_BotState_HandOverBalance(const char *cvarName, int *bal, const cha
 	return 0;
 }
 
+/* Level the balance setting was last repeated in (vg_BotState_NewLevel). */
+static int s_vg_botBalLevel = -1;
+
+/**
+ * @brief True once per game init (map change or map_restart).
+ *
+ * Omni-bot reads BalanceTeams, MinBots and MaxBots from its omni-bot.cfg
+ * again at every game init. With SaveConfigChanges = 0 (our official
+ * servers) a "bot balanceteams 0" is never written there, so it was gone
+ * from the second map on while the mode's CVAR_TEMP still said "managed".
+ * Omni-bot then moved the bots back two seconds after each round start
+ * (found live 2026-12-16: Hide 'n Seek 4 seekers became 2). A mode that is
+ * already managing therefore repeats its commands once per level.
+ *
+ * @param[in,out] lastLevel the caller's own memory, start it with -1
+ */
+qboolean vg_BotState_NewLevel(int *lastLevel)
+{
+	if (*lastLevel == level.startTime)
+	{
+		return qfalse;
+	}
+	*lastLevel = level.startTime;
+	return qtrue;
+}
+
 void vg_BotState_ManageBalance(const char *mode, const char *cvarName, int want, const char *logTag)
 {
 	char       saved[VG_BOTSTATE_MAX];
@@ -377,6 +403,13 @@ void vg_BotState_ManageBalance(const char *mode, const char *cvarName, int want,
 		G_LogPrintf("%s: bots restore balance=%d%s\n", logTag, old, old < 0 ? " (unknown value left as it is)" : "");
 		trap_Cvar_Set(cvarName, "");
 		vg_BotState_Save(mode, "");
+		return;
+	}
+	if (want && saved[0] && vg_BotState_NewLevel(&s_vg_botBalLevel))
+	{
+		/* Still managing after a map change: say it again, see
+		 * vg_BotState_NewLevel. The saved value stays as it is. */
+		trap_SendConsoleCommand(EXEC_APPEND, "bot balanceteams 0\n");
 		return;
 	}
 	if (want && !saved[0])

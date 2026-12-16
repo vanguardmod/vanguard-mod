@@ -159,6 +159,8 @@ it the server archive ships VanguardMod's own additions (repo
 | Map | Files | Map pk3 |
 |---|---|---|
 | `adlernest_hns` (Hide & Seek edition of Adlernest) | `adlernest_hns.way`, `adlernest_hns.gm`, `adlernest_hns_goals.gm` | not in the archive: FastDL (`dl.vanguardmod.com/etmain/`), see `docs/FASTDL.md` |
+| `teuthonia_final` | `teuthonia_final.way`, `teuthonia_final.gm`, `teuthonia_final_goals.gm` | not in the archive: FastDL |
+| `1v1dm` | `1v1dm.way`, `1v1dm.gm` | not in the archive: FastDL |
 
 These files replace a same-named file of the package. Waypoints of
 your own for other maps also belong in `vanguard/omni-bot/et/nav/`

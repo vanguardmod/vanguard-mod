@@ -80,4 +80,12 @@ int vg_BotState_TakeOverCounts(const char *cvarName, int takerKicks, int *minBot
  */
 void vg_BotState_NoteRestore(int minBots, int maxBots, int balance);
 
+/**
+ * @brief True once per game init; lastLevel is the caller's own memory
+ *        (start it with -1). Omni-bot reads its omni-bot.cfg again at
+ *        every game init, so a mode that manages the bots has to repeat
+ *        its commands then (reason in g_vg_botstate.c).
+ */
+qboolean vg_BotState_NewLevel(int *lastLevel);
+
 #endif /* VANGUARD_GAME_G_VG_BOTSTATE_H */

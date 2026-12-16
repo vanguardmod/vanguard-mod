@@ -269,8 +269,10 @@ Omni-bot (bot runtime and interface headers)
     package (today adlernest_hns.way/.gm/_goals.gm, supplied by the
     owner from https://phirox.cc/wahke/, 2019, waypoint author not
     named, map script derived from the stock adlernest.gm by jaskot,
-    blindman and .MaNgO with one line updated by VanguardMod). No
-    license statement either; source, sha256 and the change are in
+    blindman and .MaNgO with one line updated by VanguardMod;
+    teuthonia_final.way/.gm/_goals.gm by Qiki and Native12, 2026, and
+    1v1dm.way/.gm by C3R14L.K1L4, 2008, both from
+    https://wolffiles.eu, unchanged). No license statement either; source, sha256 and the change are in
     assets/omni-bot/PROVENANCE.md.
 
 ------------------------------------------------------------------

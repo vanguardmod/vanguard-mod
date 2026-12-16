@@ -691,6 +691,20 @@ static void vg_TJ_ManageBots(void)
 		return;
 	}
 
+	if (want == 0 && engaged == 0)
+	{
+		static int lastLevel = -1;
+
+		/* Managed since an earlier map: Omni-bot has read its file again
+		 * and would fill the server up with bots (vg_BotState_NewLevel). */
+		if (vg_BotState_NewLevel(&lastLevel))
+		{
+			trap_SendConsoleCommand(EXEC_APPEND, "bot balanceteams 0\nbot minbots -1\nbot maxbots -1\nbot kickall\n");
+			s_tj.nextRekick = level.time + VG_TJ_REKICK_MS;
+			return;
+		}
+	}
+
 	if (want == 0 && engaged == 0 && level.time >= s_tj.nextRekick)
 	{
 		/* An admin's "!bot add" (or an old omni-bot.cfg) brought a bot

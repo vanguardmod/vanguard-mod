@@ -371,6 +371,16 @@ gentity_t *SelectSpawnPoint(vec3_t avoidPoint, vec3_t origin, vec3_t angles)
 }
 
 /**
+ * @brief VanguardMod: is this one of the two texts ET 2.60b sends instead of
+ *        a GUID ("unknown" without PunkBuster, "NO_GUID" without an etkey)?
+ *        Many players share them, so they never identify anybody.
+ */
+qboolean G_DB_GuidPlaceholder(const char *guid)
+{
+	return (guid && (!strcmp(guid, "unknown") || !strcmp(guid, "NO_GUID"))) ? qtrue : qfalse;
+}
+
+/**
  * @brief SelectSpectatorSpawnPoint
  * @param[out] origin
  * @param[out] angles
@@ -2393,7 +2403,14 @@ char *ClientConnect(int clientNum, qboolean firstTime, qboolean isBot)
 	}
 
 	// check guid
-	if (g_guidCheck.integer && !isBot && protocol != ETTV_PROTOCOL_VERSION)
+	/* VanguardMod: ET 2.60b without PunkBuster sends the placeholder "unknown"
+	 * (or "NO_GUID"); PunkBuster is gone, so such a player cannot get a real
+	 * one and was locked out of every server. g_guidCheck 1 lets exactly these
+	 * two placeholders in, 2 refuses them as before. Nothing is stored for
+	 * them, because they all share the same text (G_DB_GuidUsable,
+	 * vg_Link_GuidValid); every other GUID is checked as before. */
+	if (g_guidCheck.integer && !isBot && protocol != ETTV_PROTOCOL_VERSION
+	    && !(g_guidCheck.integer == 1 && G_DB_GuidPlaceholder(cs_guid)))
 	{
 		// don't allow 'unknown' guid (2.60b client with PB not enabled)
 		if (!strcmp(cs_guid, "unknown"))

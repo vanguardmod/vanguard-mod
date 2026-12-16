@@ -2621,6 +2621,32 @@ void FindIntermissionPoint(void)
 		}
 	}
 
+	/* VanguardMod: the map has no point for the winning team. The stock code
+	 * went straight to SelectSpawnPoint, which stops the server ("Couldn't
+	 * find a spawn point") on a map without info_player_deathmatch; ET: Legacy
+	 * 2.86.2 then even crashes. Seen live on te_valhalla when the Allies won.
+	 * So first take any intermission point, then any team spawn. */
+	if (!ent)
+	{
+		ent = G_Find(NULL, FOFS(classname), "info_player_intermission");
+	}
+	if (!ent && !G_Find(NULL, FOFS(classname), "info_player_deathmatch"))
+	{
+		ent = G_Find(NULL, FOFS(classname), "team_CTF_redspawn");
+		if (!ent)
+		{
+			ent = G_Find(NULL, FOFS(classname), "team_CTF_bluespawn");
+		}
+		if (!ent)
+		{
+			/* Nothing at all: look from the middle of the map. */
+			G_Printf("^3WARNING: no intermission point and no spawn point on this map\n");
+			VectorClear(level.intermission_origin);
+			VectorClear(level.intermission_angle);
+			return;
+		}
+	}
+
 	if (!ent) // the map creator forgot to put in an intermission point...
 	{
 		SelectSpawnPoint(vec3_origin, level.intermission_origin, level.intermission_angle);
@@ -3842,6 +3868,27 @@ FUNCTIONS CALLED EVERY FRAME
 ========================================================================
 */
 
+/* Longest wait (ms after the map load) for humans who are still loading. */
+#define VG_WARMUP_DOWNLOAD_GRACE 10000
+
+/**
+ * @brief VanguardMod: is a human client still connecting (loading or
+ *        downloading the map)?
+ */
+static qboolean vg_HumansConnecting(void)
+{
+	int i;
+
+	for (i = 0; i < level.maxclients; i++)
+	{
+		if (level.clients[i].pers.connected == CON_CONNECTING && !(g_entities[i].r.svFlags & SVF_BOT))
+		{
+			return qtrue;
+		}
+	}
+	return qfalse;
+}
+
 /**
  * @brief Once a frame, check for changes in wolf MP player state
  */
@@ -3890,6 +3937,18 @@ void CheckWolfMP(void)
 		case GS_WARMUP_COUNTDOWN: // if the warmup time has counted down, restart
 			if (level.time > level.warmupTime)
 			{
+				/* VanguardMod: a player who misses the new map asks for the
+				 * download right after the map change. The map_restart below
+				 * makes the engine drop that request, and he hangs at
+				 * "0 bytes" (live servers with g_warmup 0: restart about 1 s
+				 * after the load). So wait, at most 10 s after the load,
+				 * until every human is in or has left to download. Checked
+				 * here and not when the countdown starts: the engine only
+				 * reconnects the players half a second after the load. */
+				if (level.time - level.startTime < VG_WARMUP_DOWNLOAD_GRACE && vg_HumansConnecting())
+				{
+					return;
+				}
 				level.warmupTime += 10000;
 				trap_Cvar_Set("g_restarted", "1");
 				if (g_gametype.integer == GT_WOLF_CAMPAIGN && !level.newCampaign)

@@ -240,7 +240,8 @@ void SP_misc_gamemodel(gentity_t *ent)
 
 		if (num_frames == 0)
 		{
-			G_Error("'misc_model' entity '%s' '%s' at %s with ANIMATE spawnflag set has 'frames' set to 0\n", ent->classname, ent->targetname, vtos(ent->r.currentOrigin));
+			G_ScriptError(ent, "'misc_model' entity '%s' '%s' at %s with ANIMATE spawnflag set has 'frames' set to 0\n", ent->classname, ent->targetname, vtos(ent->r.currentOrigin));
+			num_frames = 1; // VanguardMod: one frame = a still model; 0 would divide by zero below
 		}
 
 		ent->s.torsoAnim = num_frames;
@@ -2226,7 +2227,9 @@ void misc_firetrails_think(gentity_t *ent)
 	airplane = G_FindByTargetname(&g_entities[MAX_CLIENTS - 1], ent->target);
 	if (!airplane)
 	{
-		G_Error("can't find airplane with targetname \"%s\" for firetrails\n", ent->target);
+		G_ScriptError(ent, "can't find airplane with targetname \"%s\" for firetrails\n", ent->target);
+		G_FreeEntity(ent); // VanguardMod: drop only this entity
+		return;
 	}
 
 	// left fire trail
@@ -2287,7 +2290,9 @@ void constructiblemarker_setup(gentity_t *ent)
 
 	if (!ent->target_ent)
 	{
-		G_Error("'misc_constructiblemarker' has a missing target '%s'\n", ent->target);
+		G_ScriptError(ent, "'misc_constructiblemarker' has a missing target '%s'\n", ent->target);
+		G_FreeEntity(ent); // VanguardMod: drop only this entity
+		return;
 	}
 
 	trap_LinkEntity(ent);
@@ -2404,7 +2409,9 @@ void SP_misc_landmine(gentity_t *ent)
 	}
 	else
 	{
-		G_Error("ERROR: misc_landmine without a team\n");
+		G_ScriptError(ent, "ERROR: misc_landmine without a team\n");
+		G_FreeEntity(ent); // VanguardMod: drop only this entity
+		return;
 	}
 
 	ent->nextthink = level.time + FRAMETIME * 5;

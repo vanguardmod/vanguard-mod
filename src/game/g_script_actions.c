@@ -66,7 +66,8 @@ qboolean G_ScriptAction_SetModelFromBrushmodel(gentity_t *ent, char *params)
 
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_SetModelFromBrushmodel: setmodelfrombrushmodel must have an targetname\n");
+		G_ScriptError(ent, "G_ScriptAction_SetModelFromBrushmodel: setmodelfrombrushmodel must have an targetname\n");
+		return qtrue;
 	}
 	Q_strncpyz(modelname, token, MAX_QPATH);
 
@@ -122,7 +123,7 @@ qboolean G_ScriptAction_SetModelFromBrushmodel(gentity_t *ent, char *params)
 		}
 	}
 
-	G_Error("G_ScriptAction_SetModelFromBrushmodel: setmodelfrombrushmodel target not found %s\n", modelname);
+	G_ScriptError(ent, "G_ScriptAction_SetModelFromBrushmodel: setmodelfrombrushmodel target not found %s\n", modelname);
 
 	return qtrue;
 }
@@ -142,7 +143,8 @@ qboolean G_ScriptAction_SetPosition(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_SetPosition: setposition must have an targetname\n");
+		G_ScriptError(ent, "G_ScriptAction_SetPosition: setposition must have an targetname\n");
+		return qtrue;
 	}
 
 	if ((pPathCorner = BG_Find_PathCorner(token)))
@@ -156,7 +158,8 @@ qboolean G_ScriptAction_SetPosition(gentity_t *ent, char *params)
 		target = G_FindByTargetname(NULL, token);
 		if (!target)
 		{
-			G_Error("G_ScriptAction_SetPosition: can't find entity with \"targetname\" = \"%s\"\n", token);
+			G_ScriptError(ent, "G_ScriptAction_SetPosition: can't find entity with \"targetname\" = \"%s\"\n", token);
+			return qtrue;
 		}
 
 		G_SetOrigin(ent, target->r.currentOrigin);
@@ -186,14 +189,16 @@ qboolean G_ScriptAction_SetAutoSpawn(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_SetAutoSpawn: setautospawn must have a target spawn\n");
+		G_ScriptError(ent, "G_ScriptAction_SetAutoSpawn: setautospawn must have a target spawn\n");
+		return qtrue;
 	}
 	Q_strncpyz(spawnname, token, MAX_QPATH);
 
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_SetAutoSpawn: setautospawn must have a target team\n");
+		G_ScriptError(ent, "G_ScriptAction_SetAutoSpawn: setautospawn must have a target team\n");
+		return qtrue;
 	}
 	team           = (team_t)(atoi(token));
 	pTeamAutoSpawn = team == 0 ? &(level.axisAutoSpawn) : &(level.alliesAutoSpawn);
@@ -201,7 +206,8 @@ qboolean G_ScriptAction_SetAutoSpawn(gentity_t *ent, char *params)
 	tent = G_Find(NULL, FOFS(message), spawnname);
 	if (!tent)
 	{
-		G_Error("G_ScriptAction_SetAutoSpawn: setautospawn, couldn't find target (%s)\n", token);
+		G_ScriptError(ent, "G_ScriptAction_SetAutoSpawn: setautospawn, couldn't find target (%s)\n", token);
+		return qtrue;
 	}
 
 	if (!tent->count)
@@ -232,7 +238,8 @@ qboolean G_ScriptAction_ChangeModel(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_ChangeModel: changemodel must have a target model name\n");
+		G_ScriptError(ent, "G_ScriptAction_ChangeModel: changemodel must have a target model name\n");
+		return qtrue;
 	}
 
 	COM_StripExtension(token, tagname, sizeof(tagname));
@@ -260,14 +267,16 @@ qboolean G_ScriptAction_ShaderRemap(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_ShaderRemap: remapshader must have a target shader name\n");
+		G_ScriptError(ent, "G_ScriptAction_ShaderRemap: remapshader must have a target shader name\n");
+		return qtrue;
 	}
 	Q_strncpyz(oldShader, token, MAX_QPATH);
 
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_ShaderRemap: remapshader must have a new shader name\n");
+		G_ScriptError(ent, "G_ScriptAction_ShaderRemap: remapshader must have a new shader name\n");
+		return qtrue;
 	}
 	Q_strncpyz(newShader, token, MAX_QPATH);
 
@@ -348,7 +357,8 @@ qboolean G_ScriptAction_FollowPath(gentity_t *ent, char *params)
 		token = COM_ParseExt(&pString, qfalse);
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_FollowPath: followpath must have a direction\n");
+			G_ScriptError(ent, "G_ScriptAction_FollowPath: followpath must have a direction\n");
+			return qtrue;
 		}
 
 		backward = Q_atoi(token);
@@ -356,18 +366,21 @@ qboolean G_ScriptAction_FollowPath(gentity_t *ent, char *params)
 		token = COM_ParseExt(&pString, qfalse);
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_FollowPath: followpath must have a targetname\n");
+			G_ScriptError(ent, "G_ScriptAction_FollowPath: followpath must have a targetname\n");
+			return qtrue;
 		}
 
 		if (!(pSpline = BG_Find_Spline(token)))
 		{
-			G_Error("G_ScriptAction_FollowPath: can't find spline with \"targetname\" = \"%s\"\n", token);
+			G_ScriptError(ent, "G_ScriptAction_FollowPath: can't find spline with \"targetname\" = \"%s\"\n", token);
+			return qtrue;
 		}
 
 		token = COM_ParseExt(&pString, qfalse);
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_FollowPath: followpath must have a speed\n");
+			G_ScriptError(ent, "G_ScriptAction_FollowPath: followpath must have a speed\n");
+			return qtrue;
 		}
 
 		speed = Q_atof(token);
@@ -387,7 +400,8 @@ qboolean G_ScriptAction_FollowPath(gentity_t *ent, char *params)
 					token = COM_ParseExt(&pString, qfalse);
 					if (!token[0])
 					{
-						G_Error("G_ScriptAction_FollowPath: length must have a value\n");
+						G_ScriptError(ent, "G_ScriptAction_FollowPath: length must have a value\n");
+						return qtrue;
 					}
 
 					length = Q_atoi(token);
@@ -454,14 +468,16 @@ qboolean G_ScriptAction_AttatchToTrain(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_AttatchToTrain: attatchtotrain must have a target\n");
+		G_ScriptError(ent, "G_ScriptAction_AttatchToTrain: attatchtotrain must have a target\n");
+		return qtrue;
 	}
 
 	// FIXME: optimize ... is this used for players?
 	target = G_FindByTargetname(NULL, token);
 	if (!target)
 	{
-		G_Error("G_ScriptAction_AttatchToTrain: can't find entity with \"targetname\" = \"%s\"\n", token);
+		G_ScriptError(ent, "G_ScriptAction_AttatchToTrain: can't find entity with \"targetname\" = \"%s\"\n", token);
+		return qtrue;
 	}
 
 	ent->s.torsoAnim = target->s.number;
@@ -469,7 +485,8 @@ qboolean G_ScriptAction_AttatchToTrain(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_AttatchToTrain: attatchtotrain must have a length\n");
+		G_ScriptError(ent, "G_ScriptAction_AttatchToTrain: attatchtotrain must have a length\n");
+		return qtrue;
 	}
 
 	ent->s.angles2[0] = Q_atoi(token);
@@ -523,7 +540,8 @@ qboolean G_ScriptAction_StartAnimation(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_StartAnimation: startanimation must have a start frame\n");
+		G_ScriptError(ent, "G_ScriptAction_StartAnimation: startanimation must have a start frame\n");
+		return qtrue;
 	}
 
 	ent->s.legsAnim = Q_atoi(token);
@@ -531,7 +549,8 @@ qboolean G_ScriptAction_StartAnimation(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_StartAnimation: startanimation must have a frame count\n");
+		G_ScriptError(ent, "G_ScriptAction_StartAnimation: startanimation must have a frame count\n");
+		return qtrue;
 	}
 
 	ent->s.torsoAnim = Q_atoi(token);
@@ -539,7 +558,8 @@ qboolean G_ScriptAction_StartAnimation(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_StartAnimation: startanimation must have a fps rate\n");
+		G_ScriptError(ent, "G_ScriptAction_StartAnimation: startanimation must have a fps rate\n");
+		return qtrue;
 	}
 
 	fps = Q_atoi(token);
@@ -629,7 +649,8 @@ qboolean G_ScriptAction_SetSpeed(gentity_t *ent, char *params)
 		token = COM_Parse(&pString);
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_SetSpeed: syntax: setspeed <x> <y> <z> [gravity|lowgravity]\n");
+			G_ScriptError(ent, "G_ScriptAction_SetSpeed: syntax: setspeed <x> <y> <z> [gravity|lowgravity]\n");
+			return qtrue;
 		}
 		speed[i] = Q_atoi(token);
 	}
@@ -691,7 +712,8 @@ qboolean G_ScriptAction_SetRotation(gentity_t *ent, char *params)
 		token = COM_Parse(&pString);
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_SetRotation: syntax: setrotation <pitchspeed> <yawspeed> <rollspeed>\n");
+			G_ScriptError(ent, "G_ScriptAction_SetRotation: syntax: setrotation <pitchspeed> <yawspeed> <rollspeed>\n");
+			return qtrue;
 		}
 		angles[i] = Q_atoi(token);
 	}
@@ -782,7 +804,8 @@ qboolean G_ScriptAction_FollowSpline(gentity_t *ent, char *params)
 		token = COM_ParseExt(&pString, qfalse);
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_FollowSpline: followspline must have a direction\n");
+			G_ScriptError(ent, "G_ScriptAction_FollowSpline: followspline must have a direction\n");
+			return qtrue;
 		}
 
 		if (!Q_stricmp(token, "accum"))
@@ -792,13 +815,15 @@ qboolean G_ScriptAction_FollowSpline(gentity_t *ent, char *params)
 			token = COM_ParseExt(&pString, qfalse);
 			if (!token[0])
 			{
-				G_Error("G_ScriptAction_FollowSpline: accum without a buffer index\n");
+				G_ScriptError(ent, "G_ScriptAction_FollowSpline: accum without a buffer index\n");
+				return qtrue;
 			}
 
 			bufferIndex = Q_atoi(token);
 			if (bufferIndex < 0 || bufferIndex >= MAX_SCRIPT_ACCUM_BUFFERS)
 			{
-				G_Error("G_ScriptAction_FollowSpline: accum buffer is outside range (0 - %i)\n", MAX_SCRIPT_ACCUM_BUFFERS - 1);
+				G_ScriptError(ent, "G_ScriptAction_FollowSpline: accum buffer is outside range (0 - %i)\n", MAX_SCRIPT_ACCUM_BUFFERS - 1);
+				return qtrue;
 			}
 
 			backward = ent->scriptAccumBuffer[bufferIndex] != 0 ? qtrue : qfalse;
@@ -810,13 +835,15 @@ qboolean G_ScriptAction_FollowSpline(gentity_t *ent, char *params)
 			token = COM_ParseExt(&pString, qfalse);
 			if (!token[0])
 			{
-				G_Error("G_ScriptAction_FollowSpline: globalaccum without a buffer index\n");
+				G_ScriptError(ent, "G_ScriptAction_FollowSpline: globalaccum without a buffer index\n");
+				return qtrue;
 			}
 
 			bufferIndex = Q_atoi(token);
 			if (bufferIndex < 0 || bufferIndex >= G_MAX_SCRIPT_ACCUM_BUFFERS)
 			{
-				G_Error("G_ScriptAction_FollowSpline: globalaccum buffer is outside range (0 - %i)\n", G_MAX_SCRIPT_ACCUM_BUFFERS - 1);
+				G_ScriptError(ent, "G_ScriptAction_FollowSpline: globalaccum buffer is outside range (0 - %i)\n", G_MAX_SCRIPT_ACCUM_BUFFERS - 1);
+				return qtrue;
 			}
 
 			backward = level.globalAccumBuffer[bufferIndex] != 0 ? qtrue : qfalse;
@@ -829,18 +856,21 @@ qboolean G_ScriptAction_FollowSpline(gentity_t *ent, char *params)
 		token = COM_ParseExt(&pString, qfalse);
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_FollowSpline: followspline must have an targetname\n");
+			G_ScriptError(ent, "G_ScriptAction_FollowSpline: followspline must have an targetname\n");
+			return qtrue;
 		}
 
 		if (!(pSpline = BG_Find_Spline(token)))
 		{
-			G_Error("G_ScriptAction_FollowSpline: can't find spline with \"targetname\" = \"%s\"\n", token);
+			G_ScriptError(ent, "G_ScriptAction_FollowSpline: can't find spline with \"targetname\" = \"%s\"\n", token);
+			return qtrue;
 		}
 
 		token = COM_ParseExt(&pString, qfalse);
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_FollowSpline: followspline must have a speed\n");
+			G_ScriptError(ent, "G_ScriptAction_FollowSpline: followspline must have a speed\n");
+			return qtrue;
 		}
 
 		speed = Q_atof(token) * g_moverScale.value;
@@ -860,7 +890,8 @@ qboolean G_ScriptAction_FollowSpline(gentity_t *ent, char *params)
 					token = COM_ParseExt(&pString, qfalse);
 					if (!token[0])
 					{
-						G_Error("G_ScriptAction_FollowSpline: length must have a value\n");
+						G_ScriptError(ent, "G_ScriptAction_FollowSpline: length must have a value\n");
+						return qtrue;
 					}
 
 					length = Q_atoi(token);
@@ -871,7 +902,8 @@ qboolean G_ScriptAction_FollowSpline(gentity_t *ent, char *params)
 					token = COM_ParseExt(&pString, qfalse);
 					if (!token[0])
 					{
-						G_Error("G_ScriptAction_FollowSpline: roll must have a start angle\n");
+						G_ScriptError(ent, "G_ScriptAction_FollowSpline: roll must have a start angle\n");
+						return qtrue;
 					}
 
 					roll[0] = Q_atoi(token);
@@ -879,7 +911,8 @@ qboolean G_ScriptAction_FollowSpline(gentity_t *ent, char *params)
 					token = COM_ParseExt(&pString, qfalse);
 					if (!token[0])
 					{
-						G_Error("G_ScriptAction_FollowSpline: roll must have an end angle\n");
+						G_ScriptError(ent, "G_ScriptAction_FollowSpline: roll must have an end angle\n");
+						return qtrue;
 					}
 
 					roll[1] = Q_atoi(token);
@@ -1001,7 +1034,8 @@ qboolean G_ScriptAction_SetChargeTimeFactor(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_SetChargeTimeFactor: setchargetimefactor must have a team\n");
+		G_ScriptError(ent, "G_ScriptAction_SetChargeTimeFactor: setchargetimefactor must have a team\n");
+		return qtrue;
 	}
 
 	team = (team_t)(atoi(token));
@@ -1009,7 +1043,8 @@ qboolean G_ScriptAction_SetChargeTimeFactor(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_SetChargeTimeFactor: setchargetimefactor must have a class name\n");
+		G_ScriptError(ent, "G_ScriptAction_SetChargeTimeFactor: setchargetimefactor must have a class name\n");
+		return qtrue;
 	}
 
 	Q_strncpyz(playerclass, token, sizeof(playerclass));
@@ -1018,7 +1053,8 @@ qboolean G_ScriptAction_SetChargeTimeFactor(gentity_t *ent, char *params)
 
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_SetChargeTimeFactor: setchargetimefactor must have a factor\n");
+		G_ScriptError(ent, "G_ScriptAction_SetChargeTimeFactor: setchargetimefactor must have a factor\n");
+		return qtrue;
 	}
 
 	factor = Q_atof(token);
@@ -1131,7 +1167,8 @@ qboolean G_ScriptAction_AllowTankExit(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_AllowTankExit: allowtankexit must have a enable value\n");
+		G_ScriptError(ent, "G_ScriptAction_AllowTankExit: allowtankexit must have a enable value\n");
+		return qtrue;
 	}
 
 	if (!Q_stricmp(token, "yes") || !Q_stricmp(token, "on") || Q_atoi(token))
@@ -1159,7 +1196,8 @@ qboolean G_ScriptAction_AllowTankEnter(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_AllowTankEnter: allowtankenter must have a enable value\n");
+		G_ScriptError(ent, "G_ScriptAction_AllowTankEnter: allowtankenter must have a enable value\n");
+		return qtrue;
 	}
 
 	if (!Q_stricmp(token, "yes") || !Q_stricmp(token, "on") || Q_atoi(token))
@@ -1188,24 +1226,28 @@ qboolean G_ScriptAction_SetTankAmmo(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_SetTankAmmo: settankammo must have a target\n");
+		G_ScriptError(ent, "G_ScriptAction_SetTankAmmo: settankammo must have a target\n");
+		return qtrue;
 	}
 
 	tank = G_FindByTargetname(&g_entities[MAX_CLIENTS - 1], token);
 	if (!tank)
 	{
-		G_Error("G_ScriptAction_SetTankAmmo: settankammo, failed to find target (%s)\n", token);
+		G_ScriptError(ent, "G_ScriptAction_SetTankAmmo: settankammo, failed to find target (%s)\n", token);
+		return qtrue;
 	}
 
 	if (tank->s.eType != ET_MOVER)
 	{
-		G_Error("G_ScriptAction_SetTankAmmo: settankammo, must target a mover\n");
+		G_ScriptError(ent, "G_ScriptAction_SetTankAmmo: settankammo, must target a mover\n");
+		return qtrue;
 	}
 
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_SetTankAmmo: settankammo must have an amount\n");
+		G_ScriptError(ent, "G_ScriptAction_SetTankAmmo: settankammo must have an amount\n");
+		return qtrue;
 	}
 
 	tank->s.effect1Time = Q_atoi(token);
@@ -1227,24 +1269,28 @@ qboolean G_ScriptAction_AddTankAmmo(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_AddTankAmmo: addtankammo must have a target\n");
+		G_ScriptError(ent, "G_ScriptAction_AddTankAmmo: addtankammo must have a target\n");
+		return qtrue;
 	}
 
 	tank = G_FindByTargetname(&g_entities[MAX_CLIENTS - 1], token);
 	if (!tank)
 	{
-		G_Error("G_ScriptAction_AddTankAmmo: addtankammo, failed to find target (%s)\n", token);
+		G_ScriptError(ent, "G_ScriptAction_AddTankAmmo: addtankammo, failed to find target (%s)\n", token);
+		return qtrue;
 	}
 
 	if (tank->s.eType != ET_MOVER)
 	{
-		G_Error("G_ScriptAction_AddTankAmmo: addtankammo, must target a mover\n");
+		G_ScriptError(ent, "G_ScriptAction_AddTankAmmo: addtankammo, must target a mover\n");
+		return qtrue;
 	}
 
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_AddTankAmmo: addtankammo must have an amount\n");
+		G_ScriptError(ent, "G_ScriptAction_AddTankAmmo: addtankammo must have an amount\n");
+		return qtrue;
 	}
 
 	tank->s.effect1Time += Q_atoi(token);
@@ -1276,7 +1322,8 @@ qboolean G_ScriptAction_DisableMessage(gentity_t *ent, char *params)
     token = COM_ParseExt(&pString, qfalse);
     if (!token[0])
     {
-        G_Error("G_ScriptAction_DisableMessage: disablemessage must have an targetname\n");
+        G_ScriptError(ent, "G_ScriptAction_DisableMessage: disablemessage must have an targetname\n");
+        return qtrue;
     }
 
     // find the entity with the given "targetname"
@@ -1302,7 +1349,8 @@ qboolean G_ScriptAction_Kill(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_Kill: kill must have a target\n");
+		G_ScriptError(ent, "G_ScriptAction_Kill: kill must have a target\n");
+		return qtrue;
 	}
 
 	G_KillEnts(token, NULL, ent->enemy, ent->deathType);
@@ -1328,7 +1376,8 @@ qboolean G_ScriptAction_SetGlobalFog(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_SetGlobalFog: setglobalfog must have a restore value\n");
+		G_ScriptError(ent, "G_ScriptAction_SetGlobalFog: setglobalfog must have a restore value\n");
+		return qtrue;
 	}
 
 	restore = (float)atoi(token);
@@ -1336,7 +1385,8 @@ qboolean G_ScriptAction_SetGlobalFog(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_SetGlobalFog: setglobalfog must have a duration value\n");
+		G_ScriptError(ent, "G_ScriptAction_SetGlobalFog: setglobalfog must have a duration value\n");
+		return qtrue;
 	}
 
 	duration = Q_atoi(token);
@@ -1352,7 +1402,8 @@ qboolean G_ScriptAction_SetGlobalFog(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_SetGlobalFog: setglobalfog without restore flag must have a depth for opaque value\n");
+		G_ScriptError(ent, "G_ScriptAction_SetGlobalFog: setglobalfog without restore flag must have a depth for opaque value\n");
+		return qtrue;
 	}
 
 	depthForOpaque = Q_atof(token);
@@ -1429,7 +1480,8 @@ qboolean G_ScriptAction_GotoMarker(gentity_t *ent, char *params)
 		token   = COM_ParseExt(&pString, qfalse);
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_GotoMarker: gotomarker must have an targetname\n");
+			G_ScriptError(ent, "G_ScriptAction_GotoMarker: gotomarker must have an targetname\n");
+			return qtrue;
 		}
 
 		if ((pPathCorner = BG_Find_PathCorner(token)))
@@ -1444,7 +1496,8 @@ qboolean G_ScriptAction_GotoMarker(gentity_t *ent, char *params)
 
 			if (!target)
 			{
-				G_Error("G_ScriptAction_GotoMarker: can't find entity with \"targetname\" = \"%s\"\n", token);
+				G_ScriptError(ent, "G_ScriptAction_GotoMarker: can't find entity with \"targetname\" = \"%s\"\n", token);
+				return qtrue;
 			}
 
 			VectorSubtract(target->r.currentOrigin, ent->r.currentOrigin, vec);
@@ -1453,7 +1506,8 @@ qboolean G_ScriptAction_GotoMarker(gentity_t *ent, char *params)
 		token = COM_ParseExt(&pString, qfalse);
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_GotoMarker: gotomarker must have a speed\n");
+			G_ScriptError(ent, "G_ScriptAction_GotoMarker: gotomarker must have a speed\n");
+			return qtrue;
 		}
 
 		speed  = Q_atof(token);
@@ -1498,7 +1552,8 @@ qboolean G_ScriptAction_GotoMarker(gentity_t *ent, char *params)
 					}
 					else
 					{
-						G_Error("G_ScriptAction_GotoMarker: Target for relative gotomarker not found: %s\n", token);
+						G_ScriptError(ent, "G_ScriptAction_GotoMarker: Target for relative gotomarker not found: %s\n", token);
+						return qtrue;
 					}
 
 					VectorAdd(vec, ent->r.currentOrigin, vec);
@@ -1666,7 +1721,8 @@ qboolean G_ScriptAction_Wait(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_Wait: wait must have a duration\n");
+		G_ScriptError(ent, "G_ScriptAction_Wait: wait must have a duration\n");
+		return qtrue;
 	}
 
 	// adding random wait ability
@@ -1677,14 +1733,16 @@ qboolean G_ScriptAction_Wait(gentity_t *ent, char *params)
 		token = COM_ParseExt(&pString, qfalse);
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Wait: wait random must have a min duration\n");
+			G_ScriptError(ent, "G_ScriptAction_Wait: wait random must have a min duration\n");
+			return qtrue;
 		}
 		min = Q_atoi(token);
 
 		token = COM_ParseExt(&pString, qfalse);
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Wait: wait random must have a max duration\n");
+			G_ScriptError(ent, "G_ScriptAction_Wait: wait random must have a max duration\n");
+			return qtrue;
 		}
 		max = Q_atoi(token);
 
@@ -1738,14 +1796,16 @@ qboolean G_ScriptAction_Trigger(gentity_t *ent, char *params)
 	Q_strncpyz(name, token, sizeof(name));
 	if (!*name)
 	{
-		G_Error("G_ScriptAction_Trigger: trigger must have a name and an identifier: %s\n", params);
+		G_ScriptError(ent, "G_ScriptAction_Trigger: trigger must have a name and an identifier: %s\n", params);
+		return qtrue;
 	}
 
 	token = COM_ParseExt(&pString, qfalse);
 	Q_strncpyz(trigger, token, sizeof(trigger));
 	if (!*trigger)
 	{
-		G_Error("G_ScriptAction_Trigger: trigger must have a name and an identifier: %s\n", params);
+		G_ScriptError(ent, "G_ScriptAction_Trigger: trigger must have a name and an identifier: %s\n", params);
+		return qtrue;
 	}
 
 	if (!Q_stricmp(name, "self"))
@@ -1867,7 +1927,8 @@ qboolean G_ScriptAction_PlaySound(gentity_t *ent, char *params)
 
 	if (!params)
 	{
-		G_Error("G_ScriptAction_PlaySound: syntax error\n\nplaysound <soundname OR scriptname>\n");
+		G_ScriptError(ent, "G_ScriptAction_PlaySound: syntax error\n\nplaysound <soundname OR scriptname>\n");
+		return qtrue;
 	}
 
 	pString = params;
@@ -1930,7 +1991,8 @@ qboolean G_ScriptAction_FadeAllSounds(gentity_t *ent, char *params)
 
 	if (!params)
 	{
-		G_Error("G_ScriptAction_FadeAllSounds: usage: FadeAllSounds [up|down] time\n");
+		G_ScriptError(ent, "G_ScriptAction_FadeAllSounds: usage: FadeAllSounds [up|down] time\n");
+		return qtrue;
 	}
 
 	pString = params;
@@ -1946,7 +2008,8 @@ qboolean G_ScriptAction_FadeAllSounds(gentity_t *ent, char *params)
 	}
 	else
 	{
-		G_Error("G_ScriptAction_FadeAllSounds: FadeAllSounds found '%s' when expecting [up|down]\n", token);
+		G_ScriptError(ent, "G_ScriptAction_FadeAllSounds: FadeAllSounds found '%s' when expecting [up|down]\n", token);
+		return qtrue;
 	}
 
 	token = COM_ParseExt(&pString, qfalse);
@@ -1954,7 +2017,8 @@ qboolean G_ScriptAction_FadeAllSounds(gentity_t *ent, char *params)
 	time = Q_atoi(token);
 	if (!time)
 	{
-		G_Error("G_ScriptAction_FadeAllSounds: FadeAllSounds found '%s' when expecting 'time'\n", token);
+		G_ScriptError(ent, "G_ScriptAction_FadeAllSounds: FadeAllSounds found '%s' when expecting 'time'\n", token);
+		return qtrue;
 	}
 
 	trap_SendServerCommand(-1, va("snd_fade %f %d %i", (up) ? 1.0 : 0.0, time, (up) ? 0 : 1));
@@ -1979,7 +2043,8 @@ qboolean G_ScriptAction_MusicStart(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_MusicStart: syntax: mu_start <musicfile> <fadeuptime>\n");
+		G_ScriptError(ent, "G_ScriptAction_MusicStart: syntax: mu_start <musicfile> <fadeuptime>\n");
+		return qtrue;
 	}
 	Q_strncpyz(cvarName, token, sizeof(cvarName));
 
@@ -2009,7 +2074,8 @@ qboolean G_ScriptAction_MusicPlay(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_MusicPlay: syntax: mu_play <musicfile> [fadeup time]\n");
+		G_ScriptError(ent, "G_ScriptAction_MusicPlay: syntax: mu_play <musicfile> [fadeup time]\n");
+		return qtrue;
 	}
 	Q_strncpyz(cvarName, token, sizeof(cvarName));
 
@@ -2054,7 +2120,8 @@ qboolean G_ScriptAction_MusicQueue(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_MusicQueue: syntax: mu_queue <musicfile>\n");
+		G_ScriptError(ent, "G_ScriptAction_MusicQueue: syntax: mu_queue <musicfile>\n");
+		return qtrue;
 	}
 	Q_strncpyz(cvarName, token, sizeof(cvarName));
 
@@ -2078,18 +2145,21 @@ qboolean G_ScriptAction_MusicFade(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_MusicFade: syntax: mu_fade <target volume 0.0-1.0> <fadeout time>\n");
+		G_ScriptError(ent, "G_ScriptAction_MusicFade: syntax: mu_fade <target volume 0.0-1.0> <fadeout time>\n");
+		return qtrue;
 	}
 	targetVol = Q_atof(token);
 	if (targetVol < 0 || targetVol >= 1)
 	{
-		G_Error("G_ScriptAction_MusicFade: syntax: mu_fade <target volume 0.0-1.0> <fadeout time>\n");
+		G_ScriptError(ent, "G_ScriptAction_MusicFade: syntax: mu_fade <target volume 0.0-1.0> <fadeout time>\n");
+		return qtrue;
 	}
 
 	token = COM_ParseExt(&pString, qfalse);
 	if (token[0] < '0' || token[0] > '9')
 	{
-		G_Error("G_ScriptAction_MusicFade: syntax: mu_fade <target volume 0.0-1.0> <fadeout time>\n");
+		G_ScriptError(ent, "G_ScriptAction_MusicFade: syntax: mu_fade <target volume 0.0-1.0> <fadeout time>\n");
+		return qtrue;
 	}
 	fadeoutTime = Q_atoi(token);
 
@@ -2201,7 +2271,8 @@ qboolean G_ScriptAction_PlayAnim(gentity_t *ent, char *params)
 			token = COM_ParseExt(&pString, qfalse);
 			if (!token[0])
 			{
-				G_Error("G_ScriptAction_PlayAnim: playanim has RATE parameter without an actual rate specified!\n");
+				G_ScriptError(ent, "G_ScriptAction_PlayAnim: playanim has RATE parameter without an actual rate specified!\n");
+				return qtrue;
 			}
 			rate = Q_atoi(token);
 
@@ -2259,7 +2330,8 @@ qboolean G_ScriptAction_AlertEntity(gentity_t *ent, char *params)
 
 	if (!params || !*params)
 	{
-		G_Error("G_ScriptAction_AlertEntity: alertentity without targetname\n");
+		G_ScriptError(ent, "G_ScriptAction_AlertEntity: alertentity without targetname\n");
+		return qtrue;
 	}
 	hash = BG_StringHashValue(params);
 
@@ -2271,7 +2343,8 @@ qboolean G_ScriptAction_AlertEntity(gentity_t *ent, char *params)
 		{
 			if (!foundalertent)
 			{
-				G_Error("G_ScriptAction_AlertEntity: alertentity cannot find targetname \"%s\"\n", params);
+				G_ScriptError(ent, "G_ScriptAction_AlertEntity: alertentity cannot find targetname \"%s\"\n", params);
+				return qtrue;
 			}
 			else
 			{
@@ -2286,7 +2359,8 @@ qboolean G_ScriptAction_AlertEntity(gentity_t *ent, char *params)
 			// call this entity's AlertEntity function
 			if (!alertent->AIScript_AlertEntity)
 			{
-				G_Error("G_ScriptAction_AlertEntity: alertentity \"%s\" (classname = %s) doesn't have an \"AIScript_AlertEntity\" function\n", params, alertent->classname);
+				G_ScriptError(ent, "G_ScriptAction_AlertEntity: alertentity \"%s\" (classname = %s) doesn't have an \"AIScript_AlertEntity\" function\n", params, alertent->classname);
+				return qtrue;
 			}
 			alertent->AIScript_AlertEntity(alertent);
 		}
@@ -2294,7 +2368,8 @@ qboolean G_ScriptAction_AlertEntity(gentity_t *ent, char *params)
 		{
 			if (!alertent->use)
 			{
-				G_Error("G_ScriptAction_AlertEntity: alertentity \"%s\" (classname = %s) doesn't have a \"use\" function\n", params, alertent->classname);
+				G_ScriptError(ent, "G_ScriptAction_AlertEntity: alertentity \"%s\" (classname = %s) doesn't have a \"use\" function\n", params, alertent->classname);
+				return qtrue;
 			}
 			G_UseEntity(alertent, NULL, NULL);
 		}
@@ -2319,7 +2394,8 @@ qboolean G_ScriptAction_ToggleSpeaker(gentity_t *ent, char *params)
 
 	if (!params || !*params)
 	{
-		G_Error("G_ScriptAction_ToggleSpeaker: togglespeaker without targetname\n");
+		G_ScriptError(ent, "G_ScriptAction_ToggleSpeaker: togglespeaker without targetname\n");
+		return qtrue;
 	}
 
 	hash = BG_StringHashValue(params);
@@ -2359,7 +2435,8 @@ qboolean G_ScriptAction_DisableSpeaker(gentity_t *ent, char *params)
 
 	if (!params || !*params)
 	{
-		G_Error("G_ScriptAction_DisableSpeaker: disablespeaker without targetname\n");
+		G_ScriptError(ent, "G_ScriptAction_DisableSpeaker: disablespeaker without targetname\n");
+		return qtrue;
 	}
 
 	hash = BG_StringHashValue(params);
@@ -2399,7 +2476,8 @@ qboolean G_ScriptAction_EnableSpeaker(gentity_t *ent, char *params)
 
 	if (!params || !*params)
 	{
-		G_Error("G_ScriptAction_EnableSpeaker: enablespeaker without targetname\n");
+		G_ScriptError(ent, "G_ScriptAction_EnableSpeaker: enablespeaker without targetname\n");
+		return qtrue;
 	}
 
 	hash = BG_StringHashValue(params);
@@ -2455,19 +2533,22 @@ qboolean G_ScriptAction_Accum(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_Accum: accum without a buffer index\n");
+		G_ScriptError(ent, "G_ScriptAction_Accum: accum without a buffer index\n");
+		return qtrue;
 	}
 
 	bufferIndex = Q_atoi(token);
 	if (bufferIndex >= G_MAX_SCRIPT_ACCUM_BUFFERS)
 	{
-		G_Error("G_ScriptAction_Accum: accum buffer is outside range (0 - %i)\n", G_MAX_SCRIPT_ACCUM_BUFFERS - 1);
+		G_ScriptError(ent, "G_ScriptAction_Accum: accum buffer is outside range (0 - %i)\n", G_MAX_SCRIPT_ACCUM_BUFFERS - 1);
+		return qtrue;
 	}
 
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_Accum: accum without a command\n");
+		G_ScriptError(ent, "G_ScriptAction_Accum: accum without a command\n");
+		return qtrue;
 	}
 
 	Q_strncpyz(lastToken, token, sizeof(lastToken));
@@ -2477,7 +2558,8 @@ qboolean G_ScriptAction_Accum(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Accum: accum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Accum: accum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		ent->scriptAccumBuffer[bufferIndex] += Q_atoi(token);
 	}
@@ -2485,7 +2567,8 @@ qboolean G_ScriptAction_Accum(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Accum: accum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Accum: accum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		if (ent->scriptAccumBuffer[bufferIndex] < Q_atoi(token))
 		{
@@ -2497,7 +2580,8 @@ qboolean G_ScriptAction_Accum(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Accum: accum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Accum: accum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		if (ent->scriptAccumBuffer[bufferIndex] > Q_atoi(token))
 		{
@@ -2509,7 +2593,8 @@ qboolean G_ScriptAction_Accum(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Accum: accum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Accum: accum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		if (ent->scriptAccumBuffer[bufferIndex] != Q_atoi(token))
 		{
@@ -2521,7 +2606,8 @@ qboolean G_ScriptAction_Accum(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Accum: accum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Accum: accum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		if (ent->scriptAccumBuffer[bufferIndex] == Q_atoi(token))
 		{
@@ -2533,7 +2619,8 @@ qboolean G_ScriptAction_Accum(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Accum: accum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Accum: accum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		ent->scriptAccumBuffer[bufferIndex] |= (1 << Q_atoi(token));
 	}
@@ -2541,7 +2628,8 @@ qboolean G_ScriptAction_Accum(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Accum: accum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Accum: accum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		ent->scriptAccumBuffer[bufferIndex] &= ~(1 << Q_atoi(token));
 	}
@@ -2549,7 +2637,8 @@ qboolean G_ScriptAction_Accum(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Accum: accum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Accum: accum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		if (ent->scriptAccumBuffer[bufferIndex] & (1 << Q_atoi(token)))
 		{
@@ -2561,7 +2650,8 @@ qboolean G_ScriptAction_Accum(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Accum: accum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Accum: accum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		if (!(ent->scriptAccumBuffer[bufferIndex] & (1 << Q_atoi(token))))
 		{
@@ -2573,7 +2663,8 @@ qboolean G_ScriptAction_Accum(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Accum: accum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Accum: accum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		ent->scriptAccumBuffer[bufferIndex] = Q_atoi(token);
 	}
@@ -2583,14 +2674,16 @@ qboolean G_ScriptAction_Accum(gentity_t *ent, char *params)
 
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Accum: accum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Accum: accum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 
 		randomValue = Q_atoi(token);
 
 		if (randomValue == 0)
 		{
-			G_Error("G_ScriptAction_Accum: accum %s requires a random parameter <> 0\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Accum: accum %s requires a random parameter <> 0\n", lastToken);
+			return qtrue;
 		}
 
 		ent->scriptAccumBuffer[bufferIndex] = rand() % randomValue;
@@ -2599,7 +2692,8 @@ qboolean G_ScriptAction_Accum(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Accum: accum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Accum: accum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		if (ent->scriptAccumBuffer[bufferIndex] == Q_atoi(token))
 		{
@@ -2611,14 +2705,16 @@ qboolean G_ScriptAction_Accum(gentity_t *ent, char *params)
 			Q_strncpyz(lastToken, token, sizeof(lastToken));
 			if (!*lastToken)
 			{
-				G_Error("G_ScriptAction_Accum: trigger must have a name and an identifier: %s\n", params);
+				G_ScriptError(ent, "G_ScriptAction_Accum: trigger must have a name and an identifier: %s\n", params);
+				return qtrue;
 			}
 
 			token = COM_ParseExt(&pString, qfalse);
 			Q_strncpyz(name, token, sizeof(name));
 			if (!*name)
 			{
-				G_Error("G_ScriptAction_Accum: trigger must have a name and an identifier: %s\n", params);
+				G_ScriptError(ent, "G_ScriptAction_Accum: trigger must have a name and an identifier: %s\n", params);
+				return qtrue;
 			}
 			//
 			terminate = qfalse;
@@ -2654,7 +2750,8 @@ qboolean G_ScriptAction_Accum(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Accum: globalaccum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Accum: globalaccum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		if (ent->scriptAccumBuffer[bufferIndex] == Q_atoi(token))
 		{
@@ -2667,13 +2764,15 @@ qboolean G_ScriptAction_Accum(gentity_t *ent, char *params)
 
 		if (!*token)
 		{
-			G_Error("G_ScriptAction_Accum: globalaccum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Accum: globalaccum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 
 		target = G_FindByTargetname(NULL, token);
 		if (!target)
 		{
-			G_Error("G_ScriptAction_Accum: accum %s could not find target\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Accum: accum %s could not find target\n", lastToken);
+			return qtrue;
 		}
 
 		{
@@ -2700,7 +2799,8 @@ qboolean G_ScriptAction_Accum(gentity_t *ent, char *params)
 	}
 	else
 	{
-		G_Error("G_ScriptAction_Accum: accum %s: unknown command\n", params);
+		G_ScriptError(ent, "G_ScriptAction_Accum: accum %s: unknown command\n", params);
+		return qtrue;
 	}
 
 	return qtrue;
@@ -2739,19 +2839,22 @@ qboolean G_ScriptAction_GlobalAccum(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_GlobalAccum: globalaccum without a buffer index\n");
+		G_ScriptError(ent, "G_ScriptAction_GlobalAccum: globalaccum without a buffer index\n");
+		return qtrue;
 	}
 
 	bufferIndex = Q_atoi(token);
 	if (bufferIndex >= MAX_SCRIPT_ACCUM_BUFFERS)
 	{
-		G_Error("G_ScriptAction_GlobalAccum: globalaccum buffer is outside range (0 - %i)\n", MAX_SCRIPT_ACCUM_BUFFERS - 1);
+		G_ScriptError(ent, "G_ScriptAction_GlobalAccum: globalaccum buffer is outside range (0 - %i)\n", MAX_SCRIPT_ACCUM_BUFFERS - 1);
+		return qtrue;
 	}
 
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_GlobalAccum: globalaccum without a command\n");
+		G_ScriptError(ent, "G_ScriptAction_GlobalAccum: globalaccum without a command\n");
+		return qtrue;
 	}
 
 	Q_strncpyz(lastToken, token, sizeof(lastToken));
@@ -2761,7 +2864,8 @@ qboolean G_ScriptAction_GlobalAccum(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_GlobalAccum: globalaccum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_GlobalAccum: globalaccum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		level.globalAccumBuffer[bufferIndex] += Q_atoi(token);
 	}
@@ -2769,7 +2873,8 @@ qboolean G_ScriptAction_GlobalAccum(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_GlobalAccum: globalaccum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_GlobalAccum: globalaccum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		if (level.globalAccumBuffer[bufferIndex] < Q_atoi(token))
 		{
@@ -2781,7 +2886,8 @@ qboolean G_ScriptAction_GlobalAccum(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_GlobalAccum: globalaccum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_GlobalAccum: globalaccum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		if (level.globalAccumBuffer[bufferIndex] > Q_atoi(token))
 		{
@@ -2793,7 +2899,8 @@ qboolean G_ScriptAction_GlobalAccum(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_GlobalAccum: globalaccum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_GlobalAccum: globalaccum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		if (level.globalAccumBuffer[bufferIndex] != Q_atoi(token))
 		{
@@ -2805,7 +2912,8 @@ qboolean G_ScriptAction_GlobalAccum(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_GlobalAccum: globalaccum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_GlobalAccum: globalaccum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		if (level.globalAccumBuffer[bufferIndex] == Q_atoi(token))
 		{
@@ -2817,7 +2925,8 @@ qboolean G_ScriptAction_GlobalAccum(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_GlobalAccum: globalaccum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_GlobalAccum: globalaccum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		level.globalAccumBuffer[bufferIndex] |= (1 << Q_atoi(token));
 	}
@@ -2825,7 +2934,8 @@ qboolean G_ScriptAction_GlobalAccum(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_GlobalAccum: globalaccum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_GlobalAccum: globalaccum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		level.globalAccumBuffer[bufferIndex] &= ~(1 << Q_atoi(token));
 	}
@@ -2833,7 +2943,8 @@ qboolean G_ScriptAction_GlobalAccum(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_GlobalAccum: globalaccum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_GlobalAccum: globalaccum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		if (level.globalAccumBuffer[bufferIndex] & (1 << Q_atoi(token)))
 		{
@@ -2845,7 +2956,8 @@ qboolean G_ScriptAction_GlobalAccum(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_GlobalAccum: globalaccum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_GlobalAccum: globalaccum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		if (!(level.globalAccumBuffer[bufferIndex] & (1 << Q_atoi(token))))
 		{
@@ -2857,7 +2969,8 @@ qboolean G_ScriptAction_GlobalAccum(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_GlobalAccum: globalaccum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_GlobalAccum: globalaccum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		level.globalAccumBuffer[bufferIndex] = Q_atoi(token);
 	}
@@ -2867,14 +2980,16 @@ qboolean G_ScriptAction_GlobalAccum(gentity_t *ent, char *params)
 
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_GlobalAccum: globalaccum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_GlobalAccum: globalaccum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 
 		randomValue = Q_atoi(token);
 
 		if (randomValue == 0)
 		{
-			G_Error("G_ScriptAction_GlobalAccum: globalaccum %s requires a random parameter <> 0\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_GlobalAccum: globalaccum %s requires a random parameter <> 0\n", lastToken);
+			return qtrue;
 		}
 
 		level.globalAccumBuffer[bufferIndex] = rand() % randomValue;
@@ -2883,7 +2998,8 @@ qboolean G_ScriptAction_GlobalAccum(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_GlobalAccum: globalaccum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_GlobalAccum: globalaccum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		if (level.globalAccumBuffer[bufferIndex] == Q_atoi(token))
 		{
@@ -2895,14 +3011,16 @@ qboolean G_ScriptAction_GlobalAccum(gentity_t *ent, char *params)
 			Q_strncpyz(lastToken, token, sizeof(lastToken));
 			if (!*lastToken)
 			{
-				G_Error("G_ScriptAction_GlobalAccum: trigger must have a name and an identifier: %s\n", params);
+				G_ScriptError(ent, "G_ScriptAction_GlobalAccum: trigger must have a name and an identifier: %s\n", params);
+				return qtrue;
 			}
 
 			token = COM_ParseExt(&pString, qfalse);
 			Q_strncpyz(name, token, sizeof(name));
 			if (!*name)
 			{
-				G_Error("G_ScriptAction_GlobalAccum: trigger must have a name and an identifier: %s\n", params);
+				G_ScriptError(ent, "G_ScriptAction_GlobalAccum: trigger must have a name and an identifier: %s\n", params);
+				return qtrue;
 			}
 
 			// for all entities/bots with this scriptName
@@ -2936,7 +3054,8 @@ qboolean G_ScriptAction_GlobalAccum(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_GlobalAccum: accum %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_GlobalAccum: accum %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		if (level.globalAccumBuffer[bufferIndex] == Q_atoi(token))
 		{
@@ -2945,7 +3064,8 @@ qboolean G_ScriptAction_GlobalAccum(gentity_t *ent, char *params)
 	}
 	else
 	{
-		G_Error("G_ScriptAction_GlobalAccum: accum %s: unknown command\n", params);
+		G_ScriptError(ent, "G_ScriptAction_GlobalAccum: accum %s: unknown command\n", params);
+		return qtrue;
 	}
 
 	return qtrue;
@@ -2969,7 +3089,8 @@ qboolean G_ScriptAction_Print(gentity_t *ent, char *params)
 
 	if (!params || !params[0])
 	{
-		G_Error("G_ScriptAction_Print: print requires some text\n");
+		G_ScriptError(ent, "G_ScriptAction_Print: print requires some text\n");
+		return qtrue;
 	}
 
 	// Start parsing at the beginning of the string
@@ -3014,7 +3135,8 @@ qboolean G_ScriptAction_FaceAngles(gentity_t *ent, char *params)
 
 	if (!params || !params[0])
 	{
-		G_Error("G_ScriptAction_FaceAngles: syntax: faceangles <pitch> <yaw> <roll> <duration/GOTOTIME>\n");
+		G_ScriptError(ent, "G_ScriptAction_FaceAngles: syntax: faceangles <pitch> <yaw> <roll> <duration/GOTOTIME>\n");
+		return qtrue;
 	}
 
 	if (ent->scriptStatus.scriptStackChangeTime == level.time)
@@ -3027,7 +3149,8 @@ qboolean G_ScriptAction_FaceAngles(gentity_t *ent, char *params)
 			token = COM_Parse(&pString);
 			if (!token[0])
 			{
-				G_Error("G_ScriptAction_FaceAngles: syntax: faceangles <pitch> <yaw> <roll> <duration/GOTOTIME>\n");
+				G_ScriptError(ent, "G_ScriptAction_FaceAngles: syntax: faceangles <pitch> <yaw> <roll> <duration/GOTOTIME>\n");
+				return qtrue;
 			}
 			angles[i] = Q_atoi(token);
 		}
@@ -3035,7 +3158,8 @@ qboolean G_ScriptAction_FaceAngles(gentity_t *ent, char *params)
 		token = COM_Parse(&pString);
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_FaceAngles: faceangles requires a <pitch> <yaw> <roll> <duration/GOTOTIME>\n");
+			G_ScriptError(ent, "G_ScriptAction_FaceAngles: faceangles requires a <pitch> <yaw> <roll> <duration/GOTOTIME>\n");
+			return qtrue;
 		}
 
 		if (!Q_stricmp(token, "gototime"))
@@ -3164,7 +3288,8 @@ qboolean G_ScriptAction_TagConnect(gentity_t *ent, char *params)
 	token = COM_Parse(&pString);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_TagConnect: syntax: attachtotag <targetname> <tagname>\n");
+		G_ScriptError(ent, "G_ScriptAction_TagConnect: syntax: attachtotag <targetname> <tagname>\n");
+		return qtrue;
 	}
 
 	// FIXME: optimize ... is this used for players?
@@ -3174,14 +3299,16 @@ qboolean G_ScriptAction_TagConnect(gentity_t *ent, char *params)
 		parent = G_Find(NULL, FOFS(scriptName), token);
 		if (!parent)
 		{
-			G_Error("G_ScriptAction_TagConnect: unable to find entity with targetname \"%s\"\n", token);
+			G_ScriptError(ent, "G_ScriptAction_TagConnect: unable to find entity with targetname \"%s\"\n", token);
+			return qtrue;
 		}
 	}
 
 	token = COM_Parse(&pString);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_TagConnect: syntax: attachtotag <targetname> <tagname>\n");
+		G_ScriptError(ent, "G_ScriptAction_TagConnect: syntax: attachtotag <targetname> <tagname>\n");
+		return qtrue;
 	}
 
 	ent->tagParent = parent;
@@ -3282,7 +3409,8 @@ qboolean G_ScriptAction_AxisRespawntime(gentity_t *ent, char *params)
 	token = COM_Parse(&pString);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_AxisRespawntime: time parameter required\n");
+		G_ScriptError(ent, "G_ScriptAction_AxisRespawntime: time parameter required\n");
+		return qtrue;
 	}
 
 	if (g_userAxisRespawnTime.integer)
@@ -3311,7 +3439,8 @@ qboolean G_ScriptAction_AlliedRespawntime(gentity_t *ent, char *params)
 	token = COM_Parse(&pString);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_AlliedRespawntime: time parameter required\n");
+		G_ScriptError(ent, "G_ScriptAction_AlliedRespawntime: time parameter required\n");
+		return qtrue;
 	}
 
 	if (g_userAlliedRespawnTime.integer)
@@ -3342,13 +3471,15 @@ qboolean G_ScriptAction_NumberofObjectives(gentity_t *ent, char *params)
 	token = COM_Parse(&pString);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_NumberofObjectives: number parameter required\n");
+		G_ScriptError(ent, "G_ScriptAction_NumberofObjectives: number parameter required\n");
+		return qtrue;
 	}
 
 	num = Q_atoi(token);
 	if (num < 1 || num > MAX_OBJECTIVES)
 	{
-		G_Error("G_ScriptAction_NumberofObjectives: Invalid number of objectives\n");
+		G_ScriptError(ent, "G_ScriptAction_NumberofObjectives: Invalid number of objectives\n");
+		return qtrue;
 	}
 
 	trap_GetConfigstring(CS_MULTI_INFO, cs, sizeof(cs));
@@ -3379,7 +3510,8 @@ qboolean G_ScriptAction_SetMainObjective(gentity_t *ent, char *params)
 	token   = COM_Parse(&pString);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_SetMainObjective: number parameter required\n");
+		G_ScriptError(ent, "G_ScriptAction_SetMainObjective: number parameter required\n");
+		return qtrue;
 	}
 
 	// FIXME check for param is number to distinguish between old and new wm_set_main_objective cmd - throw next commented G_Error
@@ -3402,7 +3534,8 @@ qboolean G_ScriptAction_SetMainObjective(gentity_t *ent, char *params)
 	token = COM_Parse(&pString);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_SetMainObjective: team parameter required\n");
+		G_ScriptError(ent, "G_ScriptAction_SetMainObjective: team parameter required\n");
+		return qtrue;
 	}
 
 	cs_obj = !atoi(token) ? CS_MAIN_AXIS_OBJECTIVE : CS_MAIN_ALLIES_OBJECTIVE;
@@ -3433,31 +3566,36 @@ qboolean G_ScriptAction_ObjectiveStatus(gentity_t *ent, char *params)
 	token = COM_Parse(&pString);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_ObjectiveStatus: number parameter required\n");
+		G_ScriptError(ent, "G_ScriptAction_ObjectiveStatus: number parameter required\n");
+		return qtrue;
 	}
 
 	num = Q_atoi(token);
 	if (num < 1 || num > MAX_OBJECTIVES)
 	{
-		G_Error("G_ScriptAction_ObjectiveStatus: Invalid objective number\n");
+		G_ScriptError(ent, "G_ScriptAction_ObjectiveStatus: Invalid objective number\n");
+		return qtrue;
 	}
 
 	token = COM_Parse(&pString);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_ObjectiveStatus: team parameter required\n");
+		G_ScriptError(ent, "G_ScriptAction_ObjectiveStatus: team parameter required\n");
+		return qtrue;
 	}
 	parm = Q_atoi(token) == 0 ? "x" : "a";
 
 	token = COM_Parse(&pString);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_ObjectiveStatus: status parameter required\n");
+		G_ScriptError(ent, "G_ScriptAction_ObjectiveStatus: status parameter required\n");
+		return qtrue;
 	}
 
 	if (atoi(token) != 0 && Q_atoi(token) != 1 && Q_atoi(token) != 2)
 	{
-		G_Error("G_ScriptAction_ObjectiveStatus: status parameter must be 0 (default), 1 (complete) or 2 (failed)\n");
+		G_ScriptError(ent, "G_ScriptAction_ObjectiveStatus: status parameter must be 0 (default), 1 (complete) or 2 (failed)\n");
+		return qtrue;
 	}
 
 	trap_GetConfigstring(CS_MULTI_OBJECTIVE, cs, sizeof(cs));
@@ -3496,7 +3634,8 @@ qboolean G_ScriptAction_SetDebugLevel(gentity_t *ent, char *params)
 
 	if (!params || !params[0])
 	{
-		G_Error("G_ScriptAction_SetDebugLevel: requires integer level\n");
+		G_ScriptError(ent, "G_ScriptAction_SetDebugLevel: requires integer level\n");
+		return qtrue;
 	}
 
 	// Start parsing at the beginning of the string
@@ -3535,25 +3674,29 @@ qboolean G_ScriptAction_VoiceAnnounce(gentity_t *ent, char *params)
 	token = COM_Parse(&pString);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_VoiceAnnounce: team parameter required\n");
+		G_ScriptError(ent, "G_ScriptAction_VoiceAnnounce: team parameter required\n");
+		return qtrue;
 	}
 
 	num = Q_atoi(token);
 	if (num != 0 && num != 1)
 	{
-		G_Error("G_ScriptAction_VoiceAnnounce: Invalid team number\n");
+		G_ScriptError(ent, "G_ScriptAction_VoiceAnnounce: Invalid team number\n");
+		return qtrue;
 	}
 
 	token = COM_Parse(&pString);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_VoiceAnnounce: system message parameter required\n");
+		G_ScriptError(ent, "G_ScriptAction_VoiceAnnounce: system message parameter required\n");
+		return qtrue;
 	}
 
 	sysmsg = G_GetSysMessageNumber(token);
 	if (sysmsg == -1)
 	{
-		G_Error("G_ScriptAction_VoiceAnnounce: invalid system message\n");
+		G_ScriptError(ent, "G_ScriptAction_VoiceAnnounce: invalid system message\n");
+		return qtrue;
 	}
 
 	G_SendSystemMessage((sysMsg_t)sysmsg, !num ? TEAM_AXIS : TEAM_ALLIES);
@@ -3592,13 +3735,15 @@ qboolean G_ScriptAction_SetWinner(gentity_t *ent, char *params)
 	token = COM_Parse(&pString);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_SetWinner: number parameter required\n");
+		G_ScriptError(ent, "G_ScriptAction_SetWinner: number parameter required\n");
+		return qtrue;
 	}
 
 	num = Q_atoi(token);
 	if (num < -1 || num > 1)
 	{
-		G_Error("G_ScriptAction_SetWinner: Invalid team number\n");
+		G_ScriptError(ent, "G_ScriptAction_SetWinner: Invalid team number\n");
+		return qtrue;
 	}
 
 	if (g_gametype.integer == GT_WOLF_LMS)
@@ -3637,13 +3782,15 @@ qboolean G_ScriptAction_SetDefendingTeam(gentity_t *ent, char *params)
 	token = COM_Parse(&pString);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_SetDefendingTeam: number parameter required\n");
+		G_ScriptError(ent, "G_ScriptAction_SetDefendingTeam: number parameter required\n");
+		return qtrue;
 	}
 
 	num = Q_atoi(token);
 	if (num < 0 || num > 1)
 	{
-		G_Error("G_ScriptAction_SetDefendingTeam: Invalid team number\n");
+		G_ScriptError(ent, "G_ScriptAction_SetDefendingTeam: Invalid team number\n");
+		return qtrue;
 	}
 
 	trap_GetConfigstring(CS_MULTI_INFO, cs, sizeof(cs));
@@ -3675,7 +3822,8 @@ qboolean G_ScriptAction_AddTeamVoiceAnnounce(gentity_t *ent, char *params)
 	token = COM_Parse(&pString);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_AddTeamVoiceAnnounce: team parameter required\n");
+		G_ScriptError(ent, "G_ScriptAction_AddTeamVoiceAnnounce: team parameter required\n");
+		return qtrue;
 	}
 
 	if (atoi(token))
@@ -3690,7 +3838,8 @@ qboolean G_ScriptAction_AddTeamVoiceAnnounce(gentity_t *ent, char *params)
 	token = COM_Parse(&pString);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_AddTeamVoiceAnnounce: sound parameter required\n");
+		G_ScriptError(ent, "G_ScriptAction_AddTeamVoiceAnnounce: sound parameter required\n");
+		return qtrue;
 	}
 
 	index = G_SoundIndex(token);
@@ -3730,7 +3879,8 @@ qboolean G_ScriptAction_RemoveTeamVoiceAnnounce(gentity_t *ent, char *params)
 	token = COM_Parse(&pString);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_RemoveTeamVoiceAnnounce: team parameter required\n");
+		G_ScriptError(ent, "G_ScriptAction_RemoveTeamVoiceAnnounce: team parameter required\n");
+		return qtrue;
 	}
 
 	if (atoi(token))
@@ -3745,7 +3895,8 @@ qboolean G_ScriptAction_RemoveTeamVoiceAnnounce(gentity_t *ent, char *params)
 	token = COM_Parse(&pString);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_RemoveTeamVoiceAnnounce: sound parameter required\n");
+		G_ScriptError(ent, "G_ScriptAction_RemoveTeamVoiceAnnounce: sound parameter required\n");
+		return qtrue;
 	}
 
 	index = G_SoundIndex(token);
@@ -3782,7 +3933,8 @@ qboolean G_ScriptAction_TeamVoiceAnnounce(gentity_t *ent, char *params)
 	token = COM_Parse(&pString);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_TeamVoiceAnnounce: team parameter required\n");
+		G_ScriptError(ent, "G_ScriptAction_TeamVoiceAnnounce: team parameter required\n");
+		return qtrue;
 	}
 
 	if (atoi(token))
@@ -3797,7 +3949,8 @@ qboolean G_ScriptAction_TeamVoiceAnnounce(gentity_t *ent, char *params)
 	token = COM_Parse(&pString);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_TeamVoiceAnnounce: sound parameter required\n");
+		G_ScriptError(ent, "G_ScriptAction_TeamVoiceAnnounce: sound parameter required\n");
+		return qtrue;
 	}
 
 	tent              = G_TempEntityNotLinked(EV_GLOBAL_TEAM_SOUND);
@@ -3832,18 +3985,21 @@ qboolean G_ScriptAction_Announce_Icon(gentity_t *ent, char *params)
 	token = COM_Parse(&pString);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_Announce_Icon: icon index parameter required\n");
+		G_ScriptError(ent, "G_ScriptAction_Announce_Icon: icon index parameter required\n");
+		return qtrue;
 	}
 	iconnumber = Q_atoi(token);
 	if (iconnumber < 0 || iconnumber >= PM_NUM_TYPES)
 	{
-		G_Error("G_ScriptAction_Announce_Icon(): icon index parameter out of range %i\n", iconnumber);
+		G_ScriptError(ent, "G_ScriptAction_Announce_Icon(): icon index parameter out of range %i\n", iconnumber);
+		return qtrue;
 	}
 
 	token = COM_Parse(&pString);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_Announce_Icon: statement parameter required\n");
+		G_ScriptError(ent, "G_ScriptAction_Announce_Icon: statement parameter required\n");
+		return qtrue;
 	}
 
 	trap_SendServerCommand(-1, va("cpm \"%s\" %i", token, iconnumber));
@@ -3877,7 +4033,8 @@ qboolean G_ScriptAction_Announce(gentity_t *ent, char *params)
 	token = COM_Parse(&pString);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_Announce: statement parameter required\n");
+		G_ScriptError(ent, "G_ScriptAction_Announce: statement parameter required\n");
+		return qtrue;
 	}
 
 	trap_SendServerCommand(-1, va("cpm \"%s\" %i", token, PM_ANNOUNCE));
@@ -3936,7 +4093,8 @@ qboolean G_ScriptAction_SetRoundTimelimit(gentity_t *ent, char *params)
 	token = COM_Parse(&pString);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_SetRoundTimelimit: number parameter required\n");
+		G_ScriptError(ent, "G_ScriptAction_SetRoundTimelimit: number parameter required\n");
+		return qtrue;
 	}
 
 	nextTimeLimit = g_nextTimeLimit.value;
@@ -4004,14 +4162,16 @@ qboolean G_ScriptAction_SetDamagable(gentity_t *ent, char *params)
 	Q_strncpyz(name, token, sizeof(name));
 	if (!name[0])
 	{
-		G_Error("G_ScriptAction_SetDamagable: setdamagable must have a name and an state\n");
+		G_ScriptError(ent, "G_ScriptAction_SetDamagable: setdamagable must have a name and an state\n");
+		return qtrue;
 	}
 
 	token = COM_ParseExt(&pString, qfalse);
 	Q_strncpyz(state, token, sizeof(state));
 	if (!state[0])
 	{
-		G_Error("G_ScriptAction_SetDamagable: setdamagable must have a name and an state\n");
+		G_ScriptError(ent, "G_ScriptAction_SetDamagable: setdamagable must have a name and an state\n");
+		return qtrue;
 	}
 
 	canDamage = Q_atoi(state) == 1 ? qtrue : qfalse;
@@ -4057,14 +4217,16 @@ qboolean G_ScriptAction_SetState(gentity_t *ent, char *params)
 	Q_strncpyz(name, token, sizeof(name));
 	if (!name[0])
 	{
-		G_Error("G_ScriptAction_SetState: setstate must have a name and an state\n");
+		G_ScriptError(ent, "G_ScriptAction_SetState: setstate must have a name and an state\n");
+		return qtrue;
 	}
 
 	token = COM_ParseExt(&pString, qfalse);
 	Q_strncpyz(state, token, sizeof(state));
 	if (!state[0])
 	{
-		G_Error("G_ScriptAction_SetState: setstate (%s) must have a name and an state\n", name);
+		G_ScriptError(ent, "G_ScriptAction_SetState: setstate (%s) must have a name and an state\n", name);
+		return qtrue;
 	}
 
 	if (!Q_stricmp(state, "default"))
@@ -4081,7 +4243,8 @@ qboolean G_ScriptAction_SetState(gentity_t *ent, char *params)
 	}
 	else
 	{
-		G_Error("G_ScriptAction_SetState: setstate (%s) with invalid state '%s'\n", name, state);
+		G_ScriptError(ent, "G_ScriptAction_SetState: setstate (%s) with invalid state '%s'\n", name, state);
+		return qtrue;
 	}
 
 	// look for an entities
@@ -4131,7 +4294,8 @@ qboolean G_ScriptAction_RepairMG42(gentity_t *ent, char *params)
 	Q_strncpyz(name, token, sizeof(name));
 	if (!name[0])
 	{
-		G_Error("G_ScriptAction_RepairMG42: repairmg42 must have a target\n");
+		G_ScriptError(ent, "G_ScriptAction_RepairMG42: repairmg42 must have a target\n");
+		return qtrue;
 	}
 
 	// look for entities
@@ -4189,7 +4353,8 @@ qboolean G_ScriptAction_SetHQStatus(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_SetHQStatus: sethqstatus must have a team\n");
+		G_ScriptError(ent, "G_ScriptAction_SetHQStatus: sethqstatus must have a team\n");
+		return qtrue;
 	}
 
 	team = (team_t)(atoi(token));
@@ -4197,7 +4362,8 @@ qboolean G_ScriptAction_SetHQStatus(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_SetHQStatus: sethqstatus must have a status\n");
+		G_ScriptError(ent, "G_ScriptAction_SetHQStatus: sethqstatus must have a status\n");
+		return qtrue;
 	}
 
 	exists = (qboolean)(atoi(token));
@@ -4218,7 +4384,8 @@ qboolean G_ScriptAction_SetHQStatus(gentity_t *ent, char *params)
 	}
 	else
 	{
-		G_Error("G_ScriptAction_SetHQStatus: sethqstatus with bad team set\n");
+		G_ScriptError(ent, "G_ScriptAction_SetHQStatus: sethqstatus with bad team set\n");
+		return qtrue;
 	}
 
 	return qtrue;
@@ -4238,20 +4405,23 @@ qboolean G_ScriptAction_PrintAccum(gentity_t *ent, char *params)
 
 	if (!params || !params[0])
 	{
-		G_Error("G_ScriptAction_PrintAccum: syntax: PrintAccum <accumNumber>\n");
+		G_ScriptError(ent, "G_ScriptAction_PrintAccum: syntax: PrintAccum <accumNumber>\n");
+		return qtrue;
 	}
 
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_PrintAccum: syntax: PrintAccum <accumNumber>\n");
+		G_ScriptError(ent, "G_ScriptAction_PrintAccum: syntax: PrintAccum <accumNumber>\n");
+		return qtrue;
 	}
 
 
 	bufferIndex = Q_atoi(token);
 	if ((bufferIndex < 0) || (bufferIndex >= G_MAX_SCRIPT_ACCUM_BUFFERS))
 	{
-		G_Error("G_ScriptAction_PrintAccum: buffer is outside range (0 - %i)\n", G_MAX_SCRIPT_ACCUM_BUFFERS - 1);
+		G_ScriptError(ent, "G_ScriptAction_PrintAccum: buffer is outside range (0 - %i)\n", G_MAX_SCRIPT_ACCUM_BUFFERS - 1);
+		return qtrue;
 	}
 
 	G_Printf("G_ScriptAction_PrintAccum: %s: Accum[%i] = %d\n", ent->scriptName, bufferIndex, ent->scriptAccumBuffer[bufferIndex]);
@@ -4273,19 +4443,22 @@ qboolean G_ScriptAction_PrintGlobalAccum(gentity_t *ent, char *params)
 
 	if (!params || !params[0])
 	{
-		G_Error("G_ScriptAction_PrintGlobalAccum: syntax: PrintGlobalAccum <globalAccumNumber>\n");
+		G_ScriptError(ent, "G_ScriptAction_PrintGlobalAccum: syntax: PrintGlobalAccum <globalAccumNumber>\n");
+		return qtrue;
 	}
 
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_PrintGlobalAccum: syntax: PrintGlobalAccum <globalAccumNumber>\n");
+		G_ScriptError(ent, "G_ScriptAction_PrintGlobalAccum: syntax: PrintGlobalAccum <globalAccumNumber>\n");
+		return qtrue;
 	}
 
 	bufferIndex = Q_atoi(token);
 	if ((bufferIndex < 0) || (bufferIndex >= MAX_SCRIPT_ACCUM_BUFFERS))
 	{
-		G_Error("PrintGlobalAccum: buffer is outside range (0 - %i)\n", MAX_SCRIPT_ACCUM_BUFFERS - 1);
+		G_ScriptError(ent, "PrintGlobalAccum: buffer is outside range (0 - %i)\n", MAX_SCRIPT_ACCUM_BUFFERS - 1);
+		return qtrue;
 	}
 
 	G_Printf("G_ScriptAction_PrintGlobalAccum: GlobalAccum[%i] = %d\n", bufferIndex, level.globalAccumBuffer[bufferIndex]);
@@ -4308,13 +4481,15 @@ qboolean G_ScriptAction_Construct(gentity_t *ent, char *params)
 
 	if (!(token = COM_ParseExt(&pString, qfalse)))
 	{
-		G_Error("G_ScriptAction_Construct: \"construct\" must have a targetname\n");
+		G_ScriptError(ent, "G_ScriptAction_Construct: \"construct\" must have a targetname\n");
+		return qtrue;
 	}
 
 	constructible = G_FindByTargetname(&g_entities[MAX_CLIENTS - 1], token);
 	if (!constructible || !constructible->inuse || constructible->s.eType != ET_CONSTRUCTIBLE)
 	{
-		G_Error("G_ScriptAction_Construct: \"construct\" could not find entity with targetname: %s\n", token);
+		G_ScriptError(ent, "G_ScriptAction_Construct: \"construct\" could not find entity with targetname: %s\n", token);
+		return qtrue;
 	}
 
 	AutoBuildConstruction(constructible);
@@ -4336,14 +4511,16 @@ qboolean G_ScriptAction_ConstructibleClass(gentity_t *ent, char *params)
 
 	if (!(token = COM_ParseExt(&pString, qfalse)))
 	{
-		G_Error("G_ScriptAction_ConstructibleClass: \"constructible_class\" must have a class value\n");
+		G_ScriptError(ent, "G_ScriptAction_ConstructibleClass: \"constructible_class\" must have a class value\n");
+		return qtrue;
 	}
 
 	value = Q_atoi(token);
 
 	if (value <= 0 || value > NUM_CONSTRUCTIBLE_CLASSES)
 	{
-		G_Error("G_ScriptAction_ConstructibleClass: \"constructible_class\" has a bad value %i\n", value);
+		G_ScriptError(ent, "G_ScriptAction_ConstructibleClass: \"constructible_class\" has a bad value %i\n", value);
+		return qtrue;
 	}
 
 	value--;
@@ -4369,14 +4546,16 @@ qboolean G_ScriptAction_ConstructibleChargeBarReq(gentity_t *ent, char *params)
 
 	if (!(token = COM_ParseExt(&pString, qfalse)))
 	{
-		G_Error("G_ScriptAction_ConstructibleChargeBarReq: \"constructible_chargebarreq\" must have a fraction value\n");
+		G_ScriptError(ent, "G_ScriptAction_ConstructibleChargeBarReq: \"constructible_chargebarreq\" must have a fraction value\n");
+		return qtrue;
 	}
 
 	value = Q_atof(token);
 
 	if (value < 0)
 	{
-		G_Error("G_ScriptAction_ConstructibleChargeBarReq: \"constructible_chargebarreq\" has a bad value %f\n", (double)value);
+		G_ScriptError(ent, "G_ScriptAction_ConstructibleChargeBarReq: \"constructible_chargebarreq\" has a bad value %f\n", (double)value);
+		return qtrue;
 	}
 
 	ent->constructibleStats.chargebarreq = value;
@@ -4398,14 +4577,16 @@ qboolean G_ScriptAction_ConstructibleConstructXPBonus(gentity_t *ent, char *para
 
 	if (!(token = COM_ParseExt(&pString, qfalse)))
 	{
-		G_Error("G_ScriptAction_ConstructibleConstructXPBonus: \"constructible_constructxpbonus\" must have a xppoints value\n");
+		G_ScriptError(ent, "G_ScriptAction_ConstructibleConstructXPBonus: \"constructible_constructxpbonus\" must have a xppoints value\n");
+		return qtrue;
 	}
 
 	value = Q_atoi(token);
 
 	if (value < 0)
 	{
-		G_Error("G_ScriptAction_ConstructibleConstructXPBonus: \"constructible_constructxpbonus\" has a bad value %i\n", value);
+		G_ScriptError(ent, "G_ScriptAction_ConstructibleConstructXPBonus: \"constructible_constructxpbonus\" has a bad value %i\n", value);
+		return qtrue;
 	}
 
 	ent->constructibleStats.constructxpbonus = value;
@@ -4427,14 +4608,16 @@ qboolean G_ScriptAction_ConstructibleDestructXPBonus(gentity_t *ent, char *param
 
 	if (!(token = COM_ParseExt(&pString, qfalse)))
 	{
-		G_Error("G_ScriptAction_ConstructibleDestructXPBonus: \"constructible_destructxpbonus\" must have a xppoints value\n");
+		G_ScriptError(ent, "G_ScriptAction_ConstructibleDestructXPBonus: \"constructible_destructxpbonus\" must have a xppoints value\n");
+		return qtrue;
 	}
 
 	value = Q_atoi(token);
 
 	if (value < 0)
 	{
-		G_Error("G_ScriptAction_ConstructibleDestructXPBonus: \"constructible_destructxpbonus\" has a bad value %i\n", value);
+		G_ScriptError(ent, "G_ScriptAction_ConstructibleDestructXPBonus: \"constructible_destructxpbonus\" has a bad value %i\n", value);
+		return qtrue;
 	}
 
 	ent->constructibleStats.destructxpbonus = value;
@@ -4456,14 +4639,16 @@ qboolean G_ScriptAction_ConstructibleHealth(gentity_t *ent, char *params)
 
 	if (!(token = COM_ParseExt(&pString, qfalse)))
 	{
-		G_Error("G_ScriptAction_ConstructibleHealth: \"constructible_health\" must have a health value\n");
+		G_ScriptError(ent, "G_ScriptAction_ConstructibleHealth: \"constructible_health\" must have a health value\n");
+		return qtrue;
 	}
 
 	value = Q_atoi(token);
 
 	if (value <= 0)
 	{
-		G_Error("G_ScriptAction_ConstructibleHealth: \"constructible_health\" has a bad value %i\n", value);
+		G_ScriptError(ent, "G_ScriptAction_ConstructibleHealth: \"constructible_health\" has a bad value %i\n", value);
+		return qtrue;
 	}
 
 	ent->constructibleStats.health = value;
@@ -4486,14 +4671,16 @@ qboolean G_ScriptAction_ConstructibleWeaponclass(gentity_t *ent, char *params)
 
 	if (!(token = COM_ParseExt(&pString, qfalse)))
 	{
-		G_Error("G_ScriptAction_ConstructibleWeaponclass: \"constructible_weaponclass\" must have a weapon class value\n");
+		G_ScriptError(ent, "G_ScriptAction_ConstructibleWeaponclass: \"constructible_weaponclass\" must have a weapon class value\n");
+		return qtrue;
 	}
 
 	value = Q_atoi(token);
 
 	if (value < 1 || value > 3)
 	{
-		G_Error("G_ScriptAction_ConstructibleWeaponclass: \"constructible_weaponclass\" has a bad value %i\n", value);
+		G_ScriptError(ent, "G_ScriptAction_ConstructibleWeaponclass: \"constructible_weaponclass\" has a bad value %i\n", value);
+		return qtrue;
 	}
 
 	ent->constructibleStats.weaponclass = value;
@@ -4516,14 +4703,16 @@ qboolean G_ScriptAction_ConstructibleDuration(gentity_t *ent, char *params)
 
 	if (!(token = COM_ParseExt(&pString, qfalse)))
 	{
-		G_Error("G_ScriptAction_ConstructibleDuration: \"constructible_duration\" must have a duration value\n");
+		G_ScriptError(ent, "G_ScriptAction_ConstructibleDuration: \"constructible_duration\" must have a duration value\n");
+		return qtrue;
 	}
 
 	value = Q_atoi(token);
 
 	if (value < 0)
 	{
-		G_Error("G_ScriptAction_ConstructibleDuration: \"constructible_duration\" has a bad value %i\n", value);
+		G_ScriptError(ent, "G_ScriptAction_ConstructibleDuration: \"constructible_duration\" has a bad value %i\n", value);
+		return qtrue;
 	}
 
 	ent->constructibleStats.duration = value;
@@ -4546,7 +4735,8 @@ qboolean G_ScriptAction_Cvar(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_Cvar: cvar without a cvar name\n");
+		G_ScriptError(ent, "G_ScriptAction_Cvar: cvar without a cvar name\n");
+		return qtrue;
 	}
 	Q_strncpyz(cvarName, token, sizeof(cvarName));
 
@@ -4555,7 +4745,8 @@ qboolean G_ScriptAction_Cvar(gentity_t *ent, char *params)
 	token = COM_ParseExt(&pString, qfalse);
 	if (!token[0])
 	{
-		G_Error("G_ScriptAction_Cvar: cvar without a command\n");
+		G_ScriptError(ent, "G_ScriptAction_Cvar: cvar without a command\n");
+		return qtrue;
 	}
 
 	Q_strncpyz(lastToken, token, sizeof(lastToken));
@@ -4565,7 +4756,8 @@ qboolean G_ScriptAction_Cvar(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Cvar: cvar %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Cvar: cvar %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		trap_Cvar_Set(cvarName, va("%i", cvarValue + 1));
 	}
@@ -4573,7 +4765,8 @@ qboolean G_ScriptAction_Cvar(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Cvar: cvar %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Cvar: cvar %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		if (cvarValue < Q_atoi(token))
 		{
@@ -4585,7 +4778,8 @@ qboolean G_ScriptAction_Cvar(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Cvar: cvar %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Cvar: cvar %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		if (cvarValue > Q_atoi(token))
 		{
@@ -4597,7 +4791,8 @@ qboolean G_ScriptAction_Cvar(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Cvar: cvar %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Cvar: cvar %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		if (cvarValue != Q_atoi(token))
 		{
@@ -4609,7 +4804,8 @@ qboolean G_ScriptAction_Cvar(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Cvar: cvar %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Cvar: cvar %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		if (cvarValue == Q_atoi(token))
 		{
@@ -4621,7 +4817,8 @@ qboolean G_ScriptAction_Cvar(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Cvar: cvar %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Cvar: cvar %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		cvarValue |= (1 << Q_atoi(token));    // FIXME: cvarValue is never read
 	}
@@ -4629,7 +4826,8 @@ qboolean G_ScriptAction_Cvar(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_Scripting: cvar %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_Scripting: cvar %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		cvarValue &= ~(1 << Q_atoi(token));   // FIXME: cvarValue is never read
 	}
@@ -4637,7 +4835,8 @@ qboolean G_ScriptAction_Cvar(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Cvar: cvar %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Cvar: cvar %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		if (cvarValue & (1 << Q_atoi(token)))
 		{
@@ -4649,7 +4848,8 @@ qboolean G_ScriptAction_Cvar(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Cvar: cvar %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Cvar: cvar %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		if (!(cvarValue & (1 << Q_atoi(token))))
 		{
@@ -4661,7 +4861,8 @@ qboolean G_ScriptAction_Cvar(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Cvar: cvar %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Cvar: cvar %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		cvarValue = Q_atoi(token);    // FIXME: cvarValue is never read
 	}
@@ -4671,14 +4872,16 @@ qboolean G_ScriptAction_Cvar(gentity_t *ent, char *params)
 
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Cvar: cvar %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Cvar: cvar %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 
 		randomValue = Q_atoi(token);
 
 		if (randomValue == 0)
 		{
-			G_Error("G_ScriptAction_Cvar: cvar %s requires a random parameter <> 0\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Cvar: cvar %s requires a random parameter <> 0\n", lastToken);
+			return qtrue;
 		}
 
 		cvarValue = rand() % randomValue;   // FIXME: cvarValue is never read
@@ -4687,7 +4890,8 @@ qboolean G_ScriptAction_Cvar(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Cvar: cvar %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Cvar: cvar %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		if (cvarValue == Q_atoi(token))
 		{
@@ -4699,14 +4903,16 @@ qboolean G_ScriptAction_Cvar(gentity_t *ent, char *params)
 			Q_strncpyz(lastToken, token, sizeof(lastToken));
 			if (!*lastToken)
 			{
-				G_Error("G_ScriptAction_Cvar: trigger must have a name and an identifier: %s\n", params);
+				G_ScriptError(ent, "G_ScriptAction_Cvar: trigger must have a name and an identifier: %s\n", params);
+				return qtrue;
 			}
 
 			token = COM_ParseExt(&pString, qfalse);
 			Q_strncpyz(name, token, sizeof(name));
 			if (!*name)
 			{
-				G_Error("G_ScriptAction_Cvar: trigger must have a name and an identifier: %s\n", params);
+				G_ScriptError(ent, "G_ScriptAction_Cvar: trigger must have a name and an identifier: %s\n", params);
+				return qtrue;
 			}
 
 			// for all entities/bots with this scriptName
@@ -4740,7 +4946,8 @@ qboolean G_ScriptAction_Cvar(gentity_t *ent, char *params)
 	{
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Cvar: cvar %s requires a parameter\n", lastToken);
+			G_ScriptError(ent, "G_ScriptAction_Cvar: cvar %s requires a parameter\n", lastToken);
+			return qtrue;
 		}
 		if (cvarValue == Q_atoi(token))
 		{
@@ -4749,7 +4956,8 @@ qboolean G_ScriptAction_Cvar(gentity_t *ent, char *params)
 	}
 	else
 	{
-		G_Error("G_ScriptAction_Cvar: cvar %s: unknown command\n", params);
+		G_ScriptError(ent, "G_ScriptAction_Cvar: cvar %s: unknown command\n", params);
+		return qtrue;
 	}
 
 	return qtrue;
@@ -4927,7 +5135,8 @@ qboolean etpro_ScriptAction_SetValues(gentity_t *ent, char *params)
 		token = COM_ParseExt(&p, qfalse);
 		if (!token[0])
 		{
-			G_Error("etpro_ScriptAction_SetValues: key \"%s\" has no value\n", key);
+			G_ScriptError(ent, "etpro_ScriptAction_SetValues: key \"%s\" has no value\n", key);
+			return qtrue;
 		}
 
 		Q_strncpyz(value, token, sizeof(value));
@@ -4953,7 +5162,8 @@ qboolean etpro_ScriptAction_SetValues(gentity_t *ent, char *params)
 		// add spawn var so that spawn functions can use them
 		if (level.numSpawnVars == MAX_SPAWN_VARS)
 		{
-			G_Error("etpro_ScriptAction_SetValues: MAX_SPAWN_VARS\n");
+			G_ScriptError(ent, "etpro_ScriptAction_SetValues: MAX_SPAWN_VARS\n");
+			return qtrue;
 		}
 		level.spawnVars[level.numSpawnVars][0] = G_AddSpawnVarToken(key);
 		level.spawnVars[level.numSpawnVars][1] = G_AddSpawnVarToken(value);
@@ -5041,7 +5251,8 @@ qboolean G_ScriptAction_Delete(gentity_t *ent, char *params)
 		token = COM_ParseExt(&p, qfalse);
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Delete(): key \"%s\" has no value", key);
+			G_ScriptError(ent, "G_ScriptAction_Delete(): key \"%s\" has no value", key);
+			return qtrue;
 		}
 
 		Q_strncpyz(value, token, sizeof(value));
@@ -5056,7 +5267,8 @@ qboolean G_ScriptAction_Delete(gentity_t *ent, char *params)
 		}
 		if (!fields[i].name)
 		{
-			G_Error("G_ScriptAction_Delete(): non-existing key \"%s\"", key);
+			G_ScriptError(ent, "G_ScriptAction_Delete(): non-existing key \"%s\"", key);
+			return qtrue;
 		}
 
 		// we have a key/value pair to search for..
@@ -5178,7 +5390,8 @@ qboolean G_ScriptAction_Create(gentity_t *ent, char *params)
 		token = COM_ParseExt(&p, qfalse);
 		if (!token[0])
 		{
-			G_Error("G_ScriptAction_Create(): key \"%s\" has no value", key);
+			G_ScriptError(ent, "G_ScriptAction_Create(): key \"%s\" has no value", key);
+			return qtrue;
 		}
 
 		Q_strncpyz(value, token, sizeof(value));
@@ -5192,7 +5405,8 @@ qboolean G_ScriptAction_Create(gentity_t *ent, char *params)
 
 		if (level.numSpawnVars == MAX_SPAWN_VARS)
 		{
-			G_Error("G_ScriptAction_Create(): MAX_SPAWN_VARS");
+			G_ScriptError(ent, "G_ScriptAction_Create(): MAX_SPAWN_VARS");
+			return qtrue;
 		}
 
 		level.spawnVars[level.numSpawnVars][0] = G_AddSpawnVarToken(key);

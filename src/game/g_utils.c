@@ -171,7 +171,8 @@ int G_FindConfigstringIndex(const char *name, int start, int max, qboolean creat
 
 	if (i == max)
 	{
-		G_Error("G_FindConfigstringIndex: overflow '%s' (%i %i) max: %i\n", name, start, start + i, max);
+		G_ScriptError(NULL, "G_FindConfigstringIndex: overflow '%s' (%i %i) max: %i\n", name, start, start + i, max);
+		return 0; // VanguardMod: 0 = none; one sound, model or effect is missing
 	}
 
 	trap_SetConfigstring(start + i, name);
@@ -833,6 +834,38 @@ gentity_t *G_Spawn(void)
 
 	if (i == ENTITYNUM_MAX_NORMAL)
 	{
+		gentity_t *victim = NULL;
+
+		/* VanguardMod: the table is full. Stopping the server is the worst
+		 * answer, so give up something nobody needs: the oldest one-time
+		 * effect, otherwise the oldest dropped weapon or pack (never an
+		 * objective, those are IT_TEAM). */
+		for (i = MAX_CLIENTS, e = &g_entities[MAX_CLIENTS]; i < level.num_entities; i++, e++)
+		{
+			if (e->inuse && e->freeAfterEvent && (!victim || e->eventTime < victim->eventTime))
+			{
+				victim = e;
+			}
+		}
+		if (!victim)
+		{
+			for (i = MAX_CLIENTS, e = &g_entities[MAX_CLIENTS]; i < level.num_entities; i++, e++)
+			{
+				if (e->inuse && e->s.eType == ET_ITEM && (e->flags & FL_DROPPED_ITEM) && e->item
+				    && e->item->giType != IT_TEAM && (!victim || e->s.pos.trTime < victim->s.pos.trTime))
+				{
+					victim = e;
+				}
+			}
+		}
+		if (victim)
+		{
+			G_ScriptError(NULL, "entity table full, old effects and dropped items are removed early\n");
+			G_FreeEntity(victim);
+			G_InitGentity(victim);
+			return victim;
+		}
+
 		for (i = 0; i < MAX_GENTITIES; i++)
 		{
 			G_Printf("%4i: %s\n", i, g_entities[i].classname);
@@ -1226,17 +1259,20 @@ void G_ProcessTagConnect(gentity_t *ent, qboolean clearAngles)
 {
 	if (ent->tagName[0] == '\0')
 	{
-		G_Error("G_ProcessTagConnect: empty ent->tagName\n");
+		G_ScriptError(ent, "G_ProcessTagConnect: empty ent->tagName\n");
+		return;
 	}
 
 	if (!ent->tagParent)
 	{
-		G_Error("G_ProcessTagConnect: NULL ent->tagParent\n");
+		G_ScriptError(ent, "G_ProcessTagConnect: NULL ent->tagParent\n");
+		return;
 	}
 
 	if (!G_FindConfigstringIndex(va("%i %i %s", ent->s.number, ent->tagParent->s.number, ent->tagName), CS_TAGCONNECTS, MAX_TAGCONNECTS, qtrue))
 	{
-		G_Error("G_ProcessTagConnect: invalid G_FindConfigstringIndex\n");
+		G_ScriptError(ent, "G_ProcessTagConnect: invalid G_FindConfigstringIndex\n");
+		return;
 	}
 
 	ent->s.eFlags |= EF_TAGCONNECT;

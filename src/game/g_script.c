@@ -337,6 +337,67 @@ void G_Script_ScriptLoad(void)
 }
 
 /**
+ * @brief VanguardMod: skip a { } block including nested ones.
+ * @param[in,out] pScript
+ * @param[in] depth 1 = the opening bracket is already read; 0 = it still
+ *            comes (words before it, such as event parameters, are skipped)
+ */
+static void G_Script_SkipBlock(char **pScript, int depth)
+{
+	char *token;
+
+	while ((token = COM_Parse(pScript)) != NULL && token[0])
+	{
+		if (token[0] == '{')
+		{
+			depth++;
+		}
+		else if (token[0] == '}' && --depth <= 0)
+		{
+			return;
+		}
+	}
+}
+
+/**
+ * @brief VanguardMod: skip the rest of an unknown script command.
+ * @details Stops in front of a closing bracket on the same line, because that
+ *          one ends the event and not the command.
+ * @param[in,out] pScript
+ * @param[in] token the unknown command; a lone '{' opens a block to skip
+ */
+static void G_Script_SkipCommand(char **pScript, const char *token)
+{
+	char *before, *next;
+
+	if (token[0] == '{')
+	{
+		G_Script_SkipBlock(pScript, 1);
+		return;
+	}
+
+	while (1)
+	{
+		before = *pScript;
+		next   = COM_ParseExt(pScript, qfalse);
+		if (!next[0])
+		{
+			return;
+		}
+		if (next[0] == '}')
+		{
+			*pScript = before;
+			return;
+		}
+		if (next[0] == '{')
+		{
+			G_Script_SkipBlock(pScript, 1);
+			return;
+		}
+	}
+}
+
+/**
  * @brief Parses the script for the given entity
  * @param[in,out] ent
  */
@@ -387,7 +448,7 @@ void G_Script_ScriptParse(gentity_t *ent)
 		{
 			if (!wantName)
 			{
-				G_Error("G_Script_ScriptParse(), Error (line %d): '}' expected, end of script found.\n", COM_GetCurrentParseLine());
+				G_ScriptError(ent, "G_Script_ScriptParse(), Error (line %d): '}' expected, end of script found.\n", COM_GetCurrentParseLine());
 			}
 			break;
 		}
@@ -401,7 +462,8 @@ void G_Script_ScriptParse(gentity_t *ent)
 			}
 			if (wantName)
 			{
-				G_Error("G_Script_ScriptParse(), Error (line %d): '}' found, but not expected.\n", COM_GetCurrentParseLine());
+				// VanguardMod: one closing bracket too many, ignore it
+				G_ScriptError(ent, "G_Script_ScriptParse(), Error (line %d): '}' found, but not expected.\n", COM_GetCurrentParseLine());
 			}
 			wantName = qtrue;
 		}
@@ -409,7 +471,10 @@ void G_Script_ScriptParse(gentity_t *ent)
 		{
 			if (wantName)
 			{
-				G_Error("G_Script_ScriptParse(), Error (line %d): '{' found, NAME expected.\n", COM_GetCurrentParseLine());
+				// VanguardMod: a block without a name belongs to nobody, skip it
+				G_ScriptError(ent, "G_Script_ScriptParse(), Error (line %d): '{' found, NAME expected.\n", COM_GetCurrentParseLine());
+				G_Script_SkipBlock(&pScript, 1);
+				continue;
 			}
 			wantScript = qfalse;
 		}
@@ -430,16 +495,29 @@ void G_Script_ScriptParse(gentity_t *ent)
 		}
 		else if (inScript)
 		{
+			if (wantScript)
+			{
+				// VanguardMod: an extra word between the name and its '{'
+				G_ScriptError(ent, "G_Script_ScriptParse(), Error (line %d): '{' expected, but found '%s'.\n", COM_GetCurrentParseLine(), token);
+				continue;
+			}
+
 			Q_strlwr(token);
 			eventNum = G_Script_EventForString(token);
 			if (eventNum < 0)
 			{
-				G_Error("G_Script_ScriptParse(), Error (line %d): unknown event: %s.\n", COM_GetCurrentParseLine(), token);
+				// VanguardMod: this event can never fire, drop its block
+				G_ScriptError(ent, "G_Script_ScriptParse(), Error (line %d): unknown event: %s.\n", COM_GetCurrentParseLine(), token);
+				G_Script_SkipBlock(&pScript, 0);
+				continue;
 			}
 
 			if (numEventItems >= G_MAX_SCRIPT_STACK_ITEMS)
 			{
-				G_Error("G_Script_ScriptParse(), Error (line %d): G_MAX_SCRIPT_STACK_ITEMS reached (%d)\n", COM_GetCurrentParseLine(), G_MAX_SCRIPT_STACK_ITEMS);
+				// VanguardMod: no room for more events of this entity
+				G_ScriptError(ent, "G_Script_ScriptParse(), Error (line %d): G_MAX_SCRIPT_STACK_ITEMS reached (%d)\n", COM_GetCurrentParseLine(), G_MAX_SCRIPT_STACK_ITEMS);
+				G_Script_SkipBlock(&pScript, 0);
+				continue;
 			}
 
 			curEvent           = &events[numEventItems];
@@ -451,7 +529,8 @@ void G_Script_ScriptParse(gentity_t *ent)
 			{
 				if (!token[0])
 				{
-					G_Error("G_Script_ScriptParse(), Error (line %d): '}' expected, end of script found.\n", COM_GetCurrentParseLine());
+					G_ScriptError(ent, "G_Script_ScriptParse(), Error (line %d): '}' expected, end of script found.\n", COM_GetCurrentParseLine());
+					break; // the main loop sees the end too and stops
 				}
 
 				if (strlen(params))        // add a space between each param
@@ -474,13 +553,25 @@ void G_Script_ScriptParse(gentity_t *ent)
 			{
 				if (!token[0])
 				{
-					G_Error("G_Script_ScriptParse(), Error (line %d): '}' expected, end of script found.\n", COM_GetCurrentParseLine());
+					G_ScriptError(ent, "G_Script_ScriptParse(), Error (line %d): '}' expected, end of script found.\n", COM_GetCurrentParseLine());
+					break; // the main loop sees the end too and stops
 				}
 
 				action = G_Script_ActionForString(token);
 				if (!action)
 				{
-					G_Error("G_Script_ScriptParse(), Error (line %d): unknown action: %s.\n", COM_GetCurrentParseLine(), token);
+					// VanguardMod: skip only this command
+					G_ScriptError(ent, "G_Script_ScriptParse(), Error (line %d): unknown action: %s.\n", COM_GetCurrentParseLine(), token);
+					G_Script_SkipCommand(&pScript, token);
+					continue;
+				}
+
+				if (curEvent->stack.numItems >= G_MAX_SCRIPT_STACK_ITEMS)
+				{
+					// VanguardMod: the event is full, keep what fits
+					G_ScriptError(ent, "G_Script_ScriptParse(): script exceeded G_MAX_SCRIPT_STACK_ITEMS (%d), line %d\n", G_MAX_SCRIPT_STACK_ITEMS, COM_GetCurrentParseLine());
+					G_Script_SkipBlock(&pScript, 1);
+					break;
 				}
 
 				curEvent->stack.items[curEvent->stack.numItems].action = action;
@@ -577,11 +668,6 @@ void G_Script_ScriptParse(gentity_t *ent)
 				}
 
 				curEvent->stack.numItems++;
-
-				if (curEvent->stack.numItems >= G_MAX_SCRIPT_STACK_ITEMS)
-				{
-					G_Error("G_Script_ScriptParse(): script exceeded G_MAX_SCRIPT_STACK_ITEMS (%d), line %d\n", G_MAX_SCRIPT_STACK_ITEMS, COM_GetCurrentParseLine());
-				}
 			}
 
 			numEventItems++;
@@ -592,14 +678,18 @@ void G_Script_ScriptParse(gentity_t *ent)
 			{
 				// note: There are maps available which don't start anymore
 				//       Fix the mapscripts!
-				G_Error("G_Script_ScriptParse(), Error (line %d): '{' expected, but found '%s'.\n", COM_GetCurrentParseLine(), token);
+				// VanguardMod: ignore the extra word instead
+				G_ScriptError(ent, "G_Script_ScriptParse(), Error (line %d): '{' expected, but found '%s'.\n", COM_GetCurrentParseLine(), token);
+				continue;
 			}
 
 			while ((token = COM_Parse(&pScript)) != NULL)
 			{
 				if (!token[0])
 				{
-					G_Error("G_Script_ScriptParse(), Error (line %d): '}' expected, end of script found.\n", COM_GetCurrentParseLine());
+					G_ScriptError(ent, "G_Script_ScriptParse(), Error (line %d): '}' expected, end of script found.\n", COM_GetCurrentParseLine());
+					bracketLevel = 0;
+					break; // the main loop sees the end too and stops
 				}
 				else if (token[0] == '{')
 				{
@@ -1127,11 +1217,15 @@ void SP_script_mover(gentity_t *ent)
 
 	if (!ent->model)
 	{
-		G_Error("script_mover entity #%i must have a \"model\"\n", ent->s.number);
+		G_ScriptError(ent, "script_mover entity #%i must have a \"model\"\n", ent->s.number);
+		G_FreeEntity(ent); // VanguardMod: drop only this entity
+		return;
 	}
 	if (!ent->scriptName)
 	{
-		G_Error("script_mover entity #%i must have a \"scriptname\"\n", ent->s.number);
+		G_ScriptError(ent, "script_mover entity #%i must have a \"scriptname\"\n", ent->s.number);
+		G_FreeEntity(ent); // VanguardMod: drop only this entity
+		return;
 	}
 	ent->blocked = script_mover_blocked;
 
@@ -1329,11 +1423,15 @@ void SP_script_model_med(gentity_t *ent)
 {
 	if (!ent->model)
 	{
-		G_Error("script_model_med entity #%i must have a \"model\"\n", ent->s.number);
+		G_ScriptError(ent, "script_model_med entity #%i must have a \"model\"\n", ent->s.number);
+		G_FreeEntity(ent); // VanguardMod: drop only this entity
+		return;
 	}
 	if (!ent->scriptName)
 	{
-		G_Error("script_model_med entity #%i must have a \"scriptname\"\n", ent->s.number);
+		G_ScriptError(ent, "script_model_med entity #%i must have a \"scriptname\"\n", ent->s.number);
+		G_FreeEntity(ent); // VanguardMod: drop only this entity
+		return;
 	}
 
 	ent->s.eType           = ET_GENERAL;
@@ -1373,7 +1471,9 @@ void SP_script_camera(gentity_t *ent)
 {
 	if (!ent->scriptName)
 	{
-		G_Error("%s must have a \"scriptname\"\n", ent->classname);
+		G_ScriptError(ent, "%s must have a \"scriptname\"\n", ent->classname);
+		G_FreeEntity(ent); // VanguardMod: drop only this entity
+		return;
 	}
 
 	ent->s.eType           = ET_CAMERA;
@@ -1409,7 +1509,9 @@ void SP_script_multiplayer(gentity_t *ent)
 
 	if (level.gameManager)
 	{
-		G_Error("^1ERROR: multiple script_multiplayers found^7\n");
+		G_ScriptError(ent, "^1ERROR: multiple script_multiplayers found^7\n");
+		G_FreeEntity(ent); // VanguardMod: drop only this entity
+		return;
 	}
 	level.gameManager                    = ent;
 	level.gameManager->s.otherEntityNum  = team_maxLandmines.integer;  // axis landmine count

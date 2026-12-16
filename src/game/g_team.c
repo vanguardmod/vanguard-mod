@@ -537,7 +537,7 @@ gentity_t *SelectRandomTeamSpawnPoint(int teamstate, team_t team, int majorSpawn
 
 	if ((!level.numSpawnPoints))
 	{
-		G_Error("No spawnpoints found\n");
+		G_ScriptError(NULL, "No spawnpoints found\n");
 		return NULL;
 	}
 	else
@@ -915,7 +915,8 @@ void objective_Register(gentity_t *self)
 
 	if (level.numSpawnPoints == MAX_MULTI_SPAWNTARGETS)
 	{
-		G_Error("SP_team_WOLF_objective: exceeded MAX_MULTI_SPAWNTARGETS (%d)\n", MAX_MULTI_SPAWNTARGETS);
+		G_ScriptError(self, "SP_team_WOLF_objective: exceeded MAX_MULTI_SPAWNTARGETS (%d)\n", MAX_MULTI_SPAWNTARGETS);
+		return; // VanguardMod: this spawn point cannot be chosen, the others can
 	}
 	else     // Set config strings
 	{
@@ -1419,7 +1420,7 @@ void SP_team_WOLF_checkpoint(gentity_t *ent)
 
 	if (!ent->scriptName)
 	{
-		G_Error("team_WOLF_checkpoint must have a \"scriptname\"\n");
+		G_ScriptError(ent, "team_WOLF_checkpoint must have a \"scriptname\"\n");
 	}
 
 	// Make sure the ET_TRAP entity type stays valid

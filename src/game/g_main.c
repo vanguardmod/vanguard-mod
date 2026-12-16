@@ -345,6 +345,63 @@ void QDECL G_Error(const char *fmt, ...)
 
 void QDECL G_Error(const char *fmt, ...) _attribute((format(printf, 1, 2)));
 
+/**
+ * @brief VanguardMod: report a mistake in a map (script or entity) and go on.
+ *
+ * @details The stock code called G_Error for every such mistake. G_Error stops
+ *          the map and with it the whole server, often in the middle of a
+ *          match, because most script lines only run when a player triggers
+ *          them. No map mistake is worth that: callers report it here, skip
+ *          the broken line or entity and carry on.
+ *
+ *          Looping scripts can hit the same mistake many times a second, and
+ *          the script file is parsed once per entity, so every text is printed
+ *          only once per map. When the list is full, further new texts are
+ *          dropped: a map with that many mistakes has made its point, and the
+ *          log must not fill the disk.
+ *
+ * @param[in] ent entity the mistake belongs to, may be NULL
+ * @param[in] fmt text, ends with a line break like the G_Error texts
+ */
+void QDECL G_ScriptError(gentity_t *ent, const char *fmt, ...)
+{
+	static long seen[128];
+	static int  numSeen   = 0;
+	static int  seenStart = -1; // level.startTime the list belongs to
+	va_list     argptr;
+	char        text[1024];
+	long        hash;
+	int         i;
+
+	va_start(argptr, fmt);
+	Q_vsnprintf(text, sizeof(text), fmt, argptr);
+	va_end(argptr);
+
+	if (seenStart != level.startTime)
+	{
+		seenStart = level.startTime;
+		numSeen   = 0;
+	}
+
+	hash = BG_StringHashValue(text);
+	for (i = 0; i < numSeen; i++)
+	{
+		if (seen[i] == hash)
+		{
+			return;
+		}
+	}
+	if (numSeen >= (int)ARRAY_LEN(seen))
+	{
+		return;
+	}
+	seen[numSeen++] = hash;
+
+	G_Printf("^3WARNING: mistake in this map, ignored (%s '%s'): %s",
+	         (ent && ent->scriptName) ? "script" : "entity",
+	         (ent && ent->scriptName) ? ent->scriptName : ((ent && ent->classname) ? ent->classname : "?"), text);
+}
+
 
 /**
  * @brief G_ServerIsFloodProtected
@@ -4204,7 +4261,8 @@ void G_RunThink(gentity_t *ent)
 	ent->nextthink = 0;
 	if (!ent->think)
 	{
-		G_Error("NULL ent->think\n");
+		G_ScriptError(ent, "NULL ent->think\n");
+		return; // VanguardMod: nothing to run
 	}
 	ent->think(ent);
 }

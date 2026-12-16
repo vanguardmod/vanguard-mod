@@ -5632,6 +5632,14 @@ void SP_func_constructible(gentity_t *ent)
 {
 	int i;
 
+	// VanguardMod: its stages are read from the model name, so it needs one
+	if (!ent->model || !*ent->model)
+	{
+		G_ScriptError(ent, "'func_constructible' does not have a model\n");
+		G_FreeEntity(ent);
+		return;
+	}
+
 	if (ent->spawnflags & AXIS_CONSTRUCTIBLE)
 	{
 		ent->s.teamNum = TEAM_AXIS;

@@ -59,7 +59,8 @@ qboolean G_SpawnStringExt(const char *key, const char *defaultString, char **out
 	{
 		*out = (char *)defaultString;
 		// see InitMover
-		G_Error("G_SpawnString() called while not spawning, file %s, line %i\n", file, line);
+		G_ScriptError(NULL, "G_SpawnString() called while not spawning, file %s, line %i\n", file, line);
+		return qfalse; // VanguardMod: the default value is used
 	}
 
 	for (i = 0 ; i < level.numSpawnVars ; i++)
@@ -866,7 +867,8 @@ char *G_AddSpawnVarToken(const char *string)
 	l = strlen(string);
 	if (level.numSpawnVarChars + l + 1 > MAX_SPAWN_VARS_CHARS)
 	{
-		G_Error("G_AddSpawnVarToken: MAX_SPAWN_VARS_CHARS\n");
+		G_ScriptError(NULL, "G_AddSpawnVarToken: MAX_SPAWN_VARS_CHARS\n");
+		return ""; // VanguardMod: this one text is lost, the entity is not
 	}
 
 	dest = level.spawnVarChars + level.numSpawnVarChars;

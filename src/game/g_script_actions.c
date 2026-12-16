@@ -5174,7 +5174,16 @@ qboolean etpro_ScriptAction_SetValues(gentity_t *ent, char *params)
 		// modify TOI, that will also update some relevant client info, note it also handles dynamites and fixes some crashes
 		if (!Q_stricmp(ent->classname, "trigger_objective_info") && !classchanged)
 		{
-			G_ModifyTOI(ent);
+			/* VanguardMod: the keys of this command are read like those of a
+			 * new entity. That is only allowed while "spawning" is set;
+			 * without it the line stopped the server during a match. */
+			{
+				qboolean wasSpawning = level.spawning;
+
+				level.spawning = qtrue;
+				G_ModifyTOI(ent);
+				level.spawning = wasSpawning;
+			}
 		}
 	}
 
@@ -5187,9 +5196,15 @@ qboolean etpro_ScriptAction_SetValues(gentity_t *ent, char *params)
 	{
 		if (!nospawn)
 		{
-			level.spawning = qtrue;
-			G_CallSpawn(ent);
-			level.spawning = qfalse;
+			/* VanguardMod: restore instead of switching off. While the map is
+			 * still loading, "off" made the next entity stop the server. */
+			{
+				qboolean wasSpawning = level.spawning;
+
+				level.spawning = qtrue;
+				G_CallSpawn(ent);
+				level.spawning = wasSpawning;
+			}
 		}
 
 		trap_LinkEntity(ent);
@@ -5415,7 +5430,16 @@ qboolean G_ScriptAction_Create(gentity_t *ent, char *params)
 		level.numSpawnVars++;
 	}
 
-	create = G_SpawnGEntityFromSpawnVars();
+	/* VanguardMod: the spawn functions read their keys with G_SpawnString,
+	 * which is only allowed while "spawning" is set. Without it a "create"
+	 * during a match stopped the server. */
+	{
+		qboolean wasSpawning = level.spawning;
+
+		level.spawning = qtrue;
+		create         = G_SpawnGEntityFromSpawnVars();
+		level.spawning = wasSpawning;
+	}
 
 	// don't link null entities
 	if (!create)

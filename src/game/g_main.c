@@ -397,9 +397,10 @@ void QDECL G_ScriptError(gentity_t *ent, const char *fmt, ...)
 	}
 	seen[numSeen++] = hash;
 
-	G_Printf("^3WARNING: mistake in this map, ignored (%s '%s'): %s",
+	G_Printf("^3WARNING: mistake in this map, ignored (%s '%s'): %s%s",
 	         (ent && ent->scriptName) ? "script" : "entity",
-	         (ent && ent->scriptName) ? ent->scriptName : ((ent && ent->classname) ? ent->classname : "?"), text);
+	         (ent && ent->scriptName) ? ent->scriptName : ((ent && ent->classname) ? ent->classname : "?"), text,
+	         (text[0] && text[strlen(text) - 1] == '\n') ? "" : "\n"); // some of the stock texts have no line break
 }
 
 

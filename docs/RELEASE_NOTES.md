@@ -7,11 +7,17 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
 
 ### Fixed
 
-- **A wrong line in a map script no longer stops the server.** A
-  `playanim` whose end frame is not after its start frame shut the whole
-  server down in the middle of a match. On UJE_factory a player only had to
-  touch a figure and walk away. The mod now prints a warning, shows the end
-  frame and goes on.
+- **A mistake in a map no longer stops the server.** A wrong line in a map
+  script, a missing target, an object without a model, a full entity table:
+  about 280 such places shut the whole server down, often in the middle of a
+  match. On UJE_factory a player only had to touch a figure and walk away.
+  The mod now prints "mistake in this map, ignored" with the text of the
+  error to the server console, skips only the broken line or object and goes
+  on. Maps do not have to be repacked. Errors inside the ET: Legacy engine
+  itself (for example a damaged .bsp file) can still stop a server.
+- **Map scripts may create and change objects during a match.** `create`, and
+  `set` on an objective, stopped the server when they ran after the map
+  load.
 
 ## v0.25.1 — Downloads, bots and ET 2.60b players (2026-12-16)
 

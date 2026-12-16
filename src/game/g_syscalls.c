@@ -33,6 +33,7 @@
  */
 
 #include "g_local.h"
+#include "../qcommon/qfiles.h" // VanguardMod: .bsp header, for G_NumBrushModels
 
 static intptr_t(QDECL * syscall)(intptr_t arg, ...) = (intptr_t(QDECL *)(intptr_t, ...)) - 1;
 
@@ -330,12 +331,62 @@ void trap_GetServerinfo(char *buffer, int bufferSize)
 }
 
 /**
+ * @brief VanguardMod: number of brush models in the running map.
+ * @details Read once per map from the header of the .bsp file, because the
+ *          engine has no call for it.
+ * @return the number, or 0 when the file cannot be read (= do not check)
+ */
+static int G_NumBrushModels(void)
+{
+	static int   count    = 0;
+	static int   forStart = -1; // level.startTime the count belongs to
+	dheader_t    header;
+	fileHandle_t f = 0;
+
+	if (forStart != level.startTime)
+	{
+		forStart = level.startTime;
+		count    = 0;
+		if (trap_FS_FOpenFile(va("maps/%s.bsp", level.rawmapname), &f, FS_READ) >= (int)sizeof(header))
+		{
+			trap_FS_Read(&header, sizeof(header), f);
+			count = LittleLong(header.lumps[LUMP_MODELS].filelen) / (int)sizeof(dmodel_t);
+		}
+		if (f)
+		{
+			trap_FS_FCloseFile(f);
+		}
+	}
+	return count;
+}
+
+/**
  * @brief trap_SetBrushModel
+ *
+ * @details VanguardMod: the engine stops the server when the name is missing,
+ *          is not "*<number>" or the number is not in the map. All three are
+ *          mistakes in a map, so they are sorted out here: such an entity
+ *          becomes an empty one that nobody can touch, the map runs on.
+ *
  * @param[in] ent
  * @param[in] name
  */
 void trap_SetBrushModel(gentity_t *ent, const char *name)
 {
+	int num   = (name && name[0] == '*') ? Q_atoi(name + 1) : -1;
+	int total = G_NumBrushModels();
+
+	if (num < 0 || (total > 0 && num >= total))
+	{
+		G_ScriptError(ent, "no brush model '%s' for this entity\n", name ? name : "");
+		ent->s.modelindex = 0;
+		ent->r.bmodel     = qfalse;
+		ent->r.contents   = 0;
+		VectorClear(ent->r.mins);
+		VectorClear(ent->r.maxs);
+		return;
+	}
+
 	SystemCall(G_SET_BRUSH_MODEL, ent, name);
 }
 

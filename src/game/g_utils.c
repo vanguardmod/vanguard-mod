@@ -658,7 +658,13 @@ void G_UseEntity(gentity_t *ent, gentity_t *other, gentity_t *activator)
 	}
 
 	// Woop we got through, let's use the entity
+	// VanguardMod: entities can use each other in a circle, see G_MapCallEnter
+	if (!ent->use || !G_MapCallEnter(ent, "entity"))
+	{
+		return;
+	}
 	ent->use(ent, other, activator);
+	G_MapCallLeave();
 }
 
 /**

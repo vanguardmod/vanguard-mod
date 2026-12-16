@@ -724,6 +724,12 @@ void G_Script_ScriptChange(gentity_t *ent, int newScriptNum)
 {
 	g_script_status_t scriptStatusBackup;
 
+	// VanguardMod: an event can trigger itself without end, see G_MapCallEnter
+	if (!G_MapCallEnter(ent, "script event"))
+	{
+		return;
+	}
+
 	// backup the current scripting
 	Com_Memcpy(&scriptStatusBackup, &ent->scriptStatus, sizeof(g_script_status_t));
 
@@ -741,6 +747,8 @@ void G_Script_ScriptChange(gentity_t *ent, int newScriptNum)
 		Com_Memcpy(&ent->scriptStatus, &scriptStatusBackup, sizeof(g_script_status_t));
 		ent->scriptStatus.scriptFlags &= ~SCFL_FIRST_CALL;
 	}
+
+	G_MapCallLeave();
 }
 
 /**

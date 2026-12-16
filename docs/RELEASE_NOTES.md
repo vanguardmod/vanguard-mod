@@ -15,6 +15,13 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   error to the server console, skips only the broken line or object and goes
   on. Maps do not have to be repacked. Errors inside the ET: Legacy engine
   itself (for example a damaged .bsp file) can still stop a server.
+- **Maps that trigger themselves without end no longer crash the server.** On
+  cluedo a script looks for a free flag and calls itself again until it finds
+  one. With every flag taken it never stopped, and the server process died.
+  Such a chain now ends after 200 rounds with a warning. The same limit covers
+  objects that activate each other in a circle.
+- **An earthquake effect may be triggered again while it is still shaking.**
+  The second trigger stopped the server.
 - **Map scripts may create and change objects during a match.** `create`, and
   `set` on an objective, stopped the server when they ran after the map
   load.

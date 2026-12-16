@@ -403,6 +403,62 @@ void QDECL G_ScriptError(gentity_t *ent, const char *fmt, ...)
 	         (text[0] && text[strlen(text) - 1] == '\n') ? "" : "\n"); // some of the stock texts have no line break
 }
 
+/**
+ * @def MAX_MAP_CALL_DEPTH
+ * @brief VanguardMod: how deep script events and "use" of entities may nest.
+ *
+ * Real maps stay below 20. The limit leaves room for scripts that trigger
+ * themselves until a random pick fits (cluedo), and is small enough for the
+ * 1 MB stack of a Windows server.
+ */
+#define MAX_MAP_CALL_DEPTH 200
+
+static int      mapCallDepth = 0;
+static qboolean mapCallAbort = qfalse;
+
+/**
+ * @brief VanguardMod: guard against maps that trigger themselves without end.
+ *
+ * An event that triggers itself, or entities that use each other in a circle,
+ * nested until the stack was full and the server process died (segfault, not
+ * an error message). After the limit was hit nothing new starts until the
+ * whole chain is unwound, otherwise an event that triggers itself twice would
+ * try 2^200 combinations and hang the server.
+ *
+ * @param[in] ent
+ * @param[in] what for the warning
+ * @return qfalse if the call must be skipped; no G_MapCallLeave() then
+ */
+qboolean G_MapCallEnter(gentity_t *ent, const char *what)
+{
+	if (mapCallAbort)
+	{
+		return qfalse;
+	}
+
+	if (mapCallDepth >= MAX_MAP_CALL_DEPTH)
+	{
+		mapCallAbort = qtrue;
+		G_ScriptError(ent, "%s calls itself without end, stopped after %i rounds\n", what, MAX_MAP_CALL_DEPTH);
+		return qfalse;
+	}
+
+	mapCallDepth++;
+	return qtrue;
+}
+
+/**
+ * @brief VanguardMod: counterpart of G_MapCallEnter()
+ */
+void G_MapCallLeave(void)
+{
+	if (--mapCallDepth <= 0)
+	{
+		mapCallDepth = 0;
+		mapCallAbort = qfalse;
+	}
+}
+
 
 /**
  * @brief G_ServerIsFloodProtected

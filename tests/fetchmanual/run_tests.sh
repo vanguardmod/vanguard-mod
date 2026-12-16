@@ -16,7 +16,9 @@
 #   5. final tag, manual built for another mod tag: fails;
 #   6. final tag, docs release without -reference.json: fails;
 #   7. rc tag with a mismatch: warns, keeps the manual, exit 0;
-#   8. missing manual release on an rc tag: warns, no manual (old policy).
+#   8. missing manual release on an rc tag: warns, no manual (old policy);
+#   9. release not visible, the runner's local copy fits: used;
+#  10. the local copy is checked like a download (wrong mod tag: fails).
 #
 # WHY: the check guards the rule that the PDFs in the mod ZIP are the
 # canonical docs release PDFs with an Appendix B for exactly this mod
@@ -57,6 +59,9 @@ GH
 chmod +x "${T}/bin/gh"
 export PATH="${T}/bin:${PATH}" FAKE_RELEASES="${T}/releases"
 
+# The runner's local copy of the manual (9./10.); must not be the real one.
+LOCALDIR="${T}/no-local-copy"
+
 # --- scratch mod repository: pinned commit A, release-prep B (docs only),
 # src change C.
 M="${T}/mod"
@@ -96,7 +101,7 @@ run() {
 	git -C "${M}" tag -d "${tag}" >/dev/null 2>&1 || true
 	[ -z "${tag}" ] || git -C "${M}" tag "${tag}" "${at}"
 	rm -rf "${T:?}/out"
-	(cd "${M}" && TAG="${tag}" VG_MOD_SRC="${M}" VG_MANUAL_VERSION_FILE="${M}/docs/MANUAL_VERSION" \
+	(cd "${M}" && TAG="${tag}" VG_MOD_SRC="${M}" VG_MANUAL_VERSION_FILE="${M}/docs/MANUAL_VERSION" VG_MANUAL_DIR="${LOCALDIR}" \
 		"${ROOT}/scripts/ci/fetch-manual.sh" "${T}/out") >"${T}/log" 2>&1 || rc=$?
 	local have_pdf=0
 	[ -s "${T}/out/vanguardmod-manual-v0.99.0.pdf" ] && have_pdf=1
@@ -132,6 +137,19 @@ run "7. rc tag, mismatch only warns"               0 1 v0.99.0-rc1   "${C}"
 has "7b" '::warning::.*differs in 1 generator input'
 rm -rf "${FAKE_RELEASES:?}"
 run "8. rc tag, manual release missing"            0 0 v0.99.0-rc1   "${A}"
+# 9./10.: private manual repository, files kept on the self-hosted runner.
+# Moving the fake release away makes it invisible to the fake gh.
+mkdir -p "${T}/local9" "${T}/local10"
+release v0.99.0 "${A}"
+mv "${FAKE_RELEASES}/v0.99.0" "${T}/local9/"
+LOCALDIR="${T}/local9"
+run "9. final tag, local copy"                     0 1 v0.99.0       "${A}"
+has "9b" "using the runner's local copy"
+release v0.98.0 "${A}"
+mv "${FAKE_RELEASES}/v0.99.0" "${T}/local10/"
+LOCALDIR="${T}/local10"
+run "10. local copy for another mod tag"           1 0 v0.99.0       "${A}"
+has "10b" "::error::.*built for mod 'v0.98.0', not v0.99.0"
 
 echo "== ${PASS} passed, ${FAIL} failed"
 [ "${FAIL}" -eq 0 ]

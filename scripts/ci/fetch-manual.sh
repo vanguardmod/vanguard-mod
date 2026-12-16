@@ -59,6 +59,14 @@
 #     describe THIS mod release" below): final tag -> fail, rc -> warn
 #     but keep the manual, no tag -> not checked.
 #
+# Local copy (v0.25.1): the job's token only reads its own repository.
+# While the manual repository is private the release is not visible to it.
+# A self-hosted runner may therefore keep the release's files in
+#   ${VG_MANUAL_DIR:-$HOME/vanguardmod-manual}/<mv>/
+# It is used only when GitHub does not show the release, and every check
+# above (both PDFs, %PDF magic, Appendix B for this tag and commit) runs on
+# it unchanged.
+#
 # Extra environment: VG_MOD_SRC (default .) = the mod checkout the
 # tagged tree is compared in (tests/fetchmanual/run_tests.sh).
 #
@@ -121,14 +129,28 @@ problem() {
 # English + German PDF (see header). Both are checked the same way.
 PDFS=("vanguardmod-manual-${MV}.pdf" "vanguardmod-manual-${MV}-de.pdf")
 
-if ! gh release view "${MV}" -R "${REPO}" --json tagName >/dev/null 2>&1; then
+LOCAL="${VG_MANUAL_DIR:-${HOME:-/nonexistent}/vanguardmod-manual}/${MV}"
+if gh release view "${MV}" -R "${REPO}" --json tagName >/dev/null 2>&1; then
+	LOCAL=""
+elif [ -d "${LOCAL}" ]; then
+	echo "::notice::manual ${MV}: ${REPO} is not readable with this token, using the runner's local copy"
+else
 	problem "release ${MV} not found in ${REPO} (not published yet?)"
 fi
+
+# get_asset <name> <dir>: one release asset, from GitHub or the local copy.
+get_asset() {
+	if [ -n "${LOCAL}" ]; then
+		cp -- "${LOCAL}/$1" "$2/"
+	else
+		gh release download "${MV}" -R "${REPO}" -D "$2" -p "$1" --clobber
+	fi
+}
 
 rm -rf "${OUT}"
 mkdir -p "${OUT}"
 for PDF in "${PDFS[@]}"; do
-	if ! gh release download "${MV}" -R "${REPO}" -D "${OUT}" -p "${PDF}" --clobber; then
+	if ! get_asset "${PDF}" "${OUT}"; then
 		problem "download of ${PDF} failed"
 	fi
 	[ -s "${OUT}/${PDF}" ] || problem "${PDF} missing or empty in release ${MV}"
@@ -172,7 +194,7 @@ MOD_SRC="${VG_MOD_SRC:-.}"
 if [ -n "${TAG}" ]; then
 	REF_JSON="vanguardmod-manual-${MV}-reference.json"
 	REF_DIR="$(mktemp -d)"
-	if ! gh release download "${MV}" -R "${REPO}" -D "${REF_DIR}" -p "${REF_JSON}" --clobber; then
+	if ! get_asset "${REF_JSON}" "${REF_DIR}"; then
 		mismatch "${REF_JSON} missing (docs release made before the Appendix B pin)"
 	else
 		# -I: the JSON is a downloaded file; parse it with no local

@@ -63,6 +63,10 @@ for way in "${NAV}"/*.way; do
 	m="$(basename "${way}" .way)"
 	if [ -f "${NAV}/${m}.gm" ] && [ -f "${NAV}/${m}_goals.gm" ]; then
 		ok "${m}: .way, .gm and _goals.gm present"
+	elif [ "${m}" = 1v1dm ] && [ -f "${NAV}/${m}.gm" ]; then
+		# Made for Omni-Bot 0.7: the goals are inside the .way, the
+		# author shipped no _goals.gm (PROVENANCE.md, "1v1dm").
+		ok "${m}: .way and .gm present (old format, no _goals.gm)"
 	else
 		bad "${m}: .way without its .gm / _goals.gm"
 	fi
@@ -86,8 +90,12 @@ done <"${OB}/nav.sha256"
 # Matched case-sensitively as GameMonkey is, with word boundaries so goal
 # names like "PLANT_Door_controls" do not trip it.
 DENY='\b(File|System|Shell|Http|Socket|dofile|RunScript|require|import)\b|\bExec[A-Za-z]*|\bsystem[[:space:]]*\(|\b(os|io)\.'
+# One exact line is allowed: teuthonia_final.gm lets a bot soldier respawn
+# near the end of the map. bot.ExecCommand sends a command as that bot
+# client; "kill" only kills the bot itself. Any other use still fails.
+ALLOW='bot\.ExecCommand\( "kill" \);'
 for gm in "${NAV}"/*.gm; do
-	hits="$(grep -nE "${DENY}" "${gm}" || true)"
+	hits="$(grep -nE "${DENY}" "${gm}" | grep -vE "^[0-9]+:[[:space:]]*${ALLOW}[[:space:]]*\$" || true)"
 	if [ -z "${hits}" ]; then
 		ok "$(basename "${gm}"): no file/OS/network/exec calls"
 	else

@@ -1,0 +1,972 @@
+//==========================================================================================
+//
+//  teuthonia_final.gm
+//
+// Who         	When		What
+//------------------------------------------------------------------------------------------
+// Qiki			10.05.2026	Initial Script & Waypoints
+// Native12		10.11.2026	Script
+// Qiki			13.11.2026	Stuckages
+// Native12		19.11.2026	Release
+//==========================================================================================
+//	Keep your omni-bot scripts up to date!
+//	Bugs and suggestions: PM on https://fearless-assassins.com/
+
+global Map =
+{
+	Debug = 0,
+	Allied_CP = false,
+	Axis_CP = false,
+	Tank = false,
+	TankStolen = false,
+	TankAtBarrier_1 = false,
+	TankPastBarrier_1 = false,
+	TankAtBarrier_2 = false,
+	TankPastBarrier_2 = false,
+	Tank_Barrier_1 = false,
+	Tank_Barrier_2 = false,
+	Truck = true,
+	Truck_Barrier = false,
+	TruckAtBarrier = false,
+	TruckPastBarrier = false,
+	Golds_Taken = 0,
+	Golds_Secured = 0,
+	Bank_Doors = true,
+	Secret_Passage_Open = false,
+	Cave_Doors_Open = false,
+	
+	DontDispenseAmmo = true,
+	
+	Roles =
+	{
+		ALLIES =
+		{
+			AllBots = true, // each bot is considered for a role
+			ATTACKER =	
+			{
+				numbots = 5,
+				crucialClass = {CLASS.ENGINEER, CLASS.COVERTOPS},
+			},
+			ATTACKER1 =	
+			{
+				numbots = 5,
+				crucialClass = CLASS.ENGINEER,
+			},
+			ATTACKER2 =	
+			{
+				numbots = 5,
+				crucialClass = CLASS.ENGINEER,
+			},
+			ATTACKER3 =	
+			{
+				numbots = 5,
+				crucialClass = {CLASS.ENGINEER, CLASS.COVERTOPS},
+			},
+		},
+		
+		AXIS =
+		{
+			AllBots = true, // each bot is considered for a role
+			DEFENDER =	
+			{
+				numbots = 5,
+				crucialClass = {CLASS.SOLDIER, CLASS.FIELDOPS},
+			},
+			DEFENDER1 =	
+			{
+				numbots = 5,
+				crucialClass = {CLASS.ENGINEER, CLASS.SOLDIER},
+			},
+			DEFENDER2 =	
+			{
+				numbots = 5,
+				crucialClass = CLASS.ENGINEER,
+			},
+			DEFENDER3 =	
+			{
+				numbots = 5,
+				crucialClass = {CLASS.SOLDIER, CLASS.FIELDOPS},
+			},
+		},
+	},
+	
+	Allied_CP_Built = function()
+	{
+		Map.Allied_CP = true;
+		Util.MapDebugPrint("Allied_CP_Built");
+		
+		SetAvailableMapGoals(0, false,"BUILD_Command_Post");
+		
+		if ( Map.TankPastBarrier_1 )
+		{
+			SetGoalRole( "PLANT_Command_Post", ROLE.INFILTRATOR );
+		}
+		
+		if ( Map.Bank_Doors or Map.Golds_Secured == 2 )
+		{
+			SetAvailableMapGoals(TEAM.AXIS, true, "PLANT_Command_Post");
+		}
+	},
+
+	Allied_CP_Destroyed = function()
+	{
+		Map.Allied_CP = false;
+		Util.MapDebugPrint("Allied_CP_Destroyed");
+		
+		SetAvailableMapGoals(TEAM.AXIS, false, "PLANT_Command_Post");
+		
+		ClearGoalRole( "PLANT_Command_Post", ROLE.INFILTRATOR );
+		
+		if ( Map.TankStolen )
+		{
+			SetAvailableMapGoals(TEAM.ALLIES, true, "BUILD_Command_Post");
+		}
+		
+		if ( Map.Bank_Doors or Map.Golds_Secured == 2 )
+		{
+			SetAvailableMapGoals(TEAM.AXIS, true, "BUILD_Command_Post");
+		}
+	},
+
+	Axis_CP_Built = function()
+	{
+		Map.Axis_CP = true;
+		Util.MapDebugPrint("Axis_CP_Built");
+		
+		SetAvailableMapGoals(0, false,"BUILD_Command_Post");
+		
+		if ( Map.TankStolen )
+		{
+			SetAvailableMapGoals(TEAM.ALLIES, true, "PLANT_Command_Post");
+		}
+	},
+
+	Axis_CP_Destroyed = function()
+	{
+		Map.Axis_CP = false;
+		Util.MapDebugPrint("Axis_CP_Destroyed");
+		
+		SetAvailableMapGoals(TEAM.ALLIES, false, "PLANT_Command_Post");
+		
+		if ( Map.TankStolen )
+		{
+			SetAvailableMapGoals(TEAM.ALLIES, true, "BUILD_Command_Post");
+		}
+		
+		if ( Map.Bank_Doors or Map.Golds_Secured == 2 )
+		{
+			SetAvailableMapGoals(TEAM.AXIS, true, "BUILD_Command_Post");
+		}
+	},
+	
+	Secret_Passage_Opened = function()
+	{
+		Map.Secret_Passage_Open = true;
+		Util.MapDebugPrint("Secret_Passage_Opened");
+		
+		Util.DisableGoal("SWITCH_Secret_Passage");
+	},
+	
+	Tank_Built = function()
+	{
+		Map.Tank = true;
+		Util.MapDebugPrint("Tank_Built");
+		
+		if ( Map.Axis_CP )
+		{
+			SetAvailableMapGoals(TEAM.ALLIES, true, "PLANT_Command_Post");
+		}
+		else if ( !Map.Allied_CP )
+		{
+			SetAvailableMapGoals(TEAM.ALLIES, true, "BUILD_Command_Post");
+		}
+		
+		SetAvailableMapGoals(TEAM.ALLIES, false,"BUILD_Tank");
+		
+		if (( !Map.Tank_Barrier_1 or !Map.TankAtBarrier_1 ) and ( !Map.Tank_Barrier_2 or !Map.TankAtBarrier_2 ) and Map.Bank_Doors )
+		{
+			SetAvailableMapGoals(TEAM.ALLIES, true,{
+				"ESCORT_Tank",
+				"MOUNT_Tank",
+			});
+		}
+	},
+	
+	Tank_Stolen = function()
+	{
+		Map.TankStolen = true;
+		Util.MapDebugPrint("Tank_Stolen");
+		
+		Util.DisableGoal(".*_Tank_.*");
+		
+		if ( Map.Tank_Barrier_1 )
+		{
+			SetAvailableMapGoals(TEAM.ALLIES, true, "PLANT_Tank_Barrier_1");
+		}
+		
+		SetAvailableMapGoals(TEAM.AXIS, true, {
+			".*_Axis_Barrier1_.*",
+			".*MG42_Bridge",
+		});
+		
+		SetAvailableMapGoals(TEAM.ALLIES, true, ".*_Allies_Barrier1_.*");
+		
+		SetGoalPriority( "BUILD_Command_Post", 0.91, TEAM.ALLIES );
+	},
+	
+	Tank_Destroyed = function()
+	{
+		Map.Tank = false;
+		Util.MapDebugPrint("Tank_Destroyed");
+		
+		SetAvailableMapGoals(TEAM.ALLIES, false,{
+			"ESCORT_Tank",
+			"MOUNT_Tank",
+		});
+		
+		if (( !Map.Tank_Barrier_1 or !Map.TankAtBarrier_1 ) and ( !Map.Tank_Barrier_2 or !Map.TankAtBarrier_2 ) and Map.Bank_Doors )
+		{
+			SetAvailableMapGoals(TEAM.ALLIES, true,"BUILD_Tank");
+		}
+	},
+	
+	Tank_Barrier_1_Built = function()
+	{
+		Map.Tank_Barrier_1 = true;
+		Util.MapDebugPrint("Tank_Barrier_1_Built");
+		
+		SetAvailableMapGoals(TEAM.AXIS, false,"BUILD_Tank_Barrier_1");
+		
+		if (!Map.Tank and Map.TankAtBarrier_1 )
+		{
+			SetAvailableMapGoals(TEAM.ALLIES, false,"BUILD_Tank");
+		}
+		
+		if ( Map.TankStolen )
+		{
+			SetAvailableMapGoals(TEAM.ALLIES, true, "PLANT_Tank_Barrier_1");
+		}
+	},
+	
+	Tank_At_Barrier_1 = function()
+	{
+		Map.TankAtBarrier_1 = true;
+		Util.MapDebugPrint("Tank_At_Barrier_1");
+	},
+	
+	Tank_Barrier_1_Destroyed = function()
+	{
+		Map.Tank_Barrier_1 = false;
+		Util.MapDebugPrint("Tank_Barrier_1_Destroyed");
+		
+		foreach( goal in Util.GoalTable("DEFUSE_Tank_Barrier_1_.*") )
+		{
+			goal.SetAvailable(TEAM.AXIS, false);
+		}
+		
+		if ( !Map.TankPastBarrier_1 )
+		{
+			SetAvailableMapGoals(TEAM.AXIS, true,"BUILD_Tank_Barrier_1");
+		}
+		
+		if (!Map.Tank and Map.TankAtBarrier_1 )
+		{
+			SetAvailableMapGoals(TEAM.ALLIES, true,"BUILD_Tank");
+		}
+	},
+	
+	Tank_Past_Barrier_1 = function()
+	{
+		Map.TankAtBarrier_1 = false;
+		Map.TankPastBarrier_1 = true;
+		Util.MapDebugPrint("Tank_Past_Barrier_1");
+		
+		Util.DisableGoal(".*_Barrier1_.*");
+		
+		SetAvailableMapGoals(TEAM.AXIS, false,"BUILD_Tank_Barrier_1");
+		
+		SetAvailableMapGoals(TEAM.AXIS, true,".*_Axis_PastBarr1_.*");
+		
+		if ( !Map.Tank_Barrier_2 )
+		{
+			SetAvailableMapGoals(TEAM.AXIS, true,"BUILD_Tank_Barrier_2");
+		}
+		else
+		{
+			SetAvailableMapGoals(TEAM.ALLIES, true,"PLANT_Tank_Barrier_2");
+		}
+		
+		SetAvailableMapGoals(TEAM.ALLIES, true,".*_Allies_PastBarr1_.*");
+		
+		sleep(10);
+		
+		if ( Map.Allied_CP )
+		{
+			SetGoalRole( "PLANT_Command_Post", ROLE.INFILTRATOR );
+		}
+		
+		ETUtil.SetExcludeIndexes( "BUILD_Tank", { 0, 1, 3, 4 } );
+	},
+	
+	Tank_At_Corner = function()
+	{
+		Util.MapDebugPrint("Tank_At_Corner");
+		
+		Util.ForceRouting("BUILD_Tank", true );
+		
+		Util.DisableGoal(".*_PastBarr1_.*");
+		
+		SetAvailableMapGoals(TEAM.AXIS, true,".*_Axis_Barrier2_.*");
+		
+		SetAvailableMapGoals(TEAM.ALLIES, true,".*_Allies_Barrier2_.*");
+	},
+	
+	Tank_Barrier_2_Built = function()
+	{
+		Map.Tank_Barrier_2 = true;
+		Util.MapDebugPrint("Tank_Barrier_2_Built");
+		
+		SetAvailableMapGoals(TEAM.AXIS, false,"BUILD_Tank_Barrier_2");
+		
+		if (!Map.Tank and Map.TankAtBarrier_2 )
+		{
+			SetAvailableMapGoals(TEAM.ALLIES, false,"BUILD_Tank");
+		}
+		
+		if ( Map.TankPastBarrier_1 )
+		{
+			SetAvailableMapGoals(TEAM.ALLIES, true,"PLANT_Tank_Barrier_2");
+		}
+	},
+	
+	Tank_At_Barrier_2 = function()
+	{
+		Map.TankAtBarrier_2 = true;
+		Util.MapDebugPrint("Tank_At_Barrier_2");
+		
+		ETUtil.SetExcludeIndexes( "BUILD_Tank", {} );
+		
+		Util.ForceRouting("BUILD_Tank", false );
+		Wp.SetWaypointFlag( "Tank_Path_176", "closed", false );
+		Wp.SetWaypointFlag( "Tank_Path_181", "closed", false );
+	},
+	
+	Tank_Barrier_2_Destroyed = function()
+	{
+		Map.Tank_Barrier_2 = false;
+		Util.MapDebugPrint("Tank_Barrier_2_Destroyed");
+		
+		foreach( goal in Util.GoalTable("DEFUSE_Tank_Barrier_2_.*") )
+		{
+			goal.SetAvailable(TEAM.AXIS, false);
+		}
+		
+		SetAvailableMapGoals(TEAM.ALLIES, false,"PLANT_Tank_Barrier_2");
+		
+		if ( !Map.TankPastBarrier_2 )
+		{
+			SetAvailableMapGoals(TEAM.AXIS, true,"BUILD_Tank_Barrier_2");
+		}
+		
+		if (!Map.Tank and Map.TankAtBarrier_2 )
+		{
+			SetAvailableMapGoals(TEAM.ALLIES, true,"BUILD_Tank");
+		}
+	},
+	
+	Tank_Past_Barrier_2 = function()
+	{
+		Map.TankAtBarrier_2 = false;
+		Map.TankPastBarrier_2 = true;
+		Util.MapDebugPrint("Tank_Past_Barrier_2");
+		
+		Util.DisableGoal(".*_Barrier2_.*");
+		
+		ETUtil.SetExcludeIndexes( "BUILD_Tank", { 2 } );
+		
+		SetAvailableMapGoals(TEAM.AXIS, false,{
+			"BUILD_Tank_Barrier_2",
+			".*MG42_Bridge",
+		});
+		
+		SetAvailableMapGoals(TEAM.AXIS, true,".*_Axis_PastBarr2_.*");
+		
+		SetAvailableMapGoals(TEAM.ALLIES, true,".*_Allies_PastBarr2_.*");
+	},
+	
+	Bank_Doors_Destroyed = function()
+	{
+		Map.Bank_Doors = false;
+		Util.MapDebugPrint("Bank_Doors_Destroyed");
+		
+		if ( Map.Allied_CP )
+		{
+			SetAvailableMapGoals(TEAM.AXIS, false, "PLANT_Command_Post");
+		}
+		
+		SetAvailableMapGoals(TEAM.ALLIES, true, ".*_Allies_Truck_.*");
+		
+		sleep(2);
+		
+		Util.DisableGoal(".*_PastBarr2_.*");
+		Util.DisableGoal(".*_Tank");
+		
+		if ( !Map.Cave_Doors_Open )
+		{
+			SetAvailableMapGoals(TEAM.ALLIES, true, "SWITCH_Cave_Door");
+		}
+		
+		if ( Map.Golds_Taken < 2 )
+		{
+			SetAvailableMapGoals(TEAM.AXIS, true, ".*_Axis_Gold_.*");
+			
+			SetAvailableMapGoals(TEAM.ALLIES, true, {
+				".*_Allies_Gold_.*",
+				"FLAG_gold_crate",
+			});
+		}
+	},
+	
+	Cave_Doors_Opened = function()
+	{
+		Map.Cave_Doors_Open = true;
+		Util.MapDebugPrint("Cave_Doors_Opened");
+		
+		Util.EnableGoal("ROUTE_CaveDoor_.*");
+		
+		SetAvailableMapGoals(TEAM.ALLIES, false, "SWITCH_Cave_Door");
+	},
+	
+	Gold_Taken = function()
+	{
+		Map.Golds_Taken += 1;
+		Util.MapDebugPrint("Gold_Taken");
+		
+		if ( Map.Golds_Taken == 1 )
+		{
+			SetAvailableMapGoals(TEAM.AXIS, true, "DEFEND_Axis_Truck_0.*");
+		}
+		else
+		{
+			SetAvailableMapGoals(TEAM.AXIS, false, ".*_Axis_Gold_.*");
+			
+			SetAvailableMapGoals(TEAM.ALLIES, false, {
+				".*_Allies_Gold_.*",
+				"FLAG_gold_crate",
+			});
+			
+			SetAvailableMapGoals(TEAM.AXIS, true, "DEFEND_Axis_Truck_.*");
+		}
+		
+		SetAvailableMapGoals(TEAM.ALLIES, true, "CAPPOINT_Truck");
+	},
+	
+	Gold_Returned = function()
+	{
+		Map.Golds_Taken -= 1;
+		Util.MapDebugPrint("Gold_Returned");
+		
+		if ( Map.Golds_Taken == 1 and Map.Golds_Secured == 0 )
+		{
+			SetAvailableMapGoals(TEAM.AXIS, false, {
+				"DEFEND_Axis_Truck_1.*",
+				"DEFEND_Axis_Truck_2.*",
+			});
+		}
+		else if ( Map.Golds_Secured == 1 or Map.Golds_Taken == 0 )
+		{
+			SetAvailableMapGoals(TEAM.AXIS, false, ".*_Axis_Truck_.*");
+			
+			SetAvailableMapGoals(TEAM.ALLIES, false, "CAPPOINT_Truck");
+		}
+		
+		SetAvailableMapGoals(TEAM.AXIS, true, ".*_Axis_Gold_.*");
+		
+		SetAvailableMapGoals(TEAM.ALLIES, true, {
+			".*_Allies_Gold_.*",
+			"FLAG_gold_crate",
+		});
+	},
+	
+	Gold_Secured = function()
+	{
+		Map.Golds_Secured += 1;
+		Util.MapDebugPrint("Gold_Secured");
+	},
+	
+	Allies_Escaping = function()
+	{
+		Util.MapDebugPrint("Allies_Escaping");
+		
+		SetAvailableMapGoals(TEAM.ALLIES, false, "CAPPOINT_Truck");
+		
+		SetAvailableMapGoals(TEAM.AXIS, true, ".*_Axis_CaveWay_.*");
+		
+		if ( !Map.Truck )
+		{
+			SetAvailableMapGoals(TEAM.ALLIES, true, "BUILD_Truck");
+		}
+		else
+		{
+			SetAvailableMapGoals(TEAM.ALLIES, true, "ESCORT_Truck");
+		}
+		
+		if ( Map.Allied_CP )
+		{
+			SetAvailableMapGoals(TEAM.AXIS, true, "PLANT_Command_Post");
+		}
+		
+		if ( Map.Truck_Barrier )
+		{
+			SetAvailableMapGoals(TEAM.ALLIES, true, "PLANT_Truck_Barrier");
+		}
+		else
+		{
+			SetAvailableMapGoals(TEAM.AXIS, true, "BUILD_Truck_Barrier");
+		}
+	},
+	
+	Truck_Built = function()
+	{
+		Map.Truck = true;
+		Util.MapDebugPrint("Truck_Built");
+		
+		SetAvailableMapGoals(TEAM.ALLIES, false, "BUILD_Truck");
+		
+		if (( !Map.Truck_Barrier or !Map.TruckAtBarrier ) and Map.Golds_Secured == 2 )
+		{
+			SetAvailableMapGoals(TEAM.ALLIES, true,"ESCORT_Truck");
+		}
+	},
+
+	Truck_Destroyed = function()
+	{
+		Map.Truck = false;
+		Util.MapDebugPrint("Truck_Destroyed");
+		
+		SetAvailableMapGoals(TEAM.ALLIES, false, "ESCORT_Truck" );
+		
+		if (( !Map.Truck_Barrier or !Map.TruckAtBarrier ) and Map.Golds_Secured == 2 )
+		{
+			SetAvailableMapGoals(TEAM.ALLIES, true,"BUILD_Truck");
+		}
+	},
+
+	Truck_Stolen = function()
+	{
+		Util.MapDebugPrint("Truck_Stolen");
+		
+		SetAvailableMapGoals(TEAM.AXIS, false, ".*_Axis_Truck_.*");
+		
+		SetAvailableMapGoals(TEAM.ALLIES, false, ".*_Allies_Truck_.*");
+		
+		SetAvailableMapGoals(TEAM.AXIS, true, ".*_Axis_TruckStolen_.*");
+		
+		SetAvailableMapGoals(TEAM.ALLIES, true, ".*_Allies_TruckStolen_.*");
+	},
+	
+	Truck_Half_CaveWay = function()
+	{
+		Util.MapDebugPrint("Truck_Half_CaveWay");
+		
+		Util.DisableGoal(".*_TruckStolen_.*");
+		
+		SetAvailableMapGoals(TEAM.AXIS, false, ".*_Axis_CaveWay_0.*");
+		
+		SetAvailableMapGoals(TEAM.AXIS, true, ".*_Axis_TruckBarrier_.*");
+		
+		SetAvailableMapGoals(TEAM.ALLIES, true, ".*_Allies_TruckBarrier_.*");
+	},
+	
+	Truck_Barrier_Built = function()
+	{
+		Map.Truck_Barrier = true;
+		Util.MapDebugPrint("Truck_Barrier_Built");
+		
+		SetAvailableMapGoals(TEAM.AXIS, false,"BUILD_Truck_Barrier");
+		
+		if (!Map.Truck and Map.TruckAtBarrier )
+		{
+			SetAvailableMapGoals(TEAM.ALLIES, false,"BUILD_Truck");
+		}
+		
+		if ( Map.Golds_Secured == 2 )
+		{
+			SetAvailableMapGoals(TEAM.ALLIES, true, "PLANT_Truck_Barrier");
+		}
+	},
+	
+	Truck_At_Barrier = function()
+	{
+		Util.MapDebugPrint("Truck_At_Barrier");
+		
+		Map.TruckAtBarrier = true;
+	},
+	
+	Truck_Barrier_Destroyed = function()
+	{
+		Map.Truck_Barrier = false;
+		Util.MapDebugPrint("Truck_Barrier_Destroyed");
+		
+		foreach( goal in Util.GoalTable("DEFUSE_Truck_Barrier_.*") )
+		{
+			goal.SetAvailable(TEAM.AXIS, false);
+		}
+		
+		SetAvailableMapGoals(TEAM.ALLIES, false, "PLANT_Truck_Barrier");
+		
+		if ( Map.Golds_Secured == 2 and !Map.TruckPastBarrier )
+		{
+			SetAvailableMapGoals(TEAM.AXIS, true, "BUILD_Truck_Barrier");
+		}
+		
+		if (!Map.Truck and Map.TruckAtBarrier )
+		{
+			SetAvailableMapGoals(TEAM.ALLIES, true,"BUILD_Truck");
+		}
+	},
+	
+	Truck_Past_Barrier = function()
+	{
+		Util.MapDebugPrint("Truck_Past_Barrier");
+		
+		Map.TruckPastBarrier = true;
+		Map.TruckAtBarrier = false;
+		
+		Util.DisableGoal(".*_TruckBarrier_.*");
+		
+		SetAvailableMapGoals(TEAM.AXIS, false, ".*_Axis_CaveWay_.*");
+		
+		SetAvailableMapGoals(TEAM.AXIS, true, ".*_Axis_Barrier2_.*");
+		
+		SetAvailableMapGoals(TEAM.ALLIES, true, ".*_Allies_Barrier2_.*");
+		
+		Util.SetGoalPosition(1385.920, 5195.732, -175.125, "ATTACK_Allies_Barrier2_10");
+		GetGoal("ATTACK_Allies_Barrier2_10").AimVectors = { Vec3(-0.657, -0.730, 0.185), Vec3(0.362, -0.932, -0.011) };
+		Util.SetGoalPosition(607.032, 5112.343, -120.219, "ATTACK_Allies_Barrier2_11");
+		GetGoal("ATTACK_Allies_Barrier2_10").AimVectors = { Vec3(-0.153, -0.984, 0.093), Vec3(0.883, -0.469, -0.032) };
+	},
+	
+	Track_At_Corner = function()
+	{
+		Util.MapDebugPrint("Track_At_Corner");
+		
+		Util.DisableGoal(".*_Barrier2_.*");
+		
+		SetAvailableMapGoals(TEAM.AXIS, true, {
+			".*_Axis_PastBarr1_.*",
+			".*MG42_Bridge",
+		});
+		
+		SetAvailableMapGoals(TEAM.ALLIES, true, ".*_Allies_PastBarr1_.*");
+	},
+	
+	Track_On_Bridge = function()
+	{
+		Util.MapDebugPrint("Track_On_Bridge");
+		
+		Util.DisableGoal(".*_PastBarr1_.*");
+		
+		SetAvailableMapGoals(TEAM.AXIS, true, ".*_Axis_Bridge_.*");
+		
+		SetAvailableMapGoals(TEAM.ALLIES, true, ".*_Allies_Bridge_.*");
+	},
+	
+	Track_At_SecondCorner = function()
+	{
+		Util.MapDebugPrint("Track_At_SecondCorner");
+		
+		Util.DisableGoal(".*_Bridge_.*");
+		
+		SetAvailableMapGoals(TEAM.AXIS, false, ".*MG42_Bridge");
+		
+		SetAvailableMapGoals(TEAM.AXIS, true, ".*_Axis_Barrier1_.*");
+		
+		SetAvailableMapGoals(TEAM.ALLIES, true, ".*_Allies_Barrier1_.*");
+	},
+	
+	Track_At_FinalTurn = function()
+	{
+		Util.MapDebugPrint("Track_At_FinalTurn");
+		
+		Util.DisableGoal(".*_Barrier1_.*");
+		
+		SetAvailableMapGoals(TEAM.AXIS, true, ".*_Axis_FinalTurn_.*");
+		
+		SetAvailableMapGoals(TEAM.ALLIES, true, ".*_Allies_FinalTurn_.*");
+		
+		foreach ( id and bot in BotTable )
+		{
+			ETUtil.WaitForSpawn(TEAM.AXIS);
+			
+			if ( bot.GetTeam() == TEAM.AXIS and bot.GetClass() == CLASS.SOLDIER and bot.HasWeapon(WEAPON.MOBILE_MG42) )
+			{
+				bot.ExecCommand( "kill" );
+			}
+		}
+	},
+	
+	WaypointsStatus_1 = function()
+	{
+		Util.MapDebugPrint("WaypointsStatus_1");
+		
+		Wp.SetWaypointFlag( "Tank_Path_147", "closed", true );
+		Wp.SetWaypointFlag( "Tank_Path_150", "closed", true );
+		Wp.SetWaypointFlag( "Tank_Path_154", "closed", true );
+	},
+	
+	WaypointsStatus_2 = function()
+	{
+		Util.MapDebugPrint("WaypointsStatus_2");
+		
+		Wp.SetWaypointFlag( "Tank_Path_147", "closed", false );
+		Wp.SetWaypointFlag( "Tank_Path_150", "closed", false );
+		Wp.SetWaypointFlag( "Tank_Path_157", "closed", true );
+		Wp.SetWaypointFlag( "Tank_Path_160", "closed", true );
+		Wp.SetWaypointFlag( "Tank_Path_163", "closed", true );
+	},
+	
+	WaypointsStatus_3 = function()
+	{
+		Util.MapDebugPrint("WaypointsStatus_3");
+		
+		Wp.SetWaypointFlag( "Tank_Path_157", "closed", false );
+		Wp.SetWaypointFlag( "Tank_Path_166", "closed", true );
+		Wp.SetWaypointFlag( "Tank_Path_168", "closed", true );
+	},
+	
+	WaypointsStatus_4 = function()
+	{
+		Util.MapDebugPrint("WaypointsStatus_4");
+		
+		Wp.SetWaypointFlag( "Tank_Path_160", "closed", false );
+		Wp.SetWaypointFlag( "Tank_Path_163", "closed", false );
+		Wp.SetWaypointFlag( "Tank_Path_166", "closed", false );
+		Wp.SetWaypointFlag( "Tank_Path_172", "closed", true );
+		Wp.SetWaypointFlag( "Tank_Path_176", "closed", true );
+	},
+	
+	WaypointsStatus_5 = function()
+	{
+		Util.MapDebugPrint("WaypointsStatus_5");
+		
+		Wp.SetWaypointFlag( "Tank_Path_168", "closed", false );
+		Wp.SetWaypointFlag( "Tank_Path_172", "closed", false );
+		Wp.SetWaypointFlag( "Tank_Path_181", "closed", true );
+	},
+	
+	Allies_Win = function()
+	{
+		Util.MapDebugPrint("Allies_Win");
+		
+		ETUtil.WinningChat( TEAM.ALLIES );
+		ETUtil.LosingChat( TEAM.AXIS );
+	},
+};
+
+global OnMapLoad = function()
+{
+	OnTrigger("Allied Command Post constructed. Charge speed increased!", Map.Allied_CP_Built);
+	OnTrigger("Axis Command Post constructed. Charge speed increased!", Map.Axis_CP_Built);
+	OnTrigger("The Tank has been repaired!", Map.Tank_Built);
+	OnTrigger("Uhh, Allied infiltrators have stolen the Tank!", Map.Tank_Stolen);
+	OnTrigger("The Tank has been damaged!", Map.Tank_Destroyed);
+	OnTrigger("Tank Barrier #1 has been constructed.", Map.Tank_Barrier_1_Built);
+	OnTrigger("Tank Barrier #2 has been constructed.", Map.Tank_Barrier_2_Built);
+	OnTrigger("The Truck has been repaired!", Map.Truck_Built);
+	OnTrigger("The Truck has been damaged!", Map.Truck_Destroyed);
+	OnTrigger("Truck Barrier #1 has been constructed.", Map.Truck_Barrier_Built);
+	OnTrigger("Axis team has destroyed the Allied Command Post!", Map.Allied_CP_Destroyed);
+	OnTrigger("Allied team has destroyed the Axis Command Post!", Map.Axis_CP_Destroyed);
+	OnTrigger("Tank Barrier #1 has been destroyed.", Map.Tank_Barrier_1_Destroyed);
+	OnTrigger("Tank Barrier #2 has been destroyed.", Map.Tank_Barrier_2_Destroyed);
+	OnTrigger("Truck Barrier #1 has been destroyed.", Map.Truck_Barrier_Destroyed);
+	OnTrigger("goldrush_allies_gold1_taken", Map.Gold_Taken);
+	OnTrigger("goldrush_allies_gold2_taken", Map.Gold_Taken);
+	OnTrigger("goldrush_allies_gold1_returned", Map.Gold_Returned);
+	OnTrigger("goldrush_allies_gold2_returned", Map.Gold_Returned);
+	OnTrigger("goldrush_allies_gold1_secured", Map.Gold_Secured);
+	OnTrigger("goldrush_allies_gold2_secured", Map.Gold_Secured);
+	OnTrigger("The Secret Passage is now open", Map.Secret_Passage_Opened);
+	OnTrigger("The Cave Doors have been opened", Map.Cave_Doors_Opened);
+	OnTrigger("Allied team has destroyed the Bank Doors!", Map.Bank_Doors_Destroyed);
+	OnTrigger("Uhh, the Allies are escaping with the Gold!", Map.Allies_Escaping);
+	OnTrigger("The Allied team made it out of the town", Map.Allies_Win);
+	
+	Util.OnTriggerPosition( "MOVER_tank", Vector3(975.499, 673.475, 103.094), 55, Map.Tank_At_Barrier_1 );
+	Util.OnTriggerPosition( "MOVER_tank", Vector3(964.768, 849.118, 91.557), 55, Map.Tank_Past_Barrier_1 );
+	Util.OnTriggerPosition( "MOVER_tank", Vector3(1760.000, 4687.750, -126.286), 55, Map.Tank_At_Barrier_2 );
+	Util.OnTriggerPosition( "MOVER_tank", Vector3(1760.000, 4573.430, -128.413), 55, Map.Tank_Past_Barrier_2 );
+	Util.OnTriggerPosition( "MOVER_tank", Vector3(244.083, 4533.900, -15.000), 55, Map.Tank_At_Corner );
+	Util.OnTriggerPosition( "MOVER_truck", Vector3(2665.5, 2957, -239.5), 85, Map.Truck_Stolen );
+	Util.OnTriggerPosition( "MOVER_truck", Vector3(3443.45, 3773.43, -134.516), 85, Map.Truck_Half_CaveWay );
+	Util.OnTriggerPosition( "MOVER_truck", Vector3(2278.590, 4949.160, -122.500), 85, Map.Truck_At_Barrier );
+	Util.OnTriggerPosition( "MOVER_truck", Vector3(2150.570, 4956.740, -122.500), 85, Map.Truck_Past_Barrier );
+	Util.OnTriggerPosition( "MOVER_truck", Vector3(317.845, 4725.800, -14.005), 85, Map.Track_At_Corner );
+	Util.OnTriggerPosition( "MOVER_truck", Vector3(219.000, 3715.040, 46.310), 85, Map.Track_On_Bridge );
+	Util.OnTriggerPosition( "MOVER_truck", Vector3(218.542, 2093.500, 82.500), 85, Map.Track_At_SecondCorner );
+	Util.OnTriggerPosition( "MOVER_truck", Vector3(952.146, 1094.580, 84.981), 85, Map.Track_At_FinalTurn );
+	
+	Util.OnTriggerPosition( "MOVER_tank", Vector3(314.926, 4754.570, -15.999), 85, Map.WaypointsStatus_1 );
+	Util.OnTriggerPosition( "MOVER_tank", Vector3(813.761, 4916.800, -67.792), 85, Map.WaypointsStatus_2 );
+	Util.OnTriggerPosition( "MOVER_tank", Vector3(1121.750, 4903.000, -93.404), 85, Map.WaypointsStatus_3 );
+	Util.OnTriggerPosition( "MOVER_tank", Vector3(1457.480, 4897.000, -120.134), 85, Map.WaypointsStatus_4 );
+	Util.OnTriggerPosition( "MOVER_tank", Vector3(1760.000, 4738.000, -127.999), 85, Map.WaypointsStatus_5 );
+	
+	Util.DisableGoal(".*", true);
+	Util.DisableGoal("ROUTE_CaveDoor_.*");
+	
+	Util.EnableGoal(".*cabinet");
+	
+	SetAvailableMapGoals(TEAM.AXIS, true, {
+		".*_Axis_Tank_.*",
+		"BUILD_Tank_Barrier_1",
+		"BUILD_Command_Post",
+	});
+	
+	SetAvailableMapGoals(TEAM.ALLIES, true, {
+		".*_Allies_Tank_.*",
+		"SWITCH_Secret_Passage",
+		"BUILD_Tank",
+		"BUILD_Command_Post",
+	});
+	
+	SetGoalRole( ".*_Axis_Tank_MainWay_.*", ROLE.DEFENDER );
+	SetGoalRole( ".*_Axis_Tank_InsArea_.*", { ROLE.DEFENDER1, ROLE.DEFENDER2 } );
+	SetGoalRole( ".*_Axis_Tank_BackWay_.*", ROLE.DEFENDER3 );
+	SetGoalRole( "DEFEND_Axis_Barrier2_2.*", { ROLE.DEFENDER, ROLE.DEFENDER1 } );
+	SetGoalRole( "DEFEND_Axis_PastBarr1_4.*", { ROLE.DEFENDER2, ROLE.DEFENDER3 } );
+	SetGoalRole( "DEFEND_Axis_Barrier2_3.*", { ROLE.DEFENDER2, ROLE.DEFENDER3 } );
+	
+	SetGoalPriority( "BUILD_Command_Post", 0.89, 0 );
+	SetGoalPriority( "PLANT_Command_Post", 0.80, 0, CLASS.ENGINEER );
+	
+	SetGoalPriority( "DEFEND_Axis_Truck_.*", 0.60, TEAM.AXIS );
+	SetGoalPriority( "AIRSTRIKE_Axis_Tank_.*", 0.70, TEAM.AXIS );
+	SetGoalPriority( "CALLARTILLERY_Axis_Tank_.*", 0.70, TEAM.AXIS );
+	SetGoalPriority( "PLANTMINE_Axis_Tank_.*", 0.69, TEAM.AXIS );
+	SetGoalPriority( "MOBILEMG42_Axis_Tank_.*", 0.78, TEAM.AXIS );
+	SetGoalPriority( "MOBILEMG42_Axis_Tank_MainWay_00", 0.79, TEAM.AXIS );
+	
+	SetGoalPriority( "ESCORT_Tank", 0.77, TEAM.ALLIES );
+	SetGoalPriority( "MOUNT_Tank", 0.77, TEAM.ALLIES );
+	SetGoalPriority( "SWITCH_Secret_Passage", 0.78, TEAM.ALLIES );
+	SetGoalPriority( "FLAG_gold_crate", 0.79, TEAM.ALLIES );
+	SetGoalPriority( "SWITCH_Cave_Door", 0.80, TEAM.ALLIES );
+	SetGoalPriority( "SMOKEBOMB_Allies_Gold_.*", 0.81, TEAM.ALLIES );
+	
+	Util.SetMaxUsers(1, "MOUNTMG42.*");
+	Util.SetMaxUsers(2, ".*_Command_Post");
+	
+	WeaponTable.SetWeaponAvailability( CLASS.SOLDIER, WEAPON.MP40, true );
+	WeaponTable.SetWeaponAvailability( CLASS.SOLDIER, WEAPON.THOMPSON, true );
+	WeaponTable.SetWeaponAvailability( CLASS.SOLDIER, WEAPON.PANZERFAUST, false );
+	WeaponTable.SetWeaponAvailability( CLASS.SOLDIER, WEAPON.FLAMETHROWER, false );
+	
+	if ( GetGameState() == "Playing" )
+	{
+		sleep(5);
+		EchoToScreen(0,"^3Omni-bot map script ^3by ^1Q^2i^3k^4i ^3and ^1n^2a^4t^8i^3v^5e12 ^7");
+		Util.BotChat( 0, "say", "^3Omni-bot map script ^3by ^1Q^2i^3k^4i ^3and ^1n^2a^4t^8i^3v^5e12^7" , 1 );
+	}
+};
+
+global OnBotJoin = function(bot)
+{
+	bot.TargetBreakableDist = 130;
+};
+
+global InitializeRoutes = function()
+{
+	MapRoutes =
+	{
+		BUILD_Tank =
+		{
+			ROUTE_Depot_Spawn =
+			{
+				ROUTE_Allied_FirstSpawn =
+				{
+					ROUTE_Passage_1 =
+					{
+						ROUTE_Passage_2 = {},
+						ROUTE_Axis_Spawn_1 =
+						{
+							ROUTE_Axis_Spawn_2 = {},
+						},
+					},
+				},
+				ROUTE_MainWay_1 =
+				{
+					ROUTE_MainWay_2 = {},
+				},
+			},
+		},
+		FLAG_gold_crate =
+		{
+			ROUTE_Depot_Spawn =
+			{
+				ROUTE_MainWay_1 =
+				{
+					ROUTE_MainWay_2 =
+					{
+						ROUTE_MainWayStairs =
+						{
+							ROUTE_FrontDoor = {},
+							ROUTE_Tunnel_1 =
+							{
+								ROUTE_Tunnel_2 =
+								{
+									ROUTE_SideDoor = {},
+								},
+							},
+						},
+					},
+					ROUTE_RightStairs =
+					{
+						ROUTE_FrontDoor = {},
+						ROUTE_Cave_1 =
+						{
+							ROUTE_Cave_2 =
+							{
+								ROUTE_SideDoor = {},
+							},
+						},
+					},
+				},
+			},
+		},
+		SMOKEBOMB_Allies_Barrier2_03 =
+		{
+			ROUTE_Depot_Spawn =
+			{
+				ROUTE_Allied_FirstSpawn =
+				{
+					ROUTE_Passage_1 =
+					{
+						ROUTE_Passage_2 = {},
+					},
+				},
+			},
+		},
+	};
+	
+	MapRoutes[".*_Allies_Truck_.*"] =
+	{
+		ROUTE_Depot_Spawn =
+		{
+			ROUTE_MainWay_1 =
+			{
+				ROUTE_MainWay_2 = {},
+			},
+			ROUTE_RightStairs = {},
+			ROUTE_CaveDoor_1 =
+			{
+				ROUTE_CaveDoor_2 = {},
+			},
+		},
+	};
+	
+	MapRoutes["SMOKEBOMB_Allies_Gold_.*"] = MapRoutes.FLAG_gold_crate;
+	
+	Util.Routes(MapRoutes);
+};

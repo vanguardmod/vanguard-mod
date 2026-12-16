@@ -180,7 +180,8 @@ static const char *G_XPSaver_ClientGuid(gclient_t *cl)
 		return NULL;
 	}
 
-	if (!cl->pers.cl_guid[0])
+	// nor the shared placeholder of ET 2.60b without PunkBuster
+	if (!cl->pers.cl_guid[0] || G_DB_GuidPlaceholder(cl->pers.cl_guid))
 	{
 		return NULL;
 	}

@@ -114,7 +114,11 @@ in [`NOTICE`](NOTICE).
   line updated by us for the current Omni-Bot. Checksums, the change and
   the review are recorded in
   [`assets/omni-bot/PROVENANCE.md`](assets/omni-bot/PROVENANCE.md).
-- **The map itself** (`adlernest_hns.pk3`, not part of our releases;
+- **teuthonia_final: Omni-Bot waypoints** by **Qiki** and **Native12**
+  (2026), from <https://wolffiles.eu>, shipped unchanged.
+- **1v1dm: Omni-Bot waypoints** by **C3R14L.K1L4** (2008), from
+  <https://wolffiles.eu>, shipped unchanged.
+- **The adlernest_hns map itself** (`adlernest_hns.pk3`, not part of our releases;
   servers fetch it from FastDL): original **Adlernest** by
   **Dersaidin** (Andrew Browne), **Hide & Seek edition** by **sani**
   (#h&s.et @ QuakeNet).

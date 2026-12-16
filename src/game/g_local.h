@@ -2481,6 +2481,7 @@ void G_resetRoundState(void);
 void G_spawnPrintf(int print_type, int print_time, gentity_t *owner);
 void G_statsPrint(gentity_t *ent, int nType);
 
+qboolean G_DB_GuidPlaceholder(const char *guid); // VANGUARDMOD v0.25.1, g_client.c (also without a database)
 #ifdef FEATURE_DBMS
 int G_DB_Init(void);
 int G_DB_DeInit(void);

@@ -332,7 +332,8 @@ int G_DB_Init()
  * VANGUARDMOD: the upstream skill rating and prestige queries put the
  * client's cl_guid between single quotes with va(). With g_guidCheck 1
  * (the default) the engine-side check in ClientConnect only lets
- * 32 hex digits through, but with g_guidCheck 0 a client could send a
+ * 32 hex digits and the two 2.60b placeholders through (the latter are
+ * refused here, see G_DB_GuidPlaceholder), but with g_guidCheck 0 a client could send a
  * GUID containing a quote and break out of the SQL string. Refusing such
  * GUIDs (and empty ones, which would make all GUID-less players share
  * one row) keeps the upstream queries as they are. g_xp_saver.c binds
@@ -341,7 +342,7 @@ int G_DB_Init()
  */
 qboolean G_DB_GuidUsable(const char *guid)
 {
-	return (guid && guid[0] && !strchr(guid, '\'')) ? qtrue : qfalse;
+	return (guid && guid[0] && !strchr(guid, '\'') && !G_DB_GuidPlaceholder(guid)) ? qtrue : qfalse;
 }
 
 /**

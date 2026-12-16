@@ -3,6 +3,83 @@
 User-visible changes per published version. For build / release
 mechanics, see `docs/RELEASE_PROCESS.md`.
 
+## v0.25.1 — Downloads, bots and ET 2.60b players (2026-12-16)
+
+> **A bugfix release for v0.25.0.** Map downloads no longer hang at a map
+> change, the server no longer crashes at the end of some maps, players
+> with the original ET 2.60b can join again, and bots stay in the team the
+> game mode gave them. Supported clients: ET: Legacy 2.83.x to 2.86.2 and
+> ET 2.60b, 32- and 64-bit. The server needs ET: Legacy (32- or 64-bit),
+> as before. **Server admins:** the pk3 is `vanguard_v000.025.001.pk3`;
+> keep only one mod pk3 in `vanguard/`. To keep refusing players without
+> a GUID, set `g_guidCheck 2`. The bundled manual is v0.23.1 (English and
+> German).
+
+<!-- NEWS panel of the main menu (tools/gen_changelogs.py -> etmain/changelogs/news.txt): "Title | Text", newest first. -->
+<!-- news: Downloads and ET 2.60b | Map downloads no longer hang at a map change, and players with the original ET 2.60b can join again. -->
+<!-- news-de: Downloads und ET 2.60b | Map-Downloads bleiben beim Mapwechsel nicht mehr hängen, und Spieler mit dem originalen ET 2.60b kommen wieder auf die Server. -->
+
+### Changed
+
+- **`g_guidCheck` has a third value.** `1` (the default) checks GUIDs but
+  lets ET 2.60b players without PunkBuster in; `2` refuses them, which is
+  what `1` did before; `0` checks nothing, as before.
+
+### Fixed
+
+- **Map downloads no longer hang at a map change.** With `g_warmup 0` the
+  mod restarted the new map about one second after loading it. A player
+  who did not have the map yet had just asked for the download; the engine
+  dropped that request and the player hung at "0 bytes". The restart now
+  waits until every human is in the game or has left to download, at most
+  10 seconds after the map load.
+- **No more server crash at the end of a map without a camera point for the
+  winning team** (for example te_valhalla when the Allies win). The mod
+  stopped the map with "Couldn't find a spawn point" and ET: Legacy 2.86.2
+  then crashed. The mod now uses another camera point or a team spawn.
+- **ET 2.60b players without PunkBuster can join again.** They were refused
+  with "Bad GUID: Invalid etkey", because their client sends the
+  placeholder "unknown" instead of a GUID. Many players share that text, so
+  nothing is stored under it: no XP, prestige, skill rating, Trickjump
+  times or admin level. These players can be kicked or banned by IP, not
+  by GUID, and a ban of one of them can never hit the others. All other
+  GUIDs are checked as before.
+- **Bots keep the team the mode gave them.** Hide 'n Seek, Zombie, One in
+  the Chamber and Duel switch Omni-bot's team balancing off. With
+  `SaveConfigChanges = 0` in `omni-bot.cfg` Omni-bot forgot that at the
+  next map and moved bots back two seconds after each round start (4
+  planned seekers became 2). The modes now repeat the setting on every
+  map; Trickjump does the same for "no bots".
+- **Hide 'n Seek HUD:** it no longer shows more hiders left than there were
+  ("3 of 1 hiders left") when players change sides after the round start.
+
+### Added
+
+- **Bot waypoints for teuthonia_final and 1v1dm** are in the server ZIP, so
+  bots move on these two maps (credits in `ACKNOWLEDGEMENTS.md`).
+
+### Deutsch (Kurzfassung)
+
+Fehlerbehebungen für v0.25.0. Unterstützte Clients: ET: Legacy 2.83.x bis
+2.86.2 und ET 2.60b, 32 und 64 Bit. Der Server braucht wie bisher
+ET: Legacy. Das mitgelieferte Handbuch ist v0.23.1.
+
+- **Map-Downloads bleiben beim Mapwechsel nicht mehr hängen.** Der
+  Neustart der Map wartet jetzt, bis alle Spieler im Spiel sind oder
+  herunterladen, höchstens 10 Sekunden.
+- **Kein Server-Absturz mehr am Map-Ende**, wenn eine Map für das
+  Siegerteam keinen Kamerapunkt hat (zum Beispiel te_valhalla).
+- **Spieler mit ET 2.60b ohne PunkBuster kommen wieder auf den Server.**
+  `g_guidCheck 1` (Standard) lässt sie zu, `g_guidCheck 2` lehnt sie ab
+  wie bisher. Für sie wird nichts gespeichert (XP, Prestige, Wertung,
+  Trickjump-Zeiten, Adminlevel), und sie lassen sich nur per IP bannen,
+  nicht per GUID.
+- **Bots bleiben in dem Team, das der Spielmodus vorgibt** (Hide 'n Seek,
+  Zombie, One in the Chamber, Duel), auch nach einem Mapwechsel.
+- **Hide 'n Seek:** Die Anzeige zeigt nicht mehr mehr Verstecker an, als
+  es gab.
+- **Neue Bot-Wegpunkte** für teuthonia_final und 1v1dm.
+
 ## v0.25.0 — Juggernaut, Freeze Tag and Blueprint (2026-12-15)
 
 > **Three new game modes, aim down sights and a cleaner stable build.**

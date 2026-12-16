@@ -99,3 +99,52 @@ Waypoints for **adlernest_hns**, the Hide & Seek edition of Adlernest.
   network, `System`/`exec`/`ExecCommand` or other system calls.
   `tests/omnibot_nav/run_tests.sh` repeats that scan on every CI run, so
   a later change to the files cannot slip one in unnoticed.
+
+## teuthonia_final
+
+Waypoints for **teuthonia_final**, which is in the rotation of six
+official servers (Zombie, Gun Game, One in the Chamber, Last Man Standing,
+Freeze Tag, Juggernaut). Without them the bots stood still there.
+
+- **Files**, shipped unchanged:
+
+  | File | Size | sha256 |
+  |---|---|---|
+  | `teuthonia_final.gm` | 26501 | `53679bc9ad0107c45091586fc9f2a0cb0d994dd828f8eb8a4900761f002b6d24` |
+  | `teuthonia_final_goals.gm` | 130188 | `479952cc7a629c4a62a9ab1484bf3da8fc3f502fb24a6d634427bac3ed256b83` |
+  | `teuthonia_final.way` | 57037 | `9d158dad5006d36519ec2104fc2511a502a3e132db0f074d1fe5c1cc2007822c` |
+
+- **Source:** <https://wolffiles.eu>, entry `teuthonia-final-2`,
+  downloaded 2026-12-16.
+- **Authors** (header of the `.gm`): **Qiki** (initial script and
+  waypoints) and **Native12** (script), released 2026-11-19; contact named
+  there: fearless-assassins.com.
+- **Licence:** none stated. Shipped like the other files here, with the
+  credits above.
+- **Review (2026-12-16):** the map script was read in full, the goal file
+  was scanned (goal positions only). One line uses `bot.ExecCommand( "kill" )`:
+  near the end of the map a bot soldier with a mobile MG kills himself to
+  respawn. It runs as that bot client, not on the server console;
+  `tests/omnibot_nav/run_tests.sh` allows exactly this line.
+
+## 1v1dm
+
+Waypoints for **1v1dm**, a map of the official 1v1 Duel server.
+
+- **Files**, shipped unchanged (no `_goals.gm`: made for Omni-Bot 0.7,
+  which kept the goals in the `.way`):
+
+  | File | Size | sha256 |
+  |---|---|---|
+  | `1v1dm.gm` | 268 | `d1631e489276fac840eeee5eec98e2f880441a34dae34b114ac7eab1818cf0f6` |
+  | `1v1dm.way` | 3944 | `a5b85d69f24c7ff3b8d5d49907f5fde73f1174067b3983f506b81229c214a8f4` |
+
+- **Source:** <https://wolffiles.eu>, entry `1v1dm-1`, downloaded
+  2026-12-16.
+- **Author** (header of the `.gm`): **C3R14L.K1L4**, 2008.
+- **Licence:** none stated. Shipped like the other files here.
+- **Review (2026-12-16):** the script only sets camp times for two goal
+  groups.
+
+Both maps were tested on the live servers (2026-12-16): the bots move and
+fight.

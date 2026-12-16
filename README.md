@@ -21,7 +21,13 @@ Website: <https://vanguardmod.com>
      the first thing people read, and the old README claimed
      "no gameplay code yet" long after v0.7 shipped. -->
 
-- **Latest release: [v0.25.0](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.25.0)**
+- **Latest release: [v0.25.1](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.25.1)**
+  (2026-12-16): **bugfix release.** Map downloads no longer hang at a map
+  change, no server crash at the end of maps without a camera point for
+  the winning team, players with the original ET 2.60b can join again
+  (`g_guidCheck`), bots keep the team the game mode gave them, waypoints
+  for teuthonia_final and 1v1dm.
+- **[v0.25.0](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.25.0)**
   (2026-12-15): **Juggernaut, Freeze Tag and Blueprint.** Three new game
   modes for fun servers (`/callvote mode juggernaut|freezetag|blueprint`,
   VOTE > MISC > GAME MODE), aim down sights on the Alt Weapon key

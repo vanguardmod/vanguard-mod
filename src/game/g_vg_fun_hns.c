@@ -845,6 +845,14 @@ static void vg_HNS_TrackPlayers(void)
 			s_hns.hiders++;
 		}
 	}
+
+	/* Players can still change sides after the count at the round start (seen
+	 * live: 1 hider counted, 3 when the seekers were released), and the HUD
+	 * then said "3 of 1 hiders left". The total is never below the hiders. */
+	if (s_hns.hidersTotal < s_hns.hiders)
+	{
+		s_hns.hidersTotal = s_hns.hiders;
+	}
 }
 
 /* ------------------------------------------------------------------ */
@@ -1078,6 +1086,24 @@ static void vg_HNS_ManageBots(void)
 		            taken ? (from[0] ? va("%s)", from) : ")") : "");
 		s_hns.nextRekick = level.time + VG_HNS_REKICK_MS;
 		return;
+	}
+
+	if (want >= 0 && engaged == want)
+	{
+		static int lastLevel = -1;
+
+		/* Managed since an earlier map: Omni-bot has read its file again
+		 * and forgotten our settings (vg_BotState_NewLevel). */
+		if (vg_BotState_NewLevel(&lastLevel))
+		{
+			trap_SendConsoleCommand(EXEC_APPEND, "bot balanceteams 0\n");
+			if (want == 0)
+			{
+				trap_SendConsoleCommand(EXEC_APPEND, "bot minbots -1\nbot maxbots -1\nbot kickall\n");
+				s_hns.nextRekick = level.time + VG_HNS_REKICK_MS;
+			}
+			return;
+		}
 	}
 
 	if (want == 0 && engaged == 0 && level.time >= s_hns.nextRekick)

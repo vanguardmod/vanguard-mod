@@ -2500,7 +2500,8 @@ char *ClientConnect(int clientNum, qboolean firstTime, qboolean isBot)
 	{
 		if (g_enforcemaxlives.integer && (g_maxlives.integer > 0 || g_axismaxlives.integer > 0 || g_alliedmaxlives.integer > 0))
 		{
-			if (g_protect.integer & G_PROTECT_MAX_LIVES_BAN_GUID)
+			// VanguardMod: the shared 2.60b placeholder cannot tell players apart, use the IP
+			if ((g_protect.integer & G_PROTECT_MAX_LIVES_BAN_GUID) && !G_DB_GuidPlaceholder(cs_guid))
 			{
 				if (G_FilterMaxLivesPacket(cs_guid))
 				{
@@ -3097,7 +3098,10 @@ void ClientBegin(int clientNum)
 			trap_GetUserinfo(clientNum, userinfo, sizeof(userinfo));
 			value = Info_ValueForKey(userinfo, "cl_guid");
 			G_LogPrintf("EnforceMaxLives-GUID: %s\n", value);
-			AddMaxLivesGUID(value);
+			if (!G_DB_GuidPlaceholder(value)) // VanguardMod: shared by many 2.60b players
+			{
+				AddMaxLivesGUID(value);
+			}
 
 			if (!(g_entities[client->ps.clientNum].r.svFlags & SVF_BOT))
 			{

@@ -33,8 +33,8 @@ players without a GUID, set ^8g_guidCheck 2^9. The bundled manual is v0.23.1
   "Bad GUID: Invalid etkey", because their client sends the placeholder
   "unknown" instead of a GUID. Many players share that text, so nothing is
   stored under it: no XP, prestige, skill rating, Trickjump times or admin
-  level. These players can be kicked or banned by IP, not by GUID. All other
-  GUIDs are checked as before.
+  level. These players can be kicked or banned by IP, not by GUID, and a ban of
+  one of them can never hit the others. All other GUIDs are checked as before.
 
 * ^7Bots keep the team the mode gave them.^9 Hide 'n Seek, Zombie, One in the
   Chamber and Duel switch Omni-bot's team balancing off. With ^8SaveConfigChanges

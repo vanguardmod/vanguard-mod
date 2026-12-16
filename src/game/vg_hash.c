@@ -287,7 +287,10 @@ int VG_GuidSha256Hex(const char *guid, char out[65])
 	size_t        n = guid ? strlen(guid) : 0;
 
 	out[0] = '\0';
-	if (n == 0)
+	/* "unknown" and "NO_GUID" are what ET 2.60b sends instead of a GUID
+	 * (no PunkBuster / no etkey). All such players share the text: hashed,
+	 * a ban of one would be a ban of all. They count as "no GUID". */
+	if (n == 0 || !strcmp(guid, "unknown") || !strcmp(guid, "NO_GUID"))
 	{
 		return -1;
 	}

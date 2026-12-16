@@ -42,7 +42,8 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   placeholder "unknown" instead of a GUID. Many players share that text, so
   nothing is stored under it: no XP, prestige, skill rating, Trickjump
   times or admin level. These players can be kicked or banned by IP, not
-  by GUID. All other GUIDs are checked as before.
+  by GUID, and a ban of one of them can never hit the others. All other
+  GUIDs are checked as before.
 - **Bots keep the team the mode gave them.** Hide 'n Seek, Zombie, One in
   the Chamber and Duel switch Omni-bot's team balancing off. With
   `SaveConfigChanges = 0` in `omni-bot.cfg` Omni-bot forgot that at the

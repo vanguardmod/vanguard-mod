@@ -1065,9 +1065,23 @@ static void testFixture(const char *dir)
 	}
 }
 
+/* ET 2.60b sends "unknown" / "NO_GUID" instead of a GUID. Every such player
+ * has the same text, so it must never become a key: banning one of them
+ * would ban all of them. */
+static void testPlaceholderGuid(void)
+{
+	char h[65];
+
+	CHECK(VG_GuidSha256Hex("unknown", h) == -1 && !h[0], "2.60b placeholder unknown is no GUID");
+	CHECK(VG_GuidSha256Hex("NO_GUID", h) == -1 && !h[0], "2.60b placeholder NO_GUID is no GUID");
+	CHECK(VG_GuidSha256Hex("", h) == -1 && !h[0], "empty is no GUID");
+	CHECK(VG_GuidSha256Hex("0123456789ABCDEF0123456789ABCDEF", h) == 0 && strlen(h) == 64, "a real GUID still hashes");
+}
+
 int main(int argc, char **argv)
 {
 	setupKeys();
+	testPlaceholderGuid();
 	setupEntries();
 	testSha256Vectors();
 	testHmacVectors();

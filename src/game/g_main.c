@@ -407,11 +407,14 @@ void QDECL G_ScriptError(gentity_t *ent, const char *fmt, ...)
  * @def MAX_MAP_CALL_DEPTH
  * @brief VanguardMod: how deep script events and "use" of entities may nest.
  *
- * Real maps stay below 20. The limit leaves room for scripts that trigger
- * themselves until a random pick fits (cluedo), and is small enough for the
- * 1 MB stack of a Windows server.
+ * Most maps stay below 20, but scripts use an event that triggers itself as a
+ * loop: the arcade machine in chocojump counts its record of 999 points down
+ * that way, one level for each point. A limit of 200 cut that short, so it has
+ * to stay above 1000. One level takes about 500 bytes of stack (measured with
+ * gcc, 32 and 64 bit), 1200 levels are about 0.6 MB and still fit into the 1 MB
+ * stack of a Windows server.
  */
-#define MAX_MAP_CALL_DEPTH 200
+#define MAX_MAP_CALL_DEPTH 1200
 
 static int      mapCallDepth = 0;
 static qboolean mapCallAbort = qfalse;
@@ -423,7 +426,7 @@ static qboolean mapCallAbort = qfalse;
  * nested until the stack was full and the server process died (segfault, not
  * an error message). After the limit was hit nothing new starts until the
  * whole chain is unwound, otherwise an event that triggers itself twice would
- * try 2^200 combinations and hang the server.
+ * try an endless number of combinations and hang the server.
  *
  * @param[in] ent
  * @param[in] what for the warning

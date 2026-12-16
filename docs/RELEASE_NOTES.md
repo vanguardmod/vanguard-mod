@@ -18,7 +18,7 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
 - **Maps that trigger themselves without end no longer crash the server.** On
   cluedo a script looks for a free flag and calls itself again until it finds
   one. With every flag taken it never stopped, and the server process died.
-  Such a chain now ends after 200 rounds with a warning. The same limit covers
+  Such a chain now ends after 1200 rounds with a warning. The same limit covers
   objects that activate each other in a circle.
 - **An earthquake effect may be triggered again while it is still shaking.**
   The second trigger stopped the server.

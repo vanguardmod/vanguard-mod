@@ -1436,6 +1436,8 @@ void target_rumble_use(gentity_t *ent, gentity_t *other, gentity_t *activator)
 	{
 		ent->spawnflags |= 1;
 		ent->think       = NULL;
+		ent->nextthink   = 0; // VanguardMod: the think re-arms itself every 50 ms; without this a second use while shaking stopped the server
+		ent->s.loopSound = 0; // VanguardMod: the sound is normally ended by the think that no longer runs
 		ent->count       = 0;
 	}
 }

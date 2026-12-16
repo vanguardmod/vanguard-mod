@@ -128,6 +128,11 @@ downloading.
   re-download). Now every tool that writes the ZIPs (`release.yml`
   `publish`, `scripts/ci/backfill-macos.sh`) rewrites both files from
   those ZIPs and runs the check before uploading.
+- **Manual repository not readable (private):** the job's token then
+  cannot see the manual release. On a self-hosted runner
+  `scripts/ci/fetch-manual.sh` takes the files from
+  `$HOME/vanguardmod-manual/<manual tag>/` instead (both PDFs and
+  `-reference.json`), with the same checks.
 - **No manual PDFs in `SHA256SUMS`:** they are byte-for-byte copies of
   the vanguard-manual release's assets (packaging checks that; that
   release is their source of truth) and also sit inside the server ZIP,

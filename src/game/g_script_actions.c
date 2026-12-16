@@ -2141,9 +2141,19 @@ qboolean G_ScriptAction_PlayAnim(gentity_t *ent, char *params)
 	endframe   = Q_atoi(tokens[1]);
 	frametime  = endframe - startframe;
 
+	/* VanguardMod: the stock code called G_Error here, which shuts the whole
+	 * server down in the middle of a match because of one wrong line in a map
+	 * script. Seen live on UJE_factory ("playanim 34 0 20"): a player only had
+	 * to touch a figure and walk away. An animation without any length cannot
+	 * be played, so show its last frame at once and go on with the script.
+	 * The check runs when the line is executed, not when the map loads, so the
+	 * mapper sees the warning at the moment the animation should have run. */
 	if (frametime <= 0)
 	{
-		G_Error("G_ScriptAction_PlayAnim: (<endframe> - <startframe>) can't be negative or 0!\n");
+		G_Printf("^3WARNING: G_ScriptAction_PlayAnim: endframe %i is not after startframe %i (%s) - showing the end frame\n",
+		         endframe, startframe, ent->scriptName ? ent->scriptName : "no scriptname");
+		ent->s.frame = (endframe > 0) ? endframe : 0;
+		return qtrue;
 	}
 
 	// check for optional parameters

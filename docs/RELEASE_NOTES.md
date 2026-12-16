@@ -3,6 +3,16 @@
 User-visible changes per published version. For build / release
 mechanics, see `docs/RELEASE_PROCESS.md`.
 
+## Unreleased
+
+### Fixed
+
+- **A wrong line in a map script no longer stops the server.** A
+  `playanim` whose end frame is not after its start frame shut the whole
+  server down in the middle of a match. On UJE_factory a player only had to
+  touch a figure and walk away. The mod now prints a warning, shows the end
+  frame and goes on.
+
 ## v0.25.1 — Downloads, bots and ET 2.60b players (2026-12-16)
 
 > **A bugfix release for v0.25.0.** Map downloads no longer hang at a map

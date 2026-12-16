@@ -3879,8 +3879,13 @@ void CheckExitRules(void)
 				// check for sudden death
 				if (ScoreIsTied())
 				{
-					// score is tied, so don't end the game
-					return;
+					// VanguardMod: with vg_tie_limit a draw ends the map some minutes later
+					if (vg_tie_limit.integer <= 0
+					    || (level.timeCurrent - level.startTime) < (vg_Mode_MapTimelimit() + vg_tie_limit.integer) * 60000)
+					{
+						// score is tied, so don't end the game
+						return;
+					}
 				}
 
 				if (level.suddenDeath)

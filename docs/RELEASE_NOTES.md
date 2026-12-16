@@ -22,6 +22,11 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   objects that activate each other in a circle.
 - **An earthquake effect may be triggered again while it is still shaking.**
   The second trigger stopped the server.
+- **New `vg_tie_limit`: a draw can end the map.** When no team leads at the
+  timelimit, ET plays on until one does. On maps that start without a winner,
+  such as 2tanks or baserace, that can take hours. `vg_tie_limit 10` ends the
+  map as a draw 10 minutes after the timelimit. The default `0` keeps the old
+  behaviour.
 - **Map scripts may create and change objects during a match.** `create`, and
   `set` on an objective, stopped the server when they ran after the map
   load.

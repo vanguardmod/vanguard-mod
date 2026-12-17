@@ -823,7 +823,8 @@ void trigger_heal_setup(gentity_t *self)
 	self->target_ent = G_FindByTargetname(NULL, self->target);
 	if (!self->target_ent)
 	{
-		G_Error("trigger_heal failed to find target: %s\n", self->target);
+		G_ScriptError(self, "trigger_heal failed to find target: %s\n", self->target);
+		return; // VanguardMod: the trigger does nothing, the map runs
 	}
 
 	self->target_ent->parent = self;
@@ -1055,7 +1056,8 @@ void trigger_ammo_setup(gentity_t *self)
 	self->target_ent = G_FindByTargetname(NULL, self->target);
 	if (!self->target_ent)
 	{
-		G_Error("trigger_ammo failed to find target: %s\n", self->target);
+		G_ScriptError(self, "trigger_ammo failed to find target: %s\n", self->target);
+		return; // VanguardMod: the trigger does nothing, the map runs
 	}
 
 	self->target_ent->parent = self;
@@ -1528,7 +1530,7 @@ void constructible_indicator_think(gentity_t *ent)
 	gentity_t *parent        = &g_entities[ent->r.ownerNum];
 	gentity_t *constructible = parent->target_ent;
 
-	if (parent->chain)
+	if (parent->chain && constructible) // VanguardMod: the target may be gone
 	{
 		// use the target that has the same team as the indicator
 		if (constructible->s.teamNum != ent->s.teamNum)
@@ -1620,7 +1622,9 @@ void Think_SetupObjectiveInfo(gentity_t *ent)
 
 	if (!ent->target_ent)
 	{
-		G_Error("'trigger_objective_info' has a missing target '%s'\n", ent->target);
+		G_ScriptError(ent, "'trigger_objective_info' has a missing target '%s'\n", ent->target);
+		trap_LinkEntity(ent); // VanguardMod: go on like a trigger without a target
+		return;
 	}
 
 	if (ent->target_ent->s.eType == ET_EXPLOSIVE)
@@ -1702,14 +1706,19 @@ void Think_SetupObjectiveInfo(gentity_t *ent)
 
 			if (constructibles[1]->s.eType != ET_CONSTRUCTIBLE)
 			{
-				G_Error("'trigger_objective_info' targets multiple entities with targetname '%s', the second one isn't a 'func_constructible' [%d]\n", ent->target, constructibles[1]->s.eType);
+				G_ScriptError(ent, "'trigger_objective_info' targets multiple entities with targetname '%s', the second one isn't a 'func_constructible' [%d]\n", ent->target, constructibles[1]->s.eType);
+				constructibles[1] = NULL; // VanguardMod: use only the first one
 			}
 
-			if (team[0] == team[1])
+			if (constructibles[1] && team[0] == team[1])
 			{
-				G_Error("'trigger_objective_info' targets two 'func_constructible' entities with targetname '%s' that are constructible by the same team\n", ent->target);
+				G_ScriptError(ent, "'trigger_objective_info' targets two 'func_constructible' entities with targetname '%s' that are constructible by the same team\n", ent->target);
+				constructibles[1] = NULL; // VanguardMod: use only the first one
 			}
+		}
 
+		if (constructibles[1])
+		{
 			constructibles[1]->s.otherEntityNum2 = ent->s.teamNum;
 
 			ent->chain         = constructibles[1];
@@ -1820,16 +1829,27 @@ void SP_trigger_objective_info(gentity_t *ent)
 	char *customimage;
 	int  cix, cia, objflags;
 
+	/* VanguardMod: tested here and not after the configstrings below, because
+	 * those are numbered by this counter and would overwrite other ones. */
+	if (level.numOidTriggers >= MAX_OID_TRIGGERS)
+	{
+		G_ScriptError(ent, "Exceeded maximum number of 'trigger_objective_info' entities\n");
+		G_FreeEntity(ent);
+		return;
+	}
+
 	if (!ent->track)
 	{
-		G_Error("'trigger_objective_info' does not have a 'track' \n");
+		G_ScriptError(ent, "'trigger_objective_info' does not have a 'track' \n");
+		ent->track = ""; // VanguardMod: the text only names the place
 	}
 
 	if (ent->spawnflags & MESSAGE_OVERRIDE)
 	{
 		if (!ent->spawnitem)
 		{
-			G_Error("'trigger_objective_info' has override flag set but no override text\n");
+			G_ScriptError(ent, "'trigger_objective_info' has override flag set but no override text\n");
+			ent->spawnflags &= ~MESSAGE_OVERRIDE; // VanguardMod: use the normal text
 		}
 	}
 
@@ -1877,11 +1897,6 @@ void SP_trigger_objective_info(gentity_t *ent)
 	}
 	G_SetConfigStringValue(CS_OID_DATA + level.numOidTriggers, "s", va("%i", ent->spawnflags));
 	G_SetConfigStringValue(CS_OID_DATA + level.numOidTriggers, "n", ent->message ? ent->message : "");
-
-	if (level.numOidTriggers >= MAX_OID_TRIGGERS)
-	{
-		G_Error("Exceeded maximum number of 'trigger_objective_info' entities\n");
-	}
 
 	// if this trigger has a "score" field set, then blowing up an objective
 	// inside of this field will add "score" to the right player team.  storing this

@@ -1740,6 +1740,7 @@ gentity_t *G_PopupMessage(popupMessageType_t type);
 void G_Sound(gentity_t *ent, int soundIndex);
 void G_AnimScriptSound(int soundIndex, vec3_t org, int client);
 void G_FreeEntity(gentity_t *ent);
+qboolean G_HasObjective(const gentity_t *ent); // VanguardMod
 int G_EntitiesFree(void);
 void G_ClientSound(gentity_t *ent, int soundIndex);
 
@@ -1985,6 +1986,9 @@ void SendScoreboardMessageToAllClients(void);
 void QDECL G_Printf(const char *fmt, ...) _attribute((format(printf, 1, 2)));
 void QDECL G_DPrintf(const char *fmt, ...) _attribute((format(printf, 1, 2)));
 NORETURN_MSVC void QDECL G_Error(const char *fmt, ...) _attribute((noreturn, format(printf, 1, 2)));
+void QDECL G_ScriptError(gentity_t *ent, const char *fmt, ...) _attribute((format(printf, 2, 3))); // VanguardMod: map mistake, warn and go on
+qboolean G_MapCallEnter(gentity_t *ent, const char *what); // VanguardMod
+void G_MapCallLeave(void);                                 // VanguardMod
 
 // extension interface
 qboolean trap_GetValue(char *value, int valueSize, const char *key);

@@ -657,7 +657,8 @@ void RespawnItem(gentity_t *ent)
 
 		if (!ent->teammaster)
 		{
-			G_Error("RespawnItem: bad teammaster\n");
+			G_ScriptError(ent, "RespawnItem: bad teammaster\n");
+			ent->teammaster = ent; // VanguardMod: a team of one
 		}
 		master = ent->teammaster;
 

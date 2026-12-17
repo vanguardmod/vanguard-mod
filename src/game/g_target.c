@@ -184,7 +184,8 @@ void Use_Target_Print(gentity_t *ent, gentity_t *other, gentity_t *activator)
 	{
 		if (!activator)
 		{
-			G_Error("G_scripting: call to client only target_print with no activator\n");
+			G_ScriptError(ent, "G_scripting: call to client only target_print with no activator\n");
+			return; // VanguardMod: nobody to show the text to
 		}
 
 		if (activator->client)
@@ -276,7 +277,8 @@ void target_speaker_multiple(gentity_t *ent)
 
 	if (!(ent->target))
 	{
-		G_Error("target_speaker missing target at pos %s", vtos(ent->s.origin));
+		G_ScriptError(ent, "target_speaker missing target at pos %s", vtos(ent->s.origin));
+		return; // VanguardMod: the sound plays from the speaker itself
 	}
 
 	vis_dummy = G_FindByTargetname(NULL, ent->target);
@@ -287,7 +289,7 @@ void target_speaker_multiple(gentity_t *ent)
 	}
 	else
 	{
-		G_Error("target_speaker cant find vis_dummy_multiple %s\n", vtos(ent->s.origin));
+		G_ScriptError(ent, "target_speaker cant find vis_dummy_multiple %s\n", vtos(ent->s.origin));
 	}
 }
 
@@ -305,7 +307,9 @@ void SP_target_speaker(gentity_t *ent)
 
 	if (!G_SpawnString("noise", "NOSOUND", &s))
 	{
-		G_Error("target_speaker without a noise key at %s\n", vtos(ent->s.origin));
+		G_ScriptError(ent, "target_speaker without a noise key at %s\n", vtos(ent->s.origin));
+		G_FreeEntity(ent); // VanguardMod: drop only this entity
+		return;
 	}
 
 	// force all client reletive sounds to be "activator" speakers that
@@ -1432,6 +1436,8 @@ void target_rumble_use(gentity_t *ent, gentity_t *other, gentity_t *activator)
 	{
 		ent->spawnflags |= 1;
 		ent->think       = NULL;
+		ent->nextthink   = 0; // VanguardMod: the think re-arms itself every 50 ms; without this a second use while shaking stopped the server
+		ent->s.loopSound = 0; // VanguardMod: the sound is normally ended by the think that no longer runs
 		ent->count       = 0;
 	}
 }

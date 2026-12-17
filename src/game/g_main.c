@@ -345,6 +345,145 @@ void QDECL G_Error(const char *fmt, ...)
 
 void QDECL G_Error(const char *fmt, ...) _attribute((format(printf, 1, 2)));
 
+/**
+ * @brief VanguardMod: report a mistake in a map (script or entity) and go on.
+ *
+ * @details The stock code called G_Error for every such mistake. G_Error stops
+ *          the map and with it the whole server, often in the middle of a
+ *          match, because most script lines only run when a player triggers
+ *          them. No map mistake is worth that: callers report it here, skip
+ *          the broken line or entity and carry on.
+ *
+ *          Looping scripts can hit the same mistake many times a second, and
+ *          the script file is parsed once per entity, so every text is printed
+ *          only once per map. When the list is full, further new texts are
+ *          dropped: a map with that many mistakes has made its point, and the
+ *          log must not fill the disk.
+ *
+ * @param[in] ent entity the mistake belongs to, may be NULL
+ * @param[in] fmt text, ends with a line break like the G_Error texts
+ */
+void QDECL G_ScriptError(gentity_t *ent, const char *fmt, ...)
+{
+	static long seen[128];
+	static int  numSeen   = 0;
+	static int  seenStart = -1; // level.startTime the list belongs to
+	va_list     argptr;
+	char        text[1024];
+	long        hash;
+	int         i;
+
+	va_start(argptr, fmt);
+	Q_vsnprintf(text, sizeof(text), fmt, argptr);
+	va_end(argptr);
+
+	if (seenStart != level.startTime)
+	{
+		seenStart = level.startTime;
+		numSeen   = 0;
+	}
+
+	hash = BG_StringHashValue(text);
+	for (i = 0; i < numSeen; i++)
+	{
+		if (seen[i] == hash)
+		{
+			return;
+		}
+	}
+	if (numSeen >= (int)ARRAY_LEN(seen))
+	{
+		return;
+	}
+	seen[numSeen++] = hash;
+
+	G_Printf("^3WARNING: mistake in this map, ignored (%s '%s'): %s%s",
+	         (ent && ent->scriptName) ? "script" : "entity",
+	         (ent && ent->scriptName) ? ent->scriptName : ((ent && ent->classname) ? ent->classname : "?"), text,
+	         (text[0] && text[strlen(text) - 1] == '\n') ? "" : "\n"); // some of the stock texts have no line break
+}
+
+/**
+ * @def MAX_MAP_CALL_DEPTH
+ * @brief VanguardMod: how deep script events and "use" of entities may nest.
+ *
+ * Most maps stay below 20, but scripts use an event that triggers itself as a
+ * loop: the arcade machine in chocojump counts its record of 999 points down
+ * that way, one level for each point. A limit of 200 cut that short, so it has
+ * to stay above 1000.
+ */
+#define MAX_MAP_CALL_DEPTH 1200
+
+/**
+ * @def MAX_MAP_CALL_STACK
+ * @brief VanguardMod: how many bytes of stack such a chain may use.
+ *
+ * The number of levels alone does not protect the process, because they differ
+ * in size: an event that triggers itself takes about 500 bytes, an entity whose
+ * spawn event creates the same entity again several KB. A Windows server has a
+ * stack of 1 MB (etlded.exe), so the chain ends at 700 KB and leaves the rest
+ * for the engine below and the last function above.
+ */
+#define MAX_MAP_CALL_STACK (700 * 1024)
+
+static int      mapCallDepth = 0;
+static qboolean mapCallAbort = qfalse;
+static size_t   mapCallBase  = 0; // stack address of the outermost call
+
+/**
+ * @brief VanguardMod: guard against maps that trigger themselves without end.
+ *
+ * An event that triggers itself, or entities that use each other in a circle,
+ * nested until the stack was full and the server process died (segfault, not
+ * an error message). After the limit was hit nothing new starts until the
+ * whole chain is unwound, otherwise an event that triggers itself twice would
+ * try an endless number of combinations and hang the server.
+ *
+ * @param[in] ent
+ * @param[in] what for the warning
+ * @return qfalse if the call must be skipped; no G_MapCallLeave() then
+ */
+qboolean G_MapCallEnter(gentity_t *ent, const char *what)
+{
+	volatile char marker = 0; // only its address is used
+	size_t        here;
+
+	if (mapCallAbort)
+	{
+		return qfalse;
+	}
+
+	here = (size_t)&marker;
+	if (mapCallDepth == 0)
+	{
+		mapCallBase = here;
+	}
+
+	// the stack grows down on every platform we build for, but do not rely on it
+	if (mapCallDepth >= MAX_MAP_CALL_DEPTH
+	    || (here < mapCallBase ? mapCallBase - here : here - mapCallBase) > MAX_MAP_CALL_STACK)
+	{
+		mapCallAbort = qtrue;
+		G_ScriptError(ent, "%s calls itself without end, stopped after %i rounds\n", what, mapCallDepth);
+		return qfalse;
+	}
+
+	mapCallDepth++;
+	return qtrue;
+}
+
+/**
+ * @brief VanguardMod: counterpart of G_MapCallEnter()
+ */
+void G_MapCallLeave(void)
+{
+	if (--mapCallDepth <= 0)
+	{
+		mapCallDepth = 0;
+		mapCallAbort = qfalse;
+	}
+}
+
 
 /**
  * @brief G_ServerIsFloodProtected
@@ -3765,8 +3904,13 @@ void CheckExitRules(void)
 				// check for sudden death
 				if (ScoreIsTied())
 				{
-					// score is tied, so don't end the game
-					return;
+					// VanguardMod: with vg_tie_limit a draw ends the map some minutes later
+					if (vg_tie_limit.integer <= 0
+					    || (level.timeCurrent - level.startTime) < (vg_Mode_MapTimelimit() + vg_tie_limit.integer) * 60000)
+					{
+						// score is tied, so don't end the game
+						return;
+					}
 				}
 
 				if (level.suddenDeath)
@@ -4204,7 +4348,8 @@ void G_RunThink(gentity_t *ent)
 	ent->nextthink = 0;
 	if (!ent->think)
 	{
-		G_Error("NULL ent->think\n");
+		G_ScriptError(ent, "NULL ent->think\n");
+		return; // VanguardMod: nothing to run
 	}
 	ent->think(ent);
 }

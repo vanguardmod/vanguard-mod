@@ -2463,8 +2463,8 @@ void SP_func_door(gentity_t *ent)
 	// if the key is invalid, set the key in the finishSpawning routine
 	if (ent->key > KEY_NUM_KEYS || ent->key < -2)
 	{
-		G_Error("invalid key number: %d in func_door_rotating\n", ent->key);
-		ent->key = -2;   // FIXME: never executed !
+		G_ScriptError(ent, "invalid key number: %d in func_door_rotating\n", ent->key);
+		ent->key = -2;   // VanguardMod: the default, set when the door finishes spawning
 	}
 
 	// default lip of 8 units
@@ -2598,8 +2598,8 @@ void SP_func_secret(gentity_t *ent)
 	// if the key is invalid, set the key in the finishSpawning routine
 	if (ent->key > KEY_NUM_KEYS || ent->key < -1)
 	{
-		G_Error("invalid key number: %d in func_door_rotating\n", ent->key);
-		ent->key = -1;  // FIXME: never executed !
+		G_ScriptError(ent, "invalid key number: %d in func_door_rotating\n", ent->key);
+		ent->key = -1;  // VanguardMod: the default, set when the door finishes spawning
 	}
 
 	// default lip of 8 units
@@ -3191,22 +3191,26 @@ void info_limbo_camera_setup(gentity_t *self)
 
 	if (level.numLimboCams >= MAX_LIMBO_CAMS)
 	{
-		G_Error("info_limbo_camera: MAX_LIMBO_CAMS (%i) hit\n", MAX_LIMBO_CAMS);
+		G_ScriptError(self, "info_limbo_camera: MAX_LIMBO_CAMS (%i) hit\n", MAX_LIMBO_CAMS);
+		return; // VanguardMod: the limbo menu uses the cameras it has
 	}
-
-	caminfo = &level.limboCams[level.numLimboCams];
-	level.numLimboCams++;
 
 	if (!self->target || !*self->target || !self->target[0])
 	{
-		G_Error("info_limbo_camera with no target\n");
+		G_ScriptError(self, "info_limbo_camera with no target\n");
+		return;
 	}
 
 	target = G_FindByTargetname(&g_entities[MAX_CLIENTS - 1], self->target);
 	if (!target)
 	{
-		G_Error("info_limbo_camera cannot find target '%s'\n", self->target);
+		G_ScriptError(self, "info_limbo_camera cannot find target '%s'\n", self->target);
+		return;
 	}
+
+	// VanguardMod: counted only now, so a camera with a mistake leaves no empty slot
+	caminfo = &level.limboCams[level.numLimboCams];
+	level.numLimboCams++;
 
 	VectorCopy(self->s.origin, caminfo->origin);
 	caminfo->origin[2] -= 32;
@@ -4082,8 +4086,8 @@ void SP_func_door_rotating(gentity_t *ent)
 	// if the key is invalid, set the key in the finishSpawning routine
 	if (ent->key > KEY_NUM_KEYS || ent->key < -2)
 	{
-		G_Error("invalid key number: %d in func_door_rotating\n", ent->key);
-		ent->key = -2;  // FIXME: never execute
+		G_ScriptError(ent, "invalid key number: %d in func_door_rotating\n", ent->key);
+		ent->key = -2;  // VanguardMod: the default, set when the door finishes spawning
 	}
 
 	// set the rotation axis
@@ -4103,7 +4107,7 @@ void SP_func_door_rotating(gentity_t *ent)
 
 	if (VectorLengthSquared(ent->rotate) > Square(1))         // check that rotation is only set for one axis
 	{
-		G_Error("Too many axis marked in func_door_rotating entity. Only choose one axis of rotation. (defaulting to standard door rotation)\n");
+		G_ScriptError(ent, "Too many axis marked in func_door_rotating entity. Only choose one axis of rotation. (defaulting to standard door rotation)\n");
 		VectorClear(ent->rotate);
 		ent->rotate[1] = 1;
 	}
@@ -4955,7 +4959,7 @@ void func_constructible_use(gentity_t *self, gentity_t *other, gentity_t *activa
 	trap_UnlinkEntity(self);
 
 	// relink the objective info to get our indicator back
-	if (self->parent)
+	if (G_HasObjective(self)) // VanguardMod: was "parent is set", but it may be gone
 	{
 		trap_LinkEntity(self->parent);
 		if (self->s.angles2[1] != 0.f)
@@ -5024,7 +5028,7 @@ void func_constructible_explode(gentity_t *self, gentity_t *inflictor, gentity_t
 			{
 
 				// relink the objective info to get our indicator back
-				if (self->parent)
+				if (G_HasObjective(self)) // VanguardMod: was "parent is set", but it may be gone
 				{
 					trap_LinkEntity(self->parent);
 					//if( self->s.angles2[1] ) {
@@ -5320,7 +5324,7 @@ void func_constructible_underconstructionthink(gentity_t *ent)
 			{
 				G_UseEntity(ent, ent, ent);
 
-				if (ent->parent->chain && ent->parent->count2)
+				if (G_HasObjective(ent) && ent->parent->chain && ent->parent->count2)
 				{
 					// find the constructible indicator and change team
 					gentity_t *indicator = &g_entities[ent->parent->count2];
@@ -5372,7 +5376,8 @@ void func_constructiblespawn(gentity_t *ent)
 
 				if (ent->count2 == MAX_CONSTRUCT_STAGES)
 				{
-					G_Error("'func_constructible' has more than %i targets in the constages key\n", MAX_CONSTRUCT_STAGES - 1);
+					G_ScriptError(ent, "'func_constructible' has more than %i targets in the constages key\n", MAX_CONSTRUCT_STAGES - 1);
+					break; // VanguardMod: keep the stages that fit
 				}
 
 				if ((bmodel_ent = G_FindByTargetname(&g_entities[MAX_CLIENTS - 1], buf)) != NULL)
@@ -5381,7 +5386,9 @@ void func_constructiblespawn(gentity_t *ent)
 
 					if (Q_stricmp(bmodel_ent->classname, "func_brushmodel"))
 					{
-						G_Error("constages entry doesn't target a 'func_brushmodel'\n");
+						G_ScriptError(ent, "constages entry doesn't target a 'func_brushmodel'\n");
+						target_ptr = ptr + 1;
+						continue; // VanguardMod: leave this stage out
 					}
 
 					bmodel = bmodel_ent->model + 1;
@@ -5409,7 +5416,8 @@ void func_constructiblespawn(gentity_t *ent)
 
 					if (numDesStages == MAX_CONSTRUCT_STAGES - 1)
 					{
-						G_Error("'func_constructible' has more than %i targets in the desstages key\n", MAX_CONSTRUCT_STAGES - 2);
+						G_ScriptError(ent, "'func_constructible' has more than %i targets in the desstages key\n", MAX_CONSTRUCT_STAGES - 2);
+						break; // VanguardMod: keep the stages that fit
 					}
 
 					if ((bmodel_ent = G_FindByTargetname(&g_entities[MAX_CLIENTS - 1], buf)) != NULL)
@@ -5418,7 +5426,9 @@ void func_constructiblespawn(gentity_t *ent)
 
 						if (Q_stricmp(bmodel_ent->classname, "func_brushmodel"))
 						{
-							G_Error("desstages entry doesn't target a 'func_brushmodel'\n");
+							G_ScriptError(ent, "desstages entry doesn't target a 'func_brushmodel'\n");
+							target_ptr = ptr + 1;
+							continue; // VanguardMod: leave this stage out
 						}
 
 						bmodel = bmodel_ent->model + 1;
@@ -5432,7 +5442,10 @@ void func_constructiblespawn(gentity_t *ent)
 
 			if (numDesStages != ent->count2 - 1)
 			{
-				G_Error("'func_constructible' has %i entries in the desstages and %i targets in the constages key\n", numDesStages, ent->count2 - 1);
+				G_ScriptError(ent, "'func_constructible' has %i entries in the desstages and %i targets in the constages key\n", numDesStages, ent->count2 - 1);
+				/* VanguardMod: missing entries would show brush model 0, the whole
+				 * world. Without the key the object breaks like a normal one. */
+				ent->desstages = NULL;
 			}
 		}
 	}
@@ -5549,7 +5562,11 @@ void func_constructiblespawn(gentity_t *ent)
 
 					if (!ent->parent)
 					{
-						G_Error("'func_constructible' has a missing parent trigger_objective_info '%s'\n", ent->targetname);
+						G_ScriptError(ent, "'func_constructible' has a missing parent trigger_objective_info '%s'\n", ent->targetname);
+						/* VanguardMod: much code reads parent without a test. The
+						 * object as its own parent gives it valid, harmless values. */
+						ent->parent = ent;
+						e->parent   = ent;
 					}
 				}
 
@@ -5615,6 +5632,14 @@ void SP_func_constructible(gentity_t *ent)
 {
 	int i;
 
+	// VanguardMod: its stages are read from the model name, so it needs one
+	if (!ent->model || !*ent->model)
+	{
+		G_ScriptError(ent, "'func_constructible' does not have a model\n");
+		G_FreeEntity(ent);
+		return;
+	}
+
 	if (ent->spawnflags & AXIS_CONSTRUCTIBLE)
 	{
 		ent->s.teamNum = TEAM_AXIS;
@@ -5625,7 +5650,9 @@ void SP_func_constructible(gentity_t *ent)
 	}
 	else
 	{
-		G_Error("'func_constructible' does not have a team that can build it\n");
+		G_ScriptError(ent, "'func_constructible' does not have a team that can build it\n");
+		G_FreeEntity(ent); // VanguardMod: drop only this entity
+		return;
 	}
 
 	Com_Memset(&ent->constructibleStats, 0, sizeof(ent->constructibleStats));
@@ -5682,7 +5709,9 @@ void SP_func_brushmodel(gentity_t *ent)
 {
 	if (!ent->model)
 	{
-		G_Error("'func_brushmodel' does not have a model\n");
+		G_ScriptError(ent, "'func_brushmodel' does not have a model\n");
+		G_FreeEntity(ent); // VanguardMod: drop only this entity
+		return;
 	}
 
 	if (ent->targetname && level.numBrushModels < 128)
@@ -5708,7 +5737,7 @@ debrisChunk_t *G_AllocDebrisChunk(void)
 {
 	if (level.numDebrisChunks >= MAX_DEBRISCHUNKS)
 	{
-		G_Error("ERROR: MAX_DEBRISCHUNKS(%i) hit.\n", MAX_DEBRISCHUNKS);
+		G_ScriptError(NULL, "ERROR: MAX_DEBRISCHUNKS(%i) hit.\n", MAX_DEBRISCHUNKS);
 		return NULL;
 	}
 
@@ -5732,14 +5761,23 @@ void SP_func_debris(gentity_t *ent)
 
 	if (!ent->target || !*ent->target)
 	{
-		G_Error("ERROR: func_debris with no target\n");
+		G_ScriptError(ent, "ERROR: func_debris with no target\n");
+		G_FreeEntity(ent); // VanguardMod: drop only this entity
+		return;
 	}
 	if (!ent->targetname || !*ent->targetname)
 	{
-		G_Error("ERROR: func_debris with no targetname\n");
+		G_ScriptError(ent, "ERROR: func_debris with no targetname\n");
+		G_FreeEntity(ent); // VanguardMod: drop only this entity
+		return;
 	}
 
 	debris = G_AllocDebrisChunk();
+	if (!debris)
+	{
+		G_FreeEntity(ent); // VanguardMod: one piece of rubble less
+		return;
+	}
 
 	debris->model = Q_atoi(ent->model + 1);
 
@@ -5770,7 +5808,7 @@ void G_LinkDamageParents(void)
 
 		if (!(g_entities[i].dmgparent = G_FindByTargetname(NULL, g_entities[i].damageparent)))
 		{
-			G_Error("Error: Failed to find damageparent: %s\n", g_entities[i].damageparent);
+			G_ScriptError(&g_entities[i], "Error: Failed to find damageparent: %s\n", g_entities[i].damageparent);
 		}
 	}
 }
@@ -5792,7 +5830,9 @@ void G_LinkDebris(void)
 		target = G_FindByTargetname(&g_entities[MAX_CLIENTS - 1], debris->target);
 		if (!target)
 		{
-			G_Error("ERROR: func_debris with no target (%s)", debris->target);
+			G_ScriptError(NULL, "ERROR: func_debris with no target (%s)\n", debris->target);
+			VectorClear(debris->velocity); // VanguardMod: the piece just falls down
+			continue;
 		}
 
 		speed = debris->velocity[0];

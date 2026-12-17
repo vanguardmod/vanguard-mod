@@ -59,7 +59,8 @@ qboolean G_SpawnStringExt(const char *key, const char *defaultString, char **out
 	{
 		*out = (char *)defaultString;
 		// see InitMover
-		G_Error("G_SpawnString() called while not spawning, file %s, line %i\n", file, line);
+		G_ScriptError(NULL, "G_SpawnString() called while not spawning, file %s, line %i\n", file, line);
+		return qfalse; // VanguardMod: the default value is used
 	}
 
 	for (i = 0 ; i < level.numSpawnVars ; i++)
@@ -866,7 +867,8 @@ char *G_AddSpawnVarToken(const char *string)
 	l = strlen(string);
 	if (level.numSpawnVarChars + l + 1 > MAX_SPAWN_VARS_CHARS)
 	{
-		G_Error("G_AddSpawnVarToken: MAX_SPAWN_VARS_CHARS\n");
+		G_ScriptError(NULL, "G_AddSpawnVarToken: MAX_SPAWN_VARS_CHARS\n");
+		return ""; // VanguardMod: this one text is lost, the entity is not
 	}
 
 	dest = level.spawnVarChars + level.numSpawnVarChars;
@@ -899,7 +901,8 @@ qboolean G_ParseSpawnVars(void)
 	}
 	if (com_token[0] != '{')
 	{
-		G_Error("G_ParseSpawnVars: found %s when expecting {\n", com_token);
+		G_ScriptError(NULL, "G_ParseSpawnVars: found %s when expecting {\n", com_token);
+		return qfalse; // VanguardMod: garbage at the end, keep what was read
 	}
 
 	// go through all the key / value pairs
@@ -908,7 +911,8 @@ qboolean G_ParseSpawnVars(void)
 		// parse key
 		if (!trap_GetEntityToken(keyname, sizeof(keyname)))
 		{
-			G_Error("G_ParseSpawnVars: EOF without closing brace\n");
+			G_ScriptError(NULL, "G_ParseSpawnVars: EOF without closing brace\n");
+			break; // VanguardMod: use the keys that were read
 		}
 
 		if (keyname[0] == '}')
@@ -919,16 +923,23 @@ qboolean G_ParseSpawnVars(void)
 		// parse value
 		if (!trap_GetEntityToken(com_token, sizeof(com_token)))
 		{
-			G_Error("G_ParseSpawnVars: EOF without closing brace\n");
+			G_ScriptError(NULL, "G_ParseSpawnVars: EOF without closing brace\n");
+			break; // VanguardMod: use the keys that were read
 		}
 
 		if (com_token[0] == '}')
 		{
-			G_Error("G_ParseSpawnVars: closing brace without data\n");
+			G_ScriptError(NULL, "G_ParseSpawnVars: closing brace without data\n");
+			break; // VanguardMod: a key without a value, the entity ends here
 		}
-		if (level.numSpawnVars == MAX_SPAWN_VARS)
+		/* VanguardMod: an entity with more keys (or longer texts) than the
+		 * table holds keeps the first ones. The length is tested here so
+		 * that never only one half of a pair is stored. */
+		if (level.numSpawnVars == MAX_SPAWN_VARS
+		    || level.numSpawnVarChars + strlen(keyname) + strlen(com_token) + 2 > MAX_SPAWN_VARS_CHARS)
 		{
-			G_Error("G_ParseSpawnVars: MAX_SPAWN_VARS\n");
+			G_ScriptError(NULL, "G_ParseSpawnVars: too many keys, '%s' ignored\n", keyname);
+			continue;
 		}
 		level.spawnVars[level.numSpawnVars][0] = G_AddSpawnVarToken(keyname);
 		level.spawnVars[level.numSpawnVars][1] = G_AddSpawnVarToken(com_token);
@@ -956,7 +967,7 @@ void SP_worldspawn(void)
 	G_SpawnString("classname", "", &s);
 	if (Q_stricmp(s, "worldspawn"))
 	{
-		G_Error("SP_worldspawn: The first entity isn't 'worldspawn'\n");
+		G_ScriptError(NULL, "SP_worldspawn: The first entity isn't 'worldspawn'\n");
 	}
 
 	// make some data visible to connecting client
@@ -1031,22 +1042,28 @@ void SP_func_fakebrush(gentity_t *ent)
 {
 	if (!G_SpawnVector("origin", "0 0 0", ent->s.origin))
 	{
-		G_Error("'func_fakebrush' does not have an 'origin'\n");
+		G_ScriptError(ent, "'func_fakebrush' does not have an 'origin'\n");
+		G_FreeEntity(ent); // VanguardMod: drop only this entity
+		return;
 	}
 
 	if (!G_SpawnVector("mins", "0 0 0", ent->r.mins))
 	{
-		G_Error("'func_fakebrush' does not have 'mins'\n");
+		G_ScriptError(ent, "'func_fakebrush' does not have 'mins'\n");
+		G_FreeEntity(ent); // VanguardMod: drop only this entity
+		return;
 	}
 
 	if (!G_SpawnVector("maxs", "0 0 0", ent->r.maxs))
 	{
-		G_Error("'func_fakebrush' does not have 'maxs'\n");
+		G_ScriptError(ent, "'func_fakebrush' does not have 'maxs'\n");
+		G_FreeEntity(ent); // VanguardMod: drop only this entity
+		return;
 	}
 
 	if (!G_SpawnInt("contents", "1", &ent->r.contents))
 	{
-		G_Error("'func_fakebrush' does not have 'contents'\n");
+		G_ScriptError(ent, "'func_fakebrush' does not have 'contents'\n");
 	}
 
 	ent->clipmask = ent->r.contents;

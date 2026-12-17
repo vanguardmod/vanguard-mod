@@ -360,7 +360,18 @@ gentity_t *SelectSpawnPoint(vec3_t avoidPoint, vec3_t origin, vec3_t angles)
 	// find a player start spot
 	if (!spot)
 	{
-		G_Error("Couldn't find a spawn point\n");
+		/* VanguardMod: the stock code stopped the server here. Take any team
+		 * spawn, or the middle of the map when there is none at all. */
+		G_ScriptError(NULL, "Couldn't find a spawn point\n");
+		spot = G_Find(NULL, FOFS(classname), "team_CTF_redspawn");
+		if (!spot)
+		{
+			spot = G_Find(NULL, FOFS(classname), "team_CTF_bluespawn");
+		}
+		if (!spot)
+		{
+			spot = &g_entities[ENTITYNUM_WORLD];
+		}
 	}
 
 	VectorCopy(spot->r.currentOrigin, origin);

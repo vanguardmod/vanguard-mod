@@ -189,6 +189,12 @@ vmCvar_t vg_kniferound_default;
 vmCvar_t vg_veto;
 vmCvar_t vg_veto_pool;
 vmCvar_t vg_veto_format;
+/* VanguardMod: minutes a map may go on after the timelimit while no team
+ * leads. 0 = as in stock ET, without end. On maps that start without a winner
+ * (2tanks, baserace) bots alone never decide the game and the server stayed on
+ * the map for hours. Not reset by a g_customConfig: it is a setting of the
+ * server, not of a match config. */
+vmCvar_t vg_tie_limit;
 vmCvar_t vg_veto_time;
 vmCvar_t vg_veto_first;
 /* VanguardMod v0.25.0-dev4: bot freeze, a TEST / PRACTICE switch for aim tests
@@ -639,6 +645,7 @@ cvarTable_t gameCvarTable[] =
 	{ &vg_veto,                           "vg_veto",                           "0",                          CVAR_ARCHIVE,                                    0, qfalse, qtrue  },
 	{ &vg_veto_pool,                      "vg_veto_pool",                      "",                           CVAR_ARCHIVE,                                    0, qfalse, qtrue  },
 	{ &vg_veto_format,                    "vg_veto_format",                    "bo1",                        CVAR_ARCHIVE,                                    0, qfalse, qtrue  },
+	{ &vg_tie_limit,                      "vg_tie_limit",                      "0",                          CVAR_ARCHIVE,                                    0, qfalse, qfalse },
 	{ &vg_veto_time,                      "vg_veto_time",                      "30",                         CVAR_ARCHIVE,                                    0, qfalse, qtrue  },
 	{ &vg_veto_first,                     "vg_veto_first",                     "random",                     CVAR_ARCHIVE,                                    0, qfalse, qtrue  },
 	{ NULL,                               "vg_veto_progress",                  "",                           CVAR_ROM,                                        0, qfalse, qfalse },

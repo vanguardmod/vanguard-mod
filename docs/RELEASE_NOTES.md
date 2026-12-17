@@ -3,7 +3,19 @@
 User-visible changes per published version. For build / release
 mechanics, see `docs/RELEASE_PROCESS.md`.
 
-## Unreleased
+## v0.25.2 — Broken maps no longer stop the server (2026-12-17)
+
+> **A bugfix release for v0.25.1.** Mistakes in a map no longer shut the
+> server down: the mod skips them with a warning. We ran 2994 maps from
+> wolffiles.eu with a build of this version on a 64-bit Linux server; 283
+> of them stopped the server with v0.25.1, none with this one. New
+> `vg_tie_limit` ends maps that never finish because the score is tied.
+> Supported clients: ET: Legacy 2.83.x to 2.86.2 and ET 2.60b, 32- and
+> 64-bit. The server needs ET: Legacy (32- or 64-bit), as before.
+> **Server admins:** the pk3 is `vanguard_v000.025.002.pk3`; keep only one
+> mod pk3 in `vanguard/`, and delete an old
+> `zzz_vanguard_modules_*.pk3` as well. The bundled manual is v0.23.2
+> (English and German).
 
 <!-- NEWS panel of the main menu (tools/gen_changelogs.py -> etmain/changelogs/news.txt): "Title | Text", newest first. -->
 <!-- news: Broken maps no longer stop the server | Mistakes in a map are skipped with a warning. Tested with 2994 maps from wolffiles.eu. -->
@@ -39,6 +51,11 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   behaviour.
 
 ### Deutsch (Kurzfassung)
+
+Fehlerbehebungen für v0.25.1. Wir haben 2994 Maps von wolffiles.eu auf
+einem 64-Bit-Server unter Linux laufen lassen: 283 davon haben den Server
+mit v0.25.1 gestoppt, mit dieser Version keine mehr. Das mitgelieferte
+Handbuch ist v0.23.2.
 
 - **Ein Fehler in einer Map stoppt den Server nicht mehr.** Falsche Zeilen
   im Map-Skript, fehlende Ziele oder Objekte ohne Modell haben bisher an

@@ -21,7 +21,11 @@ Website: <https://vanguardmod.com>
      the first thing people read, and the old README claimed
      "no gameplay code yet" long after v0.7 shipped. -->
 
-- **Latest release: [v0.25.1](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.25.1)**
+- **Latest release: [v0.25.2](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.25.2)**
+  (2026-12-17): **bugfix release.** Mistakes in a map no longer stop the
+  server (tested with 2994 maps from wolffiles.eu), and `vg_tie_limit`
+  ends maps that never finish because the score is tied.
+- **[v0.25.1](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.25.1)**
   (2026-12-16): **bugfix release.** Map downloads no longer hang at a map
   change, no server crash at the end of maps without a camera point for
   the winning team, players with the original ET 2.60b can join again

@@ -1,0 +1,69 @@
+^7VanguardMod v0.25.2^9 - Broken maps no longer stop the server (2026-12-17)
+
+^7A bugfix release for v0.25.1.^9 Mistakes in a map no longer shut the server down:
+the mod skips them with a warning. We ran 2994 maps from wolffiles.eu with a
+build of this version on a 64-bit Linux server; 283 of them stopped the server
+with v0.25.1, none with this one. New ^8vg_tie_limit^9 ends maps that never finish
+because the score is tied. Supported clients: ET: Legacy 2.83.x to 2.86.2 and ET
+2.60b, 32- and 64-bit. The server needs ET: Legacy (32- or 64-bit), as before.
+^7Server admins:^9 the pk3 is ^8vanguard_v000.025.002.pk3^9; keep only one mod pk3 in
+^8vanguard/^9, and delete an old ^8zzz_vanguard_modules_*.pk3^9 as well. The bundled
+manual is v0.23.2 (English and German).
+
+^3Fixed
+
+* ^7A mistake in a map no longer stops the server.^9 A wrong line in a map script, a
+  missing target, an object without a model, a full entity table: about 280 such
+  places shut the whole server down, often in the middle of a match. On
+  UJE_factory a player only had to touch a figure and walk away. The mod now
+  prints "mistake in this map, ignored" with the text of the error to the server
+  console, skips only the broken line or object and goes on. Maps do not have to
+  be repacked. Errors inside the ET: Legacy engine itself (for example a damaged
+  .bsp file) can still stop a server.
+
+* ^7Maps that trigger themselves without end no longer crash the server.^9 On cluedo
+  a script looks for a free flag and calls itself again until it finds one. With
+  every flag taken it never stopped, and the server process died. Such a chain
+  now ends after at most 1200 rounds with a warning. The same limit covers
+  objects that activate each other in a circle.
+
+* ^7An earthquake effect may be triggered again while it is still shaking.^9 The
+  second trigger stopped the server.
+
+* ^7Map scripts may create and change objects during a match.^9 ^8create^9, and ^8set^9 on
+  an objective, stopped the server when they ran after the map load.
+
+^3Added
+
+* ^7New ^8vg_tie_limit^7: a draw can end the map.^9 When no team leads at the timelimit,
+  ET plays on until one does. On maps that start without a winner, such as
+  2tanks or baserace, that can take hours. ^8vg_tie_limit 10^9 ends the map as a
+  draw 10 minutes after the timelimit. The default ^80^9 keeps the old behaviour.
+
+^3Deutsch (Kurzfassung)
+
+Fehlerbehebungen fuer v0.25.1. Wir haben 2994 Maps von wolffiles.eu auf einem
+64-Bit-Server unter Linux laufen lassen: 283 davon haben den Server mit v0.25.1
+gestoppt, mit dieser Version keine mehr. Das mitgelieferte Handbuch ist v0.23.2.
+
+* ^7Ein Fehler in einer Map stoppt den Server nicht mehr.^9 Falsche Zeilen im
+  Map-Skript, fehlende Ziele oder Objekte ohne Modell haben bisher an rund 280
+  Stellen den ganzen Server beendet. Jetzt schreibt die Mod "mistake in this
+  map, ignored" in die Server-Konsole, ueberspringt nur die fehlerhafte Stelle
+  und spielt weiter. Maps muessen dafuer nicht neu gepackt werden. Fehler in ET:
+  Legacy selbst, zum Beispiel bei einer beschaedigten .bsp-Datei, koennen den
+  Server weiterhin stoppen.
+
+* ^7Maps, die sich endlos selbst ausloesen, bringen den Server nicht mehr zum
+  ^7Absturz^9 (zum Beispiel cluedo). Nach hoechstens 1200 Runden ist Schluss.
+
+* ^7Ein Erdbeben-Effekt darf erneut ausgeloest werden, waehrend er noch laeuft.^9
+  Das hat den Server bisher gestoppt.
+
+* ^7Map-Skripte duerfen Objekte auch waehrend des Spiels anlegen und aendern^9
+  (^8create^9 und ^8set^9).
+
+* ^7Neu: ^8vg_tie_limit^7.^9 ET spielt am Zeitlimit weiter, solange kein Team fuehrt.
+  Auf Maps wie 2tanks oder baserace kann das Stunden dauern. ^8vg_tie_limit 10^9
+  beendet die Map 10 Minuten nach dem Zeitlimit unentschieden. Standard ist ^80^9,
+  also wie bisher.

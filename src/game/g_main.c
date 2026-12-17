@@ -410,14 +410,25 @@ void QDECL G_ScriptError(gentity_t *ent, const char *fmt, ...)
  * Most maps stay below 20, but scripts use an event that triggers itself as a
  * loop: the arcade machine in chocojump counts its record of 999 points down
  * that way, one level for each point. A limit of 200 cut that short, so it has
- * to stay above 1000. One level takes about 500 bytes of stack (measured with
- * gcc, 32 and 64 bit), 1200 levels are about 0.6 MB and still fit into the 1 MB
- * stack of a Windows server.
+ * to stay above 1000.
  */
 #define MAX_MAP_CALL_DEPTH 1200
 
+/**
+ * @def MAX_MAP_CALL_STACK
+ * @brief VanguardMod: how many bytes of stack such a chain may use.
+ *
+ * The number of levels alone does not protect the process, because they differ
+ * in size: an event that triggers itself takes about 500 bytes, an entity whose
+ * spawn event creates the same entity again several KB. A Windows server has a
+ * stack of 1 MB (etlded.exe), so the chain ends at 700 KB and leaves the rest
+ * for the engine below and the last function above.
+ */
+#define MAX_MAP_CALL_STACK (700 * 1024)
+
 static int      mapCallDepth = 0;
 static qboolean mapCallAbort = qfalse;
+static size_t   mapCallBase  = 0; // stack address of the outermost call
 
 /**
  * @brief VanguardMod: guard against maps that trigger themselves without end.
@@ -434,15 +445,26 @@ static qboolean mapCallAbort = qfalse;
  */
 qboolean G_MapCallEnter(gentity_t *ent, const char *what)
 {
+	volatile char marker = 0; // only its address is used
+	size_t        here;
+
 	if (mapCallAbort)
 	{
 		return qfalse;
 	}
 
-	if (mapCallDepth >= MAX_MAP_CALL_DEPTH)
+	here = (size_t)&marker;
+	if (mapCallDepth == 0)
+	{
+		mapCallBase = here;
+	}
+
+	// the stack grows down on every platform we build for, but do not rely on it
+	if (mapCallDepth >= MAX_MAP_CALL_DEPTH
+	    || (here < mapCallBase ? mapCallBase - here : here - mapCallBase) > MAX_MAP_CALL_STACK)
 	{
 		mapCallAbort = qtrue;
-		G_ScriptError(ent, "%s calls itself without end, stopped after %i rounds\n", what, MAX_MAP_CALL_DEPTH);
+		G_ScriptError(ent, "%s calls itself without end, stopped after %i rounds\n", what, mapCallDepth);
 		return qfalse;
 	}
 

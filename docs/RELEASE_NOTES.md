@@ -22,7 +22,7 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
 - **Maps that trigger themselves without end no longer crash the server.** On
   cluedo a script looks for a free flag and calls itself again until it finds
   one. With every flag taken it never stopped, and the server process died.
-  Such a chain now ends after 1200 rounds with a warning. The same limit covers
+  Such a chain now ends after at most 1200 rounds with a warning. The same limit covers
   objects that activate each other in a circle.
 - **An earthquake effect may be triggered again while it is still shaking.**
   The second trigger stopped the server.
@@ -48,7 +48,7 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   werden. Fehler in ET: Legacy selbst, zum Beispiel bei einer beschädigten
   .bsp-Datei, können den Server weiterhin stoppen.
 - **Maps, die sich endlos selbst auslösen, bringen den Server nicht mehr
-  zum Absturz** (zum Beispiel cluedo). Nach 1200 Runden ist Schluss.
+  zum Absturz** (zum Beispiel cluedo). Nach höchstens 1200 Runden ist Schluss.
 - **Ein Erdbeben-Effekt darf erneut ausgelöst werden, während er noch
   läuft.** Das hat den Server bisher gestoppt.
 - **Map-Skripte dürfen Objekte auch während des Spiels anlegen und

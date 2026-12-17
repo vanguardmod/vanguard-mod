@@ -409,7 +409,11 @@ void G_Script_ScriptParse(gentity_t *ent)
 	qboolean                wantScript;
 	qboolean                inScript;
 	int                     eventNum;
-	g_script_event_t        events[G_MAX_SCRIPT_STACK_ITEMS];
+	/* VanguardMod: static, because the table needs 620 KB and a Windows server
+	 * has a stack of 1 MB. An entity that a map script creates is parsed deep
+	 * inside other calls, where that much may not be left. The function never
+	 * calls itself, so one table is enough. */
+	static g_script_event_t events[G_MAX_SCRIPT_STACK_ITEMS];
 	unsigned int            numEventItems;
 	g_script_event_t        *curEvent;
 	char                    params[MAX_INFO_STRING]; // was MAX_QPATH some of our multiplayer script commands have longer parameters

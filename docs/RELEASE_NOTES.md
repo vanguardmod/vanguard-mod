@@ -5,6 +5,10 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
 
 ## Unreleased
 
+<!-- NEWS panel of the main menu (tools/gen_changelogs.py -> etmain/changelogs/news.txt): "Title | Text", newest first. -->
+<!-- news: Broken maps no longer stop the server | Mistakes in a map are skipped with a warning. Tested with 2994 maps from wolffiles.eu. -->
+<!-- news-de: Fehlerhafte Maps stoppen den Server nicht mehr | Fehler in einer Map werden mit einer Warnung übersprungen. Getestet mit 2994 Maps von wolffiles.eu. -->
+
 ### Fixed
 
 - **A mistake in a map no longer stops the server.** A wrong line in a map
@@ -22,14 +26,37 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   objects that activate each other in a circle.
 - **An earthquake effect may be triggered again while it is still shaking.**
   The second trigger stopped the server.
+- **Map scripts may create and change objects during a match.** `create`, and
+  `set` on an objective, stopped the server when they ran after the map
+  load.
+
+### Added
+
 - **New `vg_tie_limit`: a draw can end the map.** When no team leads at the
   timelimit, ET plays on until one does. On maps that start without a winner,
   such as 2tanks or baserace, that can take hours. `vg_tie_limit 10` ends the
   map as a draw 10 minutes after the timelimit. The default `0` keeps the old
   behaviour.
-- **Map scripts may create and change objects during a match.** `create`, and
-  `set` on an objective, stopped the server when they ran after the map
-  load.
+
+### Deutsch (Kurzfassung)
+
+- **Ein Fehler in einer Map stoppt den Server nicht mehr.** Falsche Zeilen
+  im Map-Skript, fehlende Ziele oder Objekte ohne Modell haben bisher an
+  rund 280 Stellen den ganzen Server beendet. Jetzt schreibt die Mod
+  „mistake in this map, ignored“ in die Server-Konsole, überspringt nur die
+  fehlerhafte Stelle und spielt weiter. Maps müssen dafür nicht neu gepackt
+  werden. Fehler in ET: Legacy selbst, zum Beispiel bei einer beschädigten
+  .bsp-Datei, können den Server weiterhin stoppen.
+- **Maps, die sich endlos selbst auslösen, bringen den Server nicht mehr
+  zum Absturz** (zum Beispiel cluedo). Nach 1200 Runden ist Schluss.
+- **Ein Erdbeben-Effekt darf erneut ausgelöst werden, während er noch
+  läuft.** Das hat den Server bisher gestoppt.
+- **Map-Skripte dürfen Objekte auch während des Spiels anlegen und
+  ändern** (`create` und `set`).
+- **Neu: `vg_tie_limit`.** ET spielt am Zeitlimit weiter, solange kein Team
+  führt. Auf Maps wie 2tanks oder baserace kann das Stunden dauern.
+  `vg_tie_limit 10` beendet die Map 10 Minuten nach dem Zeitlimit
+  unentschieden. Standard ist `0`, also wie bisher.
 
 ## v0.25.1 — Downloads, bots and ET 2.60b players (2026-12-16)
 

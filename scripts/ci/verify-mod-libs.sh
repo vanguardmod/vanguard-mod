@@ -30,6 +30,8 @@
 #      lua_* / luaL_* in the export table; an exported copy could be
 #      interposed with the engine's own SQLite on Linux). See
 #      cmake/VanguardBundledLibs.cmake.
+#   6. since v0.25.2, windows-x64: mingw-w64's old vsscanf() emulation
+#      is not linked in (it crashed the server in v0.25.0 and v0.25.1).
 #
 # Runs on the Linux and macOS CI runners. Tool lookup prefers LLVM
 # (llvm-nm/llvm-objdump read ELF, PE and Mach-O alike on any host) and
@@ -241,6 +243,13 @@ for module in "${MODULES[@]}"; do
 	# 5. vendored SQLite/Lua: compiled in, static, hidden (v0.15.0)
 	if [ "${module}" = qagame ] || [ "${module}" = tvgame ]; then
 		check_bundled "${f}" "${name}" "${module}"
+	fi
+
+	# 6. windows-x64: no misaligned call into msvcrt (since v0.25.2).
+	# Searched as bytes (the start of __argtos: sub $0x100,%rsp; mov
+	# $0x1c,%r10) because a stripped module has no symbol names.
+	if [ "${PLATFORM}" = windows-x64 ] && LC_ALL=C grep -qaP '\x48\x81\xEC\x00\x01\x00\x00\x49\xC7\xC2\x1C\x00\x00\x00' "${f}"; then
+		fail "${name}: contains mingw-w64's old vsscanf() emulation (__argtos), which calls msvcrt with a misaligned stack and crashes 64-bit Windows. Use Q_sscanf() or __mingw_vsscanf() instead of vsscanf()."
 	fi
 done
 

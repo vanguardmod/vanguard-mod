@@ -2170,7 +2170,19 @@ static ID_INLINE int Q_sscanfc(const char *str, int count, const char *fmt, ...)
 	va_list args;
 
 	va_start(args, fmt);
+#ifdef __MINGW64__
+	// 64-bit Windows: do not use vsscanf() here. msvcrt.dll has no
+	// vsscanf, so older mingw-w64 versions (Ubuntu 22.04, the release
+	// builds) emulate it in __argtos, which calls msvcrt's sscanf with a
+	// stack that is off by 8 bytes. The Win64 ABI wants 16-byte alignment;
+	// aligned SSE stores below that call then fault, and the server died
+	// in SP_worldspawn on every map (seen under Wine). mingw's own
+	// implementation parses the string itself and has no such call.
+	// scripts/ci/verify-mod-libs.sh keeps the bad helper out.
+	rc = __mingw_vsscanf(str, fmt, args);
+#else
 	rc = vsscanf(str, fmt, args);
+#endif
 	va_end(args);
 
 	if (rc == EOF)

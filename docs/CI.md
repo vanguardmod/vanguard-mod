@@ -329,6 +329,10 @@ from the finished pk3/ZIP:
   and Lua 5.4 are compiled in, appear in no dynamic dependency (ELF
   NEEDED, PE imports, Mach-O load commands: they must be static) and
   export no `sqlite3_*` / `lua_*` / `luaL_*` / `luaopen_*` symbol.
+- since v0.25.2, windows-x64: the old `vsscanf()` emulation of
+  mingw-w64 (`__argtos`) is not linked in. It calls msvcrt with a stack
+  that is off by 8 bytes; 64-bit Windows servers crashed while loading
+  any map (seen under Wine).
 
 `build-linux` also runs `scripts/ci/verify-vendored-libs.sh`: it
 downloads the pinned SQLite and Lua release archives, checks the

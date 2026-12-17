@@ -23,6 +23,12 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
 
 ### Fixed
 
+- **64-bit Windows server: no more crash while loading a map.** The
+  downloads of v0.25.0 and v0.25.1 contain a faulty function of the compiler
+  library that reads numbers from map files. In our test under Wine the
+  server ended on every map; we have not tried it on a real Windows PC. The
+  32-bit Windows server and all Linux servers were not affected. The 64-bit
+  Windows client used the same function and got the same fix.
 - **A mistake in a map no longer stops the server.** A wrong line in a map
   script, a missing target, an object without a model, a full entity table:
   about 280 such places shut the whole server down, often in the middle of a
@@ -57,6 +63,13 @@ einem 64-Bit-Server unter Linux laufen lassen: 283 davon haben den Server
 mit v0.25.1 gestoppt, mit dieser Version keine mehr. Das mitgelieferte
 Handbuch ist v0.23.2.
 
+- **64-Bit-Server für Windows: kein Absturz mehr beim Laden einer Map.** In
+  den Downloads von v0.25.0 und v0.25.1 steckt eine fehlerhafte Funktion der
+  Compiler-Bibliothek, die Zahlen aus Map-Dateien liest. In unserem Test
+  unter Wine beendete sich der Server bei jeder Map; auf einem echten
+  Windows-PC haben wir es nicht getestet. Der 32-Bit-Server für Windows und
+  alle Linux-Server waren nicht betroffen. Der 64-Bit-Client für Windows
+  benutzte dieselbe Funktion und ist mit korrigiert.
 - **Ein Fehler in einer Map stoppt den Server nicht mehr.** Falsche Zeilen
   im Map-Skript, fehlende Ziele oder Objekte ohne Modell haben bisher an
   rund 280 Stellen den ganzen Server beendet. Jetzt schreibt die Mod

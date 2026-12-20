@@ -3,7 +3,24 @@
 User-visible changes per published version. For build / release
 mechanics, see `docs/RELEASE_PROCESS.md`.
 
-## Unreleased
+## v0.25.3 — Cursor, server browser, sights and compass (2026-12-20)
+
+> **A bugfix release for v0.25.2,** from the last test week before the
+> launch of the official servers. Maps can no longer change the mouse
+> cursor, the server browser joins the server you selected, aim down
+> sights works with the silenced pistols, enemies no longer show up as
+> "ghosts" on the compass, and the `+stats`, `+topshots` and
+> `+objectives` windows no longer cover each other. Two new server cvars:
+> `vg_map_ui_remap` and `vg_map_spotenemies` (both `0` by default).
+> Supported clients: ET: Legacy 2.83.x to 2.86.2 and ET 2.60b, 32- and
+> 64-bit. The server needs ET: Legacy (32- or 64-bit), as before.
+> **Server admins:** the pk3 is `vanguard_v000.025.003.pk3`; keep only one
+> mod pk3 in `vanguard/`. The bundled manual is v0.23.3 (English and
+> German).
+
+<!-- NEWS panel of the main menu (tools/gen_changelogs.py -> etmain/changelogs/news.txt): "Title | Text", newest first. -->
+<!-- news: Cursor, browser, sights and compass | Our cursor on every map, JOIN goes to the selected server, sights with silenced pistols, no ghost enemies on the compass. -->
+<!-- news-de: Zeiger, Browser, Kimme und Kompass | Unser Zeiger auf jeder Map, VERBINDEN geht auf den gewählten Server, Kimme mit Schalldämpfer, keine Geister-Gegner auf dem Kompass. -->
 
 ### Fixed
 

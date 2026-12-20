@@ -1,0 +1,53 @@
+^7VanguardMod v0.25.3^9 - Cursor, server browser, sights and compass (2026-12-20)
+
+^7A bugfix release for v0.25.2,^9 from the last test week before the launch of the
+official servers. Maps can no longer change the mouse cursor, the server browser
+joins the server you selected, aim down sights works with the silenced pistols,
+enemies no longer show up as "ghosts" on the compass, and the ^8+stats^9, ^8+topshots^9
+and ^8+objectives^9 windows no longer cover each other. Two new server cvars:
+^8vg_map_ui_remap^9 and ^8vg_map_spotenemies^9 (both ^80^9 by default). Supported clients:
+ET: Legacy 2.83.x to 2.86.2 and ET 2.60b, 32- and 64-bit. The server needs ET:
+Legacy (32- or 64-bit), as before. ^7Server admins:^9 the pk3 is
+^8vanguard_v000.025.003.pk3^9; keep only one mod pk3 in ^8vanguard/^9. The bundled
+manual is v0.23.3 (English and German).
+
+^3Fixed
+
+* ^7The +stats, +topshots and +objectives windows no longer cover each other.^9 Only
+  one of them is shown at a time: opening one closes the others. This works the
+  same on every screen size. Deutsch: Die Fenster +stats, +topshots und
+  +objectives ueberdecken sich nicht mehr: es ist immer nur eins offen, bei
+  jeder Aufloesung.
+
+* ^7No more "ghost" enemies on the compass.^9 In stock ET every enemy a covert ops
+  looks at appears on his team's compass and command map for a few seconds, even
+  through walls. With bots as covert ops, enemy icons kept popping up and
+  vanishing next to players although nobody was there. Enemies now stay hidden
+  on the map. New server cvar ^8vg_map_spotenemies^9 (default ^80^9); ^81^9 brings the stock
+  spotting back. Team mates are shown as before. Deutsch: Keine "Geister"-Gegner
+  mehr auf dem Kompass: Gegner bleiben auf der Karte versteckt.
+  ^8vg_map_spotenemies 1^9 schaltet das alte Verhalten wieder ein.
+
+* ^7Aim down sights now works with the silenced pistols.^9 On a covert ops' Luger /
+  Colt the Alt Weapon key screwed the silencer on or off instead of aiming. Now
+  every pistol aims, silenced or not. Players who want the old silencer key back
+  set ^8cg_vgAdsOnAlt 0^9. Deutsch: Kimme geht jetzt auch mit den schallgedaempften
+  Pistolen; die Alt-Taste schraubt den Schalldaempfer nicht mehr ab.
+
+* ^7Server browser: JOIN connects to the server you selected.^9 The list re-sorts
+  while servers answer. The selection was only a row number, so another server
+  could move into the selected row: the details still showed the clicked server,
+  but JOIN connected to a different one. The selection now follows the server
+  itself. Deutsch: Server-Browser: VERBINDEN geht jetzt auf den ausgewaehlten
+  Server und nicht mehr auf einen anderen, der in die Zeile gerutscht ist.
+
+* ^7Maps can no longer change the mouse cursor.^9 Some maps (for example
+  UJE_temple_b1 / ^8mlb_temple^9 and ^8mlb_daybreak^9) replaced the menu cursor with a
+  clan logo through ^8remapshader^9 in their map script. The server now ignores map
+  remaps of menu graphics (^8ui/...^9), so the VanguardMod cursor stays on every
+  map. New server cvar ^8vg_map_ui_remap^9 (default ^80^9): set it to ^81^9 if your clan
+  wants maps to change the menu. Menus and cursors that a clan ships in its own
+  pk3 are not affected. Map graphics under ^8gfx/^9 (for example the baserace
+  compass) still work as before. Deutsch: Maps koennen den Mauszeiger nicht mehr
+  austauschen; der VanguardMod-Zeiger bleibt auf jeder Map. Mit ^8vg_map_ui_remap
+  ^81^9 erlaubt ein Clan es wieder. Eigene Menues in einem eigenen pk3 gehen immer.

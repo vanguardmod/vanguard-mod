@@ -21,7 +21,13 @@ Website: <https://vanguardmod.com>
      the first thing people read, and the old README claimed
      "no gameplay code yet" long after v0.7 shipped. -->
 
-- **Latest release: [v0.25.2](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.25.2)**
+- **Latest release: [v0.25.3](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.25.3)**
+  (2026-12-20): **bugfix release.** Maps can no longer change the mouse cursor
+  (`vg_map_ui_remap`), the server browser joins the server you selected,
+  aim down sights works with the silenced pistols, no more "ghost" enemies
+  on the compass (`vg_map_spotenemies`), and the `+stats` / `+topshots` /
+  `+objectives` windows no longer cover each other.
+- **[v0.25.2](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.25.2)**
   (2026-12-17): **bugfix release.** Mistakes in a map no longer stop the
   server (tested with 2994 maps from wolffiles.eu), and `vg_tie_limit`
   ends maps that never finish because the score is tied.

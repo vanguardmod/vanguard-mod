@@ -21,7 +21,11 @@ Website: <https://vanguardmod.com>
      the first thing people read, and the old README claimed
      "no gameplay code yet" long after v0.7 shipped. -->
 
-- **Latest release: [v0.25.3](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.25.3)**
+- **Latest release: [v0.25.4](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.25.4)**
+  (2026-12-20): **bugfix release.** Players you cannot see (server
+  anti-wallhack) no longer appear on top of you on the compass and the
+  command map.
+- **[v0.25.3](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.25.3)**
   (2026-12-20): **bugfix release.** Maps can no longer change the mouse cursor
   (`vg_map_ui_remap`), the server browser joins the server you selected,
   aim down sights works with the silenced pistols, no more "ghost" enemies

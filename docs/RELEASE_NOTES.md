@@ -3,6 +3,39 @@
 User-visible changes per published version. For build / release
 mechanics, see `docs/RELEASE_PROCESS.md`.
 
+## v0.25.4 — Compass without wrong players (2026-12-20)
+
+> **A bugfix release for v0.25.3,** the last one before the launch of the
+> official servers. Players you cannot see no longer appear on top of you
+> on the compass and the command map. No new cvars, no config changes.
+> Supported clients: ET: Legacy 2.83.x to 2.86.2 and ET 2.60b, 32- and
+> 64-bit. The server needs ET: Legacy (32- or 64-bit), as before.
+> **Server admins:** the pk3 is `vanguard_v000.025.004.pk3`; keep only one
+> mod pk3 in `vanguard/`. The bundled manual is v0.23.3 (English and
+> German), unchanged.
+
+<!-- news: Compass without wrong players | Players behind walls no longer jump onto your own position on the compass and the command map. -->
+<!-- news-de: Kompass ohne falsche Spieler | Spieler hinter Wänden springen auf Kompass und Karte nicht mehr auf deine eigene Position. -->
+
+### Fixed
+
+- **No more players "inside you" on the compass.** With the ET: Legacy
+  server's anti-wallhack on (`sv_wh_active 1`), a player you cannot see is
+  not sent with his real position: the server parks him straight below
+  you. The 3D view hides that under the floor, but the compass, the
+  command map and the compass icons (medic calls, fireteam, ...) drew such
+  players on your own position, and they jumped back to their real place
+  when they came into sight. The client now recognises that parking spot:
+  a team mate is shown at the position the server sends for the team, an
+  enemy is not shown at all. An enemy without a real position (for example
+  out of sight after being spotted with `vg_map_spotenemies 1`) is no
+  longer drawn at an old place either. The anti-wallhack itself stays fully
+  on. Found with a player's demo from the Crazy server (baserace_desert).
+  *Deutsch:* Keine Spieler mehr „in dir“ auf dem Kompass: der
+  Wallhack-Schutz des Servers parkt unsichtbare Spieler direkt unter dir;
+  Kompass und Karte zeigen Mitspieler jetzt an ihrer echten Position und
+  unsichtbare Gegner gar nicht. Der Wallhack-Schutz bleibt an.
+
 ## v0.25.3 — Cursor, server browser, sights and compass (2026-12-20)
 
 > **A bugfix release for v0.25.2,** from the last test week before the

@@ -258,6 +258,59 @@ static int CG_GetVoiceChatForCommandMap(int voiceChat)
 }
 
 /**
+ * @brief CG_VgWhRelocated - VanguardMod: is this player only at the anti-wallhack
+ *        "parking spot" directly below us?
+ *
+ * Why (owner report 2026-12-20, Crazy / baserace_desert, with demo): the
+ * ET: Legacy server's anti-wallhack (sv_wh_active 1, on for the official
+ * servers) does not send the real position of a player we cannot see. It
+ * moves him straight below the viewer (SV_RandomizePos in
+ * src/server/sv_wallhack.c: same x/y as the viewer, z lowered by the real
+ * distance so sounds keep their volume). The 3D view hides that under the
+ * floor, but the compass, the command map and the compass/awareness icons
+ * took the entity position as the truth: team mates (and, with spotting,
+ * enemies) were drawn ON the player and jumped back to their real place as
+ * soon as they came into sight ("players inside me", "the map twitches").
+ *
+ * The parking spot is recognised by its geometry: same x/y as our own
+ * position in the same snapshot (the server copies our entity origin, which
+ * is our snapped playerState origin, so the difference is under one unit)
+ * and below us. Both snapshots that lerpOrigin is made from are checked,
+ * so the icon also does not slide towards us half-way between them. A real
+ * player standing exactly under us within one unit is not possible in
+ * practice; even then the callers only fall back to the team info position.
+ *
+ * @param[in] cent player entity
+ * @return qtrue if the position of cent must not be used for map icons
+ */
+qboolean CG_VgWhRelocated(const centity_t *cent)
+{
+	const float tol = 1.5f;
+
+	if (!cent->currentValid || cent->currentState.eType != ET_PLAYER || cent->currentState.number == cg.clientNum || !cg.snap)
+	{
+		return qfalse;
+	}
+
+	if (Q_fabs(cent->currentState.pos.trBase[0] - cg.snap->ps.origin[0]) < tol &&
+	    Q_fabs(cent->currentState.pos.trBase[1] - cg.snap->ps.origin[1]) < tol &&
+	    cent->currentState.pos.trBase[2] < cg.snap->ps.origin[2] - tol)
+	{
+		return qtrue;
+	}
+
+	if (cent->interpolate && cg.nextSnap &&
+	    Q_fabs(cent->nextState.pos.trBase[0] - cg.nextSnap->ps.origin[0]) < tol &&
+	    Q_fabs(cent->nextState.pos.trBase[1] - cg.nextSnap->ps.origin[1]) < tol &&
+	    cent->nextState.pos.trBase[2] < cg.nextSnap->ps.origin[2] - tol)
+	{
+		return qtrue;
+	}
+
+	return qfalse;
+}
+
+/**
 * @brief CG_PlayerDistanceScaling
 * @details Calculates smallest player icon scale based on distance between players
 *
@@ -285,7 +338,7 @@ static float CG_PlayerDistanceScaling(mapEntityData_t *player)
 	{
 		VectorCopy(cg.predictedPlayerEntity.lerpOrigin, vec1);
 	}
-	else if (cent->currentValid)
+	else if (cent->currentValid && !CG_VgWhRelocated(cent))   /* VanguardMod: not the anti-wallhack spot */
 	{
 		VectorCopy(cent->lerpOrigin, vec1);
 	}
@@ -320,7 +373,7 @@ static float CG_PlayerDistanceScaling(mapEntityData_t *player)
 		{
 			VectorCopy(cg.predictedPlayerEntity.lerpOrigin, vec2);
 		}
-		else if (centScale->currentValid)
+		else if (centScale->currentValid && !CG_VgWhRelocated(centScale))   /* VanguardMod: not the anti-wallhack spot */
 		{
 			VectorCopy(centScale->lerpOrigin, vec2);
 		}
@@ -851,7 +904,7 @@ static void CG_DrawMapEntity(mapEntityData_t *mEnt, float x, float y, float w, f
 			// we are following someone, so use their info
 			CG_ComputeMapEntCoordinate(mEnt, scissor, &snap->ps.origin, &snap->ps.viewangles[YAW], w, h);
 		}
-		else if (cent->currentValid)
+		else if (cent->currentValid && !CG_VgWhRelocated(cent))   /* VanguardMod: see CG_VgWhRelocated */
 		{
 			// use more up-to-date info from pvs
 			CG_ComputeMapEntCoordinate(mEnt, scissor, &cent->lerpOrigin, &cent->lerpAngles[YAW], w, h);
@@ -866,6 +919,16 @@ static void CG_DrawMapEntity(mapEntityData_t *mEnt, float x, float y, float w, f
 			 * to thaw it (vg_mode_ft_markers 1). Stock rule otherwise. */
 			if (mEnt->type == ME_PLAYER_REVIVE && !CG_IsShoutcaster() && !CG_IsOnSameFireteam(cg.clientNum, mEnt->data)
 			    && !CG_VG_FT_MapMarker(mEnt->data))
+			{
+				return;
+			}
+
+			/* VanguardMod: the team info position (ci->location) is only
+			 * sent for the own team (and to shoutcasters for both). For an
+			 * enemy it is old or empty, which drew him at a wrong, fixed
+			 * place ("ghost enemies", owner report 2026-12-20): an enemy
+			 * without a real position is not drawn at all. */
+			if (ci->team != cgs.clientinfo[cg.clientNum].team && !CG_IsShoutcaster())
 			{
 				return;
 			}
@@ -2246,12 +2309,29 @@ void CG_DrawAutoMap(float basex, float basey, float basew, float baseh, int styl
 
 		if (icon)
 		{
-			CG_DrawCompassIcon(basex, basey, basew, baseh, cg.predictedPlayerState.origin, cent->lerpOrigin, icon, 1.f, 14, &mapScissor, style);
+			/* VanguardMod: a player we cannot see sits at the anti-wallhack
+			 * spot below us (CG_VgWhRelocated): his icon (medic call, fire
+			 * team, ...) went onto our own position. A team mate is shown at
+			 * his team info position instead, anybody else not at all. */
+			float *dest = cent->lerpOrigin;
+
+			if (CG_VgWhRelocated(cent))
+			{
+				clientInfo_t *ci = &cgs.clientinfo[cent->currentState.clientNum];
+
+				if (!ci->infoValid || (ci->team != cgs.clientinfo[cg.clientNum].team && !CG_IsShoutcaster()))
+				{
+					continue;
+				}
+				dest = ci->location;
+			}
+
+			CG_DrawCompassIcon(basex, basey, basew, baseh, cg.predictedPlayerState.origin, dest, icon, 1.f, 14, &mapScissor, style);
 
 			// draw overlapping shader for disguised covops
 			if (icon == cgs.media.friendShader)
 			{
-				CG_DrawCompassIcon(basex, basey, basew, baseh, cg.predictedPlayerState.origin, cent->lerpOrigin, cgs.media.buddyShader, 1.f, 14, &mapScissor, style);
+				CG_DrawCompassIcon(basex, basey, basew, baseh, cg.predictedPlayerState.origin, dest, cgs.media.buddyShader, 1.f, 14, &mapScissor, style);
 			}
 		}
 	}

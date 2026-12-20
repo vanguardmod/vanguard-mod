@@ -1,0 +1,27 @@
+^7VanguardMod v0.25.4^9 - Compass without wrong players (2026-12-20)
+
+^7A bugfix release for v0.25.3,^9 the last one before the launch of the official
+servers. Players you cannot see no longer appear on top of you on the compass
+and the command map. No new cvars, no config changes. Supported clients: ET:
+Legacy 2.83.x to 2.86.2 and ET 2.60b, 32- and 64-bit. The server needs ET:
+Legacy (32- or 64-bit), as before. ^7Server admins:^9 the pk3 is
+^8vanguard_v000.025.004.pk3^9; keep only one mod pk3 in ^8vanguard/^9. The bundled
+manual is v0.23.3 (English and German), unchanged.
+
+^3Fixed
+
+* ^7No more players "inside you" on the compass.^9 With the ET: Legacy server's
+  anti-wallhack on (^8sv_wh_active 1^9), a player you cannot see is not sent with
+  his real position: the server parks him straight below you. The 3D view hides
+  that under the floor, but the compass, the command map and the compass icons
+  (medic calls, fireteam, ...) drew such players on your own position, and they
+  jumped back to their real place when they came into sight. The client now
+  recognises that parking spot: a team mate is shown at the position the server
+  sends for the team, an enemy is not shown at all. An enemy without a real
+  position (for example out of sight after being spotted with ^8vg_map_spotenemies
+  ^81^9) is no longer drawn at an old place either. The anti-wallhack itself stays
+  fully on. Found with a player's demo from the Crazy server (baserace_desert).
+  Deutsch: Keine Spieler mehr "in dir" auf dem Kompass: der Wallhack-Schutz des
+  Servers parkt unsichtbare Spieler direkt unter dir; Kompass und Karte zeigen
+  Mitspieler jetzt an ihrer echten Position und unsichtbare Gegner gar nicht.
+  Der Wallhack-Schutz bleibt an.

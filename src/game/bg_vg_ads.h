@@ -210,12 +210,17 @@ typedef struct
  *        get it), and for a rifle grenade (altIsRiflenade) also ammo for
  *        it (altHasAmmo) - stock switches to a scope or the MG bipod even
  *        with an empty magazine, but never to an empty rifle grenade.
+ *        altIsSilencer: the alt only screws the silencer on or off
+ *        (Luger <-> silenced Luger, Colt <-> silenced Colt). That never
+ *        counts as usable: owner decision 2026-12-20 ("with our sights
+ *        it does not work with silenced weapons, he screws the silencer
+ *        off") - on the pistols the Alt Weapon key always aims.
  *        Momentary states (switch delay, reload, a switch in progress)
  *        are deliberately NOT part of it: a press in such a moment stays
  *        the stock alt, which ignores it exactly as it always did,
  *        instead of turning into an aim the player did not ask for.
  */
-int vg_ADS_AltUsable(int alt, int altIsRiflenade, int ownsAlt, int altHasAmmo);
+int vg_ADS_AltUsable(int alt, int altIsRiflenade, int altIsSilencer, int ownsAlt, int altHasAmmo);
 
 /**
  * @brief The branch of one weapalt press (VG_ADS_ALT_*):
@@ -228,7 +233,8 @@ int vg_ADS_AltUsable(int alt, int altIsRiflenade, int ownsAlt, int altHasAmmo);
  *      stock on every server without ADS and for every such weapon, and
  *      the knife throw (fun mode, knife = group 0) is never touched;
  *   4. a usable alt (vg_ADS_AltUsable): stock (scope, rifle grenade,
- *      silencer, MG bipod - the owner's choice: the alt function wins);
+ *      MG bipod - the owner's choice: the alt function wins; NOT the
+ *      silencer since 2026-12-20, the pistols aim);
  *   5. otherwise: aim down sights. Whether the sights may come up right
  *      now (reload, a weapon switch still raising the gun, ladder,
  *      swimming, binoculars, play dead) is NOT decided here: that is

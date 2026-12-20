@@ -8011,8 +8011,8 @@ msgstr "Zielen über Kimme und Korn, auch mit FG42"
 msgid "Aim: Also on Alt Weapon Key:"
 msgstr "Zielen: auch mit Alt-Waffe-Taste:"
 
-msgid "Yes: the Alt Weapon key (Switch to Alternate, MOUSE2) also aims down the sights\non weapons without an alt function; scope, rifle grenade, silencer, MG bipod stay.\nOnly where the server enables vg_fun_ads. No: the key stays stock (cg_vgAdsOnAlt)"
-msgstr "Ja: die Alt-Waffe-Taste (Schalte zur Alternative, MOUSE2) zielt auch über Kimme und Korn,\nbei Waffen ohne Alt-Funktion; Zielfernrohr, Gewehrgranate, Schalldämpfer, Zweibein bleiben.\nNur wo der Server vg_fun_ads einschaltet. Nein: die Taste bleibt original (cg_vgAdsOnAlt)"
+msgid "Yes: the Alt Weapon key (Switch to Alternate, MOUSE2) also aims down the sights\non weapons without an alt function and on all pistols; scope, rifle grenade, MG bipod stay.\nOnly where the server enables vg_fun_ads. No: the key stays stock (cg_vgAdsOnAlt)"
+msgstr "Ja: die Alt-Waffe-Taste (Schalte zur Alternative, MOUSE2) zielt auch über Kimme und Korn,\nbei Waffen ohne Alt-Funktion und allen Pistolen; Zielfernrohr, Gewehrgranate, Zweibein bleiben.\nNur wo der Server vg_fun_ads einschaltet. Nein: die Taste bleibt original (cg_vgAdsOnAlt)"
 
 msgid "!insanity ads: aim through the sights, less spread (no snipers / FG42 by default, not in Trickjump)"
 msgstr "!insanity ads: über Kimme und Korn, weniger Streuung (ohne Scharfschützen / FG42, nicht im Trickjump)"

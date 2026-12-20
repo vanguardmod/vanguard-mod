@@ -7,6 +7,23 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
 
 ### Fixed
 
+- **The +stats, +topshots and +objectives windows no longer cover each
+  other.** Only one of them is shown at a time: opening one closes the
+  others. This works the same on every screen size.
+  *Deutsch:* Die Fenster +stats, +topshots und +objectives überdecken sich
+  nicht mehr: es ist immer nur eins offen, bei jeder Auflösung.
+
+- **No more "ghost" enemies on the compass.** In stock ET every enemy a
+  covert ops looks at appears on his team's compass and command map for a
+  few seconds, even through walls. With bots as covert ops, enemy icons
+  kept popping up and vanishing next to players although nobody was
+  there. Enemies now stay hidden on the map. New server cvar
+  `vg_map_spotenemies` (default `0`); `1` brings the stock spotting back.
+  Team mates are shown as before.
+  *Deutsch:* Keine „Geister“-Gegner mehr auf dem Kompass: Gegner bleiben auf
+  der Karte versteckt. `vg_map_spotenemies 1` schaltet das alte Verhalten
+  wieder ein.
+
 - **Aim down sights now works with the silenced pistols.** On a covert
   ops' Luger / Colt the Alt Weapon key screwed the silencer on or off
   instead of aiming. Now every pistol aims, silenced or not. Players who

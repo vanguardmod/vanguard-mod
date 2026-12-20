@@ -4345,6 +4345,13 @@ static void CG_DrawEnvironmentalAwareness()
 			continue;
 		}
 
+		/* VanguardMod: a player at the anti-wallhack spot below us is not
+		 * really there (CG_VgWhRelocated): no awareness icon for him. */
+		if (CG_VgWhRelocated(cent))
+		{
+			continue;
+		}
+
 		VectorSubtract(cent->lerpOrigin, cg.refdef.vieworg, dir);
 
 		len = VectorLength(dir);

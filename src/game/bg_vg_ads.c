@@ -231,8 +231,15 @@ int vg_ADS_GroupAllowed(const vg_ads_t *s, int group)
  * and cup servers keep weapalt fully stock.
  */
 
-int vg_ADS_AltUsable(int alt, int altIsRiflenade, int ownsAlt, int altHasAmmo)
+int vg_ADS_AltUsable(int alt, int altIsRiflenade, int altIsSilencer, int ownsAlt, int altHasAmmo)
 {
+	/* Owner decision 2026-12-20: the silencer on / off is not an alt that
+	 * wins over the sights - covert ops' pistols aim like everyone's
+	 * (before, the key screwed the silencer off instead of aiming). */
+	if (altIsSilencer)
+	{
+		return 0;
+	}
 	/* Same order as the stock test: an alt must exist and be owned; a
 	 * rifle grenade also needs a grenade (stock refuses the switch to an
 	 * empty launcher, it switches to an empty scope or bipod). */

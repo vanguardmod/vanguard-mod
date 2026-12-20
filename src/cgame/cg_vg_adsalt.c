@@ -69,6 +69,7 @@ static int CG_VgAdsAlt_AltUsable(int weapon)
 {
 	weapon_t alt;
 	int      riflenade;
+	int      silencer;
 
 	if (weapon <= WP_NONE || weapon >= WP_NUM_WEAPONS)
 	{
@@ -80,9 +81,13 @@ static int CG_VgAdsAlt_AltUsable(int weapon)
 		return 0;
 	}
 	riflenade = (GetWeaponTableData(alt)->type & WEAPON_TYPE_RIFLENADE) ? 1 : 0;
+	/* weapon and alt both pistols = the alt is the silencer on / off
+	 * (Luger <-> silenced Luger, Colt <-> silenced Colt); it does not win
+	 * over the sights (vg_ADS_AltUsable, owner decision 2026-12-20) */
+	silencer = (vg_BG_AdsWeaponGroup(weapon) == VG_ADS_GRP_PISTOL && vg_BG_AdsWeaponGroup(alt) == VG_ADS_GRP_PISTOL) ? 1 : 0;
 	/* Stock asks CG_WeaponSelectable for the launcher: owned AND loaded
 	 * (and not mounted - a mounted player is not "active" below anyway). */
-	return vg_ADS_AltUsable(alt, riflenade, COM_BitCheck(cg.predictedPlayerState.weapons, alt) ? 1 : 0,
+	return vg_ADS_AltUsable(alt, riflenade, silencer, COM_BitCheck(cg.predictedPlayerState.weapons, alt) ? 1 : 0,
 	                        riflenade ? (CG_WeaponSelectable(alt, qfalse) ? 1 : 0) : 1);
 }
 

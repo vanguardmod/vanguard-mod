@@ -44,7 +44,7 @@ menuDef {
 	VG_SECTION(VG_ROWX(0), 201.0, VG_ROW_IN_W, _("FUN MODE: ACTIONS"))
 	VG_BIND(0, 222.0, _("Aim Down Sights:"), "+vg_ads", _("Raises the weapon to the eye: less spread, slower, a slight zoom\n(only where the server enables vg_fun_ads)"))
 	VG_YESNO(0, 236.5, _("Aim: Toggle Instead of Hold:"), "cg_vgAdsToggle", _("No: aim while the key is held. Yes: press once to aim, again to stop (cg_vgAdsToggle)"))
-	VG_YESNO(0, 251.0, _("Aim: Also on Alt Weapon Key:"), "cg_vgAdsOnAlt", _("Yes: the Alt Weapon key (Switch to Alternate, MOUSE2) also aims down the sights\non weapons without an alt function; scope, rifle grenade, silencer, MG bipod stay.\nOnly where the server enables vg_fun_ads. No: the key stays stock (cg_vgAdsOnAlt)"))
+	VG_YESNO(0, 251.0, _("Aim: Also on Alt Weapon Key:"), "cg_vgAdsOnAlt", _("Yes: the Alt Weapon key (Switch to Alternate, MOUSE2) also aims down the sights\non weapons without an alt function and on all pistols; scope, rifle grenade, MG bipod stay.\nOnly where the server enables vg_fun_ads. No: the key stays stock (cg_vgAdsOnAlt)"))
 	VG_BIND(0, 265.5, _("Throw Knife:"), "vg_throwknife", _("Throws your knife\n(only where the server enables vg_fun_throwknives)"))
 	VG_BIND(0, 280.0, _("Play Dead:"), "vg_playdead", _("Lie down and play dead; press again, jump or fire to get up\n(only where the server enables vg_fun_playdead)"))
 	VG_BIND(0, 294.5, _("Trip Mine:"), "vg_tripmine", _("Engineer: selects the trip mine, again switches back.\nThe landmine key (7) also cycles to it\n(only where the server enables vg_fun_tripmines)"))

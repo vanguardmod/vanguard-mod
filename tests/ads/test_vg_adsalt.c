@@ -184,7 +184,7 @@ static int branch(const vg_ads_t *s, const wpn_t *w, int cls, who_t p)
 
 	in.onAlt     = p.onAlt;
 	in.group     = w->group;
-	in.altUsable = vg_ADS_AltUsable(strcmp(w->alt, "WP_NONE") ? 1 : 0, w->altRiflenade, owns_alt(w, cls), p.nades);
+	in.altUsable = vg_ADS_AltUsable(strcmp(w->alt, "WP_NONE") ? 1 : 0, w->altRiflenade, w->pistolAlt, owns_alt(w, cls), p.nades);
 	in.active    = p.active;
 	return vg_ADS_AltBranch(s, &in);
 }
@@ -210,13 +210,12 @@ static void test_table_default_server(void)
 
 	empty.nades = 0;
 
-	/* pistols: the silencer is the covert ops' alt, everyone else aims */
+	/* pistols: every class aims, covert ops too - the silencer on / off
+	 * does not win over the sights (owner decision 2026-12-20) */
 	for (c = 0; c < NCLASS; c++)
 	{
-		int want = (c == COVERTOPS) ? VG_ADS_ALT_STOCK : VG_ADS_ALT_ADS;
-
-		expect(&s, "WP_LUGER", c, p, want, "silencer is covert ops' alt");
-		expect(&s, "WP_COLT", c, p, want, "silencer is covert ops' alt");
+		expect(&s, "WP_LUGER", c, p, VG_ADS_ALT_ADS, "pistol aims (silencer does not win)");
+		expect(&s, "WP_COLT", c, p, VG_ADS_ALT_ADS, "pistol aims (silencer does not win)");
 		/* every SMG aims for every class: no alt function at all */
 		expect(&s, "WP_MP40", c, p, VG_ADS_ALT_ADS, "SMG");
 		expect(&s, "WP_THOMPSON", c, p, VG_ADS_ALT_ADS, "SMG");
@@ -261,9 +260,10 @@ static void test_table_default_server(void)
 		expect(&s, "WP_KAR98", c, empty, VG_ADS_ALT_ADS, "no rifle grenade: aim");
 		expect(&s, "WP_CARBINE", c, empty, VG_ADS_ALT_ADS, "no rifle grenade: aim");
 	}
-	/* the silenced pistols exist for covert ops only: back to plain */
-	expect(&s, "WP_SILENCER", COVERTOPS, p, VG_ADS_ALT_STOCK, "unsilence");
-	expect(&s, "WP_SILENCED_COLT", COVERTOPS, p, VG_ADS_ALT_STOCK, "unsilence");
+	/* the silenced pistols (covert ops only) aim too, the key no longer
+	 * screws the silencer off (owner report 2026-12-20) */
+	expect(&s, "WP_SILENCER", COVERTOPS, p, VG_ADS_ALT_ADS, "silenced pistol aims");
+	expect(&s, "WP_SILENCED_COLT", COVERTOPS, p, VG_ADS_ALT_ADS, "silenced pistol aims");
 }
 
 static void test_table_other_servers(void)
@@ -348,7 +348,7 @@ static void test_invariants(void)
 							p.nades  = nades;
 							b        = branch(&s, w, c, p);
 							usable   = vg_ADS_AltUsable(strcmp(w->alt, "WP_NONE") ? 1 : 0, w->altRiflenade,
-							                            owns_alt(w, c), nades);
+							                            w->pistolAlt, owns_alt(w, c), nades);
 							/* ADS only where ALL of these hold - the rule */
 							check(b == ((onAlt && active && vg_ADS_GroupAllowed(&s, w->group) && !usable)
 							            ? VG_ADS_ALT_ADS : VG_ADS_ALT_STOCK), "branch = the rule");

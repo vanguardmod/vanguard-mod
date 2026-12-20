@@ -2803,8 +2803,7 @@ bind: `weapalt` decides on each press, and never does both.
 | Weapon in hand (default server, `vg_fun_ads_weapons 23`) | `weapalt` does |
 |---|---|
 | MP40, Thompson, Sten, MP34 (every class) | **aim down sights** |
-| Luger / Colt of every class **but covert ops** (they own no silencer) | **aim down sights** |
-| Luger / Colt / silenced pistol of a **covert ops** | stock: silencer on / off |
+| Luger / Colt / silenced pistol, **every class** (covert ops too) | **aim down sights** (since 2026-12-20; before, covert ops screwed the silencer on / off. Want that back: `cg_vgAdsOnAlt 0`) |
 | Kar98 / Carbine **with a rifle grenade loaded** | stock: rifle grenade |
 | Kar98 / Carbine **without a rifle grenade** (none left, or a picked-up rifle that came empty) | **aim down sights** |
 | K43 / Garand / FG42 (sniper rifles; not in the default mask, and the scope is their alt anyway) | stock: scope |
@@ -2823,8 +2822,9 @@ How it decides (`src/game/bg_vg_ads.c` `vg_ADS_AltBranch`, unit test
    weapon's group not in `vg_fun_ads_weapons`): stock.
 4. The weapon has an alt function the player can use: stock. "Usable"
    is the structural part of the stock alt switch's own test: the
-   weapon table's alt weapon, owned by the player (only covert ops get
-   the silencer), and for a rifle grenade a loaded one. Momentary states
+   weapon table's alt weapon, owned by the player, and for a rifle
+   grenade a loaded one. The silencer on / off of the pistols never
+   counts (owner decision 2026-12-20): the pistols always aim. Momentary states
    (switch delay, a reload, a switch in progress) are not part of it: a
    press then is the stock alt, which ignores it as always - it never
    turns into an aim on a weapon whose key means alt.

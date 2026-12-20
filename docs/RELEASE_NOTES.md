@@ -7,6 +7,13 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
 
 ### Fixed
 
+- **Aim down sights now works with the silenced pistols.** On a covert
+  ops' Luger / Colt the Alt Weapon key screwed the silencer on or off
+  instead of aiming. Now every pistol aims, silenced or not. Players who
+  want the old silencer key back set `cg_vgAdsOnAlt 0`.
+  *Deutsch:* Kimme geht jetzt auch mit den schallgedämpften Pistolen; die
+  Alt-Taste schraubt den Schalldämpfer nicht mehr ab.
+
 - **Server browser: JOIN connects to the server you selected.** The list
   re-sorts while servers answer. The selection was only a row number, so
   another server could move into the selected row: the details still showed

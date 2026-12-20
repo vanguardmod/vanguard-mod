@@ -6310,7 +6310,7 @@ msgid "Aim: Also on Alt Weapon Key:"
 msgstr ""
 
 #: etmain/ui/options_controls_vanguard.menu
-msgid "Yes: the Alt Weapon key (Switch to Alternate, MOUSE2) also aims down the sights\non weapons without an alt function; scope, rifle grenade, silencer, MG bipod stay.\nOnly where the server enables vg_fun_ads. No: the key stays stock (cg_vgAdsOnAlt)"
+msgid "Yes: the Alt Weapon key (Switch to Alternate, MOUSE2) also aims down the sights\non weapons without an alt function and on all pistols; scope, rifle grenade, MG bipod stay.\nOnly where the server enables vg_fun_ads. No: the key stays stock (cg_vgAdsOnAlt)"
 msgstr ""
 
 #: etmain/ui/options_controls_vanguard.menu

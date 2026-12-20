@@ -280,6 +280,22 @@ qboolean G_ScriptAction_ShaderRemap(gentity_t *ent, char *params)
 	}
 	Q_strncpyz(newShader, token, MAX_QPATH);
 
+	// VanguardMod: maps may not replace menu graphics (everything under "ui/")
+	// unless the server sets vg_map_ui_remap 1.
+	// Why: some maps (UJE_temple_b1 = mlb_temple, mlb_daybreak) swap the mouse
+	// cursor "ui/assets/3_cursor3" for a clan logo. The owner wants our own
+	// cursor and menu look on every map by default. A clan that wants a map to
+	// change the menu turns vg_map_ui_remap on; menus a clan ships in its own
+	// pk3 are not remaps and are never affected. HUD and map graphics ("gfx/",
+	// e.g. the baserace compass or the binocular overlay) stay remappable,
+	// because maps use those for gameplay. Only the server decides, so the
+	// client follows whatever the server allows.
+	if (!vg_map_ui_remap.integer && !Q_stricmpn(oldShader, "ui/", 3))
+	{
+		G_DPrintf("remapshader: ignored '%s' -> '%s' (vg_map_ui_remap 0)\n", oldShader, newShader);
+		return qtrue;
+	}
+
 	AddRemap(oldShader, newShader, f);
 
 	return qtrue;

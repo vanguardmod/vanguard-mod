@@ -195,6 +195,7 @@ vmCvar_t vg_veto_format;
  * the map for hours. Not reset by a g_customConfig: it is a setting of the
  * server, not of a match config. */
 vmCvar_t vg_tie_limit;
+vmCvar_t vg_map_ui_remap;
 vmCvar_t vg_veto_time;
 vmCvar_t vg_veto_first;
 /* VanguardMod v0.25.0-dev4: bot freeze, a TEST / PRACTICE switch for aim tests
@@ -645,6 +646,9 @@ cvarTable_t gameCvarTable[] =
 	{ &vg_veto,                           "vg_veto",                           "0",                          CVAR_ARCHIVE,                                    0, qfalse, qtrue  },
 	{ &vg_veto_pool,                      "vg_veto_pool",                      "",                           CVAR_ARCHIVE,                                    0, qfalse, qtrue  },
 	{ &vg_veto_format,                    "vg_veto_format",                    "bo1",                        CVAR_ARCHIVE,                                    0, qfalse, qtrue  },
+	// 0 (default) = map scripts may not replace menu graphics (ui/..., e.g. the mouse cursor);
+	// 1 = allow it, for clans that want a map to show their own cursor.
+	{ &vg_map_ui_remap,                   "vg_map_ui_remap",                   "0",                          CVAR_ARCHIVE,                                    0, qfalse, qfalse },
 	{ &vg_tie_limit,                      "vg_tie_limit",                      "0",                          CVAR_ARCHIVE,                                    0, qfalse, qfalse },
 	{ &vg_veto_time,                      "vg_veto_time",                      "30",                         CVAR_ARCHIVE,                                    0, qfalse, qtrue  },
 	{ &vg_veto_first,                     "vg_veto_first",                     "random",                     CVAR_ARCHIVE,                                    0, qfalse, qtrue  },

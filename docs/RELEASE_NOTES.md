@@ -3,6 +3,22 @@
 User-visible changes per published version. For build / release
 mechanics, see `docs/RELEASE_PROCESS.md`.
 
+## Unreleased
+
+### Fixed
+
+- **Maps can no longer change the mouse cursor.** Some maps (for example
+  UJE_temple_b1 / `mlb_temple` and `mlb_daybreak`) replaced the menu cursor
+  with a clan logo through `remapshader` in their map script. The server now
+  ignores map remaps of menu graphics (`ui/...`), so the VanguardMod cursor
+  stays on every map. New server cvar `vg_map_ui_remap` (default `0`): set
+  it to `1` if your clan wants maps to change the menu. Menus and cursors
+  that a clan ships in its own pk3 are not affected. Map graphics under
+  `gfx/` (for example the baserace compass) still work as before.
+  *Deutsch:* Maps können den Mauszeiger nicht mehr austauschen; der
+  VanguardMod-Zeiger bleibt auf jeder Map. Mit `vg_map_ui_remap 1` erlaubt
+  ein Clan es wieder. Eigene Menüs in einem eigenen pk3 gehen immer.
+
 ## v0.25.2 — Broken maps no longer stop the server (2026-12-17)
 
 > **A bugfix release for v0.25.1.** Mistakes in a map no longer shut the

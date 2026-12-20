@@ -173,6 +173,7 @@ extern vmCvar_t vg_veto;
 extern vmCvar_t vg_veto_pool;
 extern vmCvar_t vg_veto_format;
 extern vmCvar_t vg_tie_limit; // VanguardMod: see CheckExitRules
+extern vmCvar_t vg_map_ui_remap; // VanguardMod: see G_ScriptAction_ShaderRemap
 extern vmCvar_t vg_veto_time;
 extern vmCvar_t vg_veto_first;
 extern vmCvar_t vg_bot_freeze;     /* VanguardMod v0.25.0-dev4: bot freeze bit mask (test / practice), g_vg_botfreeze.h */

@@ -7,6 +7,14 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
 
 ### Fixed
 
+- **Server browser: JOIN connects to the server you selected.** The list
+  re-sorts while servers answer. The selection was only a row number, so
+  another server could move into the selected row: the details still showed
+  the clicked server, but JOIN connected to a different one. The selection
+  now follows the server itself.
+  *Deutsch:* Server-Browser: VERBINDEN geht jetzt auf den ausgewählten
+  Server und nicht mehr auf einen anderen, der in die Zeile gerutscht ist.
+
 - **Maps can no longer change the mouse cursor.** Some maps (for example
   UJE_temple_b1 / `mlb_temple` and `mlb_daybreak`) replaced the menu cursor
   with a clan logo through `remapshader` in their map script. The server now

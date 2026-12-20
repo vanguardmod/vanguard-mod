@@ -52,6 +52,11 @@
 #include "../qcommon/q_oss.h"
 #include "ui_cvars.h"
 
+/* VanguardMod: browser selection follows the server (defined next to
+ * UI_InsertServerIntoDisplayList, used by JoinServer) */
+static int UI_VgSelectedServerNum(void);
+static void UI_VgKeepServerSelection(void);
+
 uiInfo_t uiInfo;
 int      dll_com_trapGetValue;
 int      dll_trap_CvarSetDescription;
@@ -5251,7 +5256,10 @@ void UI_RunMenuScript(char **args)
 				Menus_CloseAll();
 				trap_Cvar_Set("ui_connecting", "1");
 				trap_Cvar_Set("cg_thirdPerson", "0 ");
-				trap_LAN_GetServerAddressString(ui_netSource.integer, uiInfo.serverStatus.displayServers[uiInfo.serverStatus.currentServer], buff, MAX_STRING_CHARS);
+				/* VanguardMod: join the server the player selected, not
+				 * whatever server is in that row now (the list re-sorts
+				 * while servers answer; see vg_selectedServerNum) */
+				trap_LAN_GetServerAddressString(ui_netSource.integer, UI_VgSelectedServerNum(), buff, MAX_STRING_CHARS);
 				/* VanguardMod IPv6 fix: an IPv6 entry of a server that
 				 * also answered over IPv4 is joined over IPv4 (game
 				 * servers drop IPv6 clients, ui_vg_browser.c) */
@@ -6707,6 +6715,76 @@ static int UI_CampaignCount(qboolean singlePlayer)
 	return c;
 }
 
+/* VanguardMod: the server the player selected in the browser, as the
+ * engine's server number (not the row). -1 = nothing selected.
+ *
+ * Why (owner report 2026-12-20: "shows the right server but joins a
+ * completely different one"): the browser keeps updating while it is open.
+ * Each answer of a server removes it from the display list and inserts it
+ * again at its sorted place (UI_BuildServerDisplayList ->
+ * UI_RemoveServerFromDisplayList + UI_BinaryServerInsertion). The selection
+ * was only a row number (serverStatus.currentServer), so the rows moved
+ * under it: the detail panel still showed the clicked server (its status
+ * was fetched by address at click time), but JOIN connected to whatever
+ * server had moved into that row. Now the selection follows the server. */
+static int vg_selectedServerNum = -1;
+
+/**
+ * @brief VanguardMod: the engine server number to join: the selected
+ * server, or (no selection recorded) the server in the selected row.
+ */
+static int UI_VgSelectedServerNum(void)
+{
+	if (vg_selectedServerNum >= 0 && vg_selectedServerNum < trap_LAN_GetServerCount(ui_netSource.integer))
+	{
+		return vg_selectedServerNum;
+	}
+	return uiInfo.serverStatus.displayServers[uiInfo.serverStatus.currentServer];
+}
+
+/**
+ * @brief VanguardMod: move serverStatus.currentServer (and the listbox
+ * cursor) back onto vg_selectedServerNum after the display list changed.
+ */
+static void UI_VgKeepServerSelection(void)
+{
+	int i;
+
+	if (vg_selectedServerNum < 0)
+	{
+		return;
+	}
+	for (i = 0; i < uiInfo.serverStatus.numDisplayServers; i++)
+	{
+		if (uiInfo.serverStatus.displayServers[i] == vg_selectedServerNum)
+		{
+			if (i != uiInfo.serverStatus.currentServer)
+			{
+				menuDef_t *menu = Menus_FindByName("playonline");
+
+				uiInfo.serverStatus.currentServer = i;
+				/* only the listbox cursor; the feeder callback would ask
+				 * the server for its status again on every list update */
+				if (menu)
+				{
+					int k;
+
+					for (k = 0; k < menu->itemCount; k++)
+					{
+						if (menu->items[k]->special == FEEDER_SERVERS)
+						{
+							menu->items[k]->cursorPos = i;
+						}
+					}
+				}
+			}
+			return;
+		}
+	}
+	/* the server is (for now) not in the list, e.g. while a filter hides
+	 * it: keep the number, it comes back when the server is listed again */
+}
+
 /**
  * @brief UI_InsertServerIntoDisplayList
  * @param[in] num
@@ -6714,8 +6792,7 @@ static int UI_CampaignCount(qboolean singlePlayer)
  */
 static void UI_InsertServerIntoDisplayList(int num, int position)
 {
-	int       i;
-	menuDef_t *menu;
+	int i;
 
 	if (position < 0 || position > uiInfo.serverStatus.numDisplayServers)
 	{
@@ -6729,15 +6806,10 @@ static void UI_InsertServerIntoDisplayList(int num, int position)
 	}
 	uiInfo.serverStatus.displayServers[position] = num;
 
-	// If we're inserting a server before the currently selected one, increment the selected item.
-	// This has improved UX over changing the item out from under the user, who might want to select a server
-	// and so something with it before the list finishes loading, which can take a while.
-	if (position < uiInfo.serverStatus.currentServer)
-	{
-		uiInfo.serverStatus.currentServer++;
-		menu = Menus_FindByName("serverList");
-		Menu_SetFeederSelection(menu, FEEDER_SERVERS, uiInfo.serverStatus.currentServer, NULL);
-	}
+	/* VanguardMod: keep the selection on the same server (see
+	 * UI_VgKeepServerSelection). The upstream code only moved it here, for
+	 * the menu "serverList", which our browser (playonline.menu) is not. */
+	UI_VgKeepServerSelection();
 }
 
 /**
@@ -6757,6 +6829,10 @@ static void UI_RemoveServerFromDisplayList(int num)
 			{
 				uiInfo.serverStatus.displayServers[j] = uiInfo.serverStatus.displayServers[j + 1];
 			}
+			/* VanguardMod: the rows below moved up by one; without this the
+			 * selection pointed at the next server (join bug, see
+			 * UI_VgKeepServerSelection) */
+			UI_VgKeepServerSelection();
 			return;
 		}
 	}
@@ -6867,6 +6943,10 @@ static void UI_BuildServerDisplayList(qboolean force)
 		uiInfo.serverStatus.numDisplayServers      = 0;
 		uiInfo.serverStatus.numPlayersOnServers    = 0;
 		uiInfo.serverStatus.numHumansOnServers     = 0;
+		/* VanguardMod: a new list (refresh, other tab) forgets the old
+		 * selection; the feeder call below may not reach the browser
+		 * listbox when another menu has the focus */
+		vg_selectedServerNum = -1;
 		// set list box index to zero
 		Menu_SetFeederSelection(NULL, FEEDER_SERVERS, 0, NULL);
 		// mark all servers as visible so we store ping updates for them
@@ -8570,6 +8650,10 @@ static void UI_FeederSelection(int feederID, int index)
 		const char *mapName;
 
 		uiInfo.serverStatus.currentServer = index;
+		/* VanguardMod: remember the server itself, not only its row
+		 * (UI_VgKeepServerSelection); an empty list has no selection */
+		vg_selectedServerNum = (index >= 0 && index < uiInfo.serverStatus.numDisplayServers)
+		                       ? uiInfo.serverStatus.displayServers[index] : -1;
 		trap_LAN_GetServerInfo(ui_netSource.integer, uiInfo.serverStatus.displayServers[index], info, MAX_STRING_CHARS);
 
 		mapName = Info_ValueForKey(info, "mapname");

@@ -195,6 +195,7 @@ vmCvar_t vg_veto_format;
  * the map for hours. Not reset by a g_customConfig: it is a setting of the
  * server, not of a match config. */
 vmCvar_t vg_tie_limit;
+vmCvar_t vg_map_spotenemies;
 vmCvar_t vg_map_ui_remap;
 vmCvar_t vg_veto_time;
 vmCvar_t vg_veto_first;
@@ -649,6 +650,9 @@ cvarTable_t gameCvarTable[] =
 	// 0 (default) = map scripts may not replace menu graphics (ui/..., e.g. the mouse cursor);
 	// 1 = allow it, for clans that want a map to show their own cursor.
 	{ &vg_map_ui_remap,                   "vg_map_ui_remap",                   "0",                          CVAR_ARCHIVE,                                    0, qfalse, qfalse },
+	// 0 (default) = covert ops no longer reveal enemies on the team's compass / command map;
+	// 1 = stock ET spotting (enemies in a covert ops' view appear on the map for a few seconds).
+	{ &vg_map_spotenemies,                "vg_map_spotenemies",                "0",                          CVAR_ARCHIVE,                                    0, qfalse, qfalse },
 	{ &vg_tie_limit,                      "vg_tie_limit",                      "0",                          CVAR_ARCHIVE,                                    0, qfalse, qfalse },
 	{ &vg_veto_time,                      "vg_veto_time",                      "30",                         CVAR_ARCHIVE,                                    0, qfalse, qtrue  },
 	{ &vg_veto_first,                     "vg_veto_first",                     "random",                     CVAR_ARCHIVE,                                    0, qfalse, qtrue  },

@@ -157,6 +157,31 @@ void CG_LimboMenu_f(void)
 	}
 }
 
+/*
+ * VanguardMod: only ONE of the +stats, +topshots and +objectives windows
+ * is shown at a time; opening one closes the others (with the normal
+ * fade). Why (owner report 2026-12-20, screenshot): the PLAYER STATS card
+ * and the TOPSHOT ACCURACIES window covered each other. Their places
+ * depend on the screen size and the font scales (cf_wstats,
+ * cf_wtopshots), so no fixed layout keeps them apart on every
+ * resolution - showing one at a time does.
+ */
+static void CG_VgInfoWindowClose(int *show, int *fadeTime)
+{
+	if (*show == SHOW_ON)
+	{
+		*show = SHOW_SHUTDOWN;
+		if (cg.time < *fadeTime)
+		{
+			*fadeTime = 2 * cg.time + STATS_FADE_TIME - *fadeTime;
+		}
+		else
+		{
+			*fadeTime = cg.time + STATS_FADE_TIME;
+		}
+	}
+}
+
 /**
  * @brief CG_StatsDown_f
  */
@@ -164,6 +189,9 @@ static void CG_StatsDown_f(void)
 {
 	if (!cg.demoPlayback)
 	{
+		/* VanguardMod: one info window at a time (CG_VgInfoWindowClose) */
+		CG_VgInfoWindowClose((int *)&cgs.topshots.show, &cgs.topshots.fadeTime);
+		CG_VgInfoWindowClose((int *)&cgs.objectives.show, &cgs.objectives.fadeTime);
 		if (
 #ifdef FEATURE_MULTIVIEW
 			cg.mvTotalClients < 1 &&
@@ -225,6 +253,9 @@ static void CG_topshotsDown_f(void)
 {
 	if (!cg.demoPlayback)
 	{
+		/* VanguardMod: one info window at a time (CG_VgInfoWindowClose) */
+		CG_VgInfoWindowClose((int *)&cgs.gamestats.show, &cgs.gamestats.fadeTime);
+		CG_VgInfoWindowClose((int *)&cgs.objectives.show, &cgs.objectives.fadeTime);
 		if (cgs.topshots.show == SHOW_SHUTDOWN && cg.time < cgs.topshots.fadeTime)
 		{
 			cgs.topshots.fadeTime = 2 * cg.time + STATS_FADE_TIME - cgs.topshots.fadeTime;
@@ -270,6 +301,9 @@ static void CG_objectivesDown_f(void)
 {
 	if (!cg.demoPlayback)
 	{
+		/* VanguardMod: one info window at a time (CG_VgInfoWindowClose) */
+		CG_VgInfoWindowClose((int *)&cgs.gamestats.show, &cgs.gamestats.fadeTime);
+		CG_VgInfoWindowClose((int *)&cgs.topshots.show, &cgs.topshots.fadeTime);
 		if (cgs.objectives.show == SHOW_SHUTDOWN && cg.time < cgs.objectives.fadeTime)
 		{
 			cgs.objectives.fadeTime = 2 * cg.time + STATS_FADE_TIME - cgs.objectives.fadeTime;

@@ -1414,7 +1414,17 @@ void G_UpdateTeamMapData(void)
 				}
 			}
 		}
-		else if (ent->client->sess.playerType == PC_COVERTOPS)
+		/* VanguardMod: vg_map_spotenemies 0 (default) - enemies a covert
+		 * ops looks at no longer appear on his team's compass / command map.
+		 * Why (owner report 2026-12-20, Crazy, fragmaze): stock ET puts
+		 * every enemy in a covert ops' field of view on the team's map, even
+		 * through walls, for a few seconds. With bots as covert ops, enemy
+		 * icons kept popping up and vanishing next to the player ("ghost
+		 * players") although nobody was visible. The owner: enemies must
+		 * stay hidden on the map in every mode. 1 = the stock spotting.
+		 * The field ops' binocular check for disguised covert ops above
+		 * stays: it is a deliberate skill action, not a passive radar. */
+		else if (ent->client->sess.playerType == PC_COVERTOPS && vg_map_spotenemies.integer)
 		{
 			vec3_t pos[3];
 

@@ -21,7 +21,10 @@ Website: <https://vanguardmod.com>
      the first thing people read, and the old README claimed
      "no gameplay code yet" long after v0.7 shipped. -->
 
-- **Latest release: [v0.25.4](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.25.4)**
+- **Latest release: [v0.25.5](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.25.5)**
+  (2026-12-21): **bugfix release.** A single click on a server in the
+  browser now always selects that server, so JOIN connects to it.
+- **[v0.25.4](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.25.4)**
   (2026-12-20): **bugfix release.** Players you cannot see (server
   anti-wallhack) no longer appear on top of you on the compass and the
   command map.

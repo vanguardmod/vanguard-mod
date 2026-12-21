@@ -8756,6 +8756,26 @@ static qboolean UI_FeederSelectionClick(itemDef_t *item)
 		// ugly hack for favourites handling
 		rectDef_t rect;
 
+		/* VanguardMod: every click on a server selects that server.
+		 *
+		 * Why (owner report 2026-12-21: "clicked server B, JOIN connected
+		 * to the official server; double-click worked"): the listbox only
+		 * calls feederSelection when the clicked row differs from
+		 * item->cursorPos. After a list refresh the cursor sits on row 0
+		 * with no server recorded (vg_selectedServerNum -1, the list was
+		 * empty then). A click on the server that had arrived in row 0
+		 * was therefore not recorded; the list re-sorted, another server
+		 * moved into row 0 and JOIN (falling back to the row) connected to
+		 * it. A double-click joins at once, before any re-sort, so it
+		 * worked. Here the clicked row (item->cursorPos was just set to
+		 * it) is recorded whenever it is not the selected server yet;
+		 * UI_FeederSelection also refreshes the detail panel for it. */
+		if (item->cursorPos >= 0 && item->cursorPos < uiInfo.serverStatus.numDisplayServers &&
+		    uiInfo.serverStatus.displayServers[item->cursorPos] != vg_selectedServerNum)
+		{
+			UI_FeederSelection(FEEDER_SERVERS, item->cursorPos);
+		}
+
 		Item_ListBox_MouseEnter(item, DC->cursorx, DC->cursory, qtrue);
 
 		rect.x = item->window.rect.x + listPtr->columnInfo[SORT_FAVOURITES].pos;

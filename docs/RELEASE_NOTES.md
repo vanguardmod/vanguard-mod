@@ -3,6 +3,36 @@
 User-visible changes per published version. For build / release
 mechanics, see `docs/RELEASE_PROCESS.md`.
 
+## v0.25.7 — ET 2.60b: help for the memory error (2026-12-21)
+
+> **A bugfix release for v0.25.6.** ET 2.60b players get a clear hint when
+> their game has too little memory for a big map. No new cvars, no config
+> changes. Supported clients: ET: Legacy 2.83.x to 2.86.2 and ET 2.60b,
+> 32- and 64-bit. The server needs ET: Legacy (32- or 64-bit), as before.
+> **Server admins:** the pk3 is `vanguard_v000.025.007.pk3`; keep only one
+> mod pk3 in `vanguard/`. The bundled manual is v0.23.3 (English and
+> German), unchanged.
+
+<!-- news: ET 2.60b memory hint | 2.60b players who drop on big maps now get the fix: /com_hunkmegs 256 before joining, then restart ET. -->
+<!-- news-de: ET 2.60b Speicher-Hinweis | 2.60b-Spieler, die auf großen Karten rausfliegen, bekommen die Lösung: /com_hunkmegs 256 vor dem Verbinden, dann ET neu starten. -->
+
+### Fixed
+
+- **ET 2.60b dropped on big maps ("Hunk_AllocateTempMemory: failed").**
+  ET 2.60b reserves only 56 MB of map memory by default (`com_hunkMegs`).
+  Big custom maps do not fit, and the game stops loading the map, which
+  looks like a crash. ET: Legacy reserves enough and is not affected. The
+  mod cannot raise the value itself: the game reads it once at start. So
+  2.60b players with less than 128 MB now see a hint in the console when
+  they join, and the error window tells them the fix: start ET, type
+  `/com_hunkmegs 256` in the console *before* joining a server, then
+  restart ET. Found and checked in a Windows test with ET 2.60b (56 MB
+  fails on `uje_marketgarden`, 128 MB and more loads it, and map restarts
+  and map changes in a team run fine). *Deutsch:* ET 2.60b flog auf großen
+  Karten raus (zu wenig Speicher). Jetzt steht die Lösung im Fehlerfenster
+  und in der Konsole: ET starten, vor dem Verbinden `/com_hunkmegs 256`
+  eingeben, ET neu starten.
+
 ## v0.25.6 — Server browser keeps your choice (2026-12-21)
 
 > **A bugfix release for v0.25.5** on launch day. The server browser no

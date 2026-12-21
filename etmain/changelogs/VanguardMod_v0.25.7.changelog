@@ -1,0 +1,24 @@
+^7VanguardMod v0.25.7^9 - ET 2.60b: help for the memory error (2026-12-21)
+
+^7A bugfix release for v0.25.6.^9 ET 2.60b players get a clear hint when their game
+has too little memory for a big map. No new cvars, no config changes. Supported
+clients: ET: Legacy 2.83.x to 2.86.2 and ET 2.60b, 32- and 64-bit. The server
+needs ET: Legacy (32- or 64-bit), as before. ^7Server admins:^9 the pk3 is
+^8vanguard_v000.025.007.pk3^9; keep only one mod pk3 in ^8vanguard/^9. The bundled
+manual is v0.23.3 (English and German), unchanged.
+
+^3Fixed
+
+* ^7ET 2.60b dropped on big maps ("Hunk_AllocateTempMemory: failed").^9 ET 2.60b
+  reserves only 56 MB of map memory by default (^8com_hunkMegs^9). Big custom maps
+  do not fit, and the game stops loading the map, which looks like a crash. ET:
+  Legacy reserves enough and is not affected. The mod cannot raise the value
+  itself: the game reads it once at start. So 2.60b players with less than 128
+  MB now see a hint in the console when they join, and the error window tells
+  them the fix: start ET, type ^8/com_hunkmegs 256^9 in the console before joining a
+  server, then restart ET. Found and checked in a Windows test with ET 2.60b (56
+  MB fails on ^8uje_marketgarden^9, 128 MB and more loads it, and map restarts and
+  map changes in a team run fine). Deutsch: ET 2.60b flog auf grossen Karten
+  raus (zu wenig Speicher). Jetzt steht die Loesung im Fehlerfenster und in der
+  Konsole: ET starten, vor dem Verbinden ^8/com_hunkmegs 256^9 eingeben, ET neu
+  starten.

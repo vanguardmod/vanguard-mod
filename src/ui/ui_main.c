@@ -4349,6 +4349,9 @@ void UI_ServersSort(int column, qboolean force)
 
 	uiInfo.serverStatus.sortKey = column;
 	qsort(&uiInfo.serverStatus.displayServers[0], uiInfo.serverStatus.numDisplayServers, sizeof(int), UI_ServersQsortCompare);
+	/* VanguardMod: sorting (column click, OFFICIAL FIRST) moves the rows;
+	 * keep the cursor and the detail panel on the selected server */
+	UI_VgKeepServerSelection();
 }
 
 /**
@@ -6728,6 +6731,9 @@ static int UI_CampaignCount(qboolean singlePlayer)
  * was fetched by address at click time), but JOIN connected to whatever
  * server had moved into that row. Now the selection follows the server. */
 static int vg_selectedServerNum = -1;
+/* VanguardMod: the source (tab: internet, LAN, favourites) the number
+ * above belongs to; server numbers are per source */
+static int vg_selectedSource = -1;
 
 /**
  * @brief VanguardMod: the engine server number to join: the selected
@@ -6735,7 +6741,8 @@ static int vg_selectedServerNum = -1;
  */
 static int UI_VgSelectedServerNum(void)
 {
-	if (vg_selectedServerNum >= 0 && vg_selectedServerNum < trap_LAN_GetServerCount(ui_netSource.integer))
+	if (vg_selectedServerNum >= 0 && vg_selectedSource == ui_netSource.integer &&
+	    vg_selectedServerNum < trap_LAN_GetServerCount(ui_netSource.integer))
 	{
 		return vg_selectedServerNum;
 	}
@@ -6750,7 +6757,8 @@ static void UI_VgKeepServerSelection(void)
 {
 	int i;
 
-	if (vg_selectedServerNum < 0)
+	/* a number of another source (tab) means another server */
+	if (vg_selectedServerNum < 0 || vg_selectedSource != ui_netSource.integer)
 	{
 		return;
 	}
@@ -6943,12 +6951,32 @@ static void UI_BuildServerDisplayList(qboolean force)
 		uiInfo.serverStatus.numDisplayServers      = 0;
 		uiInfo.serverStatus.numPlayersOnServers    = 0;
 		uiInfo.serverStatus.numHumansOnServers     = 0;
-		/* VanguardMod: a new list (refresh, other tab) forgets the old
-		 * selection; the feeder call below may not reach the browser
-		 * listbox when another menu has the focus */
-		vg_selectedServerNum = -1;
-		// set list box index to zero
-		Menu_SetFeederSelection(NULL, FEEDER_SERVERS, 0, NULL);
+		/* VanguardMod: the list is built again, but the player's selection
+		 * stays on the same server (same source/tab).
+		 *
+		 * Why (owner report 2026-12-21, after v0.25.5: "I click a server,
+		 * then JOIN, and it takes our Official FUN"): when the ping refresh
+		 * of the browser ends (UI_DoServerRefresh, a few seconds after the
+		 * page opened) and on other forced rebuilds, this block used to
+		 * forget the selection and put the list cursor on row 0. With the
+		 * official servers sorted first, row 0 is Official FUN, so a
+		 * server clicked before the refresh ended was replaced by it and
+		 * JOIN connected there. A double-click joined before the rebuild.
+		 * Now the selected server number is kept; the servers are inserted
+		 * again below and UI_VgKeepServerSelection moves the cursor back
+		 * onto its new row. Another tab starts without a selection
+		 * (numbers are per source); UpdateFilter (filter or tab change)
+		 * still selects row 0 on purpose after this call. */
+		{
+			int keep = (vg_selectedSource == ui_netSource.integer) ? vg_selectedServerNum : -1;
+
+			// set list box index to zero
+			Menu_SetFeederSelection(NULL, FEEDER_SERVERS, 0, NULL);
+			/* the feeder call above saw an empty list and cleared the
+			 * selection; restore it */
+			vg_selectedServerNum = keep;
+			vg_selectedSource    = ui_netSource.integer;
+		}
 		// mark all servers as visible so we store ping updates for them
 		trap_LAN_MarkServerVisible(ui_netSource.integer, -1, qtrue);
 	}
@@ -8654,6 +8682,7 @@ static void UI_FeederSelection(int feederID, int index)
 		 * (UI_VgKeepServerSelection); an empty list has no selection */
 		vg_selectedServerNum = (index >= 0 && index < uiInfo.serverStatus.numDisplayServers)
 		                       ? uiInfo.serverStatus.displayServers[index] : -1;
+		vg_selectedSource = ui_netSource.integer;
 		trap_LAN_GetServerInfo(ui_netSource.integer, uiInfo.serverStatus.displayServers[index], info, MAX_STRING_CHARS);
 
 		mapName = Info_ValueForKey(info, "mapname");

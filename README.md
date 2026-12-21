@@ -21,7 +21,10 @@ Website: <https://vanguardmod.com>
      the first thing people read, and the old README claimed
      "no gameplay code yet" long after v0.7 shipped. -->
 
-- **Latest release: [v0.25.5](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.25.5)**
+- **Latest release: [v0.25.6](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.25.6)**
+  (2026-12-21): **bugfix release.** The server browser keeps the server
+  you clicked while the list loads, so JOIN connects to it.
+- **[v0.25.5](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.25.5)**
   (2026-12-21): **bugfix release.** A single click on a server in the
   browser now always selects that server, so JOIN connects to it.
 - **[v0.25.4](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.25.4)**

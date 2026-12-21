@@ -2361,6 +2361,26 @@ void CG_Init(int serverMessageNum, int serverCommandSequence, int clientNum, qbo
 	CG_DPrintf("cgame: etLegacyClient=%d (engine version %d, etVersion \"%s\")\n",
 	           cg.etLegacyClient > 0 ? 1 : 0, cg.etLegacyClient, versionString);
 
+	/* VanguardMod (v0.25.7): a 2.60b client with the default 56 MB hunk
+	 * (com_hunkMegs) drops on big custom maps with "Hunk_AllocateTempMemory:
+	 * failed" (found 2026-12-21 on the Crazy server). The engine reads the
+	 * value only at start from etmain's config, so the mod cannot fix it -
+	 * it says how, in the console, before the map loads. The ui adds the
+	 * same text to the error popup (ui_main.c, UI_SetActiveMenu). 128 is
+	 * the smallest value that loaded the map in the test; 256 is ETL's. */
+	if (cg.etLegacyClient <= 0)
+	{
+		char hunk[16];
+
+		trap_Cvar_VariableStringBuffer("com_hunkMegs", hunk, sizeof(hunk));
+		if (Q_atoi(hunk) > 0 && Q_atoi(hunk) < 128)
+		{
+			CG_Printf("^3VanguardMod: your game reserves only %s MB memory (com_hunkMegs). Big maps may stop loading.\n"
+			          "^3Fix: start ET, and BEFORE joining a server type ^7/com_hunkmegs 256^3 in the console, then restart ET.\n"
+			          "^3DE: Zu wenig Speicher. ET starten, VOR dem Verbinden ^7/com_hunkmegs 256^3 eingeben, dann ET neu starten.\n", hunk);
+		}
+	}
+
 #if 0
 	trap_Cvar_Set("cg_legacyVersion", ETLEGACY_VERSION);
 #endif

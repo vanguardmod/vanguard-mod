@@ -9114,6 +9114,11 @@ static void UI_RunCinematicFrame(int handle)
  * @param[in] etLegacyClient
  * @param[in] clientVersion
  */
+/* VanguardMod (v0.25.7): the fix for the 2.60b memory error, see
+ * UI_SetActiveMenu. Shared text with the cgame console hint (cg_main.c). */
+#define VG_HUNK_HINT_EN "Your game has too little memory for this map. Fix: start ET, and BEFORE joining a server type  /com_hunkmegs 256  in the console (key ~), then restart ET."
+#define VG_HUNK_HINT_DE "Zu wenig Speicher fuer diese Karte. Loesung: ET starten, VOR dem Verbinden in der Konsole (Taste ^) /com_hunkmegs 256 eingeben, dann ET neu starten."
+
 void UI_Init(int etLegacyClient, int clientVersion)
 {
 	int x;
@@ -9497,6 +9502,20 @@ void UI_SetActiveMenu(uiMenuCommand_t menu)
 					}
 
 					trap_Cvar_Set("com_errorMessage", __(buf));
+					/* VanguardMod (v0.25.7): ET 2.60b reserves only 56 MB "hunk"
+					 * memory by default (com_hunkMegs). Big custom maps (found on
+					 * uje_marketgarden, Crazy server, 2026-12-21) do not fit and the
+					 * game drops with "Hunk_AllocateTempMemory: failed" - players
+					 * report it as a crash. The mod cannot raise the value itself:
+					 * the engine reads it once at start from etmain's config, and a
+					 * value set while the mod is loaded lands in the mod's config.
+					 * So the popup says how to fix it, in EN and DE (2.60b has no
+					 * cl_lang). ET: Legacy reserves enough and never gets here. */
+					if (uiInfo.etLegacyClient <= 0 && strstr(buf, "Hunk_"))
+					{
+						trap_Cvar_Set("com_errorMessage",
+						              va("%s\n\n" VG_HUNK_HINT_EN "\n\n" VG_HUNK_HINT_DE, __(buf)));
+					}
 					// hacky, wanted to have the printout of missing files
 					// text printing limitations force us to keep it all in a single message
 					// NOTE: this works thanks to flip flop in UI_Cvar_VariableString

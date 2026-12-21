@@ -1,0 +1,20 @@
+^7VanguardMod v0.25.5^9 - Server browser: one click is enough (2026-12-21)
+
+^7A bugfix release for v0.25.4^9 on launch day. A single click on a server in the
+browser now always selects that server. No new cvars, no config changes.
+Supported clients: ET: Legacy 2.83.x to 2.86.2 and ET 2.60b, 32- and 64-bit. The
+server needs ET: Legacy (32- or 64-bit), as before. ^7Server admins:^9 the pk3 is
+^8vanguard_v000.025.005.pk3^9; keep only one mod pk3 in ^8vanguard/^9. The bundled
+manual is v0.23.3 (English and German), unchanged.
+
+^3Fixed
+
+* ^7JOIN connected to another server after a single click.^9 The list only noted a
+  click when it landed on a different row than the marked one. After the list
+  loaded, the top row was marked, so a click on the server in that row was not
+  noted; when the list re-sorted while servers answered, JOIN connected to the
+  server that had moved to the top. A double-click worked because it joins at
+  once. Every click on a server now selects it (v0.25.3 fixed the same symptom
+  for clicks on other rows). Deutsch: JOIN verband nach einem einfachen Klick
+  mit einem anderen Server, wenn man die oberste Zeile angeklickt hatte. Jetzt
+  zaehlt jeder Klick auf einen Server.

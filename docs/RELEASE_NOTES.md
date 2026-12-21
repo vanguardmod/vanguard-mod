@@ -3,6 +3,32 @@
 User-visible changes per published version. For build / release
 mechanics, see `docs/RELEASE_PROCESS.md`.
 
+## v0.25.5 — Server browser: one click is enough (2026-12-21)
+
+> **A bugfix release for v0.25.4** on launch day. A single click on a
+> server in the browser now always selects that server. No new cvars, no
+> config changes. Supported clients: ET: Legacy 2.83.x to 2.86.2 and ET
+> 2.60b, 32- and 64-bit. The server needs ET: Legacy (32- or 64-bit), as
+> before. **Server admins:** the pk3 is `vanguard_v000.025.005.pk3`; keep
+> only one mod pk3 in `vanguard/`. The bundled manual is v0.23.3 (English
+> and German), unchanged.
+
+<!-- news: Server browser: one click is enough | Clicking a server and then JOIN now always connects to that server. -->
+<!-- news-de: Server-Browser: ein Klick reicht | Server anklicken und JOIN verbindet jetzt immer mit genau diesem Server. -->
+
+### Fixed
+
+- **JOIN connected to another server after a single click.** The list only
+  noted a click when it landed on a different row than the marked one.
+  After the list loaded, the top row was marked, so a click on the server
+  in that row was not noted; when the list re-sorted while servers
+  answered, JOIN connected to the server that had moved to the top. A
+  double-click worked because it joins at once. Every click on a server
+  now selects it (v0.25.3 fixed the same symptom for clicks on other rows).
+  *Deutsch:* JOIN verband nach einem einfachen Klick mit einem anderen
+  Server, wenn man die oberste Zeile angeklickt hatte. Jetzt zählt jeder
+  Klick auf einen Server.
+
 ## v0.25.4 — Compass without wrong players (2026-12-20)
 
 > **A bugfix release for v0.25.3,** the last one before the launch of the

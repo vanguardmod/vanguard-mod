@@ -3,6 +3,34 @@
 User-visible changes per published version. For build / release
 mechanics, see `docs/RELEASE_PROCESS.md`.
 
+## v0.25.6 — Server browser keeps your choice (2026-12-21)
+
+> **A bugfix release for v0.25.5** on launch day. The server browser no
+> longer jumps back to the first server when the list finishes loading.
+> No new cvars, no config changes. Supported clients: ET: Legacy 2.83.x to
+> 2.86.2 and ET 2.60b, 32- and 64-bit. The server needs ET: Legacy (32- or
+> 64-bit), as before. **Server admins:** the pk3 is
+> `vanguard_v000.025.006.pk3`; keep only one mod pk3 in `vanguard/`. The
+> bundled manual is v0.23.3 (English and German), unchanged.
+
+<!-- news: Server browser keeps your choice | The server you click stays selected while the list loads; JOIN connects to it. -->
+<!-- news-de: Server-Browser behält deine Wahl | Der angeklickte Server bleibt ausgewählt, während die Liste lädt; JOIN verbindet dorthin. -->
+
+### Fixed
+
+- **JOIN still connected to the first server (Official FUN).** When the
+  browser opens, it asks every server for its ping. When the last answer
+  came in, the list was built again and the selection was put back on the
+  first row, which is an official server when "official first" is on. A
+  server clicked before that moment was forgotten, and JOIN connected to
+  the first row. A double-click joined before the rebuild, so it worked.
+  The selection now stays on the clicked server through rebuilds and
+  sorting; only a change of tab or filter starts again at the top.
+  Reproduced and checked with a real client and mouse clicks on the
+  internet list. *Deutsch:* JOIN verband weiter mit dem ersten Server
+  (Official FUN): Wenn die Liste fertig geladen war, sprang die Auswahl
+  nach oben. Jetzt bleibt der angeklickte Server ausgewählt.
+
 ## v0.25.5 — Server browser: one click is enough (2026-12-21)
 
 > **A bugfix release for v0.25.4** on launch day. A single click on a

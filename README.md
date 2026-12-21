@@ -22,8 +22,10 @@ Website: <https://vanguardmod.com>
      "no gameplay code yet" long after v0.7 shipped. -->
 
 - **Latest release: [v0.25.7](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.25.7)**
-  (2026-12-21): **bugfix release.** ET 2.60b players who drop on big maps
-  (too little memory) now get the fix shown in the error window.
+  (2026-12-21): **bugfix release.** No more big ring over the screen after
+  a panzerfaust shot on servers with infinite ammo; ET 2.60b players who
+  drop on big maps (too little memory) now get the fix shown in the error
+  window.
 - **[v0.25.6](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.25.6)**
   (2026-12-21): **bugfix release.** The server browser keeps the server
   you clicked while the list loads, so JOIN connects to it.

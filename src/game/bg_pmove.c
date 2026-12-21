@@ -5007,6 +5007,20 @@ static void PM_Weapon(void)
 			weapattackanim = WEAP_ATTACK_LASTSHOT;
 			PM_AddEvent(EV_FIRE_WEAPON_LASTSHOT);
 		}
+		/* VanguardMod (v0.25.7): a one-round weapon (panzerfaust, bazooka)
+		 * with the fun-mode infinite clip (vg_fun_infiniteammo bit 2, the
+		 * Crazy server) keeps its clip full, so the branch below picked
+		 * WEAP_ATTACK1 - which these weapons do not have (weapon.cfg
+		 * "0 0 ... notused"). The view model then jumped to frame 0, its
+		 * raw model pose: a huge sight ring and tube in the middle of the
+		 * screen for a moment after every shot (owner report 2026-12-21,
+		 * reproduced on a local server). Such a shot is always the last
+		 * round of its clip, so it gets the last-shot animation. */
+		else if (GetWeaponTableData(pm->ps->weapon)->maxClip <= 1 && vg_pm_infinite_clip(pm->ps->weapon))
+		{
+			weapattackanim = WEAP_ATTACK_LASTSHOT;
+			PM_AddEvent(EV_FIRE_WEAPON);
+		}
 		else
 		{
 			weapattackanim = WEAP_ATTACK1;

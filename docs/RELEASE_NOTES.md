@@ -3,21 +3,39 @@
 User-visible changes per published version. For build / release
 mechanics, see `docs/RELEASE_PROCESS.md`.
 
-## v0.25.7 — ET 2.60b: help for the memory error (2026-12-21)
+## v0.25.7 — Panzerfaust picture fix, ET 2.60b memory help (2026-12-21)
 
-> **A bugfix release for v0.25.6.** ET 2.60b players get a clear hint when
-> their game has too little memory for a big map. No new cvars, no config
+> **A bugfix release for v0.25.6.** The panzerfaust no longer flashes a big
+> ring over the screen after each shot on servers with infinite ammo, and
+> ET 2.60b players get a clear hint when their game has too little memory
+> for a big map. No new cvars, no config
 > changes. Supported clients: ET: Legacy 2.83.x to 2.86.2 and ET 2.60b,
 > 32- and 64-bit. The server needs ET: Legacy (32- or 64-bit), as before.
 > **Server admins:** the pk3 is `vanguard_v000.025.007.pk3`; keep only one
 > mod pk3 in `vanguard/`. The bundled manual is v0.23.3 (English and
 > German), unchanged.
 
+<!-- news: Panzerfaust fix | No more big ring over the screen after a panzerfaust shot on servers with infinite ammo (Crazy). -->
+<!-- news-de: Panzerfaust-Fix | Kein großer Ring mehr im Bild nach einem Panzerfaust-Schuss auf Servern mit unendlicher Munition (Crazy). -->
 <!-- news: ET 2.60b memory hint | 2.60b players who drop on big maps now get the fix: /com_hunkmegs 256 before joining, then restart ET. -->
 <!-- news-de: ET 2.60b Speicher-Hinweis | 2.60b-Spieler, die auf großen Karten rausfliegen, bekommen die Lösung: /com_hunkmegs 256 vor dem Verbinden, dann ET neu starten. -->
 
 ### Fixed
 
+- **Panzerfaust: a big ring over the screen after every shot.** On servers
+  with the fun-mode infinite clip (`vg_fun_infiniteammo` bit 2, e.g. the
+  Crazy server) the panzerfaust and bazooka keep their one round after a
+  shot. The game then played the normal fire animation, which these
+  one-shot weapons do not have, so the weapon model jumped for a moment to
+  its raw pose: its sight ring and tube filled the middle of the screen.
+  Such a shot now always uses the last-shot animation, the same one as
+  without infinite ammo. Stock ET: Legacy is not affected (its clip always
+  empties). Reproduced and checked on a local Crazy server: the ring came
+  after nearly every shot before, after none of the shots with the fix.
+  The fix is in the shared movement code, so it needs the new server
+  *and* client files (v0.25.7). *Deutsch:* Nach jedem Panzerfaust-Schuss
+  war kurz ein großer Ring im Bild (Server mit unendlicher Munition, z. B.
+  Crazy). Behoben.
 - **ET 2.60b dropped on big maps ("Hunk_AllocateTempMemory: failed").**
   ET 2.60b reserves only 56 MB of map memory by default (`com_hunkMegs`).
   Big custom maps do not fit, and the game stops loading the map, which

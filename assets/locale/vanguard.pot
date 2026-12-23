@@ -876,7 +876,7 @@ msgid "^3bot:^7 humans vs bots switched off by {1}^7"
 msgstr ""
 
 #. vg_Tr
-#: src/game/g_vg_admin_cmds.c src/ui/ui_vg_admin.c
+#: src/game/g_vg_admin_cmds.c src/game/g_vg_admin_subnet.c src/ui/ui_vg_admin.c
 msgid "permanent"
 msgstr ""
 
@@ -1537,6 +1537,46 @@ msgstr ""
 
 #. vg_Tr
 #: src/game/g_vg_admin_cmds.c
+msgid "compare the two teams on this map"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
+msgid "the country players connect from"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
+msgid "set your own XP and skills back to zero"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
+msgid "take back the last warning of a player, or all"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
+msgid "details of a local ban (numbers: !showbans)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
+msgid "ban the whole network of a player (can hit neighbours; admins always get in)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
+msgid "list the banned networks"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
+msgid "lift the ban of a network (numbers: !subnets)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
 msgid "level, id, first/last seen, aliases, warnings, mute/ban of a player"
 msgstr ""
 
@@ -1823,6 +1863,231 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_admin_more.c
 msgid "^3!userdelete:^7 {1}^7 (#{2}) was deleted: level, names and warnings"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3usage:^7 !dewarn <player|#id> [all]"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!dewarn:^7 nothing is stored about that player (a bot, or no valid cl_guid)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!dewarn:^7 {1}^7 has no warnings"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3dewarn:^7 a warning of {1}^7 was taken back by {2}^7, left: {3}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!dewarn:^7 warnings of {1}^7 left: {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3usage:^7 !baninfo <ban number>   (numbers: !showbans)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!baninfo:^7 there is no local ban #{1}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!baninfo:^7 local ban #{1}: {2}^7 (#{3})"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "  banned on {1} UTC by {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "  permanent"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "  expired"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "  until {1} UTC, {2} left"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "  reason: {1}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "  {1}^7: unknown"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!country:^7 countries are off on this server (g_countryflags 0)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!country:^7"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!country:^7 only bots are here"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!teamstats:^7 the players who are in the teams now, on this map"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^1Axis^7: {1} players ({2} bots)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^4Allies^7: {1} players ({2} bots)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "  kills ^2{1}^7, deaths ^1{2}^7, damage given {3}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!resetmyxp:^7 only in the game"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!resetmyxp:^7 this sets your XP and skills back to zero for good. Sure? Then type: !resetmyxp yes"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!resetmyxp:^7 your XP and skills are back to zero"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_subnet.c
+msgid "^3usage:^7 !subnetban <player|address[/bits]> [duration] [reason]   duration: 30m 2h 7d 1w ... or perm"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_subnet.c
+msgid "^3!subnetban:^7 a duration needs a unit: 30m, 2h, 7d, 1w (or perm)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_subnet.c
+msgid "^3!subnetban:^7 you may only ban for a limited time: !subnetban <player> <duration> [reason]"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_subnet.c
+msgid "^3!subnetban:^7 that range is too big (at most /{1}, IPv6 /{2})"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_subnet.c
+msgid "^3!subnetban:^7 that is not an address range, for example 192.0.2.0/24"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_subnet.c
+msgid "^3!subnetban:^7 that player has no network address (a bot or a local player)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_subnet.c
+msgid "^3!subnetban:^7 players with an admin level always get in; use !ban"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_subnet.c
+msgid "^3!subnetban:^7 you are in that network yourself"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_subnet.c
+msgid "^3!subnetban:^7 the list is full ({1}); remove old ones with !rmsubnetban"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_subnet.c
+msgid "^3!subnetban:^7 the ban works until the end of the map, but the file could not be written (see the server console)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_subnet.c
+msgid "^3!subnetban:^7 network {1} is banned ({2}), number {3}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_subnet.c
+msgid "^3ban:^7 the network of {1}^7 was banned by {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_subnet.c
+msgid "  nobody from that network is here now"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_subnet.c
+msgid "^3usage:^7 !subnets [page]"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_subnet.c
+msgid "^3!subnets:^7 no network is banned"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_subnet.c
+msgid "^3!subnets:^7 banned networks, page {1}/{2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_subnet.c
+msgid "  #{1} {2} {3} by {4}^7: {5}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_subnet.c
+msgid "^3usage:^7 !rmsubnetban <number>   (numbers: !subnets)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_subnet.c
+msgid "^3!rmsubnetban:^7 there is no subnet ban #{1}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_subnet.c
+msgid "^3!rmsubnetban:^7 network {1} is no longer banned"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_subnet.c
+msgid "^3!rmsubnetban:^7 but the file could not be written (see the server console)"
 msgstr ""
 
 #. vg_Tr

@@ -840,6 +840,7 @@ static void vg_admin_loadAll(void)
 
 	vg_AdminDB_Clear(&vg_admin_db);
 	vg_AdminCustom_Load();   /* v0.25.8: vg_admincmds.cfg */
+	vg_Subnet_Load();        /* vg_subnetbans.txt */
 
 	/* Levels: configuration, written by the mod only when missing. */
 	if (!vg_admin_load(lname, &p))
@@ -1105,6 +1106,19 @@ char *vg_Admin_ClientConnect(int clientNum, qboolean firstTime, qboolean isBot)
 		if (vg_Link_GuidHash(client->pers.cl_guid, s->id) != 0)
 		{
 			s->id[0] = '\0';
+		}
+	}
+	/* Banned network (!subnetban). Before the id check below: a client
+	 * without a usable cl_guid must not get around it. Stored admins do
+	 * get in. */
+	if (!isBot)
+	{
+		char *refuse = vg_Subnet_Refuse(clientNum, s->id[0] ? vg_AdminDB_LevelOf(&vg_admin_db, s->id) : 0);
+
+		if (refuse)
+		{
+			s->id[0] = '\0';
+			return refuse;
 		}
 	}
 	if (!s->id[0])

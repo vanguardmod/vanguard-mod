@@ -404,5 +404,20 @@ void vg_admin_cmdRecords(vg_admin_ctx_t *ctx);
 void vg_admin_cmdGivexp(vg_admin_ctx_t *ctx);
 void vg_admin_cmdUserlist(vg_admin_ctx_t *ctx);
 void vg_admin_cmdUserdelete(vg_admin_ctx_t *ctx);
+void vg_admin_cmdDewarn(vg_admin_ctx_t *ctx);
+void vg_admin_cmdBaninfo(vg_admin_ctx_t *ctx);
+void vg_admin_cmdCountry(vg_admin_ctx_t *ctx);
+void vg_admin_cmdTeamstats(vg_admin_ctx_t *ctx);
+void vg_admin_cmdResetmyxp(vg_admin_ctx_t *ctx);
+
+/* -------- g_vg_admin_subnet.c: bans of whole networks -------- */
+
+/** @brief Read vg_subnetbans.txt (map start and !readconfig). */
+void vg_Subnet_Load(void);
+/** @brief Refusal text for a connecting client of this level, or NULL. */
+char *vg_Subnet_Refuse(int clientNum, int level);
+void vg_admin_cmdSubnetban(vg_admin_ctx_t *ctx);
+void vg_admin_cmdSubnets(vg_admin_ctx_t *ctx);
+void vg_admin_cmdRmsubnetban(vg_admin_ctx_t *ctx);
 
 #endif /* VANGUARD_GAME_G_VG_ADMIN_LOCAL_H */

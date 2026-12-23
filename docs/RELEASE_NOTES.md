@@ -17,6 +17,13 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   `!records [mapname]`; a beaten record is announced at the end of the map
   (`vg_records`, on by default; only the name is stored).
   *Deutsch:* Statistik mit `!stats` und Kartenrekorde mit `!records`.
+- **Even more admin commands:** `!subnetban`, `!subnets` and
+  `!rmsubnetban` (ban a whole network, for players who keep coming back),
+  `!dewarn` (take back a warning) and `!baninfo` (one ban in detail). For
+  every player: `!teamstats` (compare the teams), `!country` and
+  `!resetmyxp`. *Deutsch:* ganze Netze sperren, Verwarnung zurücknehmen,
+  Einzelheiten zu einem Bann; für alle: Teams vergleichen, Länder zeigen,
+  eigene XP zurücksetzen.
 - **Throwing knives feel like throwing now:** hold the Alt Weapon key to
   wind up, release to throw. The longer you hold, the faster the knife and
   the more damage. The arm goes back and swings, a small bar shows the

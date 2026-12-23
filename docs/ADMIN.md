@@ -350,8 +350,39 @@ seven days?).
 | `!records` | `[mapname]` | the best players of this server on a map, see [Map records](#map-records). Permission `time` |
 | `!userlist` | `[part of a name]` | the 15 last seen stored players with id, level and last visit. Permission `finger` |
 | `!userdelete` | `<#id>` | delete a stored player who is not here: level, names and warnings. Refused while he is banned or muted. Permission `setlevel` |
+| `!teamstats` | | both teams side by side: players, kills, deaths, damage, headshots, accuracy, revives. Permission `time` |
+| `!country` | `[player]` | the country players connect from (the flag of the scoreboard; IPv6 players and those with `cg_allowGeoIP 0` are "unknown"; off with `g_countryflags 0`). Permission `time` |
+| `!resetmyxp` | `yes` | your own XP and skills back to zero. Permission `time` |
+| `!dewarn` | `<player\|#id> [all]` | take back the last warning, or all. Permission `warn` |
+| `!baninfo` | `<ban#>` | one local ban in detail: who, when, by whom, until when, why. Permission `showbans` |
+| `!subnetban` | `<player\|address[/bits]> [duration] [reason]` | ban a whole network, see [Subnet bans](#subnet-bans). Permission `ban`, for a permanent one also `permban` |
+| `!subnets` | `[page]` | list the banned networks. Permission `showbans` |
+| `!rmsubnetban` | `<number>` | lift one. Permission `unban` |
 | `!cancelvote` / `!passvote` | | cancel / pass the running vote |
 | `!rename` | `<player> <new name>` | change a player's name |
+
+#### Subnet bans
+
+For the player who comes back with a new GUID and a new address of the
+same provider (after v0.25.8). `!subnetban <player> 7d reason` bans the
+network he is in: the /24 of an IPv4 address (256 addresses), the /56 of
+an IPv6 address. An admin can also type a range, `!subnetban
+192.0.2.0/24 7d`, down to one address (`/32`, IPv6 `/128`) and at most
+`/16` (IPv6 `/32`).
+
+- **It can hit neighbours** of the same provider, so use a duration.
+- Stored admins (level above 0) always get in. Nobody can ban the network
+  he is in himself. Bots and local players are never affected.
+- Everybody from that network who is on the server is dropped at once.
+- The list is in `vg_subnetbans.txt` next to the admin database and holds
+  only the ranges, never a player's address. `!readconfig` reads it
+  again. With a broken line in it the file is not changed any more until
+  the line is repaired.
+
+*Deutsch:* `!subnetban` sperrt das ganze Netz eines Spielers, `!subnets`
+zeigt die Liste, `!rmsubnetban` hebt auf. Das kann auch Nachbarn beim
+selben Anbieter treffen, also besser mit Dauer benutzen. Admins kommen
+immer rein.
 
 Bots never go to the spectators: `!put <bot> s` (also the admin menu's
 PUT SPEC button) is refused. Stock Omni-bot scripts keep their weapon

@@ -474,3 +474,228 @@ void vg_admin_cmdUserdelete(vg_admin_ctx_t *ctx)
 	vg_Admin_Reply(ctx, "^3!userdelete:^7 %s^7 (#%s) was deleted: level, names and warnings", nm[0] ? nm : "?", sid);
 	vg_Admin_LogId(ctx, "ok", id, nm, NULL);
 }
+
+/* ------------------------------------------------------------------ */
+/* !dewarn / !baninfo                                                 */
+/* ------------------------------------------------------------------ */
+
+void vg_admin_cmdDewarn(vg_admin_ctx_t *ctx)
+{
+	vg_admin_db_t *db = vg_Admin_DB();
+	int           slot, kind, n, left;
+	qboolean      all = qfalse;
+	char          id[VG_ADMIN_ID_LEN + 1], nm[VG_ADMIN_NAME_MAX];
+
+	if (ctx->args.argc > 2)
+	{
+		all = !Q_stricmp(ctx->args.argv[2], "all") ? qtrue : qfalse;
+	}
+	if (ctx->args.argc < 2 || ctx->args.argc > 3 || (ctx->args.argc == 3 && !all))
+	{
+		vg_Admin_Reply(ctx, "^3usage:^7 !dewarn <player|#id> [all]");
+		return;
+	}
+	/* Not for oneself, and with the protection rule like !warn. */
+	kind = vg_Admin_TargetAny(ctx, 1, qfalse, qtrue, &slot, id);
+	if (kind == VG_ADMIN_TGT_NONE)
+	{
+		return;
+	}
+	if (!id[0])
+	{
+		vg_Admin_Reply(ctx, "^3!dewarn:^7 nothing is stored about that player (a bot, or no valid cl_guid)");
+		return;
+	}
+	if (kind == VG_ADMIN_TGT_ONLINE)
+	{
+		vg_Admin_SlotName(slot, nm, sizeof(nm));
+	}
+	else
+	{
+		Q_strncpyz(nm, vg_AdminDB_KnownName(db, id), sizeof(nm));
+	}
+	n = all ? vg_AdminDB_ClearWarns(db, id) : vg_AdminDB_RemoveLastWarn(db, id);
+	if (!n)
+	{
+		vg_Admin_Reply(ctx, "^3!dewarn:^7 %s^7 has no warnings", nm);
+		return;
+	}
+	vg_Admin_SaveDB();
+	left = vg_AdminDB_CountWarns(db, id, vg_Admin_Now(), vg_Admin_WarnSecs());
+	if (kind == VG_ADMIN_TGT_ONLINE)
+	{
+		/* The warning was public, so is taking it back. */
+		vg_Admin_Announce("^3dewarn:^7 a warning of %s^7 was taken back by %s^7, left: %d", nm, ctx->name, left);
+		vg_Admin_Log(ctx, "ok", slot, va("%d removed, %d left", n, left));
+	}
+	else
+	{
+		vg_Admin_Reply(ctx, "^3!dewarn:^7 warnings of %s^7 left: %d", nm, left);
+		vg_Admin_LogId(ctx, "ok", id, nm, va("%d removed, %d left", n, left));
+	}
+}
+
+void vg_admin_cmdBaninfo(vg_admin_ctx_t *ctx)
+{
+	vg_admin_db_t        *db = vg_Admin_DB();
+	const vg_admin_rec_t *b;
+	int                  num, i, now = vg_Admin_Now();
+	char                 date[32], left[32], sid[VG_ADMIN_SHORTID_LEN + 1];
+
+	if (ctx->args.argc < 2 || vg_Admin_ParseInt(ctx->args.argv[1][0] == '#' ? ctx->args.argv[1] + 1 : ctx->args.argv[1], &num) != 0)
+	{
+		vg_Admin_Reply(ctx, "^3usage:^7 !baninfo <ban number>   (numbers: !showbans)");
+		return;
+	}
+	if ((i = vg_AdminDB_FindBanNum(db, num)) < 0)
+	{
+		vg_Admin_Reply(ctx, "^3!baninfo:^7 there is no local ban #%d", num);
+		return;
+	}
+	b = &db->bans[i];
+	vg_Admin_ShortId(b->id, sid);
+	vg_Admin_Reply(ctx, "^3!baninfo:^7 local ban #%d: %s^7 (#%s)", b->num, b->name, sid);
+	vg_Admin_FormatDate(b->created, date, sizeof(date));
+	vg_Admin_Reply(ctx, "  banned on %s UTC by %s", date, b->by);
+	if (!b->expires)
+	{
+		vg_Admin_Reply(ctx, "  permanent");
+	}
+	else if (b->expires <= now)
+	{
+		vg_Admin_Reply(ctx, "  expired");
+	}
+	else
+	{
+		vg_Admin_FormatDate(b->expires, date, sizeof(date));
+		vg_Admin_FormatDuration(b->expires - now, left, sizeof(left));
+		vg_Admin_Reply(ctx, "  until %s UTC, %s left", date, left);
+	}
+	vg_Admin_Reply(ctx, "  reason: %s", b->reason);
+}
+
+/* ------------------------------------------------------------------ */
+/* !country / !teamstats / !resetmyxp                                 */
+/* ------------------------------------------------------------------ */
+
+extern const char *country_name[MAX_COUNTRY_NUM];
+
+/* From the flag the scoreboard already shows, never from the address.
+ * Players who hide it (cg_allowGeoIP 0) stay hidden. */
+static void vg_more_country(vg_admin_ctx_t *ctx, int t)
+{
+	unsigned int c = level.clients[t].sess.uci;
+	char         nm[VG_ADMIN_NAME_MAX];
+
+	vg_Admin_SlotName(t, nm, sizeof(nm));
+	/* 0 = bot, 246 = unknown, local or hidden (ClientConnect). */
+	if (c == 0 || c == 246 || c >= MAX_COUNTRY_NUM)
+	{
+		vg_Admin_Reply(ctx, "  %s^7: unknown", nm);
+	}
+	else
+	{
+		vg_Admin_Reply(ctx, "  %s^7: %s", nm, country_name[c]);
+	}
+}
+
+void vg_admin_cmdCountry(vg_admin_ctx_t *ctx)
+{
+	int i, n = 0;
+
+	/* Off by the server owner means off here, too. */
+	if (!g_countryflags.integer)
+	{
+		vg_Admin_Reply(ctx, "^3!country:^7 countries are off on this server (g_countryflags 0)");
+		return;
+	}
+	if (ctx->args.argc > 1)
+	{
+		if ((i = vg_Admin_Resolve(ctx, 1, qtrue)) >= 0)
+		{
+			vg_Admin_Reply(ctx, "^3!country:^7");
+			vg_more_country(ctx, i);
+		}
+		return;
+	}
+	for (i = 0; i < level.maxclients; i++)
+	{
+		if (level.clients[i].pers.connected != CON_CONNECTED || (g_entities[i].r.svFlags & SVF_BOT))
+		{
+			continue;
+		}
+		if (!n++)
+		{
+			vg_Admin_Reply(ctx, "^3!country:^7");
+		}
+		vg_more_country(ctx, i);
+	}
+	if (!n)
+	{
+		vg_Admin_Reply(ctx, "^3!country:^7 only bots are here");
+	}
+}
+
+void vg_admin_cmdTeamstats(vg_admin_ctx_t *ctx)
+{
+	int team, i;
+
+	vg_Admin_Reply(ctx, "^3!teamstats:^7 the players who are in the teams now, on this map");
+	for (team = TEAM_AXIS; team <= TEAM_ALLIES; team++)
+	{
+		int      players = 0, bots = 0, kills = 0, deaths = 0, given = 0, revives = 0, heads = 0;
+		float    hits = 0.f, atts = 0.f;
+		vg_sum_t s;
+
+		for (i = 0; i < level.maxclients; i++)
+		{
+			gclient_t *cl = &level.clients[i];
+
+			if (cl->pers.connected != CON_CONNECTED || cl->sess.sessionTeam != team)
+			{
+				continue;
+			}
+			players++;
+			bots += (g_entities[i].r.svFlags & SVF_BOT) ? 1 : 0;
+			vg_more_sum(cl, &s);
+			kills   += cl->sess.kills;
+			deaths  += cl->sess.deaths;
+			given   += cl->sess.damage_given;
+			revives += s.revives;
+			heads   += s.headshots;
+			atts    += s.atts;
+			hits    += s.atts * (s.accuracy / 1000.0f);
+		}
+		/* A whole line per team (no glued words: docs/I18N.md). */
+		if (team == TEAM_AXIS)
+		{
+			vg_Admin_Reply(ctx, "^1Axis^7: %d players (%d bots)", players, bots);
+		}
+		else
+		{
+			vg_Admin_Reply(ctx, "^4Allies^7: %d players (%d bots)", players, bots);
+		}
+		vg_Admin_Reply(ctx, "  kills ^2%d^7, deaths ^1%d^7, damage given %d", kills, deaths, given);
+		vg_Admin_Reply(ctx, "  headshots %d, accuracy %.1f percent, revives %d", heads, atts > 0.f ? 100.0f * hits / atts : 0.f, revives);
+	}
+}
+
+/* For everybody: it only takes away what is one's own. */
+void vg_admin_cmdResetmyxp(vg_admin_ctx_t *ctx)
+{
+	if (ctx->clientNum < 0)
+	{
+		vg_Admin_Reply(ctx, "^3!resetmyxp:^7 only in the game");
+		return;
+	}
+	/* There is no way back, so a typo must not be enough. */
+	if (ctx->args.argc != 2 || Q_stricmp(ctx->args.argv[1], "yes"))
+	{
+		vg_Admin_Reply(ctx, "^3!resetmyxp:^7 this sets your XP and skills back to zero for good. Sure? Then type: !resetmyxp yes");
+		return;
+	}
+	G_ResetXP(&g_entities[ctx->clientNum]);
+	ClientUserinfoChanged(ctx->clientNum);
+	vg_Admin_Reply(ctx, "^3!resetmyxp:^7 your XP and skills are back to zero");
+	vg_Admin_Log(ctx, "ok", ctx->clientNum, NULL);
+}

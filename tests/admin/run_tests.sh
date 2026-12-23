@@ -49,6 +49,11 @@ fi
 	"${ROOT}/tests/admin/test_vg_records.c" "${ROOT}/src/game/g_vg_records_core.c" \
 	"${ROOT}/src/game/g_vg_admin_core.c" -o "${WORK}/test_vg_records"
 "${WORK}/test_vg_records"
+# Subnet bans (!subnetban) and !dewarn.
+"${CC}" -std=c90 -Wall -Wextra -pedantic -Werror -I"${ROOT}/src/game" \
+	"${ROOT}/tests/admin/test_vg_subnet.c" "${ROOT}/src/game/g_vg_subnet_core.c" \
+	"${ROOT}/src/game/g_vg_ipaddr.c" "${ROOT}/src/game/g_vg_admin_core.c" -o "${WORK}/test_vg_subnet"
+"${WORK}/test_vg_subnet"
 # v0.16.0: the LEVELS page's copy of the permission table must match the
 # server's (names, letters, order) - see test_permtable.py.
 python3 "${ROOT}/tests/admin/test_permtable.py"

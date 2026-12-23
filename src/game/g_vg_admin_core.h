@@ -704,6 +704,9 @@ int vg_AdminDB_DeleteUser(vg_admin_db_t *db, const char *id);
 /** @brief Remove every warning of an id. @return number removed. */
 int vg_AdminDB_ClearWarns(vg_admin_db_t *db, const char *id);
 
+/** @brief Remove the newest warning of id. @return 1, or 0 if there is none */
+int vg_AdminDB_RemoveLastWarn(vg_admin_db_t *db, const char *id);
+
 /**
  * @brief Drop expired bans and mutes and warnings older than
  *        expireSecs (expireSecs <= 0 keeps warnings).

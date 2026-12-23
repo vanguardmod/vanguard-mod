@@ -1315,6 +1315,15 @@ const vg_admin_cmd_t vg_admin_modCmds[] =
 	{ "records",    VG_PERM_TIME,       vg_admin_cmdRecords,    "[mapname]",                    VG_N_("the best players of this server on a map") },
 	{ "userlist",   VG_PERM_FINGER,     vg_admin_cmdUserlist,   "[part of a name]",             VG_N_("list the stored players: id, level, last visit, name") },
 	{ "userdelete", VG_PERM_SETLEVEL,   vg_admin_cmdUserdelete, "<#id>",                        VG_N_("delete a stored player who is not here: level, names and warnings") },
+	{ "teamstats",  VG_PERM_TIME,       vg_admin_cmdTeamstats,  "",                             VG_N_("compare the two teams on this map") },
+	{ "country",    VG_PERM_TIME,       vg_admin_cmdCountry,    "[player]",                     VG_N_("the country players connect from") },
+	{ "resetmyxp",  VG_PERM_TIME,       vg_admin_cmdResetmyxp,  "yes",                          VG_N_("set your own XP and skills back to zero") },
+	{ "dewarn",     VG_PERM_WARN,       vg_admin_cmdDewarn,     "<player|#id> [all]",           VG_N_("take back the last warning of a player, or all") },
+	{ "baninfo",    VG_PERM_SHOWBANS,   vg_admin_cmdBaninfo,    "<ban number>",                 VG_N_("details of a local ban (numbers: !showbans)") },
+	/* g_vg_admin_subnet.c, with the permissions of the normal bans */
+	{ "subnetban",  VG_PERM_BAN,        vg_admin_cmdSubnetban,  "<player|address[/bits]> [duration] [reason]", VG_N_("ban the whole network of a player (can hit neighbours; admins always get in)") },
+	{ "subnets",    VG_PERM_SHOWBANS,   vg_admin_cmdSubnets,    "[page]",                       VG_N_("list the banned networks") },
+	{ "rmsubnetban", VG_PERM_UNBAN,     vg_admin_cmdRmsubnetban, "<number>",                    VG_N_("lift the ban of a network (numbers: !subnets)") },
 	/* phase 2 */
 	{ "finger",     VG_PERM_FINGER,     vg_admin_cmdFinger,     "<player|#id>",                 VG_N_("level, id, first/last seen, aliases, warnings, mute/ban of a player") },
 	{ "seen",       VG_PERM_SEEN,       vg_admin_cmdSeen,       "<name|#id>",                   VG_N_("when a player was last here (searches all known names)") },

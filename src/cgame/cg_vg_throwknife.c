@@ -296,3 +296,64 @@ void CG_VgKnife_Draw2D(void)
 	CG_FillRect(x - 1.f, y - 1.f, w + 2.f, h + 2.f, back);
 	CG_FillRect(x, y, w * charge / (float)VG_TK_FULL, h, charge >= VG_TK_FULL ? full : fill);
 }
+
+qboolean CG_VgKnife_StatsTail(int *iArg, vg_tk_stats_t *out)
+{
+	int v[4];
+
+	if (!vg_StatTail_Parse(CG_Argv, *iArg, VG_TK_WS_TAIL, v, 4))
+	{
+		return qfalse;
+	}
+	*iArg        += 5;
+	out->thrown   = v[0];
+	out->hits     = v[1];
+	out->kills    = v[2];
+	out->farthest = v[3];
+	/* Switched off since the command was sent? Then nothing. */
+	return CG_VgKnife_ShowCount();
+}
+
+void CG_VgKnife_WeaponStatsTail(unsigned int *iArg, void (*txt_dump)(const char *))
+{
+	vg_tk_stats_t k;
+	int           arg  = (int)*iArg;
+	qboolean      show = CG_VgKnife_StatsTail(&arg, &k);
+
+	*iArg = (unsigned int)arg;
+	if (show)
+	{
+		/* One sentence, translated as a whole, like the dog tag line. */
+		txt_dump(va(__("^3Knives thrown: ^7%3d   ^3Hits: ^7%3d   ^3Kills: ^7%3d   ^3Farthest: ^7%d m\n"),
+		            k.thrown, k.hits, k.kills, vg_TK_Metres(k.farthest)));   /* __() = CG_TranslateString, extractor form */
+	}
+}
+
+/* Poison syringes: only their numbers, here because the two tails work
+ * alike. The screen effect is in cg_vg_poison.c. */
+qboolean CG_VgPoison_StatsTail(int *iArg, vg_po_stats_t *out)
+{
+	int v[3];
+
+	if (!vg_StatTail_Parse(CG_Argv, *iArg, VG_PO_WS_TAIL, v, 3))
+	{
+		return qfalse;
+	}
+	*iArg        += 4;
+	out->injected = v[0];
+	out->damage   = v[1];
+	out->kills    = v[2];
+	return qtrue;
+}
+
+void CG_VgPoison_WeaponStatsTail(unsigned int *iArg, void (*txt_dump)(const char *))
+{
+	vg_po_stats_t p;
+	int           arg = (int)*iArg;
+
+	if (CG_VgPoison_StatsTail(&arg, &p))
+	{
+		txt_dump(va(__("^3Enemies poisoned: ^7%3d   ^3Kills: ^7%3d   ^3Damage: ^7%d\n"), p.injected, p.kills, p.damage));   /* __() = CG_TranslateString, extractor form */
+	}
+	*iArg = (unsigned int)arg;
+}

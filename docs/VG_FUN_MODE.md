@@ -529,7 +529,9 @@ Out-of-range values are clamped where they are read.
   knife kill. No new `MOD_*` value was added on purpose: the enum is
   mirrored in `bg_misc.c`'s modTable, the cgame obituaries, the stats
   code, Lua constants and Omni-bot. Weapon stats count each throw as
-  one knife attempt (`ws` accuracy stays ≤ 100 %).
+  one knife attempt (`ws` accuracy stays ≤ 100 %). On top there are
+  numbers of their own for this map: knives thrown, hits, kills and the
+  farthest hit, in the `+stats` window, `/weaponstats` and `!stats`.
 - **Friendly fire / spawn shield:** handled by `G_Damage` exactly as
   for a melee knife (the thrower is inflictor and attacker).
 - **Not lag-compensated:** like every projectile in ET (grenades,
@@ -540,6 +542,8 @@ Out-of-range values are clamped where they are read.
   a pick-up: any living player who has thrown knives this life gets
   one back by walking over it (also enemy knives). Players with a
   full count walk over it — bots never throw, so they never collect.
+- **Ammo packs and ammo cabinets refill:** one knife per clip of the pack.
+  A pack is also picked up when only knives are missing.
 - **Despawn:** `_lifetime` seconds after the throw, wherever it is.
   Knives that fly into the sky disappear at once.
 - **Pause:** a knife in flight while the match is paused continues
@@ -907,10 +911,12 @@ Players: Options → Controls → VANGUARDMOD (v0.15.0) or
 - **Cure:** health packs (medic packs and map health items), health
   cabinets (also at full HP) and adrenaline, as set in `_cure`. Respawn
   and revive end it too.
-- **Kill credit:** the medic (if still on the server), means of death
-  `MOD_SYRINGE` ("was killed by"). Note: the stock statistics leave
-  `MOD_SYRINGE` out of damage/kill stats, so poison damage does not
-  show in `+stats`; the kill counts in the score and XP.
+- **Kill credit and statistics:** the medic, if he is still on the server
+  (means of death `MOD_SYRINGE`). The death reads "was poisoned by" and
+  counts as a normal kill; the damage counts as damage given (stock leaves
+  the syringe out of both). Numbers of their own for this map (enemies
+  poisoned, poison damage, poison kills) are in the `+stats` window,
+  `/weaponstats` and `!stats`.
 - **Feedback:** the stock pain feedback with every tick (sound, red
   flash, view kick), plus `_effects` texts and the optional slowdown
   `_slow`. Upside-down view and "can not attack" were left out on
@@ -1568,6 +1574,7 @@ medic's panzer kill is heavy-weapons XP, as ET routes XP anyway).
 | Cvar | Cup default | Fun default | Range | Description |
 |---|---|---|---|---|
 | `vg_fun_pickany` | 0 | 0 | 0/1 | On/off |
+| `vg_fun_bothsmg` | 0 | 0 | 0/1 | MP40 **and** Thompson: who spawns with one of them gets the other as well, with its own ammo, on the same weapon key. Independent of `vg_fun_pickany`; not in weapon wars and game modes, not for bots. *Deutsch:* MP40 und Thompson gleichzeitig |
 | `vg_fun_pickany_classes` | 0 | 0 | 0..31 | Classes that may (bit 1 soldier, 2 medic, 4 engineer, 8 field ops, 16 covert ops; 0 = all) |
 | `vg_fun_pickany_weapons` | 15 | 15 | 1..15 | Weapon groups: 1 SMGs/rifles, 2 rifle-grenade rifles, 4 scoped rifles, 8 heavy weapons (panzer, MG, mortar, flamethrower) |
 

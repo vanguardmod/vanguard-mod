@@ -4426,7 +4426,21 @@ void CG_WeaponBank_f(void)
 	if (!cg_weapBankCollisions.integer && (bank == 2 || bank == 3) && (COM_BitCheck(cg.snap->ps.weapons, WP_MP40) || COM_BitCheck(cg.snap->ps.weapons, WP_THOMPSON)))
 	{
 		// CASE1 : for having 2 SMGs - bank 2 will be your team's, bank 3 the other
-		if (COM_BitCheck(cg.snap->ps.weapons, WP_MP40) && COM_BitCheck(cg.snap->ps.weapons, WP_THOMPSON))
+		/* VanguardMod fun mode (vg_fun_bothsmg): everybody has both, and
+		 * the split would take the pistol off key 2. So key 2 stays the
+		 * pistol and key 3 changes between the two. MP40 to Thompson is
+		 * done here, because the stock cycle below never offers the direct
+		 * neighbour in the bank; the way back it finds by itself. */
+		if (COM_BitCheck(cg.snap->ps.weapons, WP_MP40) && COM_BitCheck(cg.snap->ps.weapons, WP_THOMPSON)
+		    && Q_atoi(Info_ValueForKey(CG_ConfigString(CS_VG_FUN), "vg_fun_bothsmg")))
+		{
+			if (bank == 3 && cg.weaponSelect == WP_MP40)
+			{
+				CG_FinishWeaponChange(cg.weaponSelect, WP_THOMPSON);
+				return;
+			}
+		}
+		else if (COM_BitCheck(cg.snap->ps.weapons, WP_MP40) && COM_BitCheck(cg.snap->ps.weapons, WP_THOMPSON))
 		{
 			if (bank == 2)
 			{

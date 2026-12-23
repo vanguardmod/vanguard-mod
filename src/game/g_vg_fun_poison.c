@@ -48,13 +48,13 @@
  *
  * Means of death: MOD_SYRINGE, the stock syringe MOD. It already exists
  * in every table that mirrors meansOfDeath_t (bg_misc.c modTable, cgame
- * obituaries, Lua, Omni-bot), so a poison kill prints "<victim> was
- * killed by <medic>" and needs no client change. A new MOD_POISON was
- * rejected for the same reason the goomba stomp reuses MOD_CRUSH
- * (g_vg_funmods.c): the enum is mirrored in all those places. Side
- * effect worth knowing: g_match.c leaves MOD_SYRINGE out of the
- * damage/kill statistics (it was never a damaging MOD), so poison
- * damage does not show in +stats; the kill itself counts in the score.
+ * obituaries, Lua, Omni-bot); its obituary reads "was poisoned by",
+ * because nothing else in the game kills with a syringe. A new MOD_POISON
+ * was rejected for the same reason the goomba stomp reuses MOD_CRUSH
+ * (g_vg_funmods.c): the enum is mirrored in all those places. Stock
+ * leaves MOD_SYRINGE out of the damage and kill statistics; while this
+ * feature is on, G_addStats counts it (vg_FunPO_On), but not every tick as
+ * another hit of the syringe.
  *
  * Point-less damage: the ticks call G_Damage with point NULL. The
  * multi-region hitbox gate (g_combat.c) needs a point, so poison always
@@ -157,6 +157,7 @@ qboolean vg_FunPO_Inject(gentity_t *medic, gentity_t *victim)
 	if (g_gamestate.integer == GS_PLAYING)
 	{
 		medic->client->sess.aWeaponStats[WS_SYRINGE].hits++;
+		medic->client->pers.vgPoisonStats.injected++;
 	}
 
 	if (cfg->poEffects & VG_POISON_FX_VICTIM_HINT)
@@ -295,7 +296,17 @@ void vg_FunPO_PreMove(gentity_t *ent)
 		G_Printf("VG_Poison: tick victim=%d attacker=%d damage=%d health=%d\n",
 		         ent->s.number, (int)(attacker - g_entities), dmg, ent->health);
 	}
-	G_Damage(ent, attacker, attacker, NULL, NULL, dmg, DAMAGE_NO_KNOCKBACK, MOD_SYRINGE);
+	{
+		int before = ent->health;
+
+		G_Damage(ent, attacker, attacker, NULL, NULL, dmg, DAMAGE_NO_KNOCKBACK, MOD_SYRINGE);
+		/* The medic's own poison numbers (!stats, +stats window). */
+		if (attacker->client && ent->health < before && g_gamestate.integer == GS_PLAYING)
+		{
+			attacker->client->pers.vgPoisonStats.damage += before - (ent->health > 0 ? ent->health : 0);
+			attacker->client->pers.vgPoisonStats.kills  += ent->health <= 0 ? 1 : 0;
+		}
+	}
 
 	if ((cfg->poEffects & VG_POISON_FX_TICK_HINT) && ent->health > 0 && cl->vgPoisonEnd)
 	{
@@ -362,4 +373,26 @@ void vg_FunD_PoisonCure(gentity_t *ent, int source)
 	vg_PO_Clear(ent, source == VG_POISON_CURE_HEALTHPACK ? "healthpack"
 	            : (source == VG_POISON_CURE_CABINET ? "cabinet" : "adrenaline"));
 	CP(va("cpm \"%s\n\"", vg_Tr("^2You have been cured of the poison.")));
+}
+
+qboolean vg_FunPO_On(void)
+{
+	return vg_FunD_Cfg()->poOn ? qtrue : qfalse;
+}
+
+const char *vg_FunPO_WsTail(gentity_t *target)
+{
+	static char tail[VG_STAIL_MAX];   /* pasted straight into one va() */
+
+	tail[0] = '\0';
+	if (target && target->client && vg_FunPO_On())
+	{
+		int v[3];
+
+		v[0] = target->client->pers.vgPoisonStats.injected;
+		v[1] = target->client->pers.vgPoisonStats.damage;
+		v[2] = target->client->pers.vgPoisonStats.kills;
+		vg_StatTail_Build(tail, VG_PO_WS_TAIL, v, 3);
+	}
+	return tail;
 }

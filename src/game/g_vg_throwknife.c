@@ -111,6 +111,7 @@
 
 #include "g_local.h"
 #include "g_vanguard.h"
+#include "g_vg_mode.h"             /* vg_Mode_FreeForAll */
 #include "bg_vg_i18n.h"          /* vg_Tr: translatable player texts (docs/I18N.md) */
 #include "bg_vg_throwknife.h"   /* charge, speed, damage, bounce (shared with cgame) */
 #include "g_vg_ext.h"   /* VanguardMod: neutral extension-hook call sites */
@@ -134,7 +135,6 @@ extern vec3_t muzzleTrace;
 /* Upper limits for the admin cvars. They keep typos (e.g. count 1000)
  * from flooding the map with entities or making one-hit kills across
  * the map; lower limits keep the feature meaningful. */
-#define VG_TK_COUNT_MAX          20
 #define VG_TK_DAMAGE_MIN         1
 #define VG_TK_DAMAGE_MAX         500
 #define VG_TK_SPEED_MIN          300
@@ -192,17 +192,7 @@ static qboolean vg_TK_Enabled(void)
  */
 static int vg_TK_MaxKnives(void)
 {
-	int n = vg_Fun_GetInt("vg_fun_throwknives_count", 3);
-
-	if (n < 0)
-	{
-		n = 0;
-	}
-	else if (n > VG_TK_COUNT_MAX)
-	{
-		n = VG_TK_COUNT_MAX;
-	}
-	return n;
+	return vg_TK_ClampCount(vg_Fun_GetInt("vg_fun_throwknives_count", VG_TK_COUNT_DEFAULT));
 }
 
 /**
@@ -408,6 +398,7 @@ static void vg_TK_HitEntity(gentity_t *knife, gentity_t *victim, const trace_t *
 	gentity_t *attacker = knife->parent;
 	gentity_t *tent;
 	vec3_t    dir;
+	int       health = victim->health;
 
 	/* Stock knife impact effect: EV_MISSILE_HIT on players (blood +
 	 * flesh sound), EV_MISSILE_MISS on anything else, with s.weapon set
@@ -451,6 +442,23 @@ static void vg_TK_HitEntity(gentity_t *knife, gentity_t *victim, const trace_t *
 	 * fire / obituary check sees a plain knife attack by this player. */
 	G_Damage(victim, attacker, attacker, dir, (vec_t *)tr->endpos, knife->damage, 0,
 	         (meansOfDeath_t)knife->methodOfDeath);
+
+	/* Own statistics of thrown knives, by the rules of the stock weapon
+	 * statistics (G_addStats): a running match, enemies, real damage. The
+	 * knife row of the weapon statistics counts the hit as well. */
+	if (victim->client && victim != attacker && health > 0 && victim->health < health && g_gamestate.integer == GS_PLAYING
+	    && (victim->client->sess.sessionTeam != attacker->client->sess.sessionTeam || vg_Mode_FreeForAll()))
+	{
+		vg_tk_stats_t *st = &attacker->client->pers.vgKnifeStats;
+		vec3_t        way;
+		int           dist;
+
+		VectorSubtract(tr->endpos, knife->pos1, way);
+		dist = (int)VectorLength(way);
+		st->hits++;
+		st->kills   += victim->health <= 0 ? 1 : 0;
+		st->farthest = dist > st->farthest ? dist : st->farthest;
+	}
 }
 
 /**
@@ -647,6 +655,7 @@ static void vg_TK_Launch(gentity_t *ent, int charge)
 	knife->s.pos.trType = TR_GRAVITY;
 	knife->s.pos.trTime = level.time;
 	VectorCopy(start, knife->s.pos.trBase);
+	VectorCopy(start, knife->pos1);                 /* for the farthest hit */
 	VectorScale(forward, (float)speed, knife->s.pos.trDelta);
 	SnapVector(knife->s.pos.trDelta);
 
@@ -701,6 +710,10 @@ static void vg_TK_Throw(gentity_t *ent, int charge)
 	vg_TK_Launch(ent, charge);
 
 	client->vgKnivesThrown++;
+	if (g_gamestate.integer == GS_PLAYING)
+	{
+		client->pers.vgKnifeStats.thrown++;
+	}
 	client->vgKnifeNextThrowTime = level.time + VG_TK_COOLDOWN_MS;
 
 	/* Weapon stats: a throw is an attempt with the knife, so the
@@ -738,6 +751,43 @@ void vg_ThrowKnife_BeforePmove(gentity_t *ent)
 
 	ent->client->ps.ammo[GetWeaponTableData(WP_KNIFE)->ammoIndex]       = left;
 	ent->client->ps.ammo[GetWeaponTableData(WP_KNIFE_KABAR)->ammoIndex] = left;
+}
+
+/**
+ * @brief An ammo pack or cabinet gave n clips: that many knives back.
+ *        From AddMagicAmmo; whoever is full gets nothing.
+ */
+void vg_ThrowKnife_Refill(gentity_t *ent, int n)
+{
+	gclient_t *client = ent->client;
+
+	if (n <= 0 || client->vgKnivesThrown <= 0 || !vg_TK_Enabled() || !vg_TK_ClassAllowed(client))
+	{
+		return;
+	}
+	client->vgKnivesThrown = client->vgKnivesThrown > n ? client->vgKnivesThrown - n : 0;
+	vg_TK_NotifyCount(ent);
+}
+
+/** @brief Tail of the weapon-stats commands, "" while the feature is off. */
+const char *vg_ThrowKnife_WsTail(gentity_t *target)
+{
+	/* Static as the other tails: pasted straight into one va(). */
+	static char tail[VG_STAIL_MAX];
+
+	tail[0] = '\0';
+	if (target && target->client && vg_TK_Enabled())
+	{
+		const vg_tk_stats_t *k = &target->client->pers.vgKnifeStats;
+		int                 v[4];
+
+		v[0] = k->thrown;
+		v[1] = k->hits;
+		v[2] = k->kills;
+		v[3] = k->farthest;
+		vg_StatTail_Build(tail, VG_TK_WS_TAIL, v, 4);
+	}
+	return tail;
 }
 
 /**

@@ -411,6 +411,14 @@ void vg_ThrowKnife_Cmd(struct gentity_s *ent, unsigned int dwCommand, int value)
 /** @brief Around each player's Pmove (g_active.c): knives left in, throw out. */
 void vg_ThrowKnife_BeforePmove(struct gentity_s *ent);
 void vg_ThrowKnife_AfterPmove(struct gentity_s *ent);
+/** @brief Ammo pack / cabinet: up to n knives back (AddMagicAmmo). */
+void vg_ThrowKnife_Refill(struct gentity_s *ent, int n);
+/** @brief Tail " vgtk ..." of the ws / wws / gstats commands, "" = off. */
+const char *vg_ThrowKnife_WsTail(struct gentity_s *target);
+/** @brief The same for poisoned enemies: " vgpo ...", "" = off (g_vg_fun_poison.c). */
+const char *vg_FunPO_WsTail(struct gentity_s *target);
+/** @brief Do poison syringes run? Then MOD_SYRINGE is real damage (G_addStats). */
+qboolean vg_FunPO_On(void);
 
 /* ------------------------------------------------------------------ */
 /* Fun-mode feature pack (g_vg_funmods.c): shove, goomba stomp,       */
@@ -986,6 +994,8 @@ qboolean vg_FunPickAny_Allowed(struct gentity_s *ent, weapon_t weapon);
 weapon_t vg_FunPickAny_HeldPrimary(struct gclient_s *client);
 /** SetWolfSpawnWeapons: reset a foreign sess.playerWeapon to the class default. */
 void vg_FunPickAny_SpawnFix(struct gclient_s *client);
+/** @brief vg_fun_bothsmg: add the other of MP40 / Thompson at spawn (g_client.c). */
+void vg_FunBothSmg_Spawn(struct gclient_s *client, int primary, int ammo, int clip);
 
 /** Pack kinds for vg_FunPackThrow_Velocity (same bits as vg_fun_packthrow_packs). */
 #define VG_FUN_PACK_HEALTH 1

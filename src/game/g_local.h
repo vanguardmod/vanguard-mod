@@ -40,6 +40,8 @@
 #include "bg_public.h"
 #include "g_public.h"
 #include "g_cvars.h"
+#include "bg_vg_throwknife.h"   /* VanguardMod: vg_tk_stats_t */
+#include "bg_vg_stattail.h"    /* VanguardMod: vg_po_stats_t */
 #include "g_vg_ipaddr.h"   /* VanguardMod v0.23.0: IPv4 + IPv6 client addresses (client_ip size, ipFilter_t IPv6 part) */
 
 //==================================================================
@@ -927,6 +929,8 @@ typedef struct
 	/* VanguardMod fun mode: dog tag tally (g_vg_fun_dogtags.c). In pers
 	 * so it survives respawns and revives; ClientConnect clears it on
 	 * every map load / map_restart, so it is a per-map tally. */
+	vg_po_stats_t vgPoisonStats;        ///< VanguardMod fun mode: poisoned enemies on this map (g_vg_fun_poison.c)
+	vg_tk_stats_t vgKnifeStats;         ///< VanguardMod fun mode: thrown knives on this map (g_vg_throwknife.c)
 	int vgDogTags;            ///< enemy tags collected ("kill confirmed")
 	int vgDogTagsDenied;      ///< own team's tags saved ("denied")
 	/* VanguardMod fun mode (g_vg_fun_explosives.c, vg_fun_panzer_suicides):

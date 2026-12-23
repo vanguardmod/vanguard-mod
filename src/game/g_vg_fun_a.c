@@ -99,6 +99,7 @@ void vg_FunA_RegisterCvars(void)
 	 * _weapons: which weapon groups (1 light, 2 rifle-grenade rifles,
 	 * 4 scoped, 8 heavy). The stock heavy-weapon caps stay in force. */
 	vg_Fun_RegisterCvar("vg_fun_pickany",           "0",     CVAR_ARCHIVE);
+	vg_Fun_RegisterCvar("vg_fun_bothsmg",           "0",     CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_pickany_classes",   "0",     CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_pickany_weapons",   "15",    CVAR_ARCHIVE);
 

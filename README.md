@@ -326,6 +326,7 @@ features (all off / at cup values unless `vg_fun 1`):
 | Drop / give items (`/vg_drop weapon\|nade\|clip`); since v0.14.0 VanguardMod's own clip models | `vg_fun_drop`, `_weapons`, `_cooldown`, `_teamonly`, `_lifetime`, `_nades`, `_clips`, `_max`, `_perplayer`; since v0.25.0 `_self_grace` (ms the dropper cannot take his own grenade / clip back by touch) | v0.13.0 |
 | Insanity switches: instant spawn, infinite ammo, no charge cost (anti-crash: pause while entity slots run low); since v0.25.0 no charge cost also raises the airstrike / artillery budget per team and minute (default 30, `-1` = no limit, `0` = stock; never lower than stock), `!insanity firesupport` and the admin FIRE SUPPORT buttons | `vg_fun_instantspawn`, `vg_fun_infiniteammo`, `vg_fun_nocharge`, `_classes`, `_reserve`, `_firesupport` | v0.13.0; fire support budget v0.25.0 |
 | Any class picks up any weapon | `vg_fun_pickany`, `_classes`, `_weapons` | v0.13.0 |
+| MP40 and Thompson together | `vg_fun_bothsmg` | after v0.25.8 |
 | Pack throwing (further, higher, lobs) | `vg_fun_packthrow`, `_pitch`, `_up`, `_packs` | v0.13.0 |
 | Medics share adrenaline (`/vg_adrenother`, syringe, `+activate`) | `vg_fun_adrenshare`, `_range`, `_duration`, `_self`, `_xp` | v0.13.0 |
 | Take over a dead teammate's class | `vg_fun_classsteal`, `_ms`, `_classes`, `_ammo`, `_keep`, `_charge`, `_limits` | v0.13.0 |

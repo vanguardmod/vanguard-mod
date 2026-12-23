@@ -44,6 +44,7 @@
 
 #include "cg_local.h"
 #include "cg_vg_admin.h"   /* VanguardMod admin menu protocol */
+#include "cg_vg_throwknife.h" /* VanguardMod throwing knives: weapon-stats tail */
 #include "cg_vg_dogtags.h" /* VanguardMod dog tag stats: vgdt command, weapon-stats tail */
 #include "cg_vg_blueprint.h" /* VanguardMod Blueprint: vgbe events, vgbps scores, stats tails */
 #include "cg_vg_hns.h"     /* VanguardMod Hide 'n Seek radar pings: vghp command (v0.16.0) */
@@ -2600,6 +2601,9 @@ void CG_parseWeaponStatsGS_cmd(void)
 	 * the dog tag tail (only while the mode is selected); the +stats
 	 * window shows them as a row of its own (cg_info.c). */
 	gs->vgBp = CG_VG_BP_GameStatsTail(&iArg, &gs->vgBpBuilt, &gs->vgBpHauled, &gs->vgBpSabotages);
+	/* VanguardMod: thrown knives and poison, the last tails (cg_vg_throwknife.c). */
+	gs->vgKnives = CG_VgKnife_StatsTail(&iArg, &gs->vgKnifeStats);
+	gs->vgPoison = CG_VgPoison_StatsTail(&iArg, &gs->vgPoisonStats);
 	gs->vgXP = xp;   /* VanguardMod v0.25.0-dev2: the XP of the rank row */
 
 #if defined(FEATURE_RATING) && defined(FEATURE_PRESTIGE)
@@ -2923,6 +2927,8 @@ void CG_parseWeaponStats_cmd(void(txt_dump) (const char *))
 	/* VanguardMod Blueprint: its tail follows the dog tag tail (the
 	 * server's order, bg_vg_blueprint.h VG_BP_WS_TAIL). */
 	CG_VG_BP_WeaponStatsTail(&iArg, txt_dump);
+	CG_VgKnife_WeaponStatsTail(&iArg, txt_dump);
+	CG_VgPoison_WeaponStatsTail(&iArg, txt_dump);
 
 	if (!fFull)
 	{

@@ -263,6 +263,7 @@ static const char *const s_whitelist[] =
 	"vg_fun_drop_clips",
 	"vg_fun_drop_max",
 	"vg_fun_drop_perplayer",
+	"vg_fun_bothsmg",
 	"vg_fun_pickany",
 	"vg_fun_pickany_classes",
 	"vg_fun_pickany_weapons",

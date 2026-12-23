@@ -32,6 +32,11 @@ static int vg_tk_clamp(int v, int lo, int hi)
 	return v < lo ? lo : (v > hi ? hi : v);
 }
 
+int vg_TK_ClampCount(int n)
+{
+	return vg_tk_clamp(n, 0, VG_TK_COUNT_MAX);
+}
+
 int vg_TK_Charge(int heldMs, int chargeTime)
 {
 	chargeTime = vg_tk_clamp(chargeTime, 0, VG_TK_CHARGE_MAX);
@@ -153,4 +158,9 @@ void vg_TK_HandPose(float wind, int sinceMs, float move[3], float turn[3])
 	move[2] = 2.5f * w;
 	turn[0] = -24.0f * w;
 	turn[2] = 10.0f * w;
+}
+
+int vg_TK_Metres(int units)
+{
+	return (units + 20) / 40;
 }

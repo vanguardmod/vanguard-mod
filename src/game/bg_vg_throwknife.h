@@ -64,10 +64,18 @@
 /* Floor = the slope a player can stand on (pmove's MIN_WALK_NORMAL). */
 #define VG_TK_FLOOR_NORMAL_Z   0.7f
 
+/* Knives per life (vg_fun_throwknives_count). The limit keeps a typo from
+ * flooding the map with entities. */
+#define VG_TK_COUNT_DEFAULT    3
+#define VG_TK_COUNT_MAX        20
+
 /* Parameters of the event EV_VG_KNIFE. */
 #define VG_TK_EV_THROW         0   /**< on the player: swing sound, hand animation */
 #define VG_TK_EV_PICKUP        1   /**< on the player: pick-up sound */
 #define VG_TK_EV_BOUNCE        2   /**< temp entity: the blade rings off a surface */
+
+/** @brief A vg_fun_throwknives_count within its limits. */
+int vg_TK_ClampCount(int n);
 
 /** @brief Charge (0..VG_TK_FULL) after holding for heldMs. */
 int vg_TK_Charge(int heldMs, int chargeTime);
@@ -95,5 +103,21 @@ int vg_TK_Bounce(const float in[3], const float normal[3], int contacts, float o
  * @param[out] turn    pitch / yaw / roll offset in degrees
  */
 void vg_TK_HandPose(float wind, int sinceMs, float move[3], float turn[3]);
+
+/* Tail of the weapon-stats commands (bg_vg_stattail.h), only while
+ * throwing knives are on: " vgtk <thrown> <hits> <kills> <farthest>".
+ * The numbers are the fields below, in this order. */
+#define VG_TK_WS_TAIL "vgtk"
+
+typedef struct
+{
+	int thrown;
+	int hits;        /**< enemies hit */
+	int kills;
+	int farthest;    /**< farthest hit in game units, 0 = none yet */
+} vg_tk_stats_t;
+
+/** @brief Game units as whole metres (a player is 72 units and 1.8 m tall). */
+int vg_TK_Metres(int units);
 
 #endif /* VANGUARD_GAME_BG_VG_THROWKNIFE_H */

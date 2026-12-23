@@ -4446,6 +4446,35 @@ static void PM_HandleRecoil(void)
 
 //#define DO_WEAPON_DBG 1
 
+/** On, and for this class? The same for prediction and server. */
+static qboolean vg_pm_knife_class(const playerState_t *ps)
+{
+	int classes;
+
+	if (!vg_pm_fun_on("vg_fun_throwknives"))
+	{
+		return qfalse;
+	}
+	classes = vg_pm_cvar_int("vg_fun_throwknives_classes", 0);
+	return (classes == 0 || (classes & (1 << ps->stats[STAT_PLAYER_CLASS]))) ? qtrue : qfalse;
+}
+
+/**
+ * @brief VanguardMod fun mode: how many throwing knives this player is
+ *        short of (BG_AddMagicAmmo). Bots never throw, so never any.
+ */
+int vg_BG_KnivesMissing(const playerState_t *ps)
+{
+	int max;
+
+	if (!vg_pm_knife_class(ps))
+	{
+		return 0;
+	}
+	max = vg_TK_ClampCount(vg_pm_cvar_int("vg_fun_throwknives_count", VG_TK_COUNT_DEFAULT));
+	return max - ps->ammo[GetWeaponTableData(WP_KNIFE)->ammoIndex];
+}
+
 /**
  * @brief VanguardMod fun mode: may this player wind up a throwing knife?
  *
@@ -4456,14 +4485,7 @@ static void PM_HandleRecoil(void)
  */
 static qboolean vg_pm_knife_allowed(void)
 {
-	int classes;
-
-	if (!vg_pm_fun_on("vg_fun_throwknives"))
-	{
-		return qfalse;
-	}
-	classes = vg_pm_cvar_int("vg_fun_throwknives_classes", 0);
-	if (classes && !(classes & (1 << pm->ps->stats[STAT_PLAYER_CLASS])))
+	if (!vg_pm_knife_class(pm->ps))
 	{
 		return qfalse;
 	}

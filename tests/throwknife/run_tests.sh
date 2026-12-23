@@ -18,5 +18,6 @@ trap 'rm -rf "${WORK:?}"' EXIT
 # shellcheck disable=SC2086  # CC may carry flags ("cc -m32")
 ${CC} -std=c90 -Wall -Wextra -pedantic -Werror -I"${ROOT}/src/game" \
 	"${ROOT}/tests/throwknife/test_vg_throwknife.c" "${ROOT}/src/game/bg_vg_throwknife.c" \
+	"${ROOT}/src/game/bg_vg_stattail.c" \
 	-o "${WORK}/test_vg_throwknife" -lm
 "${WORK}/test_vg_throwknife"

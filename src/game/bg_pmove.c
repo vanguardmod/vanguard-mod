@@ -120,6 +120,8 @@ int vg_ModeZombie_PmJump(int team);
  * mode runs with vg_mode_trickjump_stamina 1, from the server's own
  * packed "vgt" state (same reason as vg_ModeZombie_PmJump). */
 int vg_ModeTrickjump_PmNoFatigue(void);
+int vg_ModeTrickjump_PmGhost(void);
+int vg_ModeTrickjump_Running(void);
 /* VanguardMod fun-mode map settings: the server branch reads the
  * *effective* value (a map's override such as vg_fun_doublejump 1 from
  * worldspawn / maps/<mapname>.vgfun, otherwise the raw cvar). Defined in
@@ -168,6 +170,50 @@ static qboolean vg_pm_trickjump_nofatigue(void)
 #else
 	return vg_ModeTrickjump_PmNoFatigue() ? qtrue : qfalse;
 #endif
+}
+
+/**
+ * @brief VanguardMod game mode Trickjump: the two things of a step that
+ *        both sides must do alike.
+ *
+ * 1. Players pass through each other (vg_mode_trickjump_ghost).
+ * 2. The pressed keys go into stats[STAT_PS_FLAGS] (STAT_VG_KEY_*), so
+ *    the key display also works for whoever is followed and in demos: a
+ *    snapshot carries no user commands. Only in this mode; elsewhere the
+ *    bits stay 0 and nobody learns what another player presses.
+ */
+static void vg_pm_trickjump_step(void)
+{
+	int      keys = 0;
+	qboolean run, ghost;
+
+#ifdef CGAMEDLL
+	{
+		const char *vgt = Info_ValueForKey(CG_ConfigString(CS_VG_FUN), VG_TJ_CS_KEY);
+
+		run   = vgt[0] ? qtrue : qfalse;
+		ghost = vg_TJ_PmGhost(vgt) ? qtrue : qfalse;
+	}
+#else
+	run   = vg_ModeTrickjump_Running() ? qtrue : qfalse;
+	ghost = vg_ModeTrickjump_PmGhost() ? qtrue : qfalse;
+#endif
+
+	if (run && pm->ps->persistant[PERS_TEAM] != TEAM_SPECTATOR)
+	{
+		keys |= pm->cmd.forwardmove > 0 ? STAT_VG_KEY_FORWARD : 0;
+		keys |= pm->cmd.forwardmove < 0 ? STAT_VG_KEY_BACK : 0;
+		keys |= pm->cmd.rightmove < 0 ? STAT_VG_KEY_LEFT : 0;
+		keys |= pm->cmd.rightmove > 0 ? STAT_VG_KEY_RIGHT : 0;
+		keys |= pm->cmd.upmove > 0 ? STAT_VG_KEY_JUMP : 0;
+		keys |= pm->cmd.upmove < 0 ? STAT_VG_KEY_CROUCH : 0;
+		keys |= (pm->cmd.buttons & BUTTON_SPRINT) ? STAT_VG_KEY_SPRINT : 0;
+		if (ghost)
+		{
+			pm->tracemask &= ~CONTENTS_BODY;
+		}
+	}
+	pm->ps->stats[STAT_PS_FLAGS] = (pm->ps->stats[STAT_PS_FLAGS] & ~STAT_VG_KEY_MASK) | keys;
 }
 
 /**
@@ -6296,6 +6342,8 @@ void PmoveSingle(pmove_t *pmove)
 		pm->cmd.wbuttons    = 0;
 		pm->cmd.buttons    &= ~(BUTTON_ATTACK | BUTTON_ACTIVATE | BUTTON_SPRINT);
 	}
+
+	vg_pm_trickjump_step();
 
 	if (pm->ps->stats[STAT_HEALTH] <= 0)
 	{

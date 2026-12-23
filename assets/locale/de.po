@@ -6652,9 +6652,6 @@ msgstr "noch kein Parcours auf dieser Map (Admins: /vg_tj_zone)"
 msgid "leave the start zone to start the timer"
 msgstr "verlasse die Startzone, um die Zeit zu starten"
 
-msgid "UPS"
-msgstr "UPS"
-
 msgid "CP %d/%d"
 msgstr "CP %d/%d"
 
@@ -9488,3 +9485,15 @@ msgstr "  Messer geworfen {1}, Treffer {2}, Kills {3}, weitester Treffer {4} m"
 
 msgid "  enemies poisoned {1}, poison damage {2}, kills {3}"
 msgstr "  Gegner vergiftet {1}, Gift-Schaden {2}, Kills {3}"
+
+msgid "JUMP"
+msgstr "SPRUNG"
+
+msgid "DUCK"
+msgstr "DUCKEN"
+
+msgid "SPRINT"
+msgstr "SPRINT"
+
+msgid "%d UPS   max %d"
+msgstr "%d UPS   max. %d"

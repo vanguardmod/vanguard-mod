@@ -192,6 +192,11 @@ vmCvar_t cg_vgHideMeter;     /* VanguardMod Hide 'n Seek visibility meter (cg_vg
 vmCvar_t cg_vgHideCamBind;   /* VanguardMod: the one-time F5 bind of vg_hidecam was tried */
 vmCvar_t cg_vgModeHud;       /* VanguardMod v0.18.0: shared game-mode HUD + intermission banner (cg_vg_mode.c) */
 vmCvar_t cg_vgTjHud;         /* VanguardMod Trickjump HUD bits: 1 timer, 2 speed, 4 splits, 8 zone outlines (cg_vg_trickjump.c) */
+vmCvar_t cg_vgTjKeys;        /* VanguardMod Trickjump: show the pressed keys, 1 in the mode, 2 always (cg_vg_tjhud.c) */
+vmCvar_t cg_vgTjKeysX;       /* its place: from the middle of the screen */
+vmCvar_t cg_vgTjKeysY;       /* and from the top (0..480) */
+vmCvar_t cg_vgTjStrafe;      /* the strafe bar */
+vmCvar_t cg_vgTjJumps;       /* the speeds of the last jumps */
 /* VanguardMod chat makeover (cg_vg_chat.c): see the table entries below */
 vmCvar_t cg_vgChatStyle;
 vmCvar_t cg_vgChatStyleTyping;
@@ -473,6 +478,11 @@ static cvarTable_t cvarTable[] =
 	 * results, 8 zone outlines; 15 = all, 0 = none. The player's own
 	 * choice, archived (a speed meter is personal taste). */
 	{ &cg_vgTjHud,                            "cg_vgTjHud",                            "15",          CVAR_ARCHIVE,                 0 },
+	{ &cg_vgTjKeys,                            "cg_vgTjKeys",                         "1",            CVAR_ARCHIVE,                 0 },
+	{ &cg_vgTjKeysX,                           "cg_vgTjKeysX",                        "95",           CVAR_ARCHIVE,                 0 },
+	{ &cg_vgTjKeysY,                           "cg_vgTjKeysY",                        "330",          CVAR_ARCHIVE,                 0 },
+	{ &cg_vgTjStrafe,                          "cg_vgTjStrafe",                       "1",            CVAR_ARCHIVE,                 0 },
+	{ &cg_vgTjJumps,                           "cg_vgTjJumps",                        "1",            CVAR_ARCHIVE,                 0 },
 	/* VanguardMod game mode Freeze Tag (cg_vg_freezetag.c): what of its
 	 * HUD to show, bits 1 thaw bar, 2 frost veil and frozen text, 4 team
 	 * line ("Axis 4/6 standing ..."); 7 = all, 0 = none. Archived, the

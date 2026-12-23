@@ -90,7 +90,10 @@ static const vg_tj_setting_def_t s_vg_tj_settings[VG_TJ_NUM_SETTINGS] =
 	/* v0.22.0 map clock (bg_vg_mode.h "Map clock"): -1 = the map's own
 	 * timelimit, the behaviour before; servers opt in to 0 / N. Appended
 	 * last so every older index (and the docs order) stays. */
-	{ "vg_mode_trickjump_maptime", "-1", -1, 1440 }
+	{ "vg_mode_trickjump_maptime", "-1", -1, 1440 },
+	/* Runners pass through each other: somebody practising on the course
+	 * must not be able to stand in the way of a record. */
+	{ "vg_mode_trickjump_ghost", "1", 0, 1 }
 };
 
 const vg_tj_setting_def_t *vg_TJ_Setting(int i)
@@ -1384,7 +1387,7 @@ int vg_TJ_RecParse(const char *text, vg_tj_table_t *t, int *bad, int *foreign)
 
 int vg_TJ_PackCS(char *out, int size, const vg_tj_cs_t *s)
 {
-	int vals[5], i, n = 0;
+	int vals[6], i, n = 0;
 
 	if (!out || size <= 0)
 	{
@@ -1392,7 +1395,8 @@ int vg_TJ_PackCS(char *out, int size, const vg_tj_cs_t *s)
 	}
 	out[0] = '\0';
 	if (!s || s->zver < 0 || s->zver > 99999 || (s->ready != 0 && s->ready != 1) || s->ncps < 0
-	    || s->ncps > VG_TJ_MAX_CPS || (s->markers != 0 && s->markers != 1) || (s->stamina != 0 && s->stamina != 1))
+	    || s->ncps > VG_TJ_MAX_CPS || (s->markers != 0 && s->markers != 1) || (s->stamina != 0 && s->stamina != 1)
+	    || (s->ghost != 0 && s->ghost != 1))
 	{
 		return 0;
 	}
@@ -1401,7 +1405,8 @@ int vg_TJ_PackCS(char *out, int size, const vg_tj_cs_t *s)
 	vals[2] = s->ncps;
 	vals[3] = s->markers;
 	vals[4] = s->stamina;
-	for (i = 0; i < 5; i++)
+	vals[5] = s->ghost;
+	for (i = 0; i < 6; i++)
 	{
 		if ((i > 0 && !vg_tj_putStr(out, size, &n, " ")) || !vg_tj_putInt(out, size, &n, vals[i]))
 		{
@@ -1414,7 +1419,7 @@ int vg_TJ_PackCS(char *out, int size, const vg_tj_cs_t *s)
 
 int vg_TJ_UnpackCS(const char *in, vg_tj_cs_t *s)
 {
-	int        vals[5], i;
+	int        vals[6], i;
 	const char *p = in;
 
 	memset(s, 0, sizeof(*s));
@@ -1422,7 +1427,7 @@ int vg_TJ_UnpackCS(const char *in, vg_tj_cs_t *s)
 	{
 		return 0;
 	}
-	for (i = 0; i < 5; i++)
+	for (i = 0; i < 6; i++)
 	{
 		int digits = 0, v = 0;
 
@@ -1449,7 +1454,7 @@ int vg_TJ_UnpackCS(const char *in, vg_tj_cs_t *s)
 		}
 		vals[i] = v;
 	}
-	if (*p || vals[1] > 1 || vals[2] > VG_TJ_MAX_CPS || vals[3] > 1 || vals[4] > 1)
+	if (*p || vals[1] > 1 || vals[2] > VG_TJ_MAX_CPS || vals[3] > 1 || vals[4] > 1 || vals[5] > 1)
 	{
 		return 0;
 	}
@@ -1458,6 +1463,7 @@ int vg_TJ_UnpackCS(const char *in, vg_tj_cs_t *s)
 	s->ncps    = vals[2];
 	s->markers = vals[3];
 	s->stamina = vals[4];
+	s->ghost   = vals[5];
 	return 1;
 }
 
@@ -1466,4 +1472,11 @@ int vg_TJ_PmNoFatigue(const char *packed)
 	vg_tj_cs_t s;
 
 	return (vg_TJ_UnpackCS(packed, &s) && s.stamina) ? 1 : 0;
+}
+
+int vg_TJ_PmGhost(const char *packed)
+{
+	vg_tj_cs_t s;
+
+	return (vg_TJ_UnpackCS(packed, &s) && s.ghost) ? 1 : 0;
 }

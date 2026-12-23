@@ -757,6 +757,17 @@ void PmovePredict(pmove_t *pmove, float frametime);
  */
 #define STAT_VG_FT_FROZEN       0x00000008
 
+/* VanguardMod game mode Trickjump: the keys this player holds, for the key
+ * display (vg_pm_trickjump_step in bg_pmove.c). 0 in every other mode. */
+#define STAT_VG_KEY_FORWARD     0x00000010
+#define STAT_VG_KEY_BACK        0x00000020
+#define STAT_VG_KEY_LEFT        0x00000040
+#define STAT_VG_KEY_RIGHT       0x00000080
+#define STAT_VG_KEY_JUMP        0x00000100
+#define STAT_VG_KEY_CROUCH      0x00000200
+#define STAT_VG_KEY_SPRINT      0x00000400
+#define STAT_VG_KEY_MASK        0x000007f0
+
 /**
  * @enum statIndex_t
  * @brief player_state->stats[] indexes

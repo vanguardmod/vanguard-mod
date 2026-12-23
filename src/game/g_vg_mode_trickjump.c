@@ -796,6 +796,7 @@ static void vg_TJ_BuildCS(void)
 	cs.ncps    = vg_TJ_CourseCpCount(&s_tj.course);
 	cs.markers = vg_TJ_Get(VG_TJ_MARKERS) ? 1 : 0;
 	cs.stamina = vg_TJ_Get(VG_TJ_STAMINA) ? 1 : 0;
+	cs.ghost   = vg_TJ_Get(VG_TJ_GHOST) ? 1 : 0;
 	if (!vg_TJ_PackCS(s_tj.cs, sizeof(s_tj.cs), &cs))
 	{
 		s_tj.cs[0] = '\0';
@@ -1818,6 +1819,12 @@ static void vg_TJ_StatsFields(char *buf, int size)
 int vg_ModeTrickjump_PmNoFatigue(void)
 {
 	return s_tj.cs[0] ? vg_TJ_PmNoFatigue(s_tj.cs) : 0;
+}
+
+/** @brief The same for "players do not block each other". */
+int vg_ModeTrickjump_PmGhost(void)
+{
+	return s_tj.cs[0] ? vg_TJ_PmGhost(s_tj.cs) : 0;
 }
 
 /**

@@ -77,7 +77,7 @@ static void test_settings(void)
 	/* v0.22.0 map clock: -1 (the map's own timelimit) by default, so a
 	 * server that never heard of it plays exactly as before; appended last
 	 * (older indices unchanged), range -1 .. a day. */
-	check(VG_TJ_MAPTIME == VG_TJ_NUM_SETTINGS - 1, "maptime appended at the end");
+	check(VG_TJ_GHOST == VG_TJ_NUM_SETTINGS - 1 && VG_TJ_MAPTIME == VG_TJ_GHOST - 1, "new settings are appended at the end");
 	check(!strcmp(vg_TJ_Setting(VG_TJ_MAPTIME)->def, "-1"), "maptime -1 (map timelimit) by default");
 	check(!strcmp(vg_TJ_Setting(VG_TJ_MAPTIME)->cvar, "vg_mode_trickjump_maptime"), "maptime cvar name");
 	check(vg_TJ_Clamp(VG_TJ_MAPTIME, -9) == -1 && vg_TJ_Clamp(VG_TJ_MAPTIME, 99999) == 1440, "maptime clamp -1 .. 1440");
@@ -518,18 +518,20 @@ static void test_cs(void)
 	s.ncps    = 3;
 	s.markers = 1;
 	s.stamina = 1;
-	check(vg_TJ_PackCS(buf, sizeof(buf), &s) > 0 && !strcmp(buf, "12 1 3 1 1"), "pack");
-	check(vg_TJ_UnpackCS(buf, &u) && u.zver == 12 && u.ready == 1 && u.ncps == 3 && u.markers == 1 && u.stamina == 1, "unpack");
+	s.ghost   = 1;
+	check(vg_TJ_PackCS(buf, sizeof(buf), &s) > 0 && !strcmp(buf, "12 1 3 1 1 1"), "pack");
+	check(vg_TJ_UnpackCS(buf, &u) && u.zver == 12 && u.ready == 1 && u.ncps == 3 && u.markers == 1 && u.stamina == 1 && u.ghost == 1, "unpack");
 	check(vg_TJ_PackCS(buf, 4, &s) == 0 && buf[0] == '\0', "pack too small");
 	s.ncps = 17;
 	check(vg_TJ_PackCS(buf, sizeof(buf), &s) == 0, "pack refuses bad ncps");
-	check(!vg_TJ_UnpackCS("12 1 3 1", &u), "too few fields");
-	check(!vg_TJ_UnpackCS("12 1 3 1 1 1", &u), "too many fields");
-	check(!vg_TJ_UnpackCS("12 2 3 1 1", &u), "bad ready");
-	check(!vg_TJ_UnpackCS("123456 1 3 1 1", &u), "overlong zver");
-	check(!vg_TJ_UnpackCS("-1 1 3 1 1", &u) && u.zver == 0, "garbage gives an empty state");
+	check(!vg_TJ_UnpackCS("12 1 3 1 1", &u), "too few fields");
+	check(!vg_TJ_UnpackCS("12 1 3 1 1 1 1", &u), "too many fields");
+	check(!vg_TJ_UnpackCS("12 2 3 1 1 1", &u), "bad ready");
+	check(!vg_TJ_UnpackCS("123456 1 3 1 1 1", &u), "overlong zver");
+	check(!vg_TJ_UnpackCS("-1 1 3 1 1 1", &u) && u.zver == 0, "garbage gives an empty state");
 	check(!vg_TJ_UnpackCS(NULL, &u) && !vg_TJ_UnpackCS("", &u), "empty");
-	check(vg_TJ_PmNoFatigue("1 1 0 1 1") == 1 && vg_TJ_PmNoFatigue("1 1 0 1 0") == 0, "stamina flag for pmove");
+	check(vg_TJ_PmNoFatigue("1 1 0 1 1 0") == 1 && vg_TJ_PmNoFatigue("1 1 0 1 0 1") == 0, "stamina flag for pmove");
+	check(vg_TJ_PmGhost("1 1 0 1 0 1") == 1 && vg_TJ_PmGhost("1 1 0 1 1 0") == 0 && vg_TJ_PmGhost(NULL) == 0, "ghost flag for pmove");
 	check(vg_TJ_PmNoFatigue(NULL) == 0 && vg_TJ_PmNoFatigue("x") == 0, "no key = stock stamina");
 }
 

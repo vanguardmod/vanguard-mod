@@ -439,6 +439,7 @@ static const char *const s_whitelist[] =
 	"vg_mode_trickjump_toplist",
 	"vg_mode_trickjump_announce",
 	"vg_mode_trickjump_maptime",
+	"vg_mode_trickjump_ghost",
 	"vg_mode_trickjump_loadout",
 	/* Last Man Standing (g_vg_mode_lms.c): every setting, so a map
 	 * built for it brings its own pace (a short hurry-up on a small map,

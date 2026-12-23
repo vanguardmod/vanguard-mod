@@ -11545,6 +11545,18 @@ msgstr ""
 msgid "^3Enemies poisoned: ^7%3d   ^3Kills: ^7%3d   ^3Damage: ^7%d\n"
 msgstr ""
 
+#: src/cgame/cg_vg_tjhud.c
+msgid "JUMP"
+msgstr ""
+
+#: src/cgame/cg_vg_tjhud.c
+msgid "DUCK"
+msgstr ""
+
+#: src/cgame/cg_vg_tjhud.c
+msgid "SPRINT"
+msgstr ""
+
 #: src/cgame/cg_vg_trickjump.c
 msgid "no course on this map yet (admins: /vg_tj_zone)"
 msgstr ""
@@ -11553,8 +11565,9 @@ msgstr ""
 msgid "leave the start zone to start the timer"
 msgstr ""
 
+#, c-format
 #: src/cgame/cg_vg_trickjump.c
-msgid "UPS"
+msgid "%d UPS   max %d"
 msgstr ""
 
 #, c-format

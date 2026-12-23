@@ -687,15 +687,39 @@ spot where somebody stands is refused. `/tjreset` is not called
 reaches the server). The three commands are on Options -> Controls ->
 VANGUARDMOD (TRICKJUMP, no default keys).
 
-**Spectating.** Spectators following a player see his timer, speed and
-splits (run states go to everybody).
+**Ghosts.** Players pass through each other (`_ghost` 1, after v0.25.8), so
+nobody can stand in the way of a run. Somebody inside your own body is not
+drawn.
+
+**Jump help** (after v0.25.8, all three on by default, each with its own
+switch):
+
+- **Pressed keys** (`cg_vgTjKeys`): W A S D, jump, duck and sprint light up
+  while they are held. `2` shows your own keys in every mode.
+  `cg_vgTjKeysX` / `cg_vgTjKeysY` move the block.
+- **Strafe bar** (`cg_vgTjStrafe`), in the air: the white mark is where you
+  look. Inside the green range you gain speed, at the gold mark the most.
+  It is calculated from the game's own air movement for the keys you hold,
+  and it knows that a held jump key costs speed.
+- **Jump speeds** (`cg_vgTjJumps`): the speed at each of the last eight
+  jumps, green = faster than the one before, red = slower. The speed line
+  also shows the highest speed. `/load`, `/tjreset` and a new run start
+  the list again.
+
+*Deutsch:* Spieler laufen durcheinander hindurch. Neu auf dem Bildschirm:
+gedrückte Tasten, ein Balken, der zeigt, wohin man in der Luft schauen
+muss (weiß = dein Blick, grün = schneller, gold = am schnellsten), und das
+Tempo der letzten Sprünge.
+
+**Spectating.** Spectators following a player see his timer, speed, splits
+and the jump help with his keys (also in demos). His keys are sent only in
+this mode and only to those who follow him.
 
 **Not in this version:** rocket and grenade jumps are possible with a
 loadout word that carries the weapon (`class`, or a war word such as
 `panzer`): with `_selfdamage 0` the knockback stays and the damage goes;
-there is no extra tuning for them. Players still collide with each
-other (no ghosting), and the physics are the stock ETLegacy ones (no
-forced `pmove_fixed`).
+there is no extra tuning for them. The physics are the stock ETLegacy
+ones (no forced `pmove_fixed`).
 
 **Cvars** (also map-settable in `.vgfun`):
 
@@ -717,11 +741,15 @@ forced `pmove_fixed`).
 | `vg_mode_trickjump_toplist` | `10` | 1..50 | lines of `/tjtop` |
 | `vg_mode_trickjump_announce` | `1` | 0..2 | 0 records only to the player, 1 records to everybody, 2 every finish to everybody |
 | `vg_mode_trickjump_maptime` | `-1` | -1..1440 | map clock while the mode runs: -1 the map's timelimit, N minutes for the jump session; 0 falls back to the timelimit (no rounds could end the map) ([Map time](#map-time-v0220), v0.22.0) |
+| `vg_mode_trickjump_ghost` | `1` | 0/1 | players pass through each other (after v0.25.8) |
 | `vg_mode_trickjump_loadout` | `knife` | word | weapons: `class` (the class loadout) or a weapon-war word (`knife`, `pistol`, `smg`, `rifle`, `panzer`, ...); a typo means `knife` |
 
 Player side: `cg_vgTjHud` (archived, default `15`): bit 1 the timer, 2
 the speed meter (UPS, horizontal units per second), 4 splits, results
-and the record line, 8 the zone outlines.
+and the record line, 8 the zone outlines. Jump help: `cg_vgTjKeys`
+(0 off, 1 in this mode, 2 always), `cg_vgTjKeysX` (`95`, from the middle
+of the screen), `cg_vgTjKeysY` (`330`, from the top), `cg_vgTjStrafe`
+(`1`), `cg_vgTjJumps` (`1`).
 
 **What players see** (English and German): under the crosshair the
 timer (grey `0:00.000` and "leave the start zone to start the timer"

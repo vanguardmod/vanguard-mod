@@ -1747,6 +1747,16 @@ msgstr ""
 
 #. vg_Tr
 #: src/game/g_vg_admin_more.c
+msgid "  knives thrown {1}, hits {2}, kills {3}, farthest hit {4} m"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "  enemies poisoned {1}, poison damage {2}, kills {3}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
 msgid "most kills: ^2{1}^7 by {2}"
 msgstr ""
 
@@ -10414,6 +10424,34 @@ msgid "Denied"
 msgstr ""
 
 #: src/cgame/cg_info.c
+msgid "Knives thrown"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "Knife hits"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "Knife kills"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "Farthest hit"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "Enemies poisoned"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "Poison kills"
+msgstr ""
+
+#: src/cgame/cg_info.c
+msgid "Poison damage"
+msgstr ""
+
+#: src/cgame/cg_info.c
 msgid "Built"
 msgstr ""
 
@@ -11495,6 +11533,16 @@ msgstr ""
 #, c-format
 #: src/cgame/cg_vg_oitc.c
 msgid "Lives %d   Kills %d"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_throwknife.c
+msgid "^3Knives thrown: ^7%3d   ^3Hits: ^7%3d   ^3Kills: ^7%3d   ^3Farthest: ^7%d m\n"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_throwknife.c
+msgid "^3Enemies poisoned: ^7%3d   ^3Kills: ^7%3d   ^3Damage: ^7%d\n"
 msgstr ""
 
 #: src/cgame/cg_vg_trickjump.c

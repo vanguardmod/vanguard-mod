@@ -58,4 +58,14 @@ void CG_VgKnife_Draw2D(void);
 /** @brief Does the HUD show a knife count? (feature on for this server) */
 qboolean CG_VgKnife_ShowCount(void);
 
+/** @brief +stats window: read the server's knife tail at *iArg. qtrue = show it. */
+qboolean CG_VgKnife_StatsTail(int *iArg, vg_tk_stats_t *out);
+
+/** @brief The same for /weaponstats in the console. */
+void CG_VgKnife_WeaponStatsTail(unsigned int *iArg, void (*txt_dump)(const char *));
+
+/** @brief The tail of the poison syringes after it, the same two ways. */
+qboolean CG_VgPoison_StatsTail(int *iArg, vg_po_stats_t *out);
+void CG_VgPoison_WeaponStatsTail(unsigned int *iArg, void (*txt_dump)(const char *));
+
 #endif /* VANGUARD_CGAME_CG_VG_THROWKNIFE_H */

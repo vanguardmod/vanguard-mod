@@ -1391,6 +1391,8 @@ void SetWolfSpawnWeapons(gclient_t *client)
 	// add primary weapon (set to current weapon)
 	weaponPrimary = weaponClassInfo->weapon;
 	AddWeaponToPlayer(client, weaponClassInfo->weapon, weaponClassInfo->startingAmmo, weaponClassInfo->startingClip, qtrue);
+	/* VanguardMod fun mode: MP40 and Thompson together (vg_fun_bothsmg). */
+	vg_FunBothSmg_Spawn(client, weaponClassInfo->weapon, weaponClassInfo->startingAmmo, weaponClassInfo->startingClip);
 
 	//
 	// secondary weapon

@@ -1308,6 +1308,31 @@ void CG_GameStatsDraw(void)
 			CG_VgGS_AddPair(rank, &nRank, _("Dog tags"), vg_lookBot, "%d", gs->vgDogTagsCollected);
 			CG_VgGS_AddPair(rank, &nRank, _("Denied"), vg_lookText, "%d", gs->vgDogTagsDenied);
 		}
+		/* thrown knives (fun feature), only while the server sends them */
+		if (gs->vgKnives)
+		{
+			const vg_tk_stats_t *k = &gs->vgKnifeStats;
+
+			if (nRank & 1)
+			{
+				CG_VgGS_AddPair(rank, &nRank, "", vg_lookText, "%s", "");
+			}
+			CG_VgGS_AddPair(rank, &nRank, _("Knives thrown"), vg_lookText, "%d", k->thrown);
+			CG_VgGS_AddPair(rank, &nRank, _("Knife hits"), vg_lookText, "%d", k->hits);
+			CG_VgGS_AddPair(rank, &nRank, _("Knife kills"), vg_lookBot, "%d", k->kills);
+			CG_VgGS_AddPair(rank, &nRank, _("Farthest hit"), vg_lookText, "%d m", vg_TK_Metres(k->farthest));
+		}
+		/* poisoned enemies (fun feature), the same way */
+		if (gs->vgPoison)
+		{
+			if (nRank & 1)
+			{
+				CG_VgGS_AddPair(rank, &nRank, "", vg_lookText, "%s", "");
+			}
+			CG_VgGS_AddPair(rank, &nRank, _("Enemies poisoned"), vg_lookText, "%d", gs->vgPoisonStats.injected);
+			CG_VgGS_AddPair(rank, &nRank, _("Poison kills"), vg_lookBot, "%d", gs->vgPoisonStats.kills);
+			CG_VgGS_AddPair(rank, &nRank, _("Poison damage"), vg_lookText, "%d", gs->vgPoisonStats.damage);
+		}
 		/* VanguardMod game mode Blueprint: the player's map totals, only
 		 * while the server sends them (the mode is selected). Built
 		 * stages as "2.7" (his per-mille shares of completed stages). */

@@ -2338,6 +2338,7 @@ qboolean BG_PlayerTouchesObjective(playerState_t *ps, entityState_t *item, int a
 qboolean BG_PlayerTouchesItem(playerState_t *ps, entityState_t *item, int atTime);
 qboolean BG_PlayerSeesItem(playerState_t *ps, entityState_t *item, int atTime);
 qboolean BG_AddMagicAmmo(playerState_t *ps, int *skill, team_t teamNum, int numOfClips);
+int vg_BG_KnivesMissing(const playerState_t *ps);   /* VanguardMod: bg_pmove.c, throwing knives an ammo pack could refill */
 
 int PM_IdleAnimForWeapon(int weapon);
 

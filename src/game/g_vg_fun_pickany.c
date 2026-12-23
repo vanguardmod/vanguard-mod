@@ -65,6 +65,8 @@
 #include "g_vanguard.h"
 #include "g_vg_fun_a.h"
 
+void AddWeaponToPlayer(gclient_t *client, weapon_t weapon, int ammo, int ammoclip, qboolean setcurrent);   /* g_client.c, no header */
+
 qboolean vg_FunA_IsAnyClassPrimary(weapon_t w)
 {
 	int team, pc, i;
@@ -214,4 +216,23 @@ void vg_FunPickAny_SpawnFix(gclient_t *client)
 	{
 		client->sess.latchPlayerWeapon = client->sess.playerWeapon;
 	}
+}
+
+/**
+ * @brief vg_fun_bothsmg: who spawns with the MP40 gets the Thompson as
+ *        well and the other way round, each with its own ammo. Both sit on
+ *        the same weapon key (cgame's bank 3), pressing it again switches.
+ *
+ *        Only the stock loadout comes here, so weapon wars, game modes and
+ *        the knife round are not affected. Bots keep one: Omni-bot chooses
+ *        between the two by its own rules and would keep switching.
+ */
+void vg_FunBothSmg_Spawn(gclient_t *client, int primary, int ammo, int clip)
+{
+	if ((primary != WP_MP40 && primary != WP_THOMPSON) || !vg_Fun_GetInt("vg_fun_bothsmg", 0)
+	    || (g_entities[client - level.clients].r.svFlags & SVF_BOT))
+	{
+		return;
+	}
+	AddWeaponToPlayer(client, primary == WP_MP40 ? WP_THOMPSON : WP_MP40, ammo, clip, qfalse);
 }

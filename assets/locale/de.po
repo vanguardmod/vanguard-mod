@@ -9455,3 +9455,36 @@ msgstr "^3!rmsubnetban:^7 Netz {1} ist nicht mehr gebannt"
 
 msgid "^3!rmsubnetban:^7 but the file could not be written (see the server console)"
 msgstr "^3!rmsubnetban:^7 aber die Datei ließ sich nicht schreiben (siehe Server-Konsole)"
+
+msgid "Knives thrown"
+msgstr "Geworfene Messer"
+
+msgid "Knife hits"
+msgstr "Messer-Treffer"
+
+msgid "Knife kills"
+msgstr "Messer-Kills"
+
+msgid "Farthest hit"
+msgstr "Weitester Treffer"
+
+msgid "Enemies poisoned"
+msgstr "Gegner vergiftet"
+
+msgid "Poison kills"
+msgstr "Gift-Kills"
+
+msgid "Poison damage"
+msgstr "Gift-Schaden"
+
+msgid "^3Knives thrown: ^7%3d   ^3Hits: ^7%3d   ^3Kills: ^7%3d   ^3Farthest: ^7%d m\n"
+msgstr "^3Geworfene Messer: ^7%3d   ^3Treffer: ^7%3d   ^3Kills: ^7%3d   ^3Weitester: ^7%d m\n"
+
+msgid "^3Enemies poisoned: ^7%3d   ^3Kills: ^7%3d   ^3Damage: ^7%d\n"
+msgstr "^3Gegner vergiftet: ^7%3d   ^3Kills: ^7%3d   ^3Schaden: ^7%d\n"
+
+msgid "  knives thrown {1}, hits {2}, kills {3}, farthest hit {4} m"
+msgstr "  Messer geworfen {1}, Treffer {2}, Kills {3}, weitester Treffer {4} m"
+
+msgid "  enemies poisoned {1}, poison damage {2}, kills {3}"
+msgstr "  Gegner vergiftet {1}, Gift-Schaden {2}, Kills {3}"

@@ -51,6 +51,8 @@
 #include "../qcommon/q_unicode.h"
 #include "../renderercommon/tr_types.h"
 #include "../game/bg_public.h"
+#include "../game/bg_vg_throwknife.h"   /* VanguardMod: vg_tk_stats_t */
+#include "../game/bg_vg_stattail.h"    /* VanguardMod: vg_po_stats_t */
 #include "cg_public.h"
 #include "cg_cvars.h"
 #include "../ui/ui_shared.h"
@@ -2214,6 +2216,10 @@ typedef struct
 	float vgAlive;              /* % of the time in a team spent alive     */
 	int vgXP;                   /* sum of the skill XP (as strRank)        */
 	qboolean vgDogTags;         /* dog tag tail present (fun feature on)   */
+	qboolean vgKnives;          /* throwing-knife tail present (feature on) */
+	vg_tk_stats_t vgKnifeStats;
+	qboolean vgPoison;          /* poison tail present (feature on)        */
+	vg_po_stats_t vgPoisonStats;
 	int vgDogTagsCollected, vgDogTagsDenied;
 	qboolean vgBp;              /* Blueprint tail present (mode selected)  */
 	int vgBpBuilt;              /* per-mille stage shares (1000 = 1 stage)  */

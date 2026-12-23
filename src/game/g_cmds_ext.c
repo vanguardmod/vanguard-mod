@@ -1473,7 +1473,7 @@ void G_statsall_cmd(gentity_t *ent, unsigned int dwCommand, int fDump)
 		/* VanguardMod v0.15.0: dog tag tail ("" while the feature is off),
 		 * then Blueprint's " vgbp b h s" ("" while the mode is not
 		 * selected) - the order the cgame reads them in. */
-		CP(va("ws %s%s%s\n", G_createStats(player), vg_FunDT_WsTail(player), vg_ModeBlueprint_WsTail(player)));
+		CP(va("ws %s%s%s%s%s\n", G_createStats(player), vg_FunDT_WsTail(player), vg_ModeBlueprint_WsTail(player), vg_ThrowKnife_WsTail(player), vg_FunPO_WsTail(player)));
 	}
 }
 

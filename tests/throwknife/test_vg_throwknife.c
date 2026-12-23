@@ -29,6 +29,8 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <string.h>
+#include "bg_vg_stattail.h"
 #include "bg_vg_throwknife.h"
 
 static int s_run, s_fail;
@@ -46,6 +48,28 @@ static void check(int ok, const char *what)
 static float len(const float v[3])
 {
 	return (float)sqrt((double)(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]));
+}
+
+static const char *s_argv[8];
+static const char *arg(int i)
+{
+	return i >= 0 && i < 8 && s_argv[i] ? s_argv[i] : "";
+}
+
+/* build, split like the engine does, parse */
+static int tail_trip(const int *in, int *out)
+{
+	static char buf[VG_STAIL_MAX];
+	int         n = 1;
+	char        *p;
+
+	vg_StatTail_Build(buf, VG_TK_WS_TAIL, in, 4);
+	s_argv[0] = "gstats";
+	for (p = strtok(buf, " "); p && n < 8; p = strtok(NULL, " "))
+	{
+		s_argv[n++] = p;
+	}
+	return n == 6 && vg_StatTail_Parse(arg, 1, VG_TK_WS_TAIL, out, 4);
 }
 
 int main(void)
@@ -109,6 +133,21 @@ int main(void)
 	}
 	check(ok, "hand moves without a jump");
 	check(len(move) < 0.01f && len(turn) < 0.01f, "hand is back in time");
+
+	/* statistics tail */
+	{
+		static const int a[4] = { 12, 5, 2, 1480 }, big[4] = { 2000000000, 0, -4, 999999 };
+		int              v[4];
+
+		check(tail_trip(a, v) && !memcmp(a, v, sizeof(a)), "tail round trip");
+		check(tail_trip(big, v) && v[0] == 999999 && v[2] == 0 && v[3] == 999999, "tail clamped");
+		check(!vg_StatTail_Parse(arg, 0, VG_TK_WS_TAIL, v, 4) && v[0] == 0, "no tail");
+		check(!vg_StatTail_Parse(arg, 1, VG_PO_WS_TAIL, v, 3), "another tail");
+		s_argv[4] = "x";
+		check(!vg_StatTail_Parse(arg, 1, VG_TK_WS_TAIL, v, 4) && v[0] == 0 && v[1] == 0, "broken tail");
+		check(vg_TK_Metres(0) == 0 && vg_TK_Metres(400) == 10, "metres");
+		check(vg_TK_ClampCount(-1) == 0 && vg_TK_ClampCount(5) == 5 && vg_TK_ClampCount(99) == VG_TK_COUNT_MAX, "count limits");
+	}
 
 	printf("throwknife: %d checks, %d failed\n", s_run, s_fail);
 	return s_fail ? 1 : 0;

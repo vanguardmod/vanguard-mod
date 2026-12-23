@@ -33,7 +33,16 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   *Deutsch:* Wurfmesser: Taste halten zum Ausholen, loslassen zum Werfen.
   Länger halten = schneller und mehr Schaden. Mit Bewegung, Ladebalken,
   Abprallern, Geräuschen und Zähler im HUD.
-- New cvars: `vg_records`, `vg_fun_crazyspeed`, `_min`, `_max`,
+- **Throwing knives and ammo:** ammo packs and ammo cabinets give knives
+  back. *Deutsch:* Munitionspacks füllen Wurfmesser auf.
+- **Thrown knives and poison in the statistics:** knives thrown, hits,
+  kills and the farthest hit; enemies poisoned, poison kills and damage (in
+  `+stats`, `/weaponstats` and `!stats`). A poison death now reads "was
+  poisoned by" and counts as a kill. *Deutsch:* Wurfmesser und Gift stehen
+  in der Statistik, Gift-Kills zählen.
+- **MP40 and Thompson at the same time:** `vg_fun_bothsmg 1`. *Deutsch:*
+  beide Maschinenpistolen gleichzeitig.
+- New cvars: `vg_fun_bothsmg`, `vg_records`, `vg_fun_crazyspeed`, `_min`, `_max`,
   `_interval`, `vg_fun_throwknives_chargetime` (600 ms for a full throw).
   `vg_fun_throwknives_speed` is now the speed of a full throw, default
   1800 instead of 1500 (a saved value stays).

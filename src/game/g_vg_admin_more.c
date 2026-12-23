@@ -62,7 +62,12 @@ static void vg_more_sum(const gclient_t *cl, vg_sum_t *s)
 		}
 	}
 	/* The syringe counts a revive as a hit (g_weapon.c). */
-	s->revives  = (int)cl->sess.aWeaponStats[WS_SYRINGE].hits;
+	/* ... and poisoning an enemy as well (vg_FunPO_Inject). */
+	s->revives = (int)cl->sess.aWeaponStats[WS_SYRINGE].hits - cl->pers.vgPoisonStats.injected;
+	if (s->revives < 0)
+	{
+		s->revives = 0;
+	}
 	s->atts     = (int)atts;
 	s->accuracy = atts ? (int)(1000.0f * hits / atts) : 0;
 }
@@ -95,6 +100,18 @@ void vg_admin_cmdStats(vg_admin_ctx_t *ctx)
 	vg_Admin_Reply(ctx, "  headshots %d, accuracy %.1f percent, revives %d", s.headshots, s.accuracy / 10.0f, s.revives);
 	vg_Admin_Reply(ctx, "  damage given %d, received %d, XP %d", cl->sess.damage_given, cl->sess.damage_received,
 	               cl->ps.stats[STAT_XP]);
+	if (vg_Fun_GetInt("vg_fun_throwknives", 0))
+	{
+		const vg_tk_stats_t *k = &cl->pers.vgKnifeStats;
+
+		vg_Admin_Reply(ctx, "  knives thrown %d, hits %d, kills %d, farthest hit %d m", k->thrown, k->hits, k->kills, vg_TK_Metres(k->farthest));
+	}
+	if (vg_FunPO_On())
+	{
+		const vg_po_stats_t *p = &cl->pers.vgPoisonStats;
+
+		vg_Admin_Reply(ctx, "  enemies poisoned %d, poison damage %d, kills %d", p->injected, p->damage, p->kills);
+	}
 }
 
 /* ------------------------------------------------------------------ */
@@ -215,8 +232,7 @@ void vg_Records_MapEnd(void)
 		v[VG_REC_KILLS]     = cl->sess.kills;
 		v[VG_REC_HEADSHOTS] = s.headshots;
 		v[VG_REC_DAMAGE]    = cl->sess.damage_given;
-		/* Poison syringes (fun mode) count their hits there as well. */
-		v[VG_REC_REVIVES]   = vg_Fun_GetInt("vg_fun_poison", 0) ? 0 : s.revives;
+		v[VG_REC_REVIVES]   = s.revives;
 		v[VG_REC_ACCURACY]  = s.atts >= VG_REC_MIN_ATTS ? s.accuracy : 0;
 		for (k = 0; k < VG_REC_KINDS; k++)
 		{

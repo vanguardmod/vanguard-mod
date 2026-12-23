@@ -169,7 +169,12 @@ int Add_Ammo(gentity_t *ent, weapon_t weapon, int count, qboolean fillClip)
  */
 qboolean AddMagicAmmo(gentity_t *receiver, int numOfClips)
 {
-	return BG_AddMagicAmmo(&receiver->client->ps, receiver->client->sess.skill, receiver->client->sess.sessionTeam, numOfClips);
+	/* VanguardMod fun mode: throwing knives, one per clip. Asked before,
+	 * because the answer needs the old count. */
+	qboolean added = BG_AddMagicAmmo(&receiver->client->ps, receiver->client->sess.skill, receiver->client->sess.sessionTeam, numOfClips);
+
+	vg_ThrowKnife_Refill(receiver, numOfClips);
+	return added;
 }
 
 /**

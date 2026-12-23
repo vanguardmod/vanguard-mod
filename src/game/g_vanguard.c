@@ -773,6 +773,8 @@ static const char *s_vg_fun_cs_keys[] =
 	"vg_fun_throwknives",
 	"vg_fun_throwknives_classes",
 	"vg_fun_throwknives_chargetime",
+	"vg_fun_bothsmg",                /* weapon key 3 switches between the two */
+	"vg_fun_throwknives_count",      /* may an ammo pack be picked up for knives? */
 	/* Fun-mode pack (g_vg_funmods.c), pmove values cgame predicts:
 	 * PM_Sprint reads _infinitesprint every frame, and
 	 * PM_BeginWeaponReload scales the reload time with _weaponwar_reload

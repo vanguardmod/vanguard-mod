@@ -677,6 +677,7 @@ static void vg_admin_cmdMap(vg_admin_ctx_t *ctx)
 	fileHandle_t f;
 	int          len;
 	char         path[MAX_QPATH];
+	char         next[MAX_CVAR_VALUE_STRING];
 
 	if (ctx->args.argc < 2)
 	{
@@ -699,7 +700,16 @@ static void vg_admin_cmdMap(vg_admin_ctx_t *ctx)
 		return;
 	}
 	trap_FS_FCloseFile(f);
-	trap_SendConsoleCommand(EXEC_APPEND, va("map %s\n", ctx->args.argv[1]));
+	/* The engine resets "nextmap" to "map_restart 0" on every map load
+	 * (sv_init.c), expecting the caller to set it again. Without that the
+	 * server repeated the chosen map forever and left its rotation (an
+	 * official server ran one map for 13 hours, 2026-12-22). So put the
+	 * old value back after the load, exactly like the map vote does
+	 * (G_Map_v). The value comes from the server's own config, never from
+	 * the admin. */
+	trap_Cvar_VariableStringBuffer("nextmap", next, sizeof(next));
+	trap_SendConsoleCommand(EXEC_APPEND, va("map %s%s\n", ctx->args.argv[1],
+	                                        next[0] ? va("; set nextmap \"%s\"", next) : ""));
 	vg_Admin_Announce("^3map:^7 changing to %s by %s^7", ctx->args.argv[1], ctx->name);
 	vg_Admin_Log(ctx, "ok", -1, ctx->args.argv[1]);
 }

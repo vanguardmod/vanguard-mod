@@ -1604,6 +1604,30 @@ int vg_AdminDB_ClearWarns(vg_admin_db_t *db, const char *id)
 	return removed;
 }
 
+int vg_AdminDB_RemoveLastWarn(vg_admin_db_t *db, const char *id)
+{
+	int i, best = -1;
+
+	for (i = 0; i < db->numWarns; i++)
+	{
+		/* >=: of two in the same second the later one in the table. */
+		if (!strcmp(db->warns[i].id, id) && (best < 0 || db->warns[i].created >= db->warns[best].created))
+		{
+			best = i;
+		}
+	}
+	if (best < 0)
+	{
+		return 0;
+	}
+	for (i = best; i < db->numWarns - 1; i++)
+	{
+		db->warns[i] = db->warns[i + 1];
+	}
+	db->numWarns--;
+	return 1;
+}
+
 /* Compact a record table, keeping entries for which keep() says 1. */
 static int vg_admin_pruneTable(vg_admin_rec_t *t, int *n, int now, int expireSecs, int isWarn)
 {

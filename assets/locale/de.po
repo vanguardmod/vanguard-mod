@@ -9296,3 +9296,162 @@ msgstr "Spaß: weinen und gackern"
 
 msgid "Fun: enemy uniform (!disguise)"
 msgstr "Spaß: Uniform des Gegners (!disguise)"
+
+msgid "compare the two teams on this map"
+msgstr "die zwei Teams auf dieser Karte vergleichen"
+
+msgid "the country players connect from"
+msgstr "aus welchem Land die Spieler verbunden sind"
+
+msgid "set your own XP and skills back to zero"
+msgstr "die eigenen XP und Skills auf null setzen"
+
+msgid "take back the last warning of a player, or all"
+msgstr "die letzte Verwarnung eines Spielers zurücknehmen, oder alle"
+
+msgid "details of a local ban (numbers: !showbans)"
+msgstr "Einzelheiten zu einem lokalen Bann (Nummern: !showbans)"
+
+msgid "ban the whole network of a player (can hit neighbours; admins always get in)"
+msgstr "das ganze Netz eines Spielers bannen (kann Nachbarn treffen; Admins kommen immer rein)"
+
+msgid "list the banned networks"
+msgstr "gebannte Netze zeigen"
+
+msgid "lift the ban of a network (numbers: !subnets)"
+msgstr "den Bann eines Netzes aufheben (Nummern: !subnets)"
+
+msgid "^3usage:^7 !dewarn <player|#id> [all]"
+msgstr "^3Aufruf:^7 !dewarn <Spieler|#Id> [all]"
+
+msgid "^3!dewarn:^7 nothing is stored about that player (a bot, or no valid cl_guid)"
+msgstr "^3!dewarn:^7 zu diesem Spieler ist nichts gespeichert (Bot oder keine gültige cl_guid)"
+
+msgid "^3!dewarn:^7 {1}^7 has no warnings"
+msgstr "^3!dewarn:^7 {1}^7 hat keine Verwarnungen"
+
+msgid "^3dewarn:^7 a warning of {1}^7 was taken back by {2}^7, left: {3}"
+msgstr "^3dewarn:^7 eine Verwarnung von {1}^7 wurde von {2}^7 zurückgenommen, übrig: {3}"
+
+msgid "^3!dewarn:^7 warnings of {1}^7 left: {2}"
+msgstr "^3!dewarn:^7 Verwarnungen von {1}^7 übrig: {2}"
+
+msgid "^3usage:^7 !baninfo <ban number>   (numbers: !showbans)"
+msgstr "^3Aufruf:^7 !baninfo <Bann-Nummer>   (Nummern: !showbans)"
+
+msgid "^3!baninfo:^7 there is no local ban #{1}"
+msgstr "^3!baninfo:^7 es gibt keinen lokalen Bann #{1}"
+
+msgid "^3!baninfo:^7 local ban #{1}: {2}^7 (#{3})"
+msgstr "^3!baninfo:^7 lokaler Bann #{1}: {2}^7 (#{3})"
+
+msgid "  banned on {1} UTC by {2}"
+msgstr "  gebannt am {1} UTC von {2}"
+
+msgid "  permanent"
+msgstr "  dauerhaft"
+
+msgid "  expired"
+msgstr "  abgelaufen"
+
+msgid "  until {1} UTC, {2} left"
+msgstr "  bis {1} UTC, noch {2}"
+
+msgid "  reason: {1}"
+msgstr "  Grund: {1}"
+
+msgid "  {1}^7: unknown"
+msgstr "  {1}^7: unbekannt"
+
+msgid "^3!country:^7 countries are off on this server (g_countryflags 0)"
+msgstr "^3!country:^7 Länder sind auf diesem Server aus (g_countryflags 0)"
+
+msgid "^3!country:^7"
+msgstr "^3!country:^7"
+
+msgid "^3!country:^7 only bots are here"
+msgstr "^3!country:^7 hier sind nur Bots"
+
+msgid "^3!teamstats:^7 the players who are in the teams now, on this map"
+msgstr "^3!teamstats:^7 die Spieler, die jetzt in den Teams sind, auf dieser Karte"
+
+msgid "^1Axis^7: {1} players ({2} bots)"
+msgstr "^1Achsen^7: {1} Spieler ({2} Bots)"
+
+msgid "^4Allies^7: {1} players ({2} bots)"
+msgstr "^4Alliierte^7: {1} Spieler ({2} Bots)"
+
+msgid "  kills ^2{1}^7, deaths ^1{2}^7, damage given {3}"
+msgstr "  Kills ^2{1}^7, Tode ^1{2}^7, Schaden {3}"
+
+msgid "^3!resetmyxp:^7 only in the game"
+msgstr "^3!resetmyxp:^7 nur im Spiel"
+
+msgid "^3!resetmyxp:^7 this sets your XP and skills back to zero for good. Sure? Then type: !resetmyxp yes"
+msgstr "^3!resetmyxp:^7 das setzt deine XP und Skills endgültig auf null. Sicher? Dann schreib: !resetmyxp yes"
+
+msgid "^3!resetmyxp:^7 your XP and skills are back to zero"
+msgstr "^3!resetmyxp:^7 deine XP und Skills stehen wieder auf null"
+
+msgid "^3usage:^7 !subnetban <player|address[/bits]> [duration] [reason]   duration: 30m 2h 7d 1w ... or perm"
+msgstr "^3Aufruf:^7 !subnetban <Spieler|Adresse[/Bits]> [Dauer] [Grund]   Dauer: 30m 2h 7d 1w ... oder perm"
+
+msgid "^3!subnetban:^7 a duration needs a unit: 30m, 2h, 7d, 1w (or perm)"
+msgstr "^3!subnetban:^7 eine Dauer braucht eine Einheit: 30m, 2h, 7d, 1w (oder perm)"
+
+msgid "^3!subnetban:^7 you may only ban for a limited time: !subnetban <player> <duration> [reason]"
+msgstr "^3!subnetban:^7 du darfst nur auf Zeit bannen: !subnetban <Spieler> <Dauer> [Grund]"
+
+msgid "^3!subnetban:^7 that range is too big (at most /{1}, IPv6 /{2})"
+msgstr "^3!subnetban:^7 der Bereich ist zu groß (höchstens /{1}, IPv6 /{2})"
+
+msgid "^3!subnetban:^7 that is not an address range, for example 192.0.2.0/24"
+msgstr "^3!subnetban:^7 das ist kein Adressbereich, Beispiel: 192.0.2.0/24"
+
+msgid "^3!subnetban:^7 that player has no network address (a bot or a local player)"
+msgstr "^3!subnetban:^7 dieser Spieler hat keine Netzadresse (Bot oder lokaler Spieler)"
+
+msgid "^3!subnetban:^7 players with an admin level always get in; use !ban"
+msgstr "^3!subnetban:^7 Spieler mit Admin-Level kommen immer rein; nimm !ban"
+
+msgid "^3!subnetban:^7 you are in that network yourself"
+msgstr "^3!subnetban:^7 du bist selbst in diesem Netz"
+
+msgid "^3!subnetban:^7 the list is full ({1}); remove old ones with !rmsubnetban"
+msgstr "^3!subnetban:^7 die Liste ist voll ({1}); alte mit !rmsubnetban entfernen"
+
+msgid "^3!subnetban:^7 the ban works until the end of the map, but the file could not be written (see the server console)"
+msgstr "^3!subnetban:^7 der Bann gilt bis zum Kartenende, aber die Datei ließ sich nicht schreiben (siehe Server-Konsole)"
+
+msgid "^3!subnetban:^7 network {1} is banned ({2}), number {3}"
+msgstr "^3!subnetban:^7 Netz {1} ist gebannt ({2}), Nummer {3}"
+
+msgid "^3ban:^7 the network of {1}^7 was banned by {2}"
+msgstr "^3ban:^7 das Netz von {1}^7 wurde von {2}^7 gebannt"
+
+msgid "  nobody from that network is here now"
+msgstr "  aus diesem Netz ist gerade niemand hier"
+
+msgid "^3usage:^7 !subnets [page]"
+msgstr "^3Aufruf:^7 !subnets [Seite]"
+
+msgid "^3!subnets:^7 no network is banned"
+msgstr "^3!subnets:^7 kein Netz ist gebannt"
+
+msgid "^3!subnets:^7 banned networks, page {1}/{2}"
+msgstr "^3!subnets:^7 gebannte Netze, Seite {1}/{2}"
+
+msgid "  #{1} {2} {3} by {4}^7: {5}"
+msgstr "  #{1} {2} {3} von {4}^7: {5}"
+
+msgid "^3usage:^7 !rmsubnetban <number>   (numbers: !subnets)"
+msgstr "^3Aufruf:^7 !rmsubnetban <Nummer>   (Nummern: !subnets)"
+
+msgid "^3!rmsubnetban:^7 there is no subnet ban #{1}"
+msgstr "^3!rmsubnetban:^7 es gibt keinen Netz-Bann #{1}"
+
+msgid "^3!rmsubnetban:^7 network {1} is no longer banned"
+msgstr "^3!rmsubnetban:^7 Netz {1} ist nicht mehr gebannt"
+
+msgid "^3!rmsubnetban:^7 but the file could not be written (see the server console)"
+msgstr "^3!rmsubnetban:^7 aber die Datei ließ sich nicht schreiben (siehe Server-Konsole)"

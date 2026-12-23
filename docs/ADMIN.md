@@ -105,7 +105,7 @@ to letter strings (key `letters`, see below).
 |------------|--------|--------|
 | `help` | `h` | `!help` |
 | `admintest` | `a` | `!admintest` |
-| `time` | `t` | `!time`, `!uptime` (v0.25.8) |
+| `time` | `t` | `!time`, `!uptime`, `!maplist` (v0.25.8) |
 | `listplayers` | `i` | `!listplayers` |
 | `kick` | `k` | `!kick` |
 | `ban` | `b` | `!ban` with a duration |
@@ -340,6 +340,7 @@ seven days?).
 | `!pause` / `!unpause` | | referee pause of the running match; it goes on after 10 seconds (v0.25.8) |
 | `!spec` | `<player>` | go to the spectators and watch this player; a team locked against spectators stays locked (v0.25.8) |
 | `!resetxp` | `<player>` | XP and skills back to zero (v0.25.8) |
+| `!maplist` | `[part of a name]` | the maps installed on the server, the running one in green, and the next one of the rotation; for everybody with `time` (v0.25.8) |
 | `!uptime` | | how long the server and the map have been running (v0.25.8) |
 | `!cancelvote` / `!passvote` | | cancel / pass the running vote |
 | `!rename` | `<player> <new name>` | change a player's name |

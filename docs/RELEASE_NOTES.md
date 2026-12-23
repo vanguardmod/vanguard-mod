@@ -5,7 +5,7 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
 
 ## v0.25.8 — More admin commands, your own commands, map rotation fix (2026-12-23)
 
-> **New admin commands and a fix for `!map`.** Admins get 22 new commands,
+> **New admin commands and a fix for `!map`.** Admins get 23 new commands,
 > many known from other ET mods and some of our own. Server owners can
 > write their own commands. After `!map` the server goes on with its
 > normal map rotation. One new cvar (`vg_fun_tyranny_time`), one new
@@ -38,6 +38,10 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
 - **Match commands:** `!pause` / `!unpause`, `!spec <player>` (watch a
   player), `!resetxp <player>` and `!uptime`. *Deutsch:* Spiel anhalten,
   einem Spieler zuschauen, XP zurücksetzen, Laufzeit zeigen.
+- **`!maplist [part of a name]`** lists the maps installed on the server
+  and the next one of the rotation, for every player. *Deutsch:* zeigt
+  allen Spielern, welche Karten auf dem Server sind und welche als
+  Nächstes kommt.
 - **Your own commands:** server owners write them into
   `vg_admincmds.cfg` (name, one console line, allowed levels). The server
   creates a commented example, `!readconfig` loads changes. Player names

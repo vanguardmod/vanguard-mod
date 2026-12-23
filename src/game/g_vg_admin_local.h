@@ -347,6 +347,9 @@ void vg_AdminGui_QueueBanners(int slot);
 /** @brief Drop a slot's queued GUI lists (disconnect, map change). */
 void vg_AdminGui_Reset(int slot);
 
+/** @brief The next map of the rotation, "" = unknown (g_vg_banner.c). */
+void vg_Banner_NextMapNow(char *out, int size);
+
 /* -------- v0.25.8: custom commands (g_vg_admin_custom.c) -------- */
 
 /** @brief Whether name is one of the mod's own commands. */

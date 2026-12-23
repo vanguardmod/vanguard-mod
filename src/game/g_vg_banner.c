@@ -224,6 +224,15 @@ static const char *vg_bnr_lookup(void *ctx, const char *cvarName)
 	return buf[idx];
 }
 
+/* The map the rotation goes to next ("" = unknown), for !maplist. */
+void vg_Banner_NextMapNow(char *out, int size)
+{
+	char raw[256];
+
+	trap_Cvar_VariableStringBuffer("nextmap", raw, sizeof(raw));
+	vg_Banner_NextMap(raw, vg_bnr_lookup, NULL, out, size);
+}
+
 /* Build the text of banner b for the current server state. */
 static void vg_bnr_compose(const vg_banner_t *b, char *out, int size)
 {

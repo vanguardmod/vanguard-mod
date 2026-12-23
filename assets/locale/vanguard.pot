@@ -387,6 +387,11 @@ msgstr ""
 
 #. vg_Tr
 #: src/game/g_vg_admin.c
+msgid "list the maps installed on this server, and the next one"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin.c
 msgid "slot, level, short id, team and name of every player"
 msgstr ""
 
@@ -508,6 +513,16 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_admin.c
 msgid "^3!time:^7 server time {1}-{2}-{3} {4}:{5}:{6} (local), {7} UTC"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin.c
+msgid "^3!maplist:^7 only the first {1} are shown; use !maplist <part of the name>"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin.c
+msgid "^3!maplist:^7 {1} maps, now: ^2{2}^7, next: ^3{3}"
 msgstr ""
 
 #. vg_Tr

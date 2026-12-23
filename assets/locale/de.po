@@ -9119,3 +9119,12 @@ msgstr "Einem Spieler zuschauen (!spec)"
 
 msgid "Reset a player's XP"
 msgstr "XP eines Spielers zurücksetzen"
+
+msgid "list the maps installed on this server, and the next one"
+msgstr "zeigen, welche Karten auf dem Server sind und welche als Nächstes kommt"
+
+msgid "^3!maplist:^7 {1} maps, now: ^2{2}^7, next: ^3{3}"
+msgstr "^3!maplist:^7 {1} Karten, jetzt: ^2{2}^7, danach: ^3{3}"
+
+msgid "^3!maplist:^7 only the first {1} are shown; use !maplist <part of the name>"
+msgstr "^3!maplist:^7 nur die ersten {1} werden gezeigt; nimm !maplist <Teil des Namens>"

@@ -105,6 +105,7 @@ static void vg_admin_cmdHelp(vg_admin_ctx_t *ctx);
 static void vg_admin_cmdAdmintest(vg_admin_ctx_t *ctx);
 static void vg_admin_cmdTime(vg_admin_ctx_t *ctx);
 static void vg_admin_cmdUptime(vg_admin_ctx_t *ctx);
+static void vg_admin_cmdMaplist(vg_admin_ctx_t *ctx);
 static void vg_admin_cmdListplayers(vg_admin_ctx_t *ctx);
 static void vg_admin_cmdSetlevel(vg_admin_ctx_t *ctx);
 static void vg_admin_cmdLevlist(vg_admin_ctx_t *ctx);
@@ -119,6 +120,7 @@ static const vg_admin_cmd_t vg_admin_baseCmds[] =
 	{ "admintest",   VG_PERM_ADMINTEST,   vg_admin_cmdAdmintest,   "",                  VG_N_("show everybody your admin level") },
 	{ "time",        VG_PERM_TIME,        vg_admin_cmdTime,        "",                  VG_N_("show the server time") },
 	{ "uptime",      VG_PERM_TIME,        vg_admin_cmdUptime,      "",                  VG_N_("show how long the server and this map have been running") },
+	{ "maplist",     VG_PERM_TIME,        vg_admin_cmdMaplist,     "[part of a name]",  VG_N_("list the maps installed on this server, and the next one") },
 	{ "listplayers", VG_PERM_LISTPLAYERS, vg_admin_cmdListplayers, "",                  VG_N_("slot, level, short id, team and name of every player") },
 	{ "setlevel",    VG_PERM_SETLEVEL,    vg_admin_cmdSetlevel,    "<player|#id> <level>", VG_N_("set the admin level of a player (#id also for stored admins who are offline)") },
 	{ "levlist",     VG_PERM_LEVLIST,     vg_admin_cmdLevlist,     "",                  VG_N_("list the admin levels") },
@@ -2147,6 +2149,80 @@ static void vg_admin_cmdTime(vg_admin_ctx_t *ctx)
 	 * times are shown in, so both are given. */
 	vg_Admin_Reply(ctx, "^3!time:^7 server time %04d-%02d-%02d %02d:%02d:%02d (local), %s UTC",
 	               qt.tm_year + 1900, qt.tm_mon + 1, qt.tm_mday, qt.tm_hour, qt.tm_min, qt.tm_sec, utc);
+}
+
+static int QDECL vg_admin_cmpNames(const void *a, const void *b)
+{
+	return Q_stricmp(*(const char *const *)a, *(const char *const *)b);
+}
+
+/* v0.25.8 !maplist: every map this server can load (maps/<name>.bsp, loose or
+ * in a pk3), sorted, the running one marked. Like !uptime it uses the
+ * "time" permission, so every player may look: which maps a server has
+ * is no secret, and !map checks its own permission. */
+static void vg_admin_cmdMaplist(vg_admin_ctx_t *ctx)
+{
+	static char       buf[32768];
+	static const char *names[1024];
+	const char        *want = ctx->args.argc > 1 ? ctx->args.argv[1] : "";
+	char              *p    = buf, next[64], line[128];
+	int               n, i, num = 0, shown = 0, inLine = 0;
+
+	n = trap_FS_GetFileList("maps", ".bsp", buf, sizeof(buf));
+	for (i = 0; i < n && num < (int)ARRAY_LEN(names); i++)
+	{
+		int len = (int)strlen(p);
+
+		if (len > 4)
+		{
+			char *q;
+
+			p[len - 4] = '\0';                  /* without ".bsp" */
+			for (q = p; *q; q++)
+			{
+				if (*q == '"' || *q == '%' || *q == ';' || *q == '^' || (unsigned char)*q < 32)
+				{
+					*q = '_';                   /* file names are foreign text */
+				}
+			}
+			names[num++] = p;
+		}
+		p += len + 1;
+	}
+	qsort(names, num, sizeof(names[0]), vg_admin_cmpNames);
+
+	line[0] = '\0';
+	for (i = 0; i < num; i++)
+	{
+		/* The same map loose and in a pk3 is listed once. */
+		if ((want[0] && !Q_stristr(names[i], want)) || (i > 0 && !Q_stricmp(names[i], names[i - 1])))
+		{
+			continue;
+		}
+		/* A client has 64 slots for reliable commands and is dropped when
+		 * they overflow; 240 names take about 16 of them. */
+		if (++shown > 240)
+		{
+			continue;
+		}
+		Q_strcat(line, sizeof(line), va("%s%-24.32s^7 ", !Q_stricmp(names[i], level.rawmapname) ? "^2" : "", names[i]));
+		if (++inLine == 3)
+		{
+			vg_Admin_Reply(ctx, "  %s", line);
+			line[0] = '\0';
+			inLine  = 0;
+		}
+	}
+	if (inLine)
+	{
+		vg_Admin_Reply(ctx, "  %s", line);
+	}
+	if (shown > 240)
+	{
+		vg_Admin_Reply(ctx, "^3!maplist:^7 only the first %d are shown; use !maplist <part of the name>", 240);
+	}
+	vg_Banner_NextMapNow(next, sizeof(next));
+	vg_Admin_Reply(ctx, "^3!maplist:^7 %d maps, now: ^2%s^7, next: ^3%s", shown, level.rawmapname, next[0] ? next : "?");
 }
 
 /* v0.25.8: level.time counts on over map changes since the server

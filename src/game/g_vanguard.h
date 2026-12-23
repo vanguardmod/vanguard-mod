@@ -873,6 +873,15 @@ void vg_FunAdmin_RegisterCvars(void);
  * vg_fun_tyranny 1); for vg_funinfo / vg_status. */
 qboolean vg_FunAdmin_On(void);
 
+/* v0.25.8, g_vg_fun_fx.c: admin fun commands with a duration. */
+void vg_FunFx_RegisterCvars(void);
+/** @brief Before pmove (ClientThink_real, last): freeze, view, gravity. */
+void vg_FunFx_PreMove(struct gentity_s *ent, usercmd_t *ucmd);
+/** @brief Once per server frame: timers, lights, rockets, party. */
+void vg_FunFx_Frame(void);
+/** @brief A health pack / cabinet cures the admin's poison. */
+void vg_FunFx_Cure(struct gentity_s *ent);
+
 /** @brief Forget per-map state (from vg_Fun_Init, every map start). */
 void vg_FunC_Init(void);
 

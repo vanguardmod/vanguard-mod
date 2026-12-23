@@ -104,6 +104,7 @@ static int      vg_admin_nextHistorySave;
 static void vg_admin_cmdHelp(vg_admin_ctx_t *ctx);
 static void vg_admin_cmdAdmintest(vg_admin_ctx_t *ctx);
 static void vg_admin_cmdTime(vg_admin_ctx_t *ctx);
+static void vg_admin_cmdUptime(vg_admin_ctx_t *ctx);
 static void vg_admin_cmdListplayers(vg_admin_ctx_t *ctx);
 static void vg_admin_cmdSetlevel(vg_admin_ctx_t *ctx);
 static void vg_admin_cmdLevlist(vg_admin_ctx_t *ctx);
@@ -117,6 +118,7 @@ static const vg_admin_cmd_t vg_admin_baseCmds[] =
 	{ "help",        VG_PERM_HELP,        vg_admin_cmdHelp,        "[command]",         VG_N_("list the commands you may use, or show one") },
 	{ "admintest",   VG_PERM_ADMINTEST,   vg_admin_cmdAdmintest,   "",                  VG_N_("show everybody your admin level") },
 	{ "time",        VG_PERM_TIME,        vg_admin_cmdTime,        "",                  VG_N_("show the server time") },
+	{ "uptime",      VG_PERM_TIME,        vg_admin_cmdUptime,      "",                  VG_N_("show how long the server and this map have been running") },
 	{ "listplayers", VG_PERM_LISTPLAYERS, vg_admin_cmdListplayers, "",                  VG_N_("slot, level, short id, team and name of every player") },
 	{ "setlevel",    VG_PERM_SETLEVEL,    vg_admin_cmdSetlevel,    "<player|#id> <level>", VG_N_("set the admin level of a player (#id also for stored admins who are offline)") },
 	{ "levlist",     VG_PERM_LEVLIST,     vg_admin_cmdLevlist,     "",                  VG_N_("list the admin levels") },
@@ -165,6 +167,11 @@ static const vg_admin_cmd_t *vg_admin_findCmd(const char *name)
 		}
 	}
 	return NULL;
+}
+
+qboolean vg_Admin_IsBuiltin(const char *name)
+{
+	return vg_admin_findCmd(name) ? qtrue : qfalse;
 }
 
 /* ------------------------------------------------------------------ */
@@ -830,6 +837,7 @@ static void vg_admin_loadAll(void)
 	int               warnSecs = 0;
 
 	vg_AdminDB_Clear(&vg_admin_db);
+	vg_AdminCustom_Load();   /* v0.25.8: vg_admincmds.cfg */
 
 	/* Levels: configuration, written by the mod only when missing. */
 	if (!vg_admin_load(lname, &p))
@@ -1515,7 +1523,7 @@ void vg_Admin_SendPerms(int slot)
 			{
 				continue;
 			}
-			/* ~40 names of <= 10 characters: far below the limit;
+			/* ~70 names of <= 13 characters: far below the limit;
 			 * the check only keeps a future, longer table safe. */
 			if (strlen(buf) + strlen(c->name) + 2 >= sizeof(buf))
 			{
@@ -1523,6 +1531,21 @@ void vg_Admin_SendPerms(int slot)
 			}
 			Q_strcat(buf, sizeof(buf), " ");
 			Q_strcat(buf, sizeof(buf), c->name);
+		}
+		/* v0.25.8: custom commands too, for the client's /! completion. */
+		for (i = 0; ; i++)
+		{
+			const char *n = vg_AdminCustom_Name(i, lvl, qfalse);
+
+			if (n && (!n[0] || strlen(buf) + strlen(n) + 2 >= sizeof(buf)))
+			{
+				break;
+			}
+			if (n)
+			{
+				Q_strcat(buf, sizeof(buf), " ");
+				Q_strcat(buf, sizeof(buf), n);
+			}
 		}
 	}
 	trap_SendServerCommand(slot, buf);
@@ -1732,7 +1755,10 @@ static qboolean vg_admin_run(gentity_t *ent, const char *line)
 		return qfalse;
 	}
 	cmd = vg_admin_findCmd(ctx.args.argv[0]);
-	if (!cmd)
+	/* v0.25.8: not built in - maybe one of the operator's own commands
+	 * (vg_admincmds.cfg). It takes the same path below: same rate limit,
+	 * own level check, same log. */
+	if (!cmd && !vg_AdminCustom_Exists(ctx.args.argv[0]))
 	{
 		return qfalse;
 	}
@@ -1770,7 +1796,11 @@ static qboolean vg_admin_run(gentity_t *ent, const char *line)
 		Q_strncpyz(ctx.shortId, "console", sizeof(ctx.shortId));
 	}
 
-	if (!vg_Admin_Has(&ctx, cmd->perm))
+	if (!cmd)
+	{
+		vg_AdminCustom_Run(&ctx);
+	}
+	else if (!vg_Admin_Has(&ctx, cmd->perm))
 	{
 		/* Logged, so probing for commands is visible to the admins. */
 		vg_Admin_Reply(&ctx, "^3!%s:^7 you do not have permission for this command (see !help)", cmd->name);
@@ -1999,6 +2029,10 @@ static void vg_admin_cmdHelp(vg_admin_ctx_t *ctx)
 		c = vg_admin_findCmd(want);
 		/* Commands the issuer may not use are reported as unknown:
 		 * !help must not hand out the list of hidden commands. */
+		if (!c && vg_AdminCustom_Help(ctx, want))
+		{
+			return;
+		}
 		if (!c || !vg_Admin_Has(ctx, c->perm))
 		{
 			char w[32];
@@ -2029,6 +2063,27 @@ static void vg_admin_cmdHelp(vg_admin_ctx_t *ctx)
 			line[0] = '\0';
 		}
 		Q_strcat(line, sizeof(line), va("!%s ", c->name));
+		shown++;
+	}
+	/* v0.25.8: the operator's own commands, after the built-in ones. */
+	for (i = 0; ; i++)
+	{
+		const char *n = vg_AdminCustom_Name(i, ctx->level, vg_Admin_IsConsole(ctx));
+
+		if (n && !n[0])
+		{
+			break;
+		}
+		if (!n)
+		{
+			continue;
+		}
+		if (strlen(line) + strlen(n) + 2 > 72)
+		{
+			vg_Admin_Reply(ctx, "  %s", line);
+			line[0] = '\0';
+		}
+		Q_strcat(line, sizeof(line), va("!%s ", n));
 		shown++;
 	}
 	if (line[0])
@@ -2092,6 +2147,18 @@ static void vg_admin_cmdTime(vg_admin_ctx_t *ctx)
 	 * times are shown in, so both are given. */
 	vg_Admin_Reply(ctx, "^3!time:^7 server time %04d-%02d-%02d %02d:%02d:%02d (local), %s UTC",
 	               qt.tm_year + 1900, qt.tm_mon + 1, qt.tm_mday, qt.tm_hour, qt.tm_min, qt.tm_sec, utc);
+}
+
+/* v0.25.8: level.time counts on over map changes since the server
+ * process started, so it is the uptime. Shares the "time" permission:
+ * a second letter for one harmless line would protect nothing. */
+static void vg_admin_cmdUptime(vg_admin_ctx_t *ctx)
+{
+	int up  = level.time / 1000;
+	int map = (level.time - level.startTime) / 1000;
+
+	vg_Admin_Reply(ctx, "^3!uptime:^7 server %d d %02d:%02d h, this map %d:%02d min",
+	               up / 86400, up / 3600 % 24, up / 60 % 60, map / 60, map % 60);
 }
 
 static void vg_admin_cmdListplayers(vg_admin_ctx_t *ctx)

@@ -3,6 +3,62 @@
 User-visible changes per published version. For build / release
 mechanics, see `docs/RELEASE_PROCESS.md`.
 
+## v0.25.8 — More admin commands, your own commands, map rotation fix (2026-12-23)
+
+> **New admin commands and a fix for `!map`.** Admins get 22 new commands,
+> many known from other ET mods and some of our own. Server owners can
+> write their own commands. After `!map` the server goes on with its
+> normal map rotation. One new cvar (`vg_fun_tyranny_time`), one new
+> optional file (`vg_admincmds.cfg`). Supported clients: ET: Legacy 2.83.x
+> to 2.86.2 and ET 2.60b, 32- and 64-bit. The server needs ET: Legacy
+> (32- or 64-bit), as before. **Server admins:** the pk3 is
+> `vanguard_v000.025.008.pk3`; keep only one mod pk3 in `vanguard/`. The
+> bundled manual is v0.23.3 (English and German), unchanged.
+
+<!-- news: New admin commands | !freeze, !disorient, !rocket, !moon, !party, !revive, !give and more, also in the admin menu under FUN. -->
+<!-- news-de: Neue Admin-Befehle | !freeze, !disorient, !rocket, !moon, !party, !revive, !give und mehr, auch im Admin-Menü unter SPASS. -->
+<!-- news: Your own commands | Server owners can write their own ! commands in vg_admincmds.cfg. -->
+<!-- news-de: Eigene Befehle | Serverbesitzer können in vg_admincmds.cfg eigene !-Befehle anlegen. -->
+
+### Added
+
+- **More admin fun commands:** `!freeze` / `!unfreeze`, `!disorient` /
+  `!orient` (view upside down), `!gib`, `!glow`, `!poison`, `!shake`,
+  `!revive`, `!give` (`!medpack`, `!ammopack`) and `!dw` (drop the
+  weapon), known from other ET mods and written from scratch. Our own:
+  `!rocket` (up with sparks, then an explosion), `!moon` (moon gravity),
+  `!party` (colours, low gravity and fireworks for everybody) and
+  `!switch` (two players swap places). Most take a duration in seconds;
+  the default is `vg_fun_tyranny_time` (30). Like the older ones they need
+  `vg_fun 1` and `vg_fun_tyranny 1`, have a permission each and never run
+  on a cup server. Eight of them are buttons on the admin menu's FUN page.
+  *Deutsch:* Mehr Spaßbefehle für Admins: einfrieren, Bild auf den Kopf,
+  leuchten, vergiften, wackeln, Rakete, Mondschwerkraft, Party,
+  Plätze tauschen, wiederbeleben, Leben und Munition geben.
+- **Match commands:** `!pause` / `!unpause`, `!spec <player>` (watch a
+  player), `!resetxp <player>` and `!uptime`. *Deutsch:* Spiel anhalten,
+  einem Spieler zuschauen, XP zurücksetzen, Laufzeit zeigen.
+- **Your own commands:** server owners write them into
+  `vg_admincmds.cfg` (name, one console line, allowed levels). The server
+  creates a commented example, `!readconfig` loads changes. Player names
+  and typed words are cleaned, so nobody can smuggle in a second command.
+  See `docs/ADMIN.md`, "Custom commands". *Deutsch:* Serverbesitzer können
+  eigene Befehle anlegen, z. B. `!pizza`.
+
+### Fixed
+
+- **`!map` stopped the map rotation.** After an admin changed the map with
+  `!map`, the server repeated that map forever. It now goes on with the
+  next map of the rotation, as after a map vote. *Deutsch:* Nach `!map`
+  lief immer wieder dieselbe Karte. Jetzt geht es danach mit der normalen
+  Kartenfolge weiter.
+
+### Upgrading
+
+- Levels with `*` get the new permissions automatically. For other levels
+  add them by name (`docs/ADMIN.md`). An existing levels file is not
+  changed.
+
 ## v0.25.7 — Panzerfaust picture fix, ET 2.60b memory help (2026-12-21)
 
 > **A bugfix release for v0.25.6.** The panzerfaust no longer flashes a big

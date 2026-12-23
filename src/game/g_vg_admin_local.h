@@ -347,4 +347,45 @@ void vg_AdminGui_QueueBanners(int slot);
 /** @brief Drop a slot's queued GUI lists (disconnect, map change). */
 void vg_AdminGui_Reset(int slot);
 
+/* -------- v0.25.8: custom commands (g_vg_admin_custom.c) -------- */
+
+/** @brief Whether name is one of the mod's own commands. */
+qboolean vg_Admin_IsBuiltin(const char *name);
+/** @brief Read vg_admincmds.cfg (map start and !readconfig). */
+void vg_AdminCustom_Load(void);
+/** @brief Command i: its name, NULL = not for this level, "" = end. */
+const char *vg_AdminCustom_Name(int i, int level, qboolean console);
+/** @brief !help <name>; qfalse if there is no such usable command. */
+qboolean vg_AdminCustom_Help(vg_admin_ctx_t *ctx, const char *name);
+/** @brief Whether a custom command has this name. */
+qboolean vg_AdminCustom_Exists(const char *name);
+/** @brief Check the level and run the command of ctx (must exist). */
+void vg_AdminCustom_Run(vg_admin_ctx_t *ctx);
+
+/* -------- v0.25.8: more fun commands (g_vg_fun_fx.c) -------- */
+
+/* Shared with g_vg_fun_admin.c, which owns the gates. */
+qboolean vg_FA_Ready(vg_admin_ctx_t *ctx, qboolean needTarget);
+int vg_FA_Targets(vg_admin_ctx_t *ctx, qboolean allowDead, int out[MAX_CLIENTS], qboolean *all);
+qboolean vg_FA_Usable(int slot, qboolean allowDead);
+void vg_FA_LogTargets(vg_admin_ctx_t *ctx, const int *t, int n, const char *detail);
+
+void vg_admin_cmdFreeze(vg_admin_ctx_t *ctx);
+void vg_admin_cmdUnfreeze(vg_admin_ctx_t *ctx);
+void vg_admin_cmdDisorient(vg_admin_ctx_t *ctx);
+void vg_admin_cmdOrient(vg_admin_ctx_t *ctx);
+void vg_admin_cmdGib(vg_admin_ctx_t *ctx);
+void vg_admin_cmdGlow(vg_admin_ctx_t *ctx);
+void vg_admin_cmdPoison(vg_admin_ctx_t *ctx);
+void vg_admin_cmdShake(vg_admin_ctx_t *ctx);
+void vg_admin_cmdRevive(vg_admin_ctx_t *ctx);
+void vg_admin_cmdGive(vg_admin_ctx_t *ctx);
+void vg_admin_cmdAmmopack(vg_admin_ctx_t *ctx);
+void vg_admin_cmdMedpack(vg_admin_ctx_t *ctx);
+void vg_admin_cmdDw(vg_admin_ctx_t *ctx);
+void vg_admin_cmdRocket(vg_admin_ctx_t *ctx);
+void vg_admin_cmdMoon(vg_admin_ctx_t *ctx);
+void vg_admin_cmdParty(vg_admin_ctx_t *ctx);
+void vg_admin_cmdSwitch(vg_admin_ctx_t *ctx);
+
 #endif /* VANGUARD_GAME_G_VG_ADMIN_LOCAL_H */

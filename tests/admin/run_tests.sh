@@ -38,6 +38,12 @@ else
 	grep -v '^ok' "${WORK}/out.txt"
 	exit 1
 fi
+# v0.25.8: custom commands (vg_admincmds.cfg), above all that no player
+# name or argument can break out of the console line.
+"${CC}" -std=c90 -Wall -Wextra -pedantic -Werror -I"${ROOT}/src/game" \
+	"${ROOT}/tests/admin/test_vg_custom.c" "${ROOT}/src/game/g_vg_admin_custom_core.c" \
+	-o "${WORK}/test_vg_custom"
+"${WORK}/test_vg_custom"
 # v0.16.0: the LEVELS page's copy of the permission table must match the
 # server's (names, letters, order) - see test_permtable.py.
 python3 "${ROOT}/tests/admin/test_permtable.py"

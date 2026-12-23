@@ -382,6 +382,11 @@ msgstr ""
 
 #. vg_Tr
 #: src/game/g_vg_admin.c
+msgid "show how long the server and this map have been running"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin.c
 msgid "slot, level, short id, team and name of every player"
 msgstr ""
 
@@ -451,7 +456,7 @@ msgid "^3!{1}:^7 {2} stored players start with that id, give more digits"
 msgstr ""
 
 #. vg_Tr
-#: src/game/g_vg_admin.c
+#: src/game/g_vg_admin.c src/game/g_vg_admin_custom.c
 msgid "^3!{1}:^7 you do not have permission for this command (see !help)"
 msgstr ""
 
@@ -503,6 +508,11 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_admin.c
 msgid "^3!time:^7 server time {1}-{2}-{3} {4}:{5}:{6} (local), {7} UTC"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin.c
+msgid "^3!uptime:^7 server {1} d {2}:{3} h, this map {4}:{5} min"
 msgstr ""
 
 #. vg_Tr
@@ -1332,6 +1342,46 @@ msgstr ""
 
 #. vg_Tr
 #: src/game/g_vg_admin_cmds.c
+msgid "^3!{1}:^7 only while a match is running"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
+msgid "^3!{1}:^7 only for players, not for the console"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
+msgid "^3usage:^7 !spec <player>"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
+msgid "^3!{1}:^7 that player is not in a team"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
+msgid "^3!{1}:^7 not possible now (team locked, or you cannot change teams)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
+msgid "^3!{1}:^7 you are watching {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
+msgid "^3usage:^7 !resetxp <player>"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
+msgid "^3resetxp:^7 the XP of {1}^7 was reset by {2}^7"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
 msgid "remove a player from the server (no ban)"
 msgstr ""
 
@@ -1427,6 +1477,26 @@ msgstr ""
 
 #. vg_Tr
 #: src/game/g_vg_admin_cmds.c
+msgid "pause the match"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
+msgid "go on with a paused match (after 10 seconds)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
+msgid "go to the spectators and watch a player"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
+msgid "set a player's XP and skills back to zero"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
 msgid "level, id, first/last seen, aliases, warnings, mute/ban of a player"
 msgstr ""
 
@@ -1458,6 +1528,16 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_admin_cmds.c
 msgid "edit the admin levels: add, delete, rename, greeting, permissions"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_custom.c
+msgid "^3usage:^7 !{1} {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_custom.c
+msgid "^3!{1}:^7 the text is too long"
 msgstr ""
 
 #. vg_Tr
@@ -2392,6 +2472,91 @@ msgstr ""
 
 #. vg_Tr
 #: src/game/g_vg_fun_admin.c
+msgid "fun mode: freeze a player (again = let him go); he cannot be hurt meanwhile"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_admin.c
+msgid "fun mode: let a frozen player go"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_admin.c
+msgid "fun mode: turn a player's view upside down (again = back to normal)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_admin.c
+msgid "fun mode: turn a player's view back to normal"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_admin.c
+msgid "fun mode: blow a player to pieces"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_admin.c
+msgid "fun mode: a player glows in his team's colour (again = off)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_admin.c
+msgid "fun mode: poison a player; a health pack cures him"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_admin.c
+msgid "fun mode: shake a player's screen"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_admin.c
+msgid "fun mode: a player flies up like a rocket and explodes"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_admin.c
+msgid "fun mode: moon gravity for a player (again = off)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_admin.c
+msgid "fun mode: disco for everybody: colours, low gravity and fireworks"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_admin.c
+msgid "fun mode: two players swap places"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_admin.c
+msgid "fun mode: revive a wounded player"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_admin.c
+msgid "fun mode: give a player health, ammo, a full charge bar or his helmet"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_admin.c
+msgid "fun mode: give a player full health"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_admin.c
+msgid "fun mode: give a player ammo"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_admin.c
+msgid "fun mode: a player drops the weapon in his hands"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_admin.c
 msgid "fun mode: show or set the weapon war (vg_fun_weaponwar)"
 msgstr ""
 
@@ -2678,6 +2843,251 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_fun_explosives.c
 msgid "Dynamite is now armed with a {1} second timer!"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3!{1}:^7 the seconds must be a number from 1 to {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3!{1}:^7 not while a game mode is running"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c src/game/g_vg_fun_poison.c
+msgid "^2You have been cured of the poison."
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3freeze:^7 {1}^7 was thawed by {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3freeze:^7 {1}^7 froze everybody"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3freeze:^7 {1}^7 was frozen by {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3!{1}:^7 nobody there is frozen"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3freeze:^7 {1}^7 thawed everybody"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3orient:^7 {1}^7 sees the world the right way up again"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3disorient:^7 {1}^7 turned the world upside down"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3disorient:^7 {1}^7 sees the world upside down, thanks to {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3!{1}:^7 nobody there is disoriented"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3orient:^7 {1}^7 turned the world the right way up again"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3gib:^7 {1}^7 blew everybody to pieces"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3gib:^7 {1}^7 was blown to pieces by {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3glow:^7 {1}^7 stopped glowing"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3glow:^7 {1}^7 made everybody glow"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3glow:^7 {1}^7 glows in the dark, thanks to {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c src/game/g_vg_fun_poison.c
+msgid "^1You have been poisoned by {1}^1! ^7Find a health pack."
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3poison:^7 {1}^7 poisoned everybody"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3poison:^7 {1}^7 was poisoned by {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3shake:^7 {1}^7 started an earthquake"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3shake:^7 {1}^7 was shaken by {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3rocket:^7 {1}^7 sent everybody into space"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3rocket:^7 3, 2, 1 ... {1}^7 was sent into space by {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3moon:^7 {1}^7 is back on earth"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3moon:^7 {1}^7 took everybody to the moon"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3moon:^7 {1}^7 walks on the moon, thanks to {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3!party:^7 there is no party"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3party:^7 the party is over"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^1P^3A^2R^5T^6Y^7! {1}^7 started a party!"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3party:^7 {1}^7 started a party for {2} seconds"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3usage:^7 !switch <player> <player>"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3!switch:^7 needs two different players who are alive and standing"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3switch:^7 {1}^7 and {2}^7 swapped places, thanks to {3}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3!revive:^7 nobody there is waiting for a medic"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3revive:^7 {1}^7 revived everybody"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3revive:^7 {1}^7 was revived by {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3give:^7 {1}^7 gave everybody a present: {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3give:^7 {1}^7 got a present from {2}^7: {3}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "full health"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "ammo"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "a full charge bar"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "a helmet"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "the full equipment"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3usage:^7 !give <player|all> <health|ammo|charge|helmet|all>"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3!dw:^7 no weapon there that can be dropped"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3dw:^7 {1}^7 made everybody drop the weapon"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3dw:^7 {1}^7 lost the weapon to {2}"
 msgstr ""
 
 #. vg_Tr
@@ -3027,11 +3437,6 @@ msgstr ""
 
 #. vg_Tr
 #: src/game/g_vg_fun_poison.c
-msgid "^1You have been poisoned by {1}^1! ^7Find a health pack."
-msgstr ""
-
-#. vg_Tr
-#: src/game/g_vg_fun_poison.c
 msgid "^7You poisoned {1}^7."
 msgstr ""
 
@@ -3043,11 +3448,6 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_fun_poison.c
 msgid "^1Poisoned^7: {1} s left."
-msgstr ""
-
-#. vg_Tr
-#: src/game/g_vg_fun_poison.c
-msgid "^2You have been cured of the poison."
 msgstr ""
 
 #. vg_Tr
@@ -8366,7 +8766,67 @@ msgid "!lol: the player drops a ring of live grenades"
 msgstr ""
 
 #: etmain/ui/vg_adminfun.menu
-msgid "Every use is announced to all players and written to the admin log. Players with a level as high as yours or higher are never affected."
+msgid "FREEZE"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "!freeze: freeze the player, a second click lets him go"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "DISORIENT"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "!disorient: view upside down, a second click ends it"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "GIB"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "!gib: blow the player to pieces"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "GLOW"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "!glow: the player glows, a second click ends it"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "POISON"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "!poison: poison the player, a health pack cures him"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "ROCKET"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "!rocket: the player flies up like a rocket and explodes"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "MOON"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "!moon: moon gravity for the player, a second click ends it"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "REVIVE"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "!revive: revive the wounded player"
 msgstr ""
 
 #: etmain/ui/vg_adminfun.menu
@@ -8427,10 +8887,6 @@ msgstr ""
 
 #: etmain/ui/vg_adminfun.menu
 msgid "!war flamethrower"
-msgstr ""
-
-#: etmain/ui/vg_adminfun.menu
-msgid "POISON"
 msgstr ""
 
 #: etmain/ui/vg_adminfun.menu
@@ -10916,6 +11372,70 @@ msgstr ""
 
 #: src/ui/ui_vg_admin_pages.c
 msgid "Fun: switch the game mode (!mode)"
+msgstr ""
+
+#: src/ui/ui_vg_admin_pages.c
+msgid "Fun: freeze and unfreeze"
+msgstr ""
+
+#: src/ui/ui_vg_admin_pages.c
+msgid "Fun: view upside down"
+msgstr ""
+
+#: src/ui/ui_vg_admin_pages.c
+msgid "Fun: blow to pieces (!gib)"
+msgstr ""
+
+#: src/ui/ui_vg_admin_pages.c
+msgid "Fun: glow"
+msgstr ""
+
+#: src/ui/ui_vg_admin_pages.c
+msgid "Fun: poison"
+msgstr ""
+
+#: src/ui/ui_vg_admin_pages.c
+msgid "Fun: shake the screen"
+msgstr ""
+
+#: src/ui/ui_vg_admin_pages.c
+msgid "Fun: rocket"
+msgstr ""
+
+#: src/ui/ui_vg_admin_pages.c
+msgid "Fun: moon gravity"
+msgstr ""
+
+#: src/ui/ui_vg_admin_pages.c
+msgid "Fun: party (!party)"
+msgstr ""
+
+#: src/ui/ui_vg_admin_pages.c
+msgid "Fun: swap two players' places"
+msgstr ""
+
+#: src/ui/ui_vg_admin_pages.c
+msgid "Fun: revive"
+msgstr ""
+
+#: src/ui/ui_vg_admin_pages.c
+msgid "Fun: give health and ammo"
+msgstr ""
+
+#: src/ui/ui_vg_admin_pages.c
+msgid "Fun: drop the weapon (!dw)"
+msgstr ""
+
+#: src/ui/ui_vg_admin_pages.c
+msgid "Pause the match"
+msgstr ""
+
+#: src/ui/ui_vg_admin_pages.c
+msgid "Watch a player (!spec)"
+msgstr ""
+
+#: src/ui/ui_vg_admin_pages.c
+msgid "Reset a player's XP"
 msgstr ""
 
 #: src/ui/ui_vg_admin_pages.c

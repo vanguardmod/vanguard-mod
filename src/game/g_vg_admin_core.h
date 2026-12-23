@@ -42,7 +42,7 @@
 #define VG_ADMIN_REASON_MAX      128  /* reasons: 127 chars + NUL         */
 #define VG_ADMIN_LEVELNAME_MAX   40
 #define VG_ADMIN_GREETING_MAX    128
-#define VG_ADMIN_FLAGS_MAX       256  /* raw "flags =" text of a level    */
+#define VG_ADMIN_FLAGS_MAX       448  /* raw "flags =" text of a level    */
 
 /* Record limits per file. Chosen so the whole database is a fixed
  * static block of well under 1 MiB (the game module has no heap) while
@@ -191,6 +191,25 @@ typedef enum
 	 * backwards compatibility). Part of "*": levels 4 and 5 of the
 	 * default file get it; the command also needs vg_fun 1. */
 	VG_PERM_MODE,        /* !mode                                    */
+	/* v0.25.8: more fun commands (g_vg_fun_fx.c; vg_fun 1 and
+	 * vg_fun_tyranny 1 as for the older ones) and three match commands
+	 * (g_vg_admin_cmds.c). All part of "*". */
+	VG_PERM_FREEZE,      /* !freeze */
+	VG_PERM_DISORIENT,   /* !disorient */
+	VG_PERM_GIB,         /* !gib */
+	VG_PERM_GLOW,        /* !glow */
+	VG_PERM_POISON,      /* !poison */
+	VG_PERM_SHAKE,       /* !shake */
+	VG_PERM_ROCKET,      /* !rocket */
+	VG_PERM_MOON,        /* !moon */
+	VG_PERM_PARTY,       /* !party */
+	VG_PERM_SWITCH,      /* !switch */
+	VG_PERM_REVIVE,      /* !revive */
+	VG_PERM_GIVE,        /* !give */
+	VG_PERM_DW,          /* !dw */
+	VG_PERM_PAUSE,       /* !pause */
+	VG_PERM_SPEC,        /* !spec */
+	VG_PERM_RESETXP,     /* !resetxp */
 	VG_PERM_IMMUNE,
 	VG_PERM_COUNT
 } vg_admin_perm_t;

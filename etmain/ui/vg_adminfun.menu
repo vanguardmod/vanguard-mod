@@ -1,7 +1,8 @@
 // VanguardMod admin pages, FUN (v0.13.0; a tab of the admin pages since
 // the menu/UI redesign stage 3, mockup adm-fun): buttons for the admin
 // fun commands of the fun mode (group C, src/game/g_vg_fun_admin.c):
-// !slap !fling !throw !launch !pip !pop !burn !lol.
+// !slap !fling !throw !launch !pip !pop !burn !lol, and since v0.25.8 a
+// second row: !freeze !disorient !gib !glow !poison !rocket !moon !revive.
 //
 // Opened with the FUN tab of every admin page (or /vg_adminmenu fun),
 // which first runs "uiScript vgAdmin funopen": that writes the "Target:"
@@ -57,7 +58,7 @@
 #define FUN_Y			153
 #define WAR_W			((VG_CW-8*5)/9)
 #define WAR_COL(n)		(VG_CX+(n)*(WAR_W+5))
-// The note above the rows needs two lines at 4:3 (one at 16:9).
+// v0.25.8: the second button row ends 2 units above this section title.
 #define WAR_Y			212
 #define INS_W			((VG_CW-6*5)/7)
 #define INS_COL(n)		(VG_CX+(n)*(INS_W+5))
@@ -183,7 +184,7 @@ menuDef {
 		decoration
 	}
 
-// The eight commands in one row, in the order of !help //
+// The first eight commands in one row, in the order of !help //
 	VGFUNBTN("vgf_slap", FUN_COL(0), FUN_Y, _("SLAP"), uiScript vgAdmin fun slap, "ui_vg_admf_slap", _("!slap: a little damage and a push"))
 	VGFUNBTN("vgf_fling", FUN_COL(1), FUN_Y, _("FLING"), uiScript vgAdmin fun fling, "ui_vg_admf_fling", _("!fling: fling the player in a random direction"))
 	VGFUNBTN("vgf_throw", FUN_COL(2), FUN_Y, _("THROW"), uiScript vgAdmin fun throw, "ui_vg_admf_throw", _("!throw: throw the player forward"))
@@ -193,8 +194,19 @@ menuDef {
 	VGFUNBTN("vgf_burn", FUN_COL(6), FUN_Y, _("BURN"), uiScript vgAdmin fun burn, "ui_vg_admf_burn", _("!burn: set the player on fire"))
 	VGFUNBTN("vgf_lol", FUN_COL(7), FUN_Y, _("LOL"), uiScript vgAdmin fun lol, "ui_vg_admf_lol", _("!lol: the player drops a ring of live grenades"))
 
-// Hint //
-	VGA_NOTE(VG_CX, FUN_Y+20, VG_CW, 20, _("Every use is announced to all players and written to the admin log. Players with a level as high as yours or higher are never affected."))
+// v0.25.8: second row (g_vg_fun_fx.c). A second click on the same player
+// ends freeze, disorient, glow and moon. The row takes the place of the
+// old two-line hint (announced, logged, protected levels): the page has
+// no free line, and docs/ADMIN.md says the same. !shake, !party, !switch,
+// !give and !dw are chat commands only (arguments, or no room).
+	VGFUNBTN("vgf_freeze", FUN_COL(0), FUN_Y+ROW_STEP, _("FREEZE"), uiScript vgAdmin fun freeze, "ui_vg_admf_freeze", _("!freeze: freeze the player, a second click lets him go"))
+	VGFUNBTN("vgf_disorient", FUN_COL(1), FUN_Y+ROW_STEP, _("DISORIENT"), uiScript vgAdmin fun disorient, "ui_vg_admf_disorient", _("!disorient: view upside down, a second click ends it"))
+	VGFUNBTN("vgf_gib", FUN_COL(2), FUN_Y+ROW_STEP, _("GIB"), uiScript vgAdmin fun gib, "ui_vg_admf_gib", _("!gib: blow the player to pieces"))
+	VGFUNBTN("vgf_glow", FUN_COL(3), FUN_Y+ROW_STEP, _("GLOW"), uiScript vgAdmin fun glow, "ui_vg_admf_glow", _("!glow: the player glows, a second click ends it"))
+	VGFUNBTN("vgf_poison", FUN_COL(4), FUN_Y+ROW_STEP, _("POISON"), uiScript vgAdmin fun poison, "ui_vg_admf_poison", _("!poison: poison the player, a health pack cures him"))
+	VGFUNBTN("vgf_rocket", FUN_COL(5), FUN_Y+ROW_STEP, _("ROCKET"), uiScript vgAdmin fun rocket, "ui_vg_admf_rocket", _("!rocket: the player flies up like a rocket and explodes"))
+	VGFUNBTN("vgf_moon", FUN_COL(6), FUN_Y+ROW_STEP, _("MOON"), uiScript vgAdmin fun moon, "ui_vg_admf_moon", _("!moon: moon gravity for the player, a second click ends it"))
+	VGFUNBTN("vgf_revive", FUN_COL(7), FUN_Y+ROW_STEP, _("REVIVE"), uiScript vgAdmin fun revive, "ui_vg_admf_revive", _("!revive: revive the wounded player"))
 
 // Weapon war (v0.14.0): one button per mode, the running one green //
 	VG_SECTION(VG_CX, WAR_Y-19, VG_CW, _("WEAPON WAR (from the next spawn)"))

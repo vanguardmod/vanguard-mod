@@ -84,6 +84,7 @@ void vg_FunAdmin_RegisterCvars(void)
 	/* Runs on every map start: forget the cooldowns of the last map
 	 * (level.time starts again near 0). */
 	memset(s_faNext, 0, sizeof(s_faNext));
+	vg_FunFx_RegisterCvars();   /* v0.25.8, g_vg_fun_fx.c */
 }
 
 qboolean vg_FunAdmin_On(void)
@@ -106,7 +107,7 @@ static int vg_FA_Clamp(int v, int lo, int hi)
  * @brief The common gates (see the file comment). Prints the reason to
  *        the issuer and returns qfalse when the command may not run.
  */
-static qboolean vg_FA_Ready(vg_admin_ctx_t *ctx)
+qboolean vg_FA_Ready(vg_admin_ctx_t *ctx, qboolean needTarget)
 {
 	int cd;
 
@@ -122,7 +123,7 @@ static qboolean vg_FA_Ready(vg_admin_ctx_t *ctx)
 		vg_Admin_Reply(ctx, "^3!%s:^7 not during the intermission", ctx->args.argv[0]);
 		return qfalse;
 	}
-	if (ctx->args.argc < 2)
+	if (needTarget && ctx->args.argc < 2)
 	{
 		vg_Admin_Reply(ctx, "^3usage:^7 !%s <player|all>", ctx->args.argv[0]);
 		return qfalse;
@@ -145,7 +146,7 @@ static qboolean vg_FA_Ready(vg_admin_ctx_t *ctx)
  * @brief Can this slot be affected right now: a connected player on a
  *        team, alive unless allowDead.
  */
-static qboolean vg_FA_Usable(int slot, qboolean allowDead)
+qboolean vg_FA_Usable(int slot, qboolean allowDead)
 {
 	gentity_t *e = &g_entities[slot];
 
@@ -175,7 +176,7 @@ static qboolean vg_FA_Usable(int slot, qboolean allowDead)
  * @return number of slots written to out, 0 = nothing to do (message
  *         printed), *all set to qtrue for "all"
  */
-static int vg_FA_Targets(vg_admin_ctx_t *ctx, qboolean allowDead, int out[MAX_CLIENTS], qboolean *all)
+int vg_FA_Targets(vg_admin_ctx_t *ctx, qboolean allowDead, int out[MAX_CLIENTS], qboolean *all)
 {
 	int i, n = 0, t;
 
@@ -249,7 +250,7 @@ static void vg_FA_Kick(gentity_t *e, const vec3_t vel)
  * translation), one log line per target.
  */
 
-static void vg_FA_LogTargets(vg_admin_ctx_t *ctx, const int *t, int n, const char *detail)
+void vg_FA_LogTargets(vg_admin_ctx_t *ctx, const int *t, int n, const char *detail)
 {
 	int i;
 
@@ -267,7 +268,7 @@ static void vg_admin_cmdSlap(vg_admin_ctx_t *ctx)
 	qboolean all;
 	char     nm[VG_ADMIN_NAME_MAX];
 
-	if (!vg_FA_Ready(ctx) || !(n = vg_FA_Targets(ctx, qfalse, t, &all)))
+	if (!vg_FA_Ready(ctx, qtrue) || !(n = vg_FA_Targets(ctx, qfalse, t, &all)))
 	{
 		return;
 	}
@@ -321,7 +322,7 @@ static void vg_FA_Fling(vg_admin_ctx_t *ctx, int how)
 	qboolean all;
 	char     nm[VG_ADMIN_NAME_MAX];
 
-	if (!vg_FA_Ready(ctx) || !(n = vg_FA_Targets(ctx, qfalse, t, &all)))
+	if (!vg_FA_Ready(ctx, qtrue) || !(n = vg_FA_Targets(ctx, qfalse, t, &all)))
 	{
 		return;
 	}
@@ -413,7 +414,7 @@ static void vg_admin_cmdPip(vg_admin_ctx_t *ctx)
 	qboolean all;
 	char     nm[VG_ADMIN_NAME_MAX];
 
-	if (!vg_FA_Ready(ctx) || !(n = vg_FA_Targets(ctx, qtrue, t, &all)))
+	if (!vg_FA_Ready(ctx, qtrue) || !(n = vg_FA_Targets(ctx, qtrue, t, &all)))
 	{
 		return;
 	}
@@ -454,7 +455,7 @@ static void vg_admin_cmdPop(vg_admin_ctx_t *ctx)
 	char     nm[VG_ADMIN_NAME_MAX];
 	vec3_t   up;
 
-	if (!vg_FA_Ready(ctx) || !(n = vg_FA_Targets(ctx, qfalse, t, &all)))
+	if (!vg_FA_Ready(ctx, qtrue) || !(n = vg_FA_Targets(ctx, qfalse, t, &all)))
 	{
 		return;
 	}
@@ -496,7 +497,7 @@ static void vg_admin_cmdBurn(vg_admin_ctx_t *ctx)
 	qboolean all;
 	char     nm[VG_ADMIN_NAME_MAX];
 
-	if (!vg_FA_Ready(ctx) || !(n = vg_FA_Targets(ctx, qfalse, t, &all)))
+	if (!vg_FA_Ready(ctx, qtrue) || !(n = vg_FA_Targets(ctx, qfalse, t, &all)))
 	{
 		return;
 	}
@@ -526,7 +527,7 @@ static void vg_admin_cmdLol(vg_admin_ctx_t *ctx)
 	qboolean all;
 	char     nm[VG_ADMIN_NAME_MAX];
 
-	if (!vg_FA_Ready(ctx) || !(n = vg_FA_Targets(ctx, qfalse, t, &all)))
+	if (!vg_FA_Ready(ctx, qtrue) || !(n = vg_FA_Targets(ctx, qfalse, t, &all)))
 	{
 		return;
 	}
@@ -588,6 +589,25 @@ const vg_admin_cmd_t vg_admin_funCmds[] =
 	{ "pop",    VG_PERM_POP,    vg_admin_cmdPop,    "<player|all>", VG_N_("fun mode: knock a player's helmet off") },
 	{ "burn",   VG_PERM_BURN,   vg_admin_cmdBurn,   "<player|all>", VG_N_("fun mode: set a player on fire") },
 	{ "lol",    VG_PERM_LOL,    vg_admin_cmdLol,    "<player|all>", VG_N_("fun mode: a player drops a ring of live grenades") },
+	/* v0.25.8 (g_vg_fun_fx.c): effects with a duration, help and gifts.
+	 * !unfreeze / !orient share the permission of their opposite. */
+	{ "freeze",    VG_PERM_FREEZE,    vg_admin_cmdFreeze,    "<player|all> [seconds]", VG_N_("fun mode: freeze a player (again = let him go); he cannot be hurt meanwhile") },
+	{ "unfreeze",  VG_PERM_FREEZE,    vg_admin_cmdUnfreeze,  "<player|all>",           VG_N_("fun mode: let a frozen player go") },
+	{ "disorient", VG_PERM_DISORIENT, vg_admin_cmdDisorient, "<player|all> [seconds]", VG_N_("fun mode: turn a player's view upside down (again = back to normal)") },
+	{ "orient",    VG_PERM_DISORIENT, vg_admin_cmdOrient,    "<player|all>",           VG_N_("fun mode: turn a player's view back to normal") },
+	{ "gib",       VG_PERM_GIB,       vg_admin_cmdGib,       "<player|all>",           VG_N_("fun mode: blow a player to pieces") },
+	{ "glow",      VG_PERM_GLOW,      vg_admin_cmdGlow,      "<player|all> [seconds]", VG_N_("fun mode: a player glows in his team's colour (again = off)") },
+	{ "poison",    VG_PERM_POISON,    vg_admin_cmdPoison,    "<player|all> [seconds]", VG_N_("fun mode: poison a player; a health pack cures him") },
+	{ "shake",     VG_PERM_SHAKE,     vg_admin_cmdShake,     "<player|all> [seconds]", VG_N_("fun mode: shake a player's screen") },
+	{ "rocket",    VG_PERM_ROCKET,    vg_admin_cmdRocket,    "<player|all>",           VG_N_("fun mode: a player flies up like a rocket and explodes") },
+	{ "moon",      VG_PERM_MOON,      vg_admin_cmdMoon,      "<player|all> [seconds]", VG_N_("fun mode: moon gravity for a player (again = off)") },
+	{ "party",     VG_PERM_PARTY,     vg_admin_cmdParty,     "[seconds|off]",          VG_N_("fun mode: disco for everybody: colours, low gravity and fireworks") },
+	{ "switch",    VG_PERM_SWITCH,    vg_admin_cmdSwitch,    "<player> <player>",      VG_N_("fun mode: two players swap places") },
+	{ "revive",    VG_PERM_REVIVE,    vg_admin_cmdRevive,    "<player|all>",           VG_N_("fun mode: revive a wounded player") },
+	{ "give",      VG_PERM_GIVE,      vg_admin_cmdGive,      "<player|all> <health|ammo|charge|helmet|all>", VG_N_("fun mode: give a player health, ammo, a full charge bar or his helmet") },
+	{ "medpack",   VG_PERM_GIVE,      vg_admin_cmdMedpack,   "<player|all>",           VG_N_("fun mode: give a player full health") },
+	{ "ammopack",  VG_PERM_GIVE,      vg_admin_cmdAmmopack,  "<player|all>",           VG_N_("fun mode: give a player ammo") },
+	{ "dw",        VG_PERM_DW,        vg_admin_cmdDw,        "<player|all>",           VG_N_("fun mode: a player drops the weapon in his hands") },
 	/* v0.14.0 server-setting commands (g_vg_fun_warcmds.c): no target,
 	 * no vg_fun_tyranny needed, only fun mode and their permission. */
 	{ "war",      VG_PERM_WAR,      vg_admin_cmdWar,      "[mode|off]",      VG_N_("fun mode: show or set the weapon war (vg_fun_weaponwar)") },

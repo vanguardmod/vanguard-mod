@@ -5102,6 +5102,8 @@ void G_RunFrame(int levelTime)
 	vg_FunC_Refresh();
 	/* Fun group A (items & classes, g_vg_fun_a.c): same per-frame cache. */
 	vg_FunA_Refresh();
+	/* v0.25.8: timers of the admin effects (g_vg_fun_fx.c). */
+	vg_FunFx_Frame();
 
 	level.axisAirstrikeCounter   -= level.frameTime;
 	level.alliedAirstrikeCounter -= level.frameTime;

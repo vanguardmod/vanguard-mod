@@ -53,7 +53,7 @@
 /* Upper bound of admin commands the server may announce; the server
  * has ~40. More are ignored (a broken server cannot make us register
  * thousands of console commands). */
-#define CG_VGADM_MAX_CMDS 64
+#define CG_VGADM_MAX_CMDS 128   /* v0.25.8: 70 built in + custom ones */
 
 /* Commands registered with trap_AddCommand as "!name", so they can be
  * removed again when the list changes or cgame shuts down (the engine
@@ -107,7 +107,7 @@ static void CG_VgAdmin_Perms(void)
 		Com_sprintf(cg_vgadm_cmds[cg_vgadm_numCmds], sizeof(cg_vgadm_cmds[0]), "!%s", name);
 		trap_AddCommand(cg_vgadm_cmds[cg_vgadm_numCmds]);
 		cg_vgadm_numCmds++;
-		/* 64 names of <= 23 characters fit easily in 1024; the check
+		/* a full list stays below 1024 (the server checks too); the check
 		 * keeps the line whole (never a cut-off name) regardless. */
 		if (strlen(out) + strlen(name) + 3 < sizeof(out))
 		{

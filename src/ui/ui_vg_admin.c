@@ -229,7 +229,9 @@ static const char *const uiVgAdmButtonCmds[] =
  * vg_fun 1 and vg_fun_tyranny 1) - see UI_VgAdmin_FunCvars. */
 static const char *const uiVgAdmFunCmds[] =
 {
-	"slap", "fling", "throw", "launch", "pip", "pop", "burn", "lol"
+	"slap", "fling", "throw", "launch", "pip", "pop", "burn", "lol",
+	/* v0.25.8, second row of the panel (at most 31: bits of funPerms) */
+	"freeze", "disorient", "gib", "glow", "poison", "rocket", "moon", "revive"
 };
 
 /* Write the FUN panel's cvars from the two sources (permissions from
@@ -1782,7 +1784,7 @@ void UI_VgAdmin_Script(char **args)
 	}
 	if (!Q_stricmp(action, "fun"))
 	{
-		/* "uiScript vgAdmin fun <name>": one of the eight fixed names,
+		/* "uiScript vgAdmin fun <name>": one of the fixed names,
 		 * compared against our own table (never a word from the menu
 		 * pasted through), sent as "!<name> <slot>" or "!<name> all".
 		 * The server checks permission, vg_fun_tyranny, cooldown,

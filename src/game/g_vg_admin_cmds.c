@@ -1182,6 +1182,106 @@ static void vg_admin_cmdReport(vg_admin_ctx_t *ctx)
 /* Help texts are VG_N_-marked: !help sends them with vg_TrStr, so
  * they appear in the .pot and are shown in the player's language. The
  * syntax column stays English (it is what the player types). */
+/* v0.25.8 !pause / !unpause: the referee pause (g_referee.c), so the
+ * clock, sounds and texts are the ones players know. */
+static void vg_admin_pause(vg_admin_ctx_t *ctx, qboolean on)
+{
+	if (g_gamestate.integer != GS_PLAYING || level.intermissiontime)
+	{
+		vg_Admin_Reply(ctx, VG_ADMIN_PFX "only while a match is running", ctx->args.argv[0]);
+		return;
+	}
+	if (on ? level.match_pause != PAUSE_NONE : level.match_pause <= PAUSE_UNPAUSING)
+	{
+		vg_Admin_Reply(ctx, on ? VG_ADMIN_PFX "the match is already paused" : VG_ADMIN_PFX "the match is not paused", ctx->args.argv[0]);
+		return;
+	}
+	G_refPause_cmd(ctx->ent, on);
+	vg_Admin_Log(ctx, "ok", -1, NULL);
+}
+
+static void vg_admin_cmdPause(vg_admin_ctx_t *ctx)
+{
+	vg_admin_pause(ctx, qtrue);
+}
+
+static void vg_admin_cmdUnpause(vg_admin_ctx_t *ctx)
+{
+	vg_admin_pause(ctx, qfalse);
+}
+
+/* v0.25.8 !spec: go to the spectators and watch this player. Only the
+ * admin himself moves, so no protection rule; a team locked against
+ * spectators stays locked. */
+static void vg_admin_cmdSpec(vg_admin_ctx_t *ctx)
+{
+	int  t, team;
+	char nm[VG_ADMIN_NAME_MAX];
+
+	if (!ctx->ent)
+	{
+		vg_Admin_Reply(ctx, VG_ADMIN_PFX "only for players, not for the console", "spec");
+		return;
+	}
+	if (ctx->args.argc < 2)
+	{
+		vg_Admin_Reply(ctx, "^3usage:^7 !spec <player>");
+		return;
+	}
+	if ((t = vg_Admin_Resolve(ctx, 1, qfalse)) < 0)
+	{
+		return;
+	}
+	team = level.clients[t].sess.sessionTeam;
+	if (level.clients[t].pers.connected != CON_CONNECTED || (team != TEAM_AXIS && team != TEAM_ALLIES))
+	{
+		vg_Admin_Reply(ctx, VG_ADMIN_PFX "that player is not in a team", "spec");
+		return;
+	}
+	if (ctx->ent->client->sess.sessionTeam != TEAM_SPECTATOR)
+	{
+		SetTeam(ctx->ent, "s", qfalse, WP_NONE, WP_NONE, qfalse);
+	}
+	if (ctx->ent->client->sess.sessionTeam != TEAM_SPECTATOR || !G_allowFollow(ctx->ent, team))
+	{
+		vg_Admin_Reply(ctx, VG_ADMIN_PFX "not possible now (team locked, or you cannot change teams)", "spec");
+		return;
+	}
+	ctx->ent->client->sess.spectatorState      = SPECTATOR_FOLLOW;
+	ctx->ent->client->sess.spectatorClient     = t;
+	ctx->ent->client->sess.userSpectatorClient = t;
+	vg_Admin_SlotName(t, nm, sizeof(nm));
+	vg_Admin_Reply(ctx, VG_ADMIN_PFX "you are watching %s", "spec", nm);
+	vg_Admin_Log(ctx, "ok", t, NULL);
+}
+
+/* v0.25.8 !resetxp: XP and skills of this player back to zero. */
+static void vg_admin_cmdResetxp(vg_admin_ctx_t *ctx)
+{
+	int  t;
+	char nm[VG_ADMIN_NAME_MAX];
+
+	if (ctx->args.argc < 2)
+	{
+		vg_Admin_Reply(ctx, "^3usage:^7 !resetxp <player>");
+		return;
+	}
+	if ((t = vg_Admin_Target(ctx, 1, qtrue)) < 0)
+	{
+		return;
+	}
+	if (level.clients[t].pers.connected != CON_CONNECTED)
+	{
+		vg_Admin_Reply(ctx, VG_ADMIN_PFX "that player is still connecting", "resetxp");
+		return;
+	}
+	G_ResetXP(&g_entities[t]);
+	ClientUserinfoChanged(t);
+	vg_Admin_SlotName(t, nm, sizeof(nm));
+	vg_Admin_Announce("^3resetxp:^7 the XP of %s^7 was reset by %s^7", nm, ctx->name);
+	vg_Admin_Log(ctx, "ok", t, NULL);
+}
+
 const vg_admin_cmd_t vg_admin_modCmds[] =
 {
 	{ "kick",       VG_PERM_KICK,       vg_admin_cmdKick,       "<player> [reason]",            VG_N_("remove a player from the server (no ban)") },
@@ -1203,6 +1303,11 @@ const vg_admin_cmd_t vg_admin_modCmds[] =
 	{ "cancelvote", VG_PERM_CANCELVOTE, vg_admin_cmdCancelvote, "",                             VG_N_("cancel the running vote") },
 	{ "passvote",   VG_PERM_PASSVOTE,   vg_admin_cmdPassvote,   "",                             VG_N_("pass the running vote") },
 	{ "rename",     VG_PERM_RENAME,     vg_admin_cmdRename,     "<player> <new name>",          VG_N_("change a player's name") },
+	/* v0.25.8 */
+	{ "pause",      VG_PERM_PAUSE,      vg_admin_cmdPause,      "",                             VG_N_("pause the match") },
+	{ "unpause",    VG_PERM_PAUSE,      vg_admin_cmdUnpause,    "",                             VG_N_("go on with a paused match (after 10 seconds)") },
+	{ "spec",       VG_PERM_SPEC,       vg_admin_cmdSpec,       "<player>",                     VG_N_("go to the spectators and watch a player") },
+	{ "resetxp",    VG_PERM_RESETXP,    vg_admin_cmdResetxp,    "<player>",                     VG_N_("set a player's XP and skills back to zero") },
 	/* phase 2 */
 	{ "finger",     VG_PERM_FINGER,     vg_admin_cmdFinger,     "<player|#id>",                 VG_N_("level, id, first/last seen, aliases, warnings, mute/ban of a player") },
 	{ "seen",       VG_PERM_SEEN,       vg_admin_cmdSeen,       "<name|#id>",                   VG_N_("when a player was last here (searches all known names)") },

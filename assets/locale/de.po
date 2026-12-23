@@ -1611,9 +1611,6 @@ msgstr "GRANATENRING"
 msgid "!lol: the player drops a ring of live grenades"
 msgstr "!lol: der Spieler lässt einen Ring scharfer Granaten fallen"
 
-msgid "Every use is announced to all players and written to the admin log. Players with a level as high as yours or higher are never affected."
-msgstr "Jede Nutzung wird allen Spielern angezeigt und im Admin-Log vermerkt. Spieler mit gleichem oder höherem Level sind nie betroffen."
-
 msgid "no player selected"
 msgstr "kein Spieler ausgewählt"
 
@@ -8789,3 +8786,336 @@ msgstr "Packesel"
 
 msgid "Saboteur"
 msgstr "Saboteur"
+
+msgid "show how long the server and this map have been running"
+msgstr "zeigen, wie lange der Server und diese Karte schon laufen"
+
+msgid "^3!uptime:^7 server {1} d {2}:{3} h, this map {4}:{5} min"
+msgstr "^3!uptime:^7 Server {1} T {2}:{3} Std, diese Karte {4}:{5} Min"
+
+msgid "^3!{1}:^7 only while a match is running"
+msgstr "^3!{1}:^7 nur während eines laufenden Spiels"
+
+msgid "^3!{1}:^7 only for players, not for the console"
+msgstr "^3!{1}:^7 nur für Spieler, nicht für die Konsole"
+
+msgid "^3usage:^7 !spec <player>"
+msgstr "^3Aufruf:^7 !spec <Spieler>"
+
+msgid "^3!{1}:^7 that player is not in a team"
+msgstr "^3!{1}:^7 dieser Spieler ist in keinem Team"
+
+msgid "^3!{1}:^7 not possible now (team locked, or you cannot change teams)"
+msgstr "^3!{1}:^7 geht gerade nicht (Team gesperrt oder kein Teamwechsel möglich)"
+
+msgid "^3!{1}:^7 you are watching {2}"
+msgstr "^3!{1}:^7 du schaust {2} zu"
+
+msgid "^3usage:^7 !resetxp <player>"
+msgstr "^3Aufruf:^7 !resetxp <Spieler>"
+
+msgid "^3resetxp:^7 the XP of {1}^7 was reset by {2}^7"
+msgstr "^3resetxp:^7 die XP von {1}^7 wurden von {2}^7 zurückgesetzt"
+
+msgid "pause the match"
+msgstr "das Spiel anhalten"
+
+msgid "go on with a paused match (after 10 seconds)"
+msgstr "ein angehaltenes Spiel fortsetzen (nach 10 Sekunden)"
+
+msgid "go to the spectators and watch a player"
+msgstr "zu den Zuschauern wechseln und einem Spieler zuschauen"
+
+msgid "set a player's XP and skills back to zero"
+msgstr "XP und Fähigkeiten eines Spielers auf null setzen"
+
+msgid "^3usage:^7 !{1} {2}"
+msgstr "^3Aufruf:^7 !{1} {2}"
+
+msgid "^3!{1}:^7 the text is too long"
+msgstr "^3!{1}:^7 der Text ist zu lang"
+
+msgid "fun mode: freeze a player (again = let him go); he cannot be hurt meanwhile"
+msgstr "Fun-Modus: einen Spieler einfrieren (nochmal = freilassen); er ist solange unverwundbar"
+
+msgid "fun mode: let a frozen player go"
+msgstr "Fun-Modus: einen eingefrorenen Spieler freilassen"
+
+msgid "fun mode: turn a player's view upside down (again = back to normal)"
+msgstr "Fun-Modus: das Bild eines Spielers auf den Kopf stellen (nochmal = wieder normal)"
+
+msgid "fun mode: turn a player's view back to normal"
+msgstr "Fun-Modus: das Bild eines Spielers wieder richtig herum drehen"
+
+msgid "fun mode: blow a player to pieces"
+msgstr "Fun-Modus: einen Spieler in Stücke sprengen"
+
+msgid "fun mode: a player glows in his team's colour (again = off)"
+msgstr "Fun-Modus: ein Spieler leuchtet in seiner Teamfarbe (nochmal = aus)"
+
+msgid "fun mode: poison a player; a health pack cures him"
+msgstr "Fun-Modus: einen Spieler vergiften; ein Medipack heilt ihn"
+
+msgid "fun mode: shake a player's screen"
+msgstr "Fun-Modus: das Bild eines Spielers wackeln lassen"
+
+msgid "fun mode: a player flies up like a rocket and explodes"
+msgstr "Fun-Modus: ein Spieler fliegt wie eine Rakete hoch und explodiert"
+
+msgid "fun mode: moon gravity for a player (again = off)"
+msgstr "Fun-Modus: Mondschwerkraft für einen Spieler (nochmal = aus)"
+
+msgid "fun mode: disco for everybody: colours, low gravity and fireworks"
+msgstr "Fun-Modus: Disco für alle: Farben, wenig Schwerkraft und Feuerwerk"
+
+msgid "fun mode: two players swap places"
+msgstr "Fun-Modus: zwei Spieler tauschen die Plätze"
+
+msgid "fun mode: revive a wounded player"
+msgstr "Fun-Modus: einen verwundeten Spieler wiederbeleben"
+
+msgid "fun mode: give a player health, ammo, a full charge bar or his helmet"
+msgstr "Fun-Modus: einem Spieler Leben, Munition, volle Ladung oder den Helm geben"
+
+msgid "fun mode: give a player full health"
+msgstr "Fun-Modus: einem Spieler volles Leben geben"
+
+msgid "fun mode: give a player ammo"
+msgstr "Fun-Modus: einem Spieler Munition geben"
+
+msgid "fun mode: a player drops the weapon in his hands"
+msgstr "Fun-Modus: ein Spieler lässt die Waffe fallen"
+
+msgid "^3!{1}:^7 the seconds must be a number from 1 to {2}"
+msgstr "^3!{1}:^7 die Sekunden müssen eine Zahl von 1 bis {2} sein"
+
+msgid "^3!{1}:^7 not while a game mode is running"
+msgstr "^3!{1}:^7 nicht, solange ein Spielmodus läuft"
+
+msgid "^3freeze:^7 {1}^7 was thawed by {2}"
+msgstr "^3freeze:^7 {1}^7 wurde von {2}^7 aufgetaut"
+
+msgid "^3freeze:^7 {1}^7 froze everybody"
+msgstr "^3freeze:^7 {1}^7 hat alle eingefroren"
+
+msgid "^3freeze:^7 {1}^7 was frozen by {2}"
+msgstr "^3freeze:^7 {1}^7 wurde von {2}^7 eingefroren"
+
+msgid "^3!{1}:^7 nobody there is frozen"
+msgstr "^3!{1}:^7 dort ist niemand eingefroren"
+
+msgid "^3freeze:^7 {1}^7 thawed everybody"
+msgstr "^3freeze:^7 {1}^7 hat alle aufgetaut"
+
+msgid "^3orient:^7 {1}^7 sees the world the right way up again"
+msgstr "^3orient:^7 {1}^7 sieht die Welt wieder richtig herum"
+
+msgid "^3disorient:^7 {1}^7 turned the world upside down"
+msgstr "^3disorient:^7 {1}^7 hat die Welt auf den Kopf gestellt"
+
+msgid "^3disorient:^7 {1}^7 sees the world upside down, thanks to {2}"
+msgstr "^3disorient:^7 {1}^7 sieht die Welt auf dem Kopf, dank {2}"
+
+msgid "^3!{1}:^7 nobody there is disoriented"
+msgstr "^3!{1}:^7 dort sieht niemand die Welt auf dem Kopf"
+
+msgid "^3orient:^7 {1}^7 turned the world the right way up again"
+msgstr "^3orient:^7 {1}^7 hat die Welt wieder richtig herum gedreht"
+
+msgid "^3gib:^7 {1}^7 blew everybody to pieces"
+msgstr "^3gib:^7 {1}^7 hat alle in Stücke gesprengt"
+
+msgid "^3gib:^7 {1}^7 was blown to pieces by {2}"
+msgstr "^3gib:^7 {1}^7 wurde von {2}^7 in Stücke gesprengt"
+
+msgid "^3glow:^7 {1}^7 stopped glowing"
+msgstr "^3glow:^7 {1}^7 leuchtet nicht mehr"
+
+msgid "^3glow:^7 {1}^7 made everybody glow"
+msgstr "^3glow:^7 {1}^7 lässt alle leuchten"
+
+msgid "^3glow:^7 {1}^7 glows in the dark, thanks to {2}"
+msgstr "^3glow:^7 {1}^7 leuchtet im Dunkeln, dank {2}"
+
+msgid "^3poison:^7 {1}^7 poisoned everybody"
+msgstr "^3poison:^7 {1}^7 hat alle vergiftet"
+
+msgid "^3poison:^7 {1}^7 was poisoned by {2}"
+msgstr "^3poison:^7 {1}^7 wurde von {2}^7 vergiftet"
+
+msgid "^3shake:^7 {1}^7 started an earthquake"
+msgstr "^3shake:^7 {1}^7 hat ein Erdbeben ausgelöst"
+
+msgid "^3shake:^7 {1}^7 was shaken by {2}"
+msgstr "^3shake:^7 {1}^7 wurde von {2}^7 durchgeschüttelt"
+
+msgid "^3rocket:^7 {1}^7 sent everybody into space"
+msgstr "^3rocket:^7 {1}^7 hat alle ins All geschossen"
+
+msgid "^3rocket:^7 3, 2, 1 ... {1}^7 was sent into space by {2}"
+msgstr "^3rocket:^7 3, 2, 1 ... {1}^7 wurde von {2}^7 ins All geschossen"
+
+msgid "^3moon:^7 {1}^7 is back on earth"
+msgstr "^3moon:^7 {1}^7 ist zurück auf der Erde"
+
+msgid "^3moon:^7 {1}^7 took everybody to the moon"
+msgstr "^3moon:^7 {1}^7 hat alle auf den Mond gebracht"
+
+msgid "^3moon:^7 {1}^7 walks on the moon, thanks to {2}"
+msgstr "^3moon:^7 {1}^7 läuft auf dem Mond, dank {2}"
+
+msgid "^3!party:^7 there is no party"
+msgstr "^3!party:^7 es läuft keine Party"
+
+msgid "^3party:^7 the party is over"
+msgstr "^3party:^7 die Party ist vorbei"
+
+msgid "^1P^3A^2R^5T^6Y^7! {1}^7 started a party!"
+msgstr "^1P^3A^2R^5T^6Y^7! {1}^7 hat eine Party gestartet!"
+
+msgid "^3party:^7 {1}^7 started a party for {2} seconds"
+msgstr "^3party:^7 {1}^7 hat eine Party für {2} Sekunden gestartet"
+
+msgid "^3usage:^7 !switch <player> <player>"
+msgstr "^3Aufruf:^7 !switch <Spieler> <Spieler>"
+
+msgid "^3!switch:^7 needs two different players who are alive and standing"
+msgstr "^3!switch:^7 braucht zwei verschiedene Spieler, die leben und stehen"
+
+msgid "^3switch:^7 {1}^7 and {2}^7 swapped places, thanks to {3}"
+msgstr "^3switch:^7 {1}^7 und {2}^7 haben die Plätze getauscht, dank {3}"
+
+msgid "^3!revive:^7 nobody there is waiting for a medic"
+msgstr "^3!revive:^7 dort wartet niemand auf einen Sanitäter"
+
+msgid "^3revive:^7 {1}^7 revived everybody"
+msgstr "^3revive:^7 {1}^7 hat alle wiederbelebt"
+
+msgid "^3revive:^7 {1}^7 was revived by {2}"
+msgstr "^3revive:^7 {1}^7 wurde von {2}^7 wiederbelebt"
+
+msgid "^3give:^7 {1}^7 gave everybody a present: {2}"
+msgstr "^3give:^7 {1}^7 hat allen etwas geschenkt: {2}"
+
+msgid "^3give:^7 {1}^7 got a present from {2}^7: {3}"
+msgstr "^3give:^7 {1}^7 hat ein Geschenk von {2}^7 bekommen: {3}"
+
+msgid "full health"
+msgstr "volles Leben"
+
+msgid "ammo"
+msgstr "Munition"
+
+msgid "a full charge bar"
+msgstr "volle Ladung"
+
+msgid "a helmet"
+msgstr "einen Helm"
+
+msgid "the full equipment"
+msgstr "die volle Ausrüstung"
+
+msgid "^3usage:^7 !give <player|all> <health|ammo|charge|helmet|all>"
+msgstr "^3Aufruf:^7 !give <Spieler|all> <health|ammo|charge|helmet|all>"
+
+msgid "^3!dw:^7 no weapon there that can be dropped"
+msgstr "^3!dw:^7 dort gibt es keine Waffe, die man fallen lassen kann"
+
+msgid "^3dw:^7 {1}^7 made everybody drop the weapon"
+msgstr "^3dw:^7 {1}^7 hat allen die Waffe abgenommen"
+
+msgid "^3dw:^7 {1}^7 lost the weapon to {2}"
+msgstr "^3dw:^7 {1}^7 hat die Waffe an {2}^7 verloren"
+
+msgid "FREEZE"
+msgstr "EINFRIEREN"
+
+msgid "!freeze: freeze the player, a second click lets him go"
+msgstr "!freeze: Spieler einfrieren, ein zweiter Klick lässt ihn frei"
+
+msgid "DISORIENT"
+msgstr "KOPFÜBER"
+
+msgid "!disorient: view upside down, a second click ends it"
+msgstr "!disorient: Bild auf dem Kopf, ein zweiter Klick beendet es"
+
+msgid "GIB"
+msgstr "ZERFETZEN"
+
+msgid "!gib: blow the player to pieces"
+msgstr "!gib: den Spieler in Stücke sprengen"
+
+msgid "GLOW"
+msgstr "LEUCHTEN"
+
+msgid "!glow: the player glows, a second click ends it"
+msgstr "!glow: der Spieler leuchtet, ein zweiter Klick beendet es"
+
+msgid "!poison: poison the player, a health pack cures him"
+msgstr "!poison: den Spieler vergiften, ein Medipack heilt ihn"
+
+msgid "ROCKET"
+msgstr "RAKETE"
+
+msgid "!rocket: the player flies up like a rocket and explodes"
+msgstr "!rocket: der Spieler fliegt wie eine Rakete hoch und explodiert"
+
+msgid "MOON"
+msgstr "MOND"
+
+msgid "!moon: moon gravity for the player, a second click ends it"
+msgstr "!moon: Mondschwerkraft, ein zweiter Klick beendet sie"
+
+msgid "REVIVE"
+msgstr "WIEDERBELEBEN"
+
+msgid "!revive: revive the wounded player"
+msgstr "!revive: den verwundeten Spieler wiederbeleben"
+
+msgid "Fun: freeze and unfreeze"
+msgstr "Fun: einfrieren und auftauen"
+
+msgid "Fun: view upside down"
+msgstr "Fun: Bild auf dem Kopf"
+
+msgid "Fun: blow to pieces (!gib)"
+msgstr "Fun: in Stücke sprengen (!gib)"
+
+msgid "Fun: glow"
+msgstr "Fun: leuchten"
+
+msgid "Fun: poison"
+msgstr "Fun: vergiften"
+
+msgid "Fun: shake the screen"
+msgstr "Fun: Bild wackeln lassen"
+
+msgid "Fun: rocket"
+msgstr "Fun: Rakete"
+
+msgid "Fun: moon gravity"
+msgstr "Fun: Mondschwerkraft"
+
+msgid "Fun: party (!party)"
+msgstr "Fun: Party (!party)"
+
+msgid "Fun: swap two players' places"
+msgstr "Fun: zwei Spieler tauschen Plätze"
+
+msgid "Fun: revive"
+msgstr "Fun: wiederbeleben"
+
+msgid "Fun: give health and ammo"
+msgstr "Fun: Leben und Munition geben"
+
+msgid "Fun: drop the weapon (!dw)"
+msgstr "Fun: Waffe fallen lassen (!dw)"
+
+msgid "Pause the match"
+msgstr "Das Spiel anhalten"
+
+msgid "Watch a player (!spec)"
+msgstr "Einem Spieler zuschauen (!spec)"
+
+msgid "Reset a player's XP"
+msgstr "XP eines Spielers zurücksetzen"

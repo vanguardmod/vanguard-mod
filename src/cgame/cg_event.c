@@ -34,6 +34,7 @@
  */
 
 #include "cg_local.h"
+#include "cg_vg_throwknife.h"   /* VanguardMod: throwing knives */
 #include "cg_vg_funcams.h"   /* VanguardMod fun cameras (missile / killer cam) */
 #include "cg_vg_mode.h"     /* VanguardMod: CG_VG_Mode_FreeForAll, free-for-all kills are no teamkills (v0.22.0) */
 #include "../game/bg_local.h"
@@ -2508,6 +2509,9 @@ void CG_EntityEvent(centity_t *cent, vec3_t position)
 		// origin is NULL!
 		trap_S_StartSoundVControl(NULL, es->number, CHAN_AUTO, cgs.media.shoveSound, 255);
 		//}
+		break;
+	case EV_VG_KNIFE: /* VanguardMod throwing knives */
+		CG_VgKnife_Event(cent, position);
 		break;
 	case EV_BULLET:
 		CG_PlayHitSound(es->otherEntityNum, es->modelindex);

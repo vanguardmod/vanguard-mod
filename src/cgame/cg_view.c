@@ -40,6 +40,7 @@
  */
 
 #include "cg_local.h"
+#include "cg_vg_throwknife.h"   /* VanguardMod: throwing knives */
 #include "cg_vg_funcams.h"   /* VanguardMod fun cameras (missile / killer cam) */
 #include "cg_vg_hns.h"       /* VanguardMod Hide 'n Seek hider cam (v0.17.1) */
 #include "cg_vg_mode.h"      /* VanguardMod Trickjump zone outlines */
@@ -2705,6 +2706,8 @@ void CG_DrawActiveFrame(int serverTime, qboolean demoPlayback)
 	 * just predicted (or interpolated) playerState, before CG_CalcFov
 	 * and CG_AddViewWeapon use it this frame (cg_vg_ads.c). */
 	CG_VgAds_Frame();
+	/* VanguardMod: a wound-up throwing knife, is the key still down? */
+	CG_VgKnife_Frame();
 
 	DEBUGTIME
 

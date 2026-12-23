@@ -27,12 +27,15 @@
  * What it does
  * ------------
  * With `vg_fun 1` and `vg_fun_throwknives 1` a player holding the knife
- * (WP_KNIFE / WP_KNIFE_KABAR) can throw it. The knife flies on a gravity
- * arc, damages the first player (or damageable entity) it hits, then
- * drops to the ground, where anyone who has thrown knives can pick it up
- * again by walking over it. It disappears `vg_fun_throwknives_lifetime`
- * seconds after the throw. Every player gets `vg_fun_throwknives_count`
- * knives per life.
+ * (WP_KNIFE / WP_KNIFE_KABAR) can throw it: hold the Alt Weapon key to
+ * wind up, release to throw. The longer the hold (up to
+ * `vg_fun_throwknives_chargetime` ms), the faster the knife and the more
+ * damage. It tumbles on a gravity arc, damages the first player (or
+ * damageable entity) it hits, rings off walls and floors and comes to
+ * rest, where anyone who has thrown knives can pick it up again by
+ * walking over it. It disappears `vg_fun_throwknives_lifetime` seconds
+ * after the throw. Every player gets `vg_fun_throwknives_count` knives
+ * per life.
  *
  * Clean-room note: other ET mods have a throwing knife too; only the
  * idea ("the knife can be thrown") was taken from them. This file is
@@ -42,19 +45,19 @@
  * the stock cgame already turns into the knife hit sound + particles)
  * and the stock knife model, referenced by path only (no asset of ours).
  *
- * Input — why a client command and not a button
- * ----------------------------------------------
- * The throw is the client command `vg_throwknife`. Our cgame sends it
- * when `weapalt` (default bind MOUSE2) is pressed with the knife
- * selected and the feature is on (cg_weapons.c::CG_AltWeapon_f). The
- * knife has no alternative weapon, so weapalt did nothing useful there
- * before (at most a quick-chat vsay). Anyone can also bind the command
- * directly (`bind f vg_throwknife`): the engine forwards unknown console
- * commands to the server, so that even works with a stock cgame.
- * A button bit (WBUTTON_ATTACK2) was rejected because Omni-bots press
- * it for their own alt-fire logic: bots would start throwing knives
- * randomly. With a client command bots never throw (they do not send
- * client commands); they are still hit, killed and unaffected otherwise.
+ * Input
+ * -----
+ * cgame turns the held Alt Weapon key (or a key bound to `vg_throwknife`)
+ * into the +useitem button while the knife is in the hand
+ * (cg_vg_throwknife.c). pmove does the wind-up and the release
+ * (bg_pmove.c, vg_pm_throwknife), so the hand is predicted, and leaves
+ * the hold time in pmext.vgKnifeThrow; vg_ThrowKnife_AfterPmove launches
+ * the knife from it. WBUTTON_ATTACK2 was rejected because Omni-bots press
+ * it for their own alt-fire logic; +useitem is cleared for bots
+ * (vg_FunAds_FilterCmd), so bots never throw. They are still hit, killed
+ * and unaffected otherwise.
+ * The client command `vg_throwknife` stays for scripts and the console,
+ * where there is no key to hold: it is a tap, the weakest throw.
  *
  * Why the projectile is ET_GENERAL with its own think, not ET_MISSILE
  * ------------------------------------------------------------------
@@ -83,8 +86,9 @@
  * for instant traces.
  *
  * Damage rules (decided for fun mode, documented in docs/VG_FUN_MODE.md)
- *   - flat vg_fun_throwknives_damage (default 50), no random add, no
- *     covert-ops doubling, no backstab: MOD_BACKSTAB needs a melee
+ *   - vg_fun_throwknives_damage (default 50) for a full throw, half of it
+ *     for a tap (bg_vg_throwknife.c), no random add, no covert-ops
+ *     doubling, no backstab: MOD_BACKSTAB needs a melee
  *     position check that makes no sense at range;
  *   - region multipliers as above (multi-region hitbox mode); with the
  *     legacy hitbox mode (vanguard_hitbox_mode 0) MOD_KNIFE is not
@@ -108,6 +112,7 @@
 #include "g_local.h"
 #include "g_vanguard.h"
 #include "bg_vg_i18n.h"          /* vg_Tr: translatable player texts (docs/I18N.md) */
+#include "bg_vg_throwknife.h"   /* charge, speed, damage, bounce (shared with cgame) */
 #include "g_vg_ext.h"   /* VanguardMod: neutral extension-hook call sites */
 
 /* The ray start for g_combat.c's multi-region capsule test (defined in
@@ -137,28 +142,13 @@ extern vec3_t muzzleTrace;
 #define VG_TK_LIFETIME_MIN       5
 #define VG_TK_LIFETIME_MAX       300
 
-/* Minimum time between two throws of one player (ms). Fixed, not a
- * cvar: it is an anti-spam guard (a bound key repeat could otherwise
- * empty all knives in one frame), not a gameplay tunable. 500 ms is
- * about the time of a melee knife swing (nextShotTime 400 + switch). */
-#define VG_TK_COOLDOWN_MS        500
+/* Minimum time between two throws by the client command (ms): a repeated
+ * bind could otherwise empty all knives in one frame. Throws by key are
+ * paced by pmove (weaponTime), with the same time. */
+#define VG_TK_COOLDOWN_MS        VG_TK_THROW_MS
 
-/* Spin of the flying knife around its pitch axis in degrees per second
- * (purely visual, cgame interpolates s.apos). */
-#define VG_TK_SPIN_DEG_PER_SEC   1080.0f
-
-/* A surface whose normal has at least this Z component counts as floor
- * (the knife comes to rest); steeper ones (walls, ceilings) make it drop
- * off. 0.7 is the same "walkable slope" limit pmove uses (MIN_WALK_NORMAL). */
-#define VG_TK_FLOOR_NORMAL_Z     0.7f
-
-/* Speed with which the knife bounces off a wall before falling, and how
- * many wall bounces are allowed before it simply stays where it is (a
- * knife wedged between two steep surfaces must not bounce forever).
- * The bounce count lives in gentity_t::health (the knife never takes
- * damage, so the field is otherwise unused). */
-#define VG_TK_BOUNCE_SPEED       60.0f
-#define VG_TK_MAX_BOUNCES        4
+/* Default speed of a full throw (units/s). A tap is 45 % of it. */
+#define VG_TK_SPEED_DEFAULT      1800
 
 /* Pick-up trigger box of a resting knife. Generous on purpose: the model
  * is tiny and the player should not have to stand on the exact spot. */
@@ -173,13 +163,10 @@ extern vec3_t muzzleTrace;
  * model comes with ETLegacy's base pak (it is the model of the allied
  * knife in the player's hand).
  *
- * No extra throw/pick-up sound on purpose: a server-side G_Sound with a
- * .wav path goes through cgame's EV_GENERAL_SOUND handler, which first
- * looks the name up as a sound *script* and prints a yellow
- * "cannot find sound script" warning on every client for each event
- * (seen in the rig test). The knife impact events below already play
- * the stock knife hit sounds from knife.weap, which is the audible part
- * that matters. */
+ * Sounds: throw, bounce and pick-up go out as EV_VG_KNIFE and are played
+ * by our cgame from stock files. G_Sound with a .wav path is no option: it
+ * goes through EV_GENERAL_SOUND, which looks the name up as a sound
+ * *script* first and prints a yellow warning on every client. */
 #define VG_TK_MODEL_KNIFE        "models/multiplayer/knife/knife.md3"
 #define VG_TK_MODEL_KABAR        "models/weapons2/knife_kbar/knife.md3"
 
@@ -320,6 +307,7 @@ static void vg_TK_Touch(gentity_t *knife, gentity_t *other, trace_t *trace)
 	}
 
 	other->client->vgKnivesThrown--;
+	G_AddEvent(other, EV_VG_KNIFE, VG_TK_EV_PICKUP);
 	vg_TK_NotifyCount(other);
 	if (VG_TK_DIAG)
 	{
@@ -354,13 +342,11 @@ static void vg_TK_Rest(gentity_t *knife, const vec3_t pos, const vec3_t normal)
 	VectorCopy(restPos, knife->s.pos.trBase);
 	VectorClear(knife->s.pos.trDelta);
 
-	/* Stop the spin; keep the yaw of the throw. With pitch/roll 0 the
-	 * stock knife model stands upright on the ground (its long axis is
-	 * the model's Z axis), which reads as "stuck in the floor" and is
-	 * easier to spot than a flat knife (seen in the rig screenshots). */
+	/* Stop the tumble and lie flat, keeping the yaw. The model's long axis
+	 * is its Z axis, so pitch 90 lays it down. */
 	knife->s.apos.trType = TR_STATIONARY;
 	knife->s.apos.trTime = level.time;
-	knife->s.apos.trBase[PITCH] = 0.0f;
+	knife->s.apos.trBase[PITCH] = 90.0f;
 	knife->s.apos.trBase[ROLL]  = 0.0f;
 	VectorClear(knife->s.apos.trDelta);
 
@@ -390,7 +376,7 @@ static void vg_TK_Rest(gentity_t *knife, const vec3_t pos, const vec3_t normal)
 /**
  * @brief Start (or restart) a harmless free fall from pos with the given
  *        velocity. Used after hitting a player (the knife drops at the
- *        victim's feet) and after hitting a wall (it bounces off).
+ *        victim's feet) and after every bounce.
  */
 static void vg_TK_Fall(gentity_t *knife, const vec3_t pos, const vec3_t velocity)
 {
@@ -401,10 +387,12 @@ static void vg_TK_Fall(gentity_t *knife, const vec3_t pos, const vec3_t velocity
 	VectorCopy(pos, knife->s.pos.trBase);
 	VectorCopy(velocity, knife->s.pos.trDelta);
 
-	/* Keep spinning, slower, from the current angle. */
+	/* Go on tumbling from the current angle, as fast as the new speed
+	 * says, the other way round than before: that is what makes a bounce
+	 * look like one. */
 	BG_EvaluateTrajectory(&knife->s.apos, level.time, knife->s.apos.trBase, qtrue, knife->s.effect2Time);
 	knife->s.apos.trTime          = level.time;
-	knife->s.apos.trDelta[PITCH] *= 0.5f;
+	knife->s.apos.trDelta[PITCH]  = knife->s.apos.trDelta[PITCH] > 0.0f ? -vg_TK_Spin(VectorLength(velocity)) : vg_TK_Spin(VectorLength(velocity));
 
 	VectorCopy(pos, knife->r.currentOrigin);
 	trap_LinkEntity(knife);
@@ -558,15 +546,30 @@ static void vg_TK_Think(gentity_t *knife)
 		tent->s.clientNum      = knife->r.ownerNum;
 	}
 
-	if (tr.plane.normal[2] >= VG_TK_FLOOR_NORMAL_Z || knife->health >= VG_TK_MAX_BOUNCES)
+	/* Bounce (or come to rest). The velocity is the one at the moment of
+	 * contact, not at the end of the frame. The first contact already
+	 * made the knife's impact effect above, later ones only ring. */
 	{
-		vg_TK_Rest(knife, tr.endpos, tr.plane.normal);
-		return;
+		int      hitTime = level.previousTime + (int)((level.time - level.previousTime) * tr.fraction);
+		qboolean first   = (knife->count == VG_TK_STATE_FLYING) ? qtrue : qfalse;
+		vec3_t   in;
+
+		BG_EvaluateTrajectoryDelta(&knife->s.pos, hitTime, in, qfalse, knife->s.effect2Time);
+		if (vg_TK_Bounce(in, tr.plane.normal, knife->health, velocity))
+		{
+			vg_TK_Rest(knife, tr.endpos, tr.plane.normal);
+			return;
+		}
+		knife->health++;
+		if (!first)
+		{
+			gentity_t *tent = G_TempEntity(tr.endpos, EV_VG_KNIFE);
+
+			tent->s.eventParm = VG_TK_EV_BOUNCE;
+		}
 	}
 
-	/* Wall or ceiling: bounce off along the normal and fall. */
-	knife->health++;
-	VectorScale(tr.plane.normal, VG_TK_BOUNCE_SPEED, velocity);
+	/* One unit off the surface, so the next trace does not start in it. */
 	VectorMA(tr.endpos, 1.0f, tr.plane.normal, end);
 	vg_TK_Fall(knife, end, velocity);
 	knife->nextthink = level.time + 1;
@@ -574,20 +577,24 @@ static void vg_TK_Think(gentity_t *knife)
 
 /**
  * @brief Spawn the flying knife for ent.
+ * @param[in] charge  0 (tap) .. VG_TK_FULL
  */
-static void vg_TK_Launch(gentity_t *ent)
+static void vg_TK_Launch(gentity_t *ent, int charge)
 {
 	gentity_t *knife;
 	vec3_t    forward, right, up, eye, start;
 	trace_t   tr;
 	int       speed, damage, lifetime;
+	float     run;
 	int       weapon = ent->client->ps.weapon;
 
-	speed = vg_Fun_GetInt("vg_fun_throwknives_speed", 1500);
+	speed = vg_Fun_GetInt("vg_fun_throwknives_speed", VG_TK_SPEED_DEFAULT);
 	speed = speed < VG_TK_SPEED_MIN ? VG_TK_SPEED_MIN : (speed > VG_TK_SPEED_MAX ? VG_TK_SPEED_MAX : speed);
+	speed = vg_TK_Speed(speed, charge);
 
 	damage = vg_Fun_GetInt("vg_fun_throwknives_damage", 50);
 	damage = damage < VG_TK_DAMAGE_MIN ? VG_TK_DAMAGE_MIN : (damage > VG_TK_DAMAGE_MAX ? VG_TK_DAMAGE_MAX : damage);
+	damage = vg_TK_Damage(damage, charge);
 
 	lifetime = vg_Fun_GetInt("vg_fun_throwknives_lifetime", 30);
 	lifetime = lifetime < VG_TK_LIFETIME_MIN ? VG_TK_LIFETIME_MIN : (lifetime > VG_TK_LIFETIME_MAX ? VG_TK_LIFETIME_MAX : lifetime);
@@ -602,6 +609,15 @@ static void vg_TK_Launch(gentity_t *ent)
 	eye[2] += ent->client->ps.viewheight;
 	trap_Trace(&tr, eye, NULL, NULL, start, ent->s.number, MASK_SOLID);
 	VectorCopy(tr.endpos, start);
+
+	/* A throw on the run carries the run with it, but only the part along
+	 * the view: the full velocity would push the knife off the crosshair
+	 * of a strafing player. Running backwards does not slow it down. */
+	run = DotProduct(ent->client->ps.velocity, forward);
+	if (run > 0.0f)
+	{
+		speed += (int)run;
+	}
 
 	knife            = G_Spawn();
 	knife->classname = VG_TK_CLASSNAME;
@@ -622,7 +638,7 @@ static void vg_TK_Launch(gentity_t *ent)
 	knife->damage        = damage;
 	knife->methodOfDeath = GetWeaponTableData(weapon)->mod;
 	knife->count         = VG_TK_STATE_FLYING;
-	knife->health        = 0;                       /* wall bounces so far */
+	knife->health        = 0;                       /* contacts so far (VG_TK_MAX_BOUNCES) */
 	knife->timestamp     = level.time + lifetime * 1000;
 
 	/* Gravity arc straight along the view direction. No extra upward
@@ -637,8 +653,8 @@ static void vg_TK_Launch(gentity_t *ent)
 	/* Spin end over end in the throw direction. */
 	knife->s.apos.trType = TR_LINEAR;
 	knife->s.apos.trTime = level.time;
-	VectorSet(knife->s.apos.trBase, 0.0f, ent->client->ps.viewangles[YAW], 0.0f);
-	VectorSet(knife->s.apos.trDelta, VG_TK_SPIN_DEG_PER_SEC, 0.0f, 0.0f);
+	VectorSet(knife->s.apos.trBase, ent->client->ps.viewangles[PITCH], ent->client->ps.viewangles[YAW], 0.0f);
+	VectorSet(knife->s.apos.trDelta, vg_TK_Spin((float)speed), 0.0f, 0.0f);
 
 	VectorCopy(start, knife->r.currentOrigin);
 	VectorCopy(knife->s.apos.trBase, knife->r.currentAngles);
@@ -650,15 +666,106 @@ static void vg_TK_Launch(gentity_t *ent)
 
 	if (VG_TK_DIAG)
 	{
-		G_Printf("VG_ThrowKnife: throw client=%d knife=%d weapon=%d speed=%d damage=%d\n",
-		         (int)(ent - g_entities), (int)(knife - g_entities), weapon, speed, damage);
+		G_Printf("VG_ThrowKnife: throw client=%d knife=%d weapon=%d speed=%d damage=%d charge=%d\n",
+		         (int)(ent - g_entities), (int)(knife - g_entities), weapon, speed, damage, charge);
 	}
 }
 
 /**
+ * @brief States in which nobody can throw, whatever pmove or the client
+ *        say: checked for the key and for the command.
+ */
+static qboolean vg_TK_Blocked(gentity_t *ent)
+{
+	const gclient_t *client = ent->client;
+
+	return (client->sess.sessionTeam == TEAM_SPECTATOR
+	        || ent->health <= 0
+	        || client->ps.pm_type != PM_NORMAL
+	        || (client->ps.pm_flags & PMF_LIMBO)
+	        /* lying still while playing dead (vg_fun_playdead, QA v0.13.0) */
+	        || vg_FunPD_IsDown(ent)
+	        || level.match_pause != PAUSE_NONE
+	        || BG_PlayerMounted(client->ps.eFlags)
+	        || client->ps.persistant[PERS_HWEAPON_USE]) ? qtrue : qfalse;
+}
+
+/**
+ * @brief Throw one knife and do the bookkeeping (count, stats, notice).
+ */
+static void vg_TK_Throw(gentity_t *ent, int charge)
+{
+	gclient_t *client = ent->client;
+	vec3_t    eye;
+
+	vg_TK_Launch(ent, charge);
+
+	client->vgKnivesThrown++;
+	client->vgKnifeNextThrowTime = level.time + VG_TK_COOLDOWN_MS;
+
+	/* Weapon stats: a throw is an attempt with the knife, so the
+	 * `ws`/`weaponstats` accuracy stays hits <= attempts (FireWeapon
+	 * does the same for every normal shot). */
+	client->sess.aWeaponStats[GetWeaponTableData(client->ps.weapon)->indexWeaponStat].atts++;
+
+	/* Extension hook: record the throw as a `fire` of the knife,
+	 * so a knife `hit` at range has a matching shot in the data. The
+	 * ray start is the eye position + view angles at the throw. */
+	VectorCopy(ent->r.currentOrigin, eye);
+	eye[2] += client->ps.viewheight;
+	VG_Ext_WeaponFire(ent, eye);
+
+	vg_TK_NotifyCount(ent);
+}
+
+/**
+ * @brief Before each player's Pmove: tell it how many knives are left.
+ *
+ *        ps.ammo of the two knives is unused by the stock game (useAmmo
+ *        qfalse) and networked, so pmove predicts "none left" and the HUD
+ *        shows the count, like the trip mine's. Rewritten every frame, so
+ *        vgKnivesThrown stays the only truth. Nothing to do in cup mode.
+ */
+void vg_ThrowKnife_BeforePmove(gentity_t *ent)
+{
+	int left;
+
+	if (!vg_Fun_IsActive())
+	{
+		return;
+	}
+	left = vg_TK_Enabled() ? vg_TK_Remaining(ent->client) : 0;
+
+	ent->client->ps.ammo[GetWeaponTableData(WP_KNIFE)->ammoIndex]       = left;
+	ent->client->ps.ammo[GetWeaponTableData(WP_KNIFE_KABAR)->ammoIndex] = left;
+}
+
+/**
+ * @brief After each player's Pmove: launch the knife it released.
+ */
+void vg_ThrowKnife_AfterPmove(gentity_t *ent)
+{
+	gclient_t *client = ent->client;
+	int       held    = client->pmext.vgKnifeThrow - 1;
+
+	if (held < 0)
+	{
+		return;   /* the usual case */
+	}
+	client->pmext.vgKnifeThrow = 0;
+
+	if (!vg_TK_Enabled() || vg_TK_Blocked(ent) || !vg_TK_ClassAllowed(client) || vg_TK_Remaining(client) <= 0)
+	{
+		return;
+	}
+	vg_TK_Throw(ent, vg_TK_Charge(held, vg_Fun_GetInt("vg_fun_throwknives_chargetime", VG_TK_CHARGE_DEFAULT)));
+}
+
+/**
  * @brief Client command `vg_throwknife` (registered in g_cmds_ext.c's
- *        aCommandInfo table; sent by our cgame on weapalt with the
- *        knife, or bound directly by the player).
+ *        aCommandInfo table): a tap throw for scripts and the console.
+ *        Keys go through pmove instead (cg_vg_throwknife.c). cgame also
+ *        sends it when no knife is left, for the notice below.
  *
  *        All checks are server-side: a modified client can send the
  *        command at any time, so nothing on the cgame side is trusted.
@@ -684,16 +791,8 @@ void vg_ThrowKnife_Cmd(gentity_t *ent, unsigned int dwCommand, int value)
 		return;
 	}
 
-	/* Silent rejects: states in which no weapon can be used anyway. */
-	if (client->sess.sessionTeam == TEAM_SPECTATOR
-	    || ent->health <= 0
-	    || client->ps.pm_type != PM_NORMAL
-	    || (client->ps.pm_flags & PMF_LIMBO)
-	    /* lying still while playing dead (vg_fun_playdead, QA v0.13.0) */
-	    || vg_FunPD_IsDown(ent)
-	    || level.match_pause != PAUSE_NONE
-	    || BG_PlayerMounted(client->ps.eFlags)
-	    || client->ps.persistant[PERS_HWEAPON_USE])
+	/* Silent reject: states in which no weapon can be used anyway. */
+	if (vg_TK_Blocked(ent))
 	{
 		return;
 	}
@@ -729,26 +828,12 @@ void vg_ThrowKnife_Cmd(gentity_t *ent, unsigned int dwCommand, int value)
 		return;
 	}
 
-	vg_TK_Launch(ent);
+	/* The hand and the pause until the next throw as pmove does them for
+	 * the key, here sent by the snapshot. */
+	client->ps.weaponstate = WEAPON_FIRING;
+	client->ps.weaponTime  = VG_TK_THROW_MS;
+	BG_VgTorsoAnim(&client->ps, client->pers.character->animModelInfo, "firing_grenadeB", VG_TK_THROW_MS);
+	G_AddEvent(ent, EV_VG_KNIFE, VG_TK_EV_THROW);
 
-	client->vgKnivesThrown++;
-	client->vgKnifeNextThrowTime = level.time + VG_TK_COOLDOWN_MS;
-
-	/* Weapon stats: a throw is an attempt with the knife, so the
-	 * `ws`/`weaponstats` accuracy stays hits <= attempts (FireWeapon
-	 * does the same for every normal shot). */
-	client->sess.aWeaponStats[GetWeaponTableData(weapon)->indexWeaponStat].atts++;
-
-	/* Extension hook: record the throw as a `fire` of the knife,
-	 * so a knife `hit` at range has a matching shot in the data. The
-	 * ray start is the eye position + view angles at the throw. */
-	{
-		vec3_t eye;
-
-		VectorCopy(ent->r.currentOrigin, eye);
-		eye[2] += client->ps.viewheight;
-		VG_Ext_WeaponFire(ent, eye);
-	}
-
-	vg_TK_NotifyCount(ent);
+	vg_TK_Throw(ent, 0);
 }

@@ -34,6 +34,7 @@
  */
 
 #include "cg_local.h"
+#include "cg_vg_throwknife.h"   /* VanguardMod: throwing knives */
 #include "cg_vg_funcams.h"   /* VanguardMod fun cameras (missile / killer cam) */
 #include "cg_cvars.h"
 #include "cg_vg_admin.h"   /* VanguardMod admin menu state */
@@ -2303,6 +2304,7 @@ void CG_Init(int serverMessageNum, int serverCommandSequence, int clientNum, qbo
 	CG_VG_FT_Reset();        /* VanguardMod Freeze Tag: no bar / veil / orbit / shader handles from the last map or renderer */
 	CG_VG_BP_Reset();        /* VanguardMod Blueprint: no scores / alerts / camera / media handles from the last map or renderer */
 	CG_VG_HideCam_DefaultBind(); /* VanguardMod v0.17.1: F5 -> vg_hidecam once, only if both are free */
+	CG_VgKnife_Init();           /* VanguardMod: throwing knives, sounds and key state */
 	CG_VgAds_Init();             /* VanguardMod v0.25.0-dev3: aim down sights, no +useitem left down from the last map */
 
 	// moved this up so it's initialized for the loading screen
@@ -2534,6 +2536,7 @@ void CG_Shutdown(void)
 	/* VanguardMod aim down sights: a toggled aim releases the engine's
 	 * +useitem button, so it is not still down on the next server. */
 	CG_VgAds_Shutdown();
+	CG_VgKnife_Shutdown();
 	if (cg.demoPlayback)
 	{
 		trap_Cvar_Set("timescale", "1");

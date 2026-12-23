@@ -408,6 +408,10 @@ void vg_ThrowKnife_Init(void);
  */
 void vg_ThrowKnife_Cmd(struct gentity_s *ent, unsigned int dwCommand, int value);
 
+/** @brief Around each player's Pmove (g_active.c): knives left in, throw out. */
+void vg_ThrowKnife_BeforePmove(struct gentity_s *ent);
+void vg_ThrowKnife_AfterPmove(struct gentity_s *ent);
+
 /* ------------------------------------------------------------------ */
 /* Fun-mode feature pack (g_vg_funmods.c): shove, goomba stomp,       */
 /* weapon wars, headshot-only, instagib, infinite sprint, low         */

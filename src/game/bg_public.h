@@ -638,6 +638,11 @@ typedef struct pmoveExt_s
 	int airTime;
 	int switchToScopeTime;
 
+	/* VanguardMod throwing knives: set by pmove when the key is released,
+	 * to the hold time in ms + 1; qagame launches the knife and clears it
+	 * (vg_ThrowKnife_AfterPmove). 0 = no throw. */
+	int vgKnifeThrow;
+
 } pmoveExt_t;  ///< data used both in client and server - store it here
 ///< instead of playerstate to prevent different engine versions of playerstate between XP and MP
 
@@ -1676,7 +1681,8 @@ typedef enum
 	EV_MISSILE_FALLING,///< 130
 	EV_PLAYER_HIT,     ///< 131 - hitsound event
 	EV_PLAYER_REVIVE,  ///< 132
-	EV_MAX_EVENTS      ///< 132 - just added as an 'endcap'
+	EV_VG_KNIFE,       ///< 133 - VanguardMod throwing knife, parm VG_TK_EV_* (bg_vg_throwknife.h)
+	EV_MAX_EVENTS      ///< 134 - just added as an 'endcap'
 } entity_event_t;
 
 extern const char *eventnames[EV_MAX_EVENTS];
@@ -2826,6 +2832,7 @@ void BG_AnimParseAnimScript(animModelInfo_t *animModelInfo, animScriptData_t *sc
 int BG_AnimScriptAnimation(playerState_t *ps, animModelInfo_t *animModelInfo, scriptAnimMoveTypes_t movetype, qboolean isContinue);
 int BG_AnimScriptCannedAnimation(playerState_t *ps, animModelInfo_t *modelInfo);
 int BG_AnimScriptEvent(playerState_t *ps, animModelInfo_t *animModelInfo, scriptAnimEventTypes_t event, qboolean isContinue);
+void BG_VgTorsoAnim(playerState_t *ps, animModelInfo_t *animModelInfo, const char *name, int holdMs);   /* VanguardMod */
 int BG_IndexForString(char *token, animStringItem_t *strings, qboolean allowFail);
 int BG_PlayAnimName(playerState_t *ps, animModelInfo_t *animModelInfo, char *animName, animBodyPart_t bodyPart, qboolean setTimer, qboolean isContinue, qboolean force);
 void BG_ClearAnimTimer(playerState_t *ps, animBodyPart_t bodyPart);

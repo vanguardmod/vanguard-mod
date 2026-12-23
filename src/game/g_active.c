@@ -1487,6 +1487,9 @@ void ClientThink_real(gentity_t *ent)
 	 * phase, hider / seeker speed percent. Here, after the stock pm_type
 	 * and ps.speed, so it overrides both. No-op while the mode is off. */
 	vg_Mode_PreMove(ent, ucmd);
+	/* VanguardMod v0.25.8: admin effects (!freeze, !disorient, !moon,
+	 * !party; g_vg_fun_fx.c), last so a freeze always holds. */
+	vg_FunFx_PreMove(ent, ucmd);
 
 	// set up for pmove
 	oldEventSequence = client->ps.eventSequence;

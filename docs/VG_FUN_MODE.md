@@ -1276,7 +1276,9 @@ hurt; combine with the fall-damage profile. Log line:
 
 ### Admin fun commands (`vg_fun_tyranny`)
 
-`!slap !fling !throw !launch !pip !pop !burn !lol` are admin commands
+`!slap !fling !throw !launch !pip !pop !burn !lol`, and since v0.25.8
+`!freeze !disorient !gib !glow !poison !shake !rocket !moon !party
+!switch !revive !give !dw` (`src/game/g_vg_fun_fx.c`), are admin commands
 (own permissions, admin log, protection rule) that only run with
 `vg_fun 1` and `vg_fun_tyranny 1`; full description, tunables
 (`vg_fun_tyranny_*`) and permissions in `docs/ADMIN.md` ("Fun

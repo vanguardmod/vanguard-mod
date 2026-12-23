@@ -29,6 +29,7 @@ VanguardMod's own and do **not** match any other mod one to one.
 - [Targeting players](#targeting-players)
 - [Commands (phase 1)](#commands-phase-1)
 - [Commands (phase 2)](#commands-phase-2)
+- [Custom commands (v0.25.8)](#custom-commands-v0258)
 - [Bot control (v0.14.0)](#bot-control-v0140)
 - [Game modes: !mode (v0.18.0)](#game-modes-mode-v0180)
 - [Server banners (v0.16.0)](#server-banners-v0160)
@@ -104,7 +105,7 @@ to letter strings (key `letters`, see below).
 |------------|--------|--------|
 | `help` | `h` | `!help` |
 | `admintest` | `a` | `!admintest` |
-| `time` | `t` | `!time` |
+| `time` | `t` | `!time`, `!uptime`, `!maplist` (v0.25.8) |
 | `listplayers` | `i` | `!listplayers` |
 | `kick` | `k` | `!kick` |
 | `ban` | `b` | `!ban` with a duration |
@@ -146,6 +147,22 @@ to letter strings (key `letters`, see below).
 | `banner` | `d` | `!banner` and the admin menu's BANNERS page (v0.16.0, see [Server banners](#server-banners-v0160)) |
 | `leveledit` | `C` | `!level` and editing on the admin menu's LEVELS page (v0.16.0, see [Level editor](#level-editor-v0160)); **not** part of `*` |
 | `mode` | `g` | `!mode` (v0.18.0, fun mode only, see [Game modes](#game-modes-mode-v0180)); also the console commands `/vg_tj_zone` (Trickjump courses) and `/vg_bp_place` (Blueprint layouts, v0.25.0, see [Blueprint layouts](#blueprint-layouts-vg_bp_place-vg_bp_drop-v0250)) |
+| `freeze` | `1` | `!freeze`, `!unfreeze` (v0.25.8, fun mode only, see [More fun commands](#more-fun-commands-v0258)) |
+| `disorient` | `2` | `!disorient`, `!orient` (v0.25.8, fun mode only) |
+| `gib` | `Q` | `!gib` (v0.25.8, fun mode only) |
+| `glow` | `Y` | `!glow` (v0.25.8, fun mode only) |
+| `poison` | `v` | `!poison` (v0.25.8, fun mode only) |
+| `shake` | `J` | `!shake` (v0.25.8, fun mode only) |
+| `rocket` | `4` | `!rocket` (v0.25.8, fun mode only) |
+| `moon` | `5` | `!moon` (v0.25.8, fun mode only) |
+| `party` | `6` | `!party` (v0.25.8, fun mode only) |
+| `switch` | `7` | `!switch` (v0.25.8, fun mode only) |
+| `revive` | `H` | `!revive` (v0.25.8, fun mode only) |
+| `give` | `e` | `!give`, `!medpack`, `!ammopack` (v0.25.8, fun mode only) |
+| `dw` | `3` | `!dw` (v0.25.8, fun mode only) |
+| `pause` | `8` | `!pause`, `!unpause` (v0.25.8) |
+| `spec` | `q` | `!spec` (v0.25.8) |
+| `resetxp` | `9` | `!resetxp` (v0.25.8) |
 | `immune` | `!` | cannot be targeted by anyone but the console |
 
 Two keys hold the permissions of a level; both are optional and they
@@ -189,7 +206,7 @@ it:
 | 0 | Guest | `help admintest time report` |
 | 1 | Regular | + `listplayers seen` |
 | 2 | Moderator | + `kick mute warn put spec999 showbans finger adminchat` |
-| 3 | Admin | + `ban unban lock shuffle swap restart map nextmap cancelvote passvote rename levlist` |
+| 3 | Admin | + `ban unban lock shuffle swap restart map nextmap cancelvote passvote rename levlist pause spec` |
 | 4 | Senior Admin | `*` (everything but `immune` and `leveledit`) |
 | 5 | Server Owner | `* immune leveledit` |
 
@@ -203,6 +220,10 @@ its permissions. Levels with `*` get the four new permissions
 automatically; for the others add them by hand (or with the config
 builder) and run `!readconfig` — at least `report` for level 0, so
 players can call an admin.
+
+**Upgrading to v0.25.8:** levels with `*` get the 16 new permissions
+automatically; give them to other levels by name. An existing levels file
+is not changed.
 
 **Upgrading to v0.13.0:** the eight fun commands (`slap fling launch
 throw pip pop burn lol`) are granted only by `*` (levels 4 and 5 of the
@@ -314,8 +335,13 @@ seven days?).
 | `!shuffle` | | shuffle teams by XP (restarts the map) |
 | `!swap` | | swap teams |
 | `!restart` | | restart the map (`map_restart`) |
-| `!map` | `<mapname>` | change map (name validated, must exist) |
+| `!map` | `<mapname>` | change map (name validated, must exist); the rotation goes on after it (v0.25.8, before that the server stayed on this map) |
 | `!nextmap` | | advance the map rotation (`vstr nextmap`) |
+| `!pause` / `!unpause` | | referee pause of the running match; it goes on after 10 seconds (v0.25.8) |
+| `!spec` | `<player>` | go to the spectators and watch this player; a team locked against spectators stays locked (v0.25.8) |
+| `!resetxp` | `<player>` | XP and skills back to zero (v0.25.8) |
+| `!maplist` | `[part of a name]` | the maps installed on the server, the running one in green, and the next one of the rotation; for everybody with `time` (v0.25.8) |
+| `!uptime` | | how long the server and the map have been running (v0.25.8) |
 | `!cancelvote` / `!passvote` | | cancel / pass the running vote |
 | `!rename` | `<player> <new name>` | change a player's name |
 
@@ -386,6 +412,98 @@ target. Not during the intermission. Targets must be alive on a team
 They work typed (`!slap name`), from the console (`vg_adm slap 3`) and
 from the **FUN page** of the admin menu (FUN tab, see
 [FUN panel](#fun-panel-v0130)).
+
+### More fun commands (v0.25.8)
+
+Same rules as above: permission, `vg_fun 1`, `vg_fun_tyranny 1`, cooldown,
+protection rule, `all` only with `vg_fun_tyranny_all 1`; never on a cup
+server. Code: `src/game/g_vg_fun_fx.c`. No client change is needed, ET
+2.60b players see the effects too.
+
+| Command | Arguments | Effect |
+|---------|-----------|--------|
+| `!freeze` | `<player\|all> [seconds]` | cannot move, look or shoot, and cannot be hurt meanwhile; the same command again lets one player go |
+| `!unfreeze` | `<player\|all>` | let go |
+| `!disorient` | `<player\|all> [seconds]` | view upside down; again = back to normal |
+| `!orient` | `<player\|all>` | view back to normal |
+| `!glow` | `<player\|all> [seconds]` | coloured light in the team's colour; again = off |
+| `!moon` | `<player\|all> [seconds]` | a quarter of the gravity; again = off |
+| `!poison` | `<player\|all> [seconds]` | 5 health points per second (default 10 s, at most 60, can kill); a health pack or `!medpack` cures |
+| `!shake` | `<player\|all> [seconds]` | shakes the screen (default 5 s, at most 60) |
+| `!gib` | `<player\|all>` | blows him to pieces, also while frozen or spawn-protected |
+| `!rocket` | `<player\|all>` | flies up with sparks and explodes; the explosion hurts nobody else |
+| `!party` | `[seconds\|off]` | everybody: changing colours, half gravity and harmless fireworks (default 30 s, at most 120) |
+| `!switch` | `<player> <player>` | the two swap places (both alive and standing) |
+| `!revive` | `<player\|all>` | revives the wounded (not from limbo) |
+| `!give` | `<player\|all> <health\|ammo\|charge\|helmet\|all>` | full health, ammo, a full charge bar, the helmet, or everything |
+| `!medpack` / `!ammopack` | `<player\|all>` | short for `!give ... health` / `ammo` |
+| `!dw` | `<player\|all>` | drops the primary weapon |
+
+- `vg_fun_tyranny_time` (default `30`, 1..600): seconds of `!freeze`,
+  `!disorient`, `!glow` and `!moon` when none are given.
+- Every effect ends with the player's life, at the intermission and when
+  `vg_fun_tyranny` is switched off. A match pause stops the clocks.
+- `!revive`, `!give`, `!dw` and `!switch` are refused while a game mode
+  runs: Gun Game, Freeze Tag and the others have their own rules for
+  weapons and lives.
+- `!freeze` is not the bot freeze of the BOT FREEZE page (test aid for
+  bots) and not Freeze Tag.
+
+*Deutsch:* Weitere Spaßbefehle, gleiche Regeln wie oben: einfrieren,
+Bild auf den Kopf, leuchten, Mondschwerkraft, vergiften, wackeln,
+zerfetzen, Rakete, Party für alle, Plätze tauschen, wiederbeleben,
+Leben/Munition geben, Waffe fallen lassen. Dauer in Sekunden als zweites
+Argument, sonst `vg_fun_tyranny_time` (30). Alle Effekte enden mit dem
+Tod des Spielers.
+
+## Custom commands (v0.25.8)
+
+Your own `!` commands live in `vg_admincmds.cfg` in the server's
+`vanguard/` folder. The server writes a commented example when the file is
+missing; `!readconfig` loads changes.
+
+```
+[command]
+command = pizza
+exec    = cp "[n] ^7orders a big pizza for everyone!"
+desc    = order a pizza
+levels  = 1 2 3 4 5
+
+[command]
+command = hug
+exec    = cp "[n] ^7hugs [1?]^7!"
+desc    = hug a player
+syntax  = <player>
+levels  = 1 2 3 4 5
+```
+
+| Key | Meaning |
+|-----|---------|
+| `command` | name without `!`: a-z and 0-9, up to 20 characters |
+| `exec` | one server console line |
+| `levels` | **every** admin level that may use it (`0` = everybody without a level; higher levels are not added by themselves) |
+| `desc`, `syntax` | shown by `!help <command>` (optional) |
+
+Placeholders in `exec`: `[n]` name and `[i]` slot of the player who typed
+it, `[1]` to `[9]` his words, `[1?]` to `[9?]` the matching player's name
+(no match = a message, nothing runs). At most 32 commands.
+
+- A built-in command always wins; a custom one with its name is ignored
+  and reported in the console.
+- Names and typed words lose every quote, `;`, `$`, `/`, `*`, `%` and
+  backslash before they reach the console, so a player cannot add a
+  second command. Still put them inside quotes, and never write
+  `exec = [1]`: that would let the player choose the command.
+- **`exec` runs with full console rights**, whatever the level of the
+  player. Give a command that changes settings only to levels you trust.
+- The file is read from the folder only, never from a pk3: a downloaded
+  map cannot bring commands of its own.
+- Same rate limit and admin log as the other commands.
+
+*Deutsch:* Eigene Befehle stehen in `vg_admincmds.cfg` (Beispiel wird
+automatisch angelegt, `!readconfig` lädt neu). `levels` muss **jedes**
+erlaubte Level nennen. `exec` läuft mit vollen Konsolenrechten, also
+Befehle, die etwas verstellen, nur vertrauten Leveln geben.
 
 ## Weapon wars and insanity switches (v0.14.0)
 

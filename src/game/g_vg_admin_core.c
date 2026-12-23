@@ -256,6 +256,23 @@ static const struct
 	{ "leveledit",   'C' },
 	/* v0.18.0: letter still free; g = "game mode". */
 	{ "mode",        'g' },
+	/* v0.25.8: the letters are nearly used up, so digits join in. */
+	{ "freeze",      '1' },
+	{ "disorient",   '2' },
+	{ "gib",         'Q' },
+	{ "glow",        'Y' },
+	{ "poison",      'v' },
+	{ "shake",       'J' },
+	{ "rocket",      '4' },
+	{ "moon",        '5' },
+	{ "party",       '6' },
+	{ "switch",      '7' },
+	{ "revive",      'H' },
+	{ "give",        'e' },
+	{ "dw",          '3' },
+	{ "pause",       '8' },
+	{ "spec",        'q' },
+	{ "resetxp",     '9' },
 	{ "immune",      '!' }
 };
 
@@ -1246,7 +1263,7 @@ void vg_AdminDB_DefaultLevels(vg_admin_db_t *db)
 	vg_admin_defLevel(db, 3, "Admin", "^3Admin ^7[n] ^3has connected",
 	                  "help admintest time report listplayers seen kick mute warn put spec999 showbans "
 	                  "finger adminchat "
-	                  "ban unban lock shuffle swap restart map nextmap cancelvote passvote rename levlist");
+	                  "ban unban lock shuffle swap restart map nextmap cancelvote passvote rename levlist pause spec");
 	vg_admin_defLevel(db, 4, "Senior Admin", "^3Senior Admin ^7[n] ^3has connected",
 	                  "*");
 	/* v0.16.0: "leveledit" (editing the levels themselves) only for

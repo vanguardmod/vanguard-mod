@@ -1,0 +1,52 @@
+^7VanguardMod v0.25.8^9 - More admin commands, your own commands, map rotation fix
+(2026-12-23)
+
+^7New admin commands and a fix for ^8!map^7.^9 Admins get 23 new commands, many known
+from other ET mods and some of our own. Server owners can write their own
+commands. After ^8!map^9 the server goes on with its normal map rotation. One new
+cvar (^8vg_fun_tyranny_time^9), one new optional file (^8vg_admincmds.cfg^9). Supported
+clients: ET: Legacy 2.83.x to 2.86.2 and ET 2.60b, 32- and 64-bit. The server
+needs ET: Legacy (32- or 64-bit), as before. ^7Server admins:^9 the pk3 is
+^8vanguard_v000.025.008.pk3^9; keep only one mod pk3 in ^8vanguard/^9. The bundled
+manual is v0.23.3 (English and German), unchanged.
+
+^3Added
+
+* ^7More admin fun commands:^9 ^8!freeze^9 / ^8!unfreeze^9, ^8!disorient^9 / ^8!orient^9 (view
+  upside down), ^8!gib^9, ^8!glow^9, ^8!poison^9, ^8!shake^9, ^8!revive^9, ^8!give^9 (^8!medpack^9,
+  ^8!ammopack^9) and ^8!dw^9 (drop the weapon), known from other ET mods and written
+  from scratch. Our own: ^8!rocket^9 (up with sparks, then an explosion), ^8!moon^9
+  (moon gravity), ^8!party^9 (colours, low gravity and fireworks for everybody) and
+  ^8!switch^9 (two players swap places). Most take a duration in seconds; the
+  default is ^8vg_fun_tyranny_time^9 (30). Like the older ones they need ^8vg_fun 1^9
+  and ^8vg_fun_tyranny 1^9, have a permission each and never run on a cup server.
+  Eight of them are buttons on the admin menu's FUN page. Deutsch: Mehr
+  Spassbefehle fuer Admins: einfrieren, Bild auf den Kopf, leuchten, vergiften,
+  wackeln, Rakete, Mondschwerkraft, Party, Plaetze tauschen, wiederbeleben,
+  Leben und Munition geben.
+
+* ^7Match commands:^9 ^8!pause^9 / ^8!unpause^9, ^8!spec <player>^9 (watch a player), ^8!resetxp
+  ^8<player>^9 and ^8!uptime^9. Deutsch: Spiel anhalten, einem Spieler zuschauen, XP
+  zuruecksetzen, Laufzeit zeigen.
+
+* ^8!maplist [part of a name]^9 lists the maps installed on the server and the next
+  one of the rotation, for every player. Deutsch: zeigt allen Spielern, welche
+  Karten auf dem Server sind und welche als Naechstes kommt.
+
+* ^7Your own commands:^9 server owners write them into ^8vg_admincmds.cfg^9 (name, one
+  console line, allowed levels). The server creates a commented example,
+  ^8!readconfig^9 loads changes. Player names and typed words are cleaned, so nobody
+  can smuggle in a second command. See ^8docs/ADMIN.md^9, "Custom commands".
+  Deutsch: Serverbesitzer koennen eigene Befehle anlegen, z. B. ^8!pizza^9.
+
+^3Fixed
+
+* ^8!map^7 stopped the map rotation.^9 After an admin changed the map with ^8!map^9, the
+  server repeated that map forever. It now goes on with the next map of the
+  rotation, as after a map vote. Deutsch: Nach ^8!map^9 lief immer wieder dieselbe
+  Karte. Jetzt geht es danach mit der normalen Kartenfolge weiter.
+
+^3Upgrading
+
+* Levels with ^8*^9 get the new permissions automatically. For other levels add them
+  by name (^8docs/ADMIN.md^9). An existing levels file is not changed.

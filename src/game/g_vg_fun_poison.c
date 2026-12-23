@@ -347,6 +347,10 @@ float vg_FunPO_SpeedScale(gentity_t *ent)
 
 void vg_FunD_PoisonCure(gentity_t *ent, int source)
 {
+	if (ent && ent->client)
+	{
+		vg_FunFx_Cure(ent);   /* v0.25.8: the admin's !poison */
+	}
 	if (!ent || !ent->client || !ent->client->vgPoisonAttacker)
 	{
 		return;

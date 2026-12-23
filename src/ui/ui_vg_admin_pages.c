@@ -107,6 +107,23 @@ static const uiVgPerm_t uiVgPerms[] =
 	{ "leveledit",   'C', _("Edit the admin levels") },
 	/* v0.18.0 game-mode framework (src/game/g_vg_mode.c), see VG_PERM_MODE. */
 	{ "mode",        'g', _("Fun: switch the game mode (!mode)") },
+	/* v0.25.8 */
+	{ "freeze",      '1', _("Fun: freeze and unfreeze") },
+	{ "disorient",   '2', _("Fun: view upside down") },
+	{ "gib",         'Q', _("Fun: blow to pieces (!gib)") },
+	{ "glow",        'Y', _("Fun: glow") },
+	{ "poison",      'v', _("Fun: poison") },
+	{ "shake",       'J', _("Fun: shake the screen") },
+	{ "rocket",      '4', _("Fun: rocket") },
+	{ "moon",        '5', _("Fun: moon gravity") },
+	{ "party",       '6', _("Fun: party (!party)") },
+	{ "switch",      '7', _("Fun: swap two players' places") },
+	{ "revive",      'H', _("Fun: revive") },
+	{ "give",        'e', _("Fun: give health and ammo") },
+	{ "dw",          '3', _("Fun: drop the weapon (!dw)") },
+	{ "pause",       '8', _("Pause the match") },
+	{ "spec",        'q', _("Watch a player (!spec)") },
+	{ "resetxp",     '9', _("Reset a player's XP") },
 	{ "immune",      '!', _("Immune: cannot be targeted") }
 };
 

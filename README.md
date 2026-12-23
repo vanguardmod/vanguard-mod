@@ -21,7 +21,11 @@ Website: <https://vanguardmod.com>
      the first thing people read, and the old README claimed
      "no gameplay code yet" long after v0.7 shipped. -->
 
-- **Latest release: [v0.25.7](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.25.7)**
+- **Latest release: [v0.25.8](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.25.8)**
+  (2026-12-23): **more admin commands.** `!freeze`, `!disorient`,
+  `!rocket`, `!moon`, `!party`, `!revive`, `!give` and more; your own
+  commands in `vg_admincmds.cfg`; `!map` keeps the map rotation.
+- **[v0.25.7](https://github.com/vanguardmod/vanguard-mod/releases/tag/v0.25.7)**
   (2026-12-21): **bugfix release.** No more big ring over the screen after
   a panzerfaust shot on servers with infinite ammo; ET 2.60b players who
   drop on big maps (too little memory) now get the fix shown in the error

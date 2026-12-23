@@ -1,0 +1,476 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * SPDX-FileCopyrightText: 2026 VanguardMod Project Contributors
+ *
+ * This file is part of VanguardMod.
+ *
+ * VanguardMod is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version. See <https://www.gnu.org/licenses/>.
+ *
+ * g_vg_admin_more.c - !stats, !records, !givexp, !userlist and
+ * !userdelete.
+ *
+ * Map records: at the end of a map the best human player per kind goes
+ * into vg_records.txt (g_vg_records_core.c). The file is read each time
+ * it is needed, which is rare, so deleting it is all it takes to start
+ * over. Only where the counters are those of ONE map in the normal game:
+ * not in a campaign, stopwatch or a game mode.
+ *
+ * Clean-room note: the command names are known from other ET mods; only
+ * their public command descriptions were used.
+ */
+
+#include "g_vg_admin_local.h"
+#include "g_vg_mode.h"
+#include "g_vg_records_core.h"
+
+#define VG_REC_FILE     "vg_records.txt"
+#define VG_REC_MIN_ATTS 100    /* shots before an accuracy counts        */
+#define VG_USERLIST_MAX 15
+#define VG_GIVEXP_MAX   1000
+
+static vg_rec_table_t s_rec;
+
+/* ------------------------------------------------------------------ */
+/* Numbers of one player on this map                                  */
+/* ------------------------------------------------------------------ */
+
+typedef struct
+{
+	int headshots;
+	int revives;
+	int atts;
+	int accuracy;       /* tenths of a percent                         */
+} vg_sum_t;
+
+static void vg_more_sum(const gclient_t *cl, vg_sum_t *s)
+{
+	unsigned int hits = 0, atts = 0;
+	int          i;
+
+	memset(s, 0, sizeof(*s));
+	for (i = 0; i < WS_MAX; i++)
+	{
+		/* Guns only: a grenade or a medic's needle is no aim. */
+		if (aWeaponInfo[i].fHasHeadShots)
+		{
+			atts         += cl->sess.aWeaponStats[i].atts;
+			hits         += cl->sess.aWeaponStats[i].hits;
+			s->headshots += (int)cl->sess.aWeaponStats[i].headshots;
+		}
+	}
+	/* The syringe counts a revive as a hit (g_weapon.c). */
+	s->revives  = (int)cl->sess.aWeaponStats[WS_SYRINGE].hits;
+	s->atts     = (int)atts;
+	s->accuracy = atts ? (int)(1000.0f * hits / atts) : 0;
+}
+
+/* !stats [player]: open information (the scoreboard and /stats show the
+ * same), so no protection rule. */
+void vg_admin_cmdStats(vg_admin_ctx_t *ctx)
+{
+	int       t;
+	gclient_t *cl;
+	vg_sum_t  s;
+	char      nm[VG_ADMIN_NAME_MAX];
+
+	if (ctx->args.argc < 2 && ctx->clientNum < 0)
+	{
+		vg_Admin_Reply(ctx, "^3usage:^7 !stats <player>");
+		return;
+	}
+	t = ctx->args.argc < 2 ? ctx->clientNum : vg_Admin_Resolve(ctx, 1, qtrue);
+	if (t < 0)
+	{
+		return;
+	}
+	cl = &level.clients[t];
+	vg_more_sum(cl, &s);
+	vg_Admin_SlotName(t, nm, sizeof(nm));
+	vg_Admin_Reply(ctx, "^3!stats:^7 %s^7 on this map", nm);
+	vg_Admin_Reply(ctx, "  kills ^2%d^7, deaths ^1%d^7, kills per death %.2f", cl->sess.kills, cl->sess.deaths,
+	               (float)cl->sess.kills / (cl->sess.deaths > 0 ? cl->sess.deaths : 1));
+	vg_Admin_Reply(ctx, "  headshots %d, accuracy %.1f percent, revives %d", s.headshots, s.accuracy / 10.0f, s.revives);
+	vg_Admin_Reply(ctx, "  damage given %d, received %d, XP %d", cl->sess.damage_given, cl->sess.damage_received,
+	               cl->ps.stats[STAT_XP]);
+}
+
+/* ------------------------------------------------------------------ */
+/* Map records                                                        */
+/* ------------------------------------------------------------------ */
+
+static void vg_rec_load(void)
+{
+	fileHandle_t f;
+	int          len, done = 0, n = 0, i;
+	char         chunk[1024], line[VG_REC_LINE_MAX];
+
+	s_rec.num = 0;
+	len       = trap_FS_FOpenFile(VG_REC_FILE, &f, FS_READ);
+	if (len < 0 || !f)
+	{
+		return;
+	}
+	while (done < len)
+	{
+		int want = len - done > (int)sizeof(chunk) ? (int)sizeof(chunk) : len - done;
+
+		trap_FS_Read(chunk, want, f);
+		done += want;
+		for (i = 0; i < want; i++)
+		{
+			if (chunk[i] == '\n')
+			{
+				line[n] = '\0';
+				vg_Rec_ParseLine(&s_rec, line);
+				n = 0;
+			}
+			else if (n < (int)sizeof(line) - 1)
+			{
+				line[n++] = chunk[i];
+			}
+		}
+	}
+	trap_FS_FCloseFile(f);
+}
+
+/* Temp file and rename, as the admin database: a full disk or a crash
+ * leaves the old records intact. */
+static void vg_rec_save(void)
+{
+	fileHandle_t f;
+	int          i;
+	qboolean     ok = qtrue;
+	char         line[VG_REC_LINE_MAX];
+
+	if (trap_FS_FOpenFile(VG_REC_FILE ".tmp", &f, FS_WRITE) < 0 || !f)
+	{
+		G_Printf("^3vg_records: could not write %s\n", VG_REC_FILE);
+		return;
+	}
+	for (i = 0; i < s_rec.num && ok; i++)
+	{
+		int len;
+
+		vg_Rec_Format(&s_rec.r[i], line);
+		len = (int)strlen(line);
+		ok  = trap_FS_Write(line, len, f) == len ? qtrue : qfalse;
+	}
+	trap_FS_FCloseFile(f);
+	if (!ok)
+	{
+		G_Printf("^3vg_records: could not write %s (disk full?)\n", VG_REC_FILE);
+		return;
+	}
+	trap_FS_Rename(VG_REC_FILE ".tmp", VG_REC_FILE);
+}
+
+/* A whole line per kind (no glued words: docs/I18N.md). */
+static const char *vg_rec_text(const vg_rec_t *r)
+{
+	switch (r->kind)
+	{
+	case VG_REC_KILLS:
+		return vg_Tr("most kills: ^2%d^7 by %s", r->value, r->name);
+	case VG_REC_HEADSHOTS:
+		return vg_Tr("most headshots: ^2%d^7 by %s", r->value, r->name);
+	case VG_REC_DAMAGE:
+		return vg_Tr("most damage: ^2%d^7 by %s", r->value, r->name);
+	case VG_REC_REVIVES:
+		return vg_Tr("most revives: ^2%d^7 by %s", r->value, r->name);
+	default:
+		return vg_Tr("best accuracy: ^2%.1f percent^7 by %s", r->value / 10.0f, r->name);
+	}
+}
+
+/* From BeginIntermission, once per map end. */
+void vg_Records_MapEnd(void)
+{
+	int      i, k, now, changed = 0;
+	int      best[VG_REC_KINDS], who[VG_REC_KINDS];
+	char     map[MAX_QPATH], nm[VG_ADMIN_NAME_MAX];
+	vg_sum_t s;
+
+	if (!vg_records.integer || vg_Mode_Selected() || g_gamestate.integer != GS_PLAYING
+	    || (g_gametype.integer != GT_WOLF && g_gametype.integer != GT_WOLF_MAPVOTE))
+	{
+		return;
+	}
+	memset(best, 0, sizeof(best));
+	memset(who, 0, sizeof(who));
+	for (i = 0; i < level.maxclients; i++)
+	{
+		gclient_t *cl = &level.clients[i];
+		int       v[VG_REC_KINDS];
+
+		/* Kills against bots do count: many servers live from bots, and
+		 * the record belongs to this server only. */
+		if (cl->pers.connected != CON_CONNECTED || (g_entities[i].r.svFlags & SVF_BOT))
+		{
+			continue;
+		}
+		vg_more_sum(cl, &s);
+		v[VG_REC_KILLS]     = cl->sess.kills;
+		v[VG_REC_HEADSHOTS] = s.headshots;
+		v[VG_REC_DAMAGE]    = cl->sess.damage_given;
+		/* Poison syringes (fun mode) count their hits there as well. */
+		v[VG_REC_REVIVES]   = vg_Fun_GetInt("vg_fun_poison", 0) ? 0 : s.revives;
+		v[VG_REC_ACCURACY]  = s.atts >= VG_REC_MIN_ATTS ? s.accuracy : 0;
+		for (k = 0; k < VG_REC_KINDS; k++)
+		{
+			if (v[k] > best[k])
+			{
+				best[k] = v[k];
+				who[k]  = i;
+			}
+		}
+	}
+	vg_rec_load();
+	trap_Cvar_VariableStringBuffer("mapname", map, sizeof(map));
+	now = vg_Admin_Now();
+	for (k = 0; k < VG_REC_KINDS; k++)
+	{
+		int res;
+
+		if (!best[k])
+		{
+			continue;
+		}
+		vg_Admin_SlotName(who[k], nm, sizeof(nm));
+		res = vg_Rec_Offer(&s_rec, map, k, best[k], now, nm);
+		if (res != VG_REC_NO)
+		{
+			changed++;
+		}
+		/* The first ones on a map are no news, only a beaten one is. */
+		if (res == VG_REC_BEATEN)
+		{
+			vg_Admin_Announce("^3New record on %s:^7 %s", map, vg_rec_text(&s_rec.r[vg_Rec_Find(&s_rec, map, k)]));
+		}
+	}
+	if (changed)
+	{
+		vg_rec_save();
+	}
+}
+
+void vg_admin_cmdRecords(vg_admin_ctx_t *ctx)
+{
+	char map[MAX_QPATH], date[32];
+	int  k, i, shown = 0;
+
+	if (!vg_records.integer)
+	{
+		vg_Admin_Reply(ctx, "^3!records:^7 the records are off on this server (vg_records 0)");
+		return;
+	}
+	trap_Cvar_VariableStringBuffer("mapname", map, sizeof(map));
+	if (ctx->args.argc > 1)
+	{
+		Q_strncpyz(map, ctx->args.argv[1], sizeof(map));
+	}
+	if (!vg_Admin_ValidMapName(map))
+	{
+		vg_Admin_Reply(ctx, "^3usage:^7 !records [mapname]");
+		return;
+	}
+	vg_rec_load();
+	for (k = 0; k < VG_REC_KINDS; k++)
+	{
+		if ((i = vg_Rec_Find(&s_rec, map, k)) < 0)
+		{
+			continue;
+		}
+		if (!shown++)
+		{
+			vg_Admin_Reply(ctx, "^3!records:^7 the best on %s", map);
+		}
+		vg_Admin_FormatDate(s_rec.r[i].date, date, sizeof(date));
+		date[10] = '\0';      /* the day is enough */
+		vg_Admin_Reply(ctx, "  %s ^9(%s)", vg_rec_text(&s_rec.r[i]), date);
+	}
+	if (!shown)
+	{
+		vg_Admin_Reply(ctx, "^3!records:^7 no records on %s yet, they are made at the end of a map", map);
+	}
+}
+
+/* ------------------------------------------------------------------ */
+/* !givexp                                                            */
+/* ------------------------------------------------------------------ */
+
+void vg_admin_cmdGivexp(vg_admin_ctx_t *ctx)
+{
+	static const struct
+	{
+		const char  *word;
+		skillType_t skill;
+	} skills[] =
+	{
+		{ "battle",   SK_BATTLE_SENSE                             },
+		{ "engineer", SK_EXPLOSIVES_AND_CONSTRUCTION              },
+		{ "medic",    SK_FIRST_AID                                },
+		{ "signals",  SK_SIGNALS                                  },
+		{ "light",    SK_LIGHT_WEAPONS                            },
+		{ "heavy",    SK_HEAVY_WEAPONS                            },
+		{ "covert",   SK_MILITARY_INTELLIGENCE_AND_SCOPED_WEAPONS }
+	};
+	int       t, points, i, team;
+	int       skill = SK_BATTLE_SENSE;
+	gclient_t *cl;
+	float     teamXp;
+	int       teamScore;
+	char      nm[VG_ADMIN_NAME_MAX];
+
+	if (ctx->args.argc < 3 || vg_Admin_ParseInt(ctx->args.argv[2], &points) != 0 || points < 1 || points > VG_GIVEXP_MAX)
+	{
+		vg_Admin_Reply(ctx, "^3usage:^7 !givexp <player> <1-1000> [battle|engineer|medic|signals|light|heavy|covert]");
+		return;
+	}
+	if (ctx->args.argc > 3)
+	{
+		for (i = 0; i < (int)ARRAY_LEN(skills) && Q_stricmp(ctx->args.argv[3], skills[i].word); i++)
+		{
+		}
+		if (i == (int)ARRAY_LEN(skills))
+		{
+			vg_Admin_Reply(ctx, "^3usage:^7 !givexp <player> <1-1000> [battle|engineer|medic|signals|light|heavy|covert]");
+			return;
+		}
+		skill = skills[i].skill;
+	}
+	/* Skill levels change health, ammo and weapons: never on a cup
+	 * server. */
+	if (!vg_fun.integer)
+	{
+		vg_Admin_Reply(ctx, "^3!givexp:^7 not on a cup server (needs vg_fun 1)");
+		return;
+	}
+	if ((t = vg_Admin_Target(ctx, 1, qtrue)) < 0)
+	{
+		return;
+	}
+	cl   = &level.clients[t];
+	team = cl->sess.sessionTeam;
+	/* The cases in which G_AddSkillPoints silently does nothing. */
+	if (g_gamestate.integer != GS_PLAYING || level.intermissiontime || g_gametype.integer == GT_WOLF_LMS
+	    || cl->pers.connected != CON_CONNECTED || (team != TEAM_AXIS && team != TEAM_ALLIES))
+	{
+		vg_Admin_Reply(ctx, "^3!givexp:^7 only while a match is running, for a player in a team");
+		return;
+	}
+	/* A present for the player, not for his team's score. */
+	teamXp    = level.teamXP[skill][team - TEAM_AXIS];
+	teamScore = level.teamScores[team];
+	G_AddSkillPoints(&g_entities[t], (skillType_t)skill, (float)points, VG_N_("admin present"));
+	level.teamXP[skill][team - TEAM_AXIS] = teamXp;
+	level.teamScores[team]                = teamScore;
+	CalculateRanks();
+	vg_Admin_SlotName(t, nm, sizeof(nm));
+	vg_Admin_Announce("^3givexp:^7 %s^7 got %d XP from %s", nm, points, ctx->name);
+	vg_Admin_Log(ctx, "ok", t, va("givexp %d", points));
+}
+
+/* ------------------------------------------------------------------ */
+/* !userlist / !userdelete                                            */
+/* ------------------------------------------------------------------ */
+
+/* The stored players (name history), newest visit first. */
+void vg_admin_cmdUserlist(vg_admin_ctx_t *ctx)
+{
+	vg_admin_db_t *db = vg_Admin_DB();
+	int           m[VG_USERLIST_MAX];
+	int           n = 0, i, k;
+	char          sid[VG_ADMIN_SHORTID_LEN + 1], date[32];
+
+	if (ctx->args.argc > 1)
+	{
+		n = vg_AdminDB_SearchName(db, vg_Admin_ArgsRest(&ctx->args, 1), m, VG_USERLIST_MAX);
+	}
+	else
+	{
+		for (i = 0; i < db->numPlayers; i++, n++)
+		{
+			/* Insertion sort into the newest VG_USERLIST_MAX. */
+			k = n < VG_USERLIST_MAX ? n : VG_USERLIST_MAX;
+			while (k > 0 && db->players[m[k - 1]].last < db->players[i].last)
+			{
+				if (k < VG_USERLIST_MAX)
+				{
+					m[k] = m[k - 1];
+				}
+				k--;
+			}
+			if (k < VG_USERLIST_MAX)
+			{
+				m[k] = i;
+			}
+		}
+	}
+	if (!n)
+	{
+		vg_Admin_Reply(ctx, "^3!userlist:^7 no stored player found");
+		return;
+	}
+	vg_Admin_Reply(ctx, "^3!userlist:^7 %d stored players (id, level, last visit, name)", n);
+	for (i = 0; i < n && i < VG_USERLIST_MAX; i++)
+	{
+		const vg_admin_player_t *pl = &db->players[m[i]];
+
+		vg_Admin_ShortId(pl->id, sid);
+		vg_Admin_FormatDate(pl->last, date, sizeof(date));
+		vg_Admin_Reply(ctx, "  #%s %3d  %s  %s", sid, vg_AdminDB_LevelOf(db, pl->id), date, pl->numAliases ? pl->aliases[0] : "?");
+	}
+	if (n > VG_USERLIST_MAX)
+	{
+		vg_Admin_Reply(ctx, "  ... %d more: !userlist <part of a name>, details: !finger #id", n - VG_USERLIST_MAX);
+	}
+}
+
+/* Forget a player: level, names and warnings. Needs "setlevel", because
+ * it takes a level away. */
+void vg_admin_cmdUserdelete(vg_admin_ctx_t *ctx)
+{
+	vg_admin_db_t *db = vg_Admin_DB();
+	int           slot, kind, now = vg_Admin_Now();
+	char          id[VG_ADMIN_ID_LEN + 1], nm[VG_ADMIN_NAME_MAX], sid[VG_ADMIN_SHORTID_LEN + 1];
+
+	if (ctx->args.argc < 2 || ctx->args.argv[1][0] != '#')
+	{
+		vg_Admin_Reply(ctx, "^3usage:^7 !userdelete <#id> (the ids: !userlist)");
+		return;
+	}
+	kind = vg_Admin_TargetAny(ctx, 1, qfalse, qtrue, &slot, id);
+	if (kind == VG_ADMIN_TGT_NONE)
+	{
+		return;
+	}
+	if (kind == VG_ADMIN_TGT_ONLINE)
+	{
+		vg_Admin_Reply(ctx, "^3!userdelete:^7 that player is here now and would be stored again at once");
+		return;
+	}
+	/* Not a way around !unban and !unmute, which are other permissions. */
+	if (vg_AdminDB_FindBan(db, id, now) >= 0 || vg_AdminDB_FindMute(db, id, now) >= 0)
+	{
+		vg_Admin_Reply(ctx, "^3!userdelete:^7 that player is banned or muted; lift that first (!unban, !unmute)");
+		return;
+	}
+	Q_strncpyz(nm, vg_AdminDB_KnownName(db, id), sizeof(nm));
+	vg_Admin_ShortId(id, sid);
+	if (!vg_AdminDB_DeleteUser(db, id))
+	{
+		vg_Admin_Reply(ctx, "^3!userdelete:^7 nothing is stored about that player");
+		return;
+	}
+	if (!vg_Admin_SaveDB())
+	{
+		vg_Admin_Reply(ctx, "^3!userdelete:^7 deleted, but the file could not be written (see the server console)");
+		vg_Admin_LogId(ctx, "failed", id, nm, "not saved");
+		return;
+	}
+	vg_Admin_Reply(ctx, "^3!userdelete:^7 %s^7 (#%s) was deleted: level, names and warnings", nm[0] ? nm : "?", sid);
+	vg_Admin_LogId(ctx, "ok", id, nm, NULL);
+}

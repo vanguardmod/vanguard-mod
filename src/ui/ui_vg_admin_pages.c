@@ -123,7 +123,9 @@ static const uiVgPerm_t uiVgPerms[] =
 	{ "dw",          '3', _("Fun: drop the weapon (!dw)") },
 	{ "pause",       '8', _("Pause the match") },
 	{ "spec",        'q', _("Watch a player (!spec)") },
-	{ "resetxp",     '9', _("Reset a player's XP") },
+	{ "resetxp",     '9', _("Reset or give a player's XP") },
+	{ "crybaby",     'z', _("Fun: crybaby and chicken sounds") },
+	{ "disguise",    '0', _("Fun: enemy uniform (!disguise)") },
 	{ "immune",      '!', _("Immune: cannot be targeted") }
 };
 

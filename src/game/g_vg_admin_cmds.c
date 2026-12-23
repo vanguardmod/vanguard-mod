@@ -1308,6 +1308,13 @@ const vg_admin_cmd_t vg_admin_modCmds[] =
 	{ "unpause",    VG_PERM_PAUSE,      vg_admin_cmdUnpause,    "",                             VG_N_("go on with a paused match (after 10 seconds)") },
 	{ "spec",       VG_PERM_SPEC,       vg_admin_cmdSpec,       "<player>",                     VG_N_("go to the spectators and watch a player") },
 	{ "resetxp",    VG_PERM_RESETXP,    vg_admin_cmdResetxp,    "<player>",                     VG_N_("set a player's XP and skills back to zero") },
+	/* g_vg_admin_more.c. !givexp shares the permission of !resetxp and
+	 * !userdelete that of !setlevel: the same power each time. */
+	{ "givexp",     VG_PERM_RESETXP,    vg_admin_cmdGivexp,     "<player> <1-1000> [skill]",    VG_N_("give a player XP (skill: battle, engineer, medic, signals, light, heavy, covert)") },
+	{ "stats",      VG_PERM_TIME,       vg_admin_cmdStats,      "[player]",                     VG_N_("kills, deaths, headshots, accuracy and damage on this map") },
+	{ "records",    VG_PERM_TIME,       vg_admin_cmdRecords,    "[mapname]",                    VG_N_("the best players of this server on a map") },
+	{ "userlist",   VG_PERM_FINGER,     vg_admin_cmdUserlist,   "[part of a name]",             VG_N_("list the stored players: id, level, last visit, name") },
+	{ "userdelete", VG_PERM_SETLEVEL,   vg_admin_cmdUserdelete, "<#id>",                        VG_N_("delete a stored player who is not here: level, names and warnings") },
 	/* phase 2 */
 	{ "finger",     VG_PERM_FINGER,     vg_admin_cmdFinger,     "<player|#id>",                 VG_N_("level, id, first/last seen, aliases, warnings, mute/ban of a player") },
 	{ "seen",       VG_PERM_SEEN,       vg_admin_cmdSeen,       "<name|#id>",                   VG_N_("when a player was last here (searches all known names)") },

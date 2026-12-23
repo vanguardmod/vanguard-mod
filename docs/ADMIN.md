@@ -29,6 +29,7 @@ VanguardMod's own and do **not** match any other mod one to one.
 - [Targeting players](#targeting-players)
 - [Commands (phase 1)](#commands-phase-1)
 - [Commands (phase 2)](#commands-phase-2)
+- [Map records](#map-records)
 - [Custom commands (v0.25.8)](#custom-commands-v0258)
 - [Bot control (v0.14.0)](#bot-control-v0140)
 - [Game modes: !mode (v0.18.0)](#game-modes-mode-v0180)
@@ -105,7 +106,7 @@ to letter strings (key `letters`, see below).
 |------------|--------|--------|
 | `help` | `h` | `!help` |
 | `admintest` | `a` | `!admintest` |
-| `time` | `t` | `!time`, `!uptime`, `!maplist` (v0.25.8) |
+| `time` | `t` | `!time`, `!uptime`, `!maplist` (v0.25.8), `!stats`, `!records` (after v0.25.8) |
 | `listplayers` | `i` | `!listplayers` |
 | `kick` | `k` | `!kick` |
 | `ban` | `b` | `!ban` with a duration |
@@ -162,7 +163,9 @@ to letter strings (key `letters`, see below).
 | `dw` | `3` | `!dw` (v0.25.8, fun mode only) |
 | `pause` | `8` | `!pause`, `!unpause` (v0.25.8) |
 | `spec` | `q` | `!spec` (v0.25.8) |
-| `resetxp` | `9` | `!resetxp` (v0.25.8) |
+| `resetxp` | `9` | `!resetxp` (v0.25.8), `!givexp` (after v0.25.8) |
+| `crybaby` | `z` | `!crybaby`, `!chicken` (after v0.25.8, fun mode only) |
+| `disguise` | `0` | `!disguise` (after v0.25.8, fun mode only) |
 | `immune` | `!` | cannot be targeted by anyone but the console |
 
 Two keys hold the permissions of a level; both are optional and they
@@ -342,6 +345,11 @@ seven days?).
 | `!resetxp` | `<player>` | XP and skills back to zero (v0.25.8) |
 | `!maplist` | `[part of a name]` | the maps installed on the server, the running one in green, and the next one of the rotation; for everybody with `time` (v0.25.8) |
 | `!uptime` | | how long the server and the map have been running (v0.25.8) |
+| `!givexp` | `<player> <1-1000> [skill]` | give XP; skill: `battle` (default), `engineer`, `medic`, `signals`, `light`, `heavy`, `covert`. Needs `vg_fun 1` and a running match; the team score does not change. Permission `resetxp` |
+| `!stats` | `[player]` | kills, deaths, headshots, accuracy, revives and damage on this map; without a name your own. Permission `time` |
+| `!records` | `[mapname]` | the best players of this server on a map, see [Map records](#map-records). Permission `time` |
+| `!userlist` | `[part of a name]` | the 15 last seen stored players with id, level and last visit. Permission `finger` |
+| `!userdelete` | `<#id>` | delete a stored player who is not here: level, names and warnings. Refused while he is banned or muted. Permission `setlevel` |
 | `!cancelvote` / `!passvote` | | cancel / pass the running vote |
 | `!rename` | `<player> <new name>` | change a player's name |
 
@@ -438,12 +446,16 @@ server. Code: `src/game/g_vg_fun_fx.c`. No client change is needed, ET
 | `!give` | `<player\|all> <health\|ammo\|charge\|helmet\|all>` | full health, ammo, a full charge bar, the helmet, or everything |
 | `!medpack` / `!ammopack` | `<player\|all>` | short for `!give ... health` / `ammo` |
 | `!dw` | `<player\|all>` | drops the primary weapon |
+| `!crybaby` | `<player\|all> [seconds]` | cries like a baby, for everybody nearby to hear; again = off (after v0.25.8) |
+| `!chicken` | `<player\|all> [seconds]` | clucks like a chicken; again = off (after v0.25.8) |
+| `!disguise` | `<player\|all>` | wears the enemy's uniform, whatever his class, until he shoots or dies; again = off. Not for a carrier of the objective (after v0.25.8) |
 
 - `vg_fun_tyranny_time` (default `30`, 1..600): seconds of `!freeze`,
-  `!disorient`, `!glow` and `!moon` when none are given.
+  `!disorient`, `!glow`, `!moon`, `!crybaby` and `!chicken` when none
+  are given.
 - Every effect ends with the player's life, at the intermission and when
   `vg_fun_tyranny` is switched off. A match pause stops the clocks.
-- `!revive`, `!give`, `!dw` and `!switch` are refused while a game mode
+- `!revive`, `!give`, `!dw`, `!switch` and `!disguise` are refused while a game mode
   runs: Gun Game, Freeze Tag and the others have their own rules for
   weapons and lives.
 - `!freeze` is not the bot freeze of the BOT FREEZE page (test aid for
@@ -455,6 +467,35 @@ zerfetzen, Rakete, Party für alle, Plätze tauschen, wiederbeleben,
 Leben/Munition geben, Waffe fallen lassen. Dauer in Sekunden als zweites
 Argument, sonst `vg_fun_tyranny_time` (30). Alle Effekte enden mit dem
 Tod des Spielers.
+
+`!crazygravity [on|off]` and `!crazyspeed [on|off]` (after v0.25.8) switch
+`vg_fun_crazygravity` and `vg_fun_crazyspeed`: every 30 seconds a new
+random gravity or running speed for everybody. They change a server
+setting, so they need the permission `insanity` and `vg_fun 1`, not
+`vg_fun_tyranny`.
+
+## Map records
+
+After v0.25.8. At the end of a map the best human player per kind goes
+into `vg_records.txt` in the server's `vanguard/` folder: most kills, most
+headshots, most damage, most revives and best accuracy (from 100 shots).
+A beaten record is announced to everybody; `!records [mapname]` shows
+them.
+
+- `vg_records` (default `1`): `0` = no records, no file.
+- Kills against bots count. Bots themselves never get a record.
+- Only in the normal game with one map at a time (objective and map
+  vote). Not in a campaign, stopwatch or a game mode, where the numbers
+  mean something else. No revive records with `vg_fun_poison 1`.
+- **Data:** map, value, date and the player's name; no id and no IP
+  address. `!userdelete` does not touch this file. Delete a line, or the
+  whole file to start over; no restart needed.
+
+*Deutsch:* Am Ende einer Karte werden die Besten in `vg_records.txt`
+gespeichert (Kills, Kopftreffer, Schaden, Wiederbelebungen,
+Trefferquote). `!records` zeigt sie, `vg_records 0` schaltet das ab. Datei
+löschen = von vorn anfangen. Gespeichert wird nur der Name, keine Id und
+keine IP.
 
 ## Custom commands (v0.25.8)
 
@@ -1248,7 +1289,7 @@ into qagame and cgame, and into the unit tests).
 | client → server | `vgadm_banners` | v0.16.0: the banner list (permission `banner`, one answer per second); also pushed to the issuer after every `!banner` change |
 | server → client | `vgadm_bnrs <on> <interval> <order> <count> <writable>` then `vgadm_bnr <num> <enabled> <pos> <phase> <mode> <team> <min> <max> "<text>" "<text_de>"` | header (5 integers, `vg_AdmProto_ParseBannerHdr`) + one line per banner (8 integers, `vg_AdmProto_ParseBanner`); texts raw (colour codes, placeholders) |
 | client → server | `vgadm_levels` | v0.16.0: the levels (permission `levlist` or `leveledit`, two answers per second) |
-| server → client | `vgadm_lvls <mylevel> <canedit> 1 <count> <myletters>` then `vgadm_lvl <level> <admins> <letters> "<name>" "<greeting>"` | header + one line per level; letters checked by `vg_AdmProto_ValidLetters` (`[A-Za-z!]`, each once, or `-`) |
+| server → client | `vgadm_lvls <mylevel> <canedit> 1 <count> <myletters>` then `vgadm_lvl <level> <admins> <letters> "<name>" "<greeting>"` | header + one line per level; letters checked by `vg_AdmProto_ValidLetters` (`[A-Za-z0-9!]`, each once, or `-`) |
 | client → server | `vgadm_lvladm <level> <page>` | v0.16.0: stored admins of a level (permission `setlevel` or `leveledit`; two per second, a request inside the limit is kept and served when allowed - the latest one wins) |
 | server → client | `vgadm_lvlah <level> <page> <pages> <total>` then `vgadm_lvla <level> <shortid> <slot> "<name>"` | header + up to 10 admins; `slot` -1 = offline |
 
@@ -1495,6 +1536,7 @@ admin action, including refused ones:
 | `vg_admin_warnexpire` | `1d` | archive | how long a warning counts (duration syntax) |
 | `vg_admin_warnlimit` | `0` | archive | warnings until automatic kick, `0` = never |
 | `vg_admin_historyexpire` | `90d` | archive | phase 2: how long the name history of a player is kept after his last visit (duration syntax); `perm`/`0` = forever, `off` = no history |
+| `vg_records` | `1` | archive | after v0.25.8: keep map records in `vg_records.txt` (`!records`); 0 = off |
 | `vg_banners` | `1` | archive | v0.16.0: banner rotation on/off |
 | `vg_banners_interval` | `90` | archive | seconds between two banners (10..3600) |
 | `vg_banners_order` | `0` | archive | `0` file order, `1` random (no repeat) |

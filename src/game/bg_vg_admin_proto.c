@@ -526,7 +526,7 @@ int vg_AdmProto_ValidLetters(const char *s)
 		{
 			return 0;
 		}
-		if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '!'))
+		if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '!'))
 		{
 			return 0;
 		}

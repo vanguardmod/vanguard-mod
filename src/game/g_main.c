@@ -2870,6 +2870,9 @@ void BeginIntermission(void)
 
 	/* VanguardMod extension hook: round over — telemetry marks and flushes. */
 	VG_Ext_RoundEnd();
+	/* VanguardMod: map records (!records), while the counters are still
+	 * those of this map. */
+	vg_Records_MapEnd();
 
 	// MAPVOTE: initialize and populate the map struct for map voting
 	if (g_gametype.integer == GT_WOLF_MAPVOTE)

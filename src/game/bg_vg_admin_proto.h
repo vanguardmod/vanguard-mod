@@ -272,7 +272,7 @@ int vg_AdmProto_ParseBannerHdr(const char *const fields[VG_ADMPROTO_BNRHDR_FIELD
 int vg_AdmProto_ParseBanner(const char *const fields[VG_ADMPROTO_BNR_FIELDS], int vals[VG_ADMPROTO_BNR_FIELDS]);
 
 /**
- * @brief 1 if s is "-" or 1..63 permission letters: [A-Za-z!], each at
+ * @brief 1 if s is "-" or 1..63 permission letters: [A-Za-z0-9!], each at
  *        most once (v0.16.0, vgadm_lvls / vgadm_lvl). Strict because
  *        the client copies the letters into a console command for the
  *        UI.

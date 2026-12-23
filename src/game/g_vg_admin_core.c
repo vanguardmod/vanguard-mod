@@ -273,6 +273,8 @@ static const struct
 	{ "pause",       '8' },
 	{ "spec",        'q' },
 	{ "resetxp",     '9' },
+	{ "crybaby",     'z' },
+	{ "disguise",    '0' },
 	{ "immune",      '!' }
 };
 
@@ -2456,6 +2458,26 @@ static int vg_admin_cleanContains(const char *hay, const char *needle)
 
 	vg_Admin_CleanName(hay, c, sizeof(c));
 	return strstr(c, needle) != NULL;
+}
+
+int vg_AdminDB_DeleteUser(vg_admin_db_t *db, const char *id)
+{
+	int found = vg_AdminDB_ClearWarns(db, id) > 0;
+	int i     = vg_AdminDB_FindAdmin(db, id);
+
+	if (i >= 0)
+	{
+		vg_admin_removeAdmin(db, i);
+		found = 1;
+	}
+	i = vg_AdminDB_FindPlayer(db, id);
+	if (i >= 0)
+	{
+		db->numPlayers--;
+		memmove(&db->players[i], &db->players[i + 1], (size_t)(db->numPlayers - i) * sizeof(db->players[0]));
+		found = 1;
+	}
+	return found;
 }
 
 int vg_AdminDB_SearchName(const vg_admin_db_t *db, const char *name, int *matches, int maxMatches)

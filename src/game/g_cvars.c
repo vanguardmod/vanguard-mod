@@ -432,6 +432,9 @@ vmCvar_t vg_admin_warnlimit;
  * first/last visit — never an IP) is kept after his last visit;
  * duration syntax, "perm"/"0" = forever. Read at map start. */
 vmCvar_t vg_admin_historyexpire;
+/* Map records (!records, g_vg_admin_more.c): 1 = keep them in
+ * vg_records.txt (map, value, date and player name, never an id). */
+vmCvar_t vg_records;
 /* v0.16.0: server banners (g_vg_banner.c, docs/ADMIN.md "Server
  * banners").
  *   vg_banners          rotation on/off (1 = on; with no banners file
@@ -837,6 +840,7 @@ cvarTable_t gameCvarTable[] =
 	{ &vg_admin_warnexpire,               "vg_admin_warnexpire",               "1d",                         CVAR_ARCHIVE,                                    0, qfalse, qfalse },
 	{ &vg_admin_warnlimit,                "vg_admin_warnlimit",                "0",                          CVAR_ARCHIVE,                                    0, qfalse, qfalse },
 	{ &vg_admin_historyexpire,            "vg_admin_historyexpire",            "90d",                        CVAR_ARCHIVE,                                    0, qfalse, qfalse },
+	{ &vg_records,                        "vg_records",                        "1",                          CVAR_ARCHIVE,                                    0, qfalse, qfalse },
 	/* VanguardMod v0.16.0: server banners — see the g_cvars.c storage comment. */
 	{ &vg_banners,                        "vg_banners",                        "1",                          CVAR_ARCHIVE,                                    0, qfalse, qfalse },
 	{ &vg_banners_interval,               "vg_banners_interval",               "90",                         CVAR_ARCHIVE,                                    0, qfalse, qfalse },

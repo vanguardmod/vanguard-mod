@@ -227,6 +227,52 @@ void vg_admin_cmdWar(vg_admin_ctx_t *ctx)
 }
 
 /*
+ * !crazygravity / !crazyspeed [on|off]: the switches of the two random
+ * features; no argument = the other way round. Permission "insanity",
+ * like the other switches of this kind.
+ */
+static void vg_FW_Crazy(vg_admin_ctx_t *ctx, const char *cvar, const char *label)
+{
+	int on = vg_Fun_GetInt(cvar, 0) ? 0 : 1;
+
+	if (ctx->args.argc > 1 && (on = vg_INS_ParseSwitch(ctx->args.argv[1])) < 0)
+	{
+		vg_Admin_Reply(ctx, "^3usage:^7 !%s [on|off]", ctx->args.argv[0]);
+		return;
+	}
+	if (!vg_FW_Ready(ctx))
+	{
+		return;
+	}
+	trap_Cvar_Set(cvar, on ? "1" : "0");
+	if ((vg_Fun_GetInt(cvar, 0) != 0) != on)
+	{
+		vg_Admin_Reply(ctx, VG_ADMIN_PFX "this map's settings keep %s as it is", ctx->args.argv[0], vg_TrStr(label));
+		vg_Admin_Log(ctx, "overridden", -1, va("%s %d", cvar, on));
+		return;
+	}
+	if (on)
+	{
+		vg_Admin_Announce("^3insanity:^7 %s^7 switched on: %s", ctx->name, vg_TrStr(label));
+	}
+	else
+	{
+		vg_Admin_Announce("^3insanity:^7 %s^7 switched off: %s", ctx->name, vg_TrStr(label));
+	}
+	vg_Admin_Log(ctx, "ok", -1, va("%s %d", cvar, on));
+}
+
+void vg_admin_cmdCrazygravity(vg_admin_ctx_t *ctx)
+{
+	vg_FW_Crazy(ctx, "vg_fun_crazygravity", VG_N_("crazy gravity"));
+}
+
+void vg_admin_cmdCrazyspeed(vg_admin_ctx_t *ctx)
+{
+	vg_FW_Crazy(ctx, "vg_fun_crazyspeed", VG_N_("crazy speed"));
+}
+
+/*
  * !hns [on|off|restart] (v0.16.0)
  *
  * Without arguments: the Hide 'n Seek state (switch, round, phase, time

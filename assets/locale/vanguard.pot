@@ -1512,6 +1512,31 @@ msgstr ""
 
 #. vg_Tr
 #: src/game/g_vg_admin_cmds.c
+msgid "give a player XP (skill: battle, engineer, medic, signals, light, heavy, covert)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
+msgid "kills, deaths, headshots, accuracy and damage on this map"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
+msgid "the best players of this server on a map"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
+msgid "list the stored players: id, level, last visit, name"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
+msgid "delete a stored player who is not here: level, names and warnings"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
 msgid "level, id, first/last seen, aliases, warnings, mute/ban of a player"
 msgstr ""
 
@@ -1653,6 +1678,151 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_admin_levels.c
 msgid "^3usage:^7 !level <list|add|del|name|greeting|perms|grant|revoke> <level> ... (see !help level)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3usage:^7 !stats <player>"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!stats:^7 {1}^7 on this map"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "  kills ^2{1}^7, deaths ^1{2}^7, kills per death {3}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "  headshots {1}, accuracy {2} percent, revives {3}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "  damage given {1}, received {2}, XP {3}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "most kills: ^2{1}^7 by {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "most headshots: ^2{1}^7 by {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "most damage: ^2{1}^7 by {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "most revives: ^2{1}^7 by {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "best accuracy: ^2{1} percent^7 by {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3New record on {1}:^7 {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!records:^7 the records are off on this server (vg_records 0)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3usage:^7 !records [mapname]"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!records:^7 the best on {1}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!records:^7 no records on {1} yet, they are made at the end of a map"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3usage:^7 !givexp <player> <1-1000> [battle|engineer|medic|signals|light|heavy|covert]"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!givexp:^7 not on a cup server (needs vg_fun 1)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!givexp:^7 only while a match is running, for a player in a team"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "admin present"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3givexp:^7 {1}^7 got {2} XP from {3}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!userlist:^7 no stored player found"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!userlist:^7 {1} stored players (id, level, last visit, name)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "  ... {1} more: !userlist <part of a name>, details: !finger #id"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3usage:^7 !userdelete <#id> (the ids: !userlist)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!userdelete:^7 that player is here now and would be stored again at once"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!userdelete:^7 that player is banned or muted; lift that first (!unban, !unmute)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!userdelete:^7 nothing is stored about that player"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!userdelete:^7 deleted, but the file could not be written (see the server console)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!userdelete:^7 {1}^7 (#{2}) was deleted: level, names and warnings"
 msgstr ""
 
 #. vg_Tr
@@ -2572,12 +2742,37 @@ msgstr ""
 
 #. vg_Tr
 #: src/game/g_vg_fun_admin.c
+msgid "fun mode: a player cries like a baby (again = off)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_admin.c
+msgid "fun mode: a player clucks like a chicken (again = off)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_admin.c
+msgid "fun mode: a player wears the enemy's uniform until he shoots (again = off)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_admin.c
 msgid "fun mode: show or set the weapon war (vg_fun_weaponwar)"
 msgstr ""
 
 #. vg_Tr
 #: src/game/g_vg_fun_admin.c
 msgid "fun mode: list or switch the insanity features (instant spawn, unlimited ammo, cams, ...)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_admin.c
+msgid "fun mode: a new random gravity every 30 seconds"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_admin.c
+msgid "fun mode: a new random running speed every 30 seconds"
 msgstr ""
 
 #. vg_Tr
@@ -3022,6 +3217,56 @@ msgstr ""
 
 #. vg_Tr
 #: src/game/g_vg_fun_fx.c
+msgid "^3crybaby:^7 {1}^7 stopped crying"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3chicken:^7 {1}^7 is human again"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3crybaby:^7 {1}^7 made everybody cry"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3crybaby:^7 {1}^7 cries like a baby, thanks to {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3chicken:^7 {1}^7 turned everybody into chickens"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3chicken:^7 {1}^7 was turned into a chicken by {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3disguise:^7 {1}^7 wears the own uniform again"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3!disguise:^7 not possible: no enemies here, or the player carries the objective"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3disguise:^7 {1}^7 mixed up all uniforms"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
+msgid "^3disguise:^7 {1}^7 wears the enemy's uniform, thanks to {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_fx.c
 msgid "^3usage:^7 !switch <player> <player>"
 msgstr ""
 
@@ -3358,6 +3603,16 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_fun_insanity.c
 msgid "^3Gravity changes in {1}..."
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_insanity.c
+msgid "^3Crazy speed is over^7, everybody runs normally again"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_insanity.c
+msgid "^3Crazy speed:^7 {1} percent"
 msgstr ""
 
 #. vg_Tr
@@ -3747,6 +4002,36 @@ msgstr ""
 
 #. vg_Tr
 #: src/game/g_vg_fun_warcmds.c
+msgid "^3usage:^7 !{1} [on|off]"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_warcmds.c
+msgid "^3!{1}:^7 this map's settings keep {2} as it is"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_warcmds.c
+msgid "^3insanity:^7 {1}^7 switched on: {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_warcmds.c
+msgid "^3insanity:^7 {1}^7 switched off: {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_warcmds.c
+msgid "crazy gravity"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_warcmds.c
+msgid "crazy speed"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_warcmds.c
 msgid "^3!hns:^7 {1}"
 msgstr ""
 
@@ -3773,21 +4058,6 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_fun_warcmds.c
 msgid "^3!{1}:^7 Hide 'n Seek does not run in Last Man Standing"
-msgstr ""
-
-#. vg_Tr
-#: src/game/g_vg_fun_warcmds.c
-msgid "^3!{1}:^7 this map's settings keep {2} as it is"
-msgstr ""
-
-#. vg_Tr
-#: src/game/g_vg_fun_warcmds.c
-msgid "^3insanity:^7 {1}^7 switched on: {2}"
-msgstr ""
-
-#. vg_Tr
-#: src/game/g_vg_fun_warcmds.c
-msgid "^3insanity:^7 {1}^7 switched off: {2}"
 msgstr ""
 
 #. vg_Tr
@@ -11450,7 +11720,15 @@ msgid "Watch a player (!spec)"
 msgstr ""
 
 #: src/ui/ui_vg_admin_pages.c
-msgid "Reset a player's XP"
+msgid "Reset or give a player's XP"
+msgstr ""
+
+#: src/ui/ui_vg_admin_pages.c
+msgid "Fun: crybaby and chicken sounds"
+msgstr ""
+
+#: src/ui/ui_vg_admin_pages.c
+msgid "Fun: enemy uniform (!disguise)"
 msgstr ""
 
 #: src/ui/ui_vg_admin_pages.c

@@ -136,6 +136,9 @@ static vg_insanity_t s_in;
 static int s_cgValue;      /* current gravity, 0 = feature idle          */
 static int s_cgNext;       /* level.time of the next change              */
 static int s_cgWarned;     /* last countdown second announced           */
+/* Crazy speed state (map-wide). */
+static int s_csPct;        /* current speed in percent, 0 = idle        */
+static int s_csNext;       /* level.time of the next change             */
 
 /* Per-slot state. */
 static int   s_limboSince[MAX_CLIENTS];                /* first limbo frame, 0 = alive */
@@ -209,6 +212,12 @@ void vg_FunC_RegisterCvars(void)
 	vg_Fun_RegisterCvar("vg_fun_crazygravity_warn",       "3",    CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_crazygravity_announce",   "1",    CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_crazygravity_mindelta",   "200",  CVAR_ARCHIVE);
+	/* Crazy speed: a new random player speed in percent of the normal
+	 * one, in [_min, _max], every _interval seconds. */
+	vg_Fun_RegisterCvar("vg_fun_crazyspeed",              "0",    CVAR_ARCHIVE);
+	vg_Fun_RegisterCvar("vg_fun_crazyspeed_min",          "50",   CVAR_ARCHIVE);
+	vg_Fun_RegisterCvar("vg_fun_crazyspeed_max",          "200",  CVAR_ARCHIVE);
+	vg_Fun_RegisterCvar("vg_fun_crazyspeed_interval",     "30",   CVAR_ARCHIVE);
 	/* XP tweaks: XP per 100 damage dealt to enemies, and class skill
 	 * effects that work for every class (bitmask 1 flak jacket, 2
 	 * enemy recognition, 4 MG cooldown). */
@@ -225,6 +234,8 @@ void vg_FunC_Init(void)
 	s_cgValue  = 0;
 	s_cgNext   = 0;
 	s_cgWarned = 0;
+	s_csPct    = 0;
+	s_csNext   = 0;
 	vg_FunC_SpreesInit();
 }
 
@@ -258,6 +269,7 @@ static int vg_IN_UsedEntities(void)
 }
 
 static void vg_IN_CrazyGravityFrame(void);
+static void vg_IN_CrazySpeedFrame(void);
 
 void vg_FunC_Refresh(void)
 {
@@ -306,6 +318,7 @@ void vg_FunC_Refresh(void)
 
 	vg_FunC_SpreesRefresh();
 	vg_IN_CrazyGravityFrame();
+	vg_IN_CrazySpeedFrame();
 }
 
 void vg_FunC_AddInfo(char *buf, int size)
@@ -614,6 +627,47 @@ static void vg_IN_CrazyGravityFrame(void)
 float vg_FunC_GravityBase(float base)
 {
 	return s_cgValue > 0 ? (float)s_cgValue : base;
+}
+
+/* The same idea for the running speed, without a countdown: a sudden
+ * change is harmless here (nobody falls). At least 25 percent points
+ * away from the last value, so every change can be felt. */
+static void vg_IN_CrazySpeedFrame(void)
+{
+	int interval = vg_IN_Clamp(vg_Fun_GetInt("vg_fun_crazyspeed_interval", 30), 5, 600) * 1000;
+
+	if (!vg_Fun_GetInt("vg_fun_crazyspeed", 0))
+	{
+		if (s_csPct)
+		{
+			trap_SendServerCommand(-1, va("cpm \"%s\n\"", vg_Tr("^3Crazy speed is over^7, everybody runs normally again")));
+		}
+		s_csPct = s_csNext = 0;
+		return;
+	}
+	if (level.match_pause != PAUSE_NONE)
+	{
+		if (s_csNext)
+		{
+			s_csNext += level.frameTime;
+		}
+		return;
+	}
+	if (s_csNext && level.time < s_csNext && s_csNext - level.time <= interval)
+	{
+		return;
+	}
+	s_csPct = vg_FunC_CrazyGravityPick(vg_IN_Clamp(vg_Fun_GetInt("vg_fun_crazyspeed_min", 50), 25, 300),
+	                                   vg_IN_Clamp(vg_Fun_GetInt("vg_fun_crazyspeed_max", 200), 25, 300),
+	                                   s_csPct, 25, 5, rand(), rand());
+	s_csNext = level.time + interval;
+	trap_SendServerCommand(-1, va("cp \"%s\" 1", vg_Tr("^3Crazy speed:^7 %d percent", s_csPct)));
+	G_LogPrintf("VG_CrazySpeed: value=%d next=%d\n", s_csPct, interval / 1000);
+}
+
+float vg_FunC_SpeedScale(void)
+{
+	return s_csPct > 0 ? s_csPct / 100.0f : 1.0f;
 }
 
 /* ------------------------------------------------------------------ */

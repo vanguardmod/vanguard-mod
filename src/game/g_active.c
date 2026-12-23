@@ -1478,6 +1478,9 @@ void ClientThink_real(gentity_t *ent)
 	{
 		client->ps.speed *= (client->speedScale * 0.01);
 	}
+	/* VanguardMod fun mode (vg_fun_crazyspeed): 1 when off or in cup
+	 * mode. ps.speed is networked, so the client predicts with it. */
+	client->ps.speed *= vg_FunC_SpeedScale();
 
 	/* VanguardMod fun group D (g_vg_fun_d.c): play-dead get-up, poison
 	 * tick, hurt-speed / poison slowdown of ps.speed. No-op in cup mode. */

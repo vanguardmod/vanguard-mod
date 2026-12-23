@@ -622,6 +622,9 @@ extern vmCvar_t vg_adminlog;
 extern vmCvar_t vg_admin_warnexpire;
 extern vmCvar_t vg_admin_warnlimit;
 extern vmCvar_t vg_admin_historyexpire;
+extern vmCvar_t vg_records;
+/** @brief Enter the map records (from BeginIntermission). */
+void vg_Records_MapEnd(void);
 /* v0.16.0 server banners (g_vg_banner.c, docs/ADMIN.md "Server banners"). */
 extern vmCvar_t vg_banners;
 extern vmCvar_t vg_banners_interval;
@@ -918,6 +921,9 @@ int vg_FunC_FireSupport(struct gentity_s *ent);
 
 /** @brief Crazy gravity: current value, or base when idle. */
 float vg_FunC_GravityBase(float base);
+
+/** @brief Crazy speed: factor on the player speed, 1 when idle. */
+float vg_FunC_SpeedScale(void);
 
 /** @brief Damage XP: called by G_Damage before health is taken. */
 void vg_FunC_Damage(struct gentity_s *targ, struct gentity_s *attacker, int mod, int take);

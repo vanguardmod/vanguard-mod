@@ -209,7 +209,11 @@ typedef enum
 	VG_PERM_DW,          /* !dw */
 	VG_PERM_PAUSE,       /* !pause */
 	VG_PERM_SPEC,        /* !spec */
-	VG_PERM_RESETXP,     /* !resetxp */
+	VG_PERM_RESETXP,     /* !resetxp, !givexp */
+	/* Fun: sounds and uniform (g_vg_fun_fx.c). They use up the last
+	 * free letters: later commands share a permission or go by name. */
+	VG_PERM_CRYBABY,     /* !crybaby, !chicken */
+	VG_PERM_DISGUISE,    /* !disguise */
 	VG_PERM_IMMUNE,
 	VG_PERM_COUNT
 } vg_admin_perm_t;
@@ -689,6 +693,13 @@ int vg_AdminDB_AddWarn(vg_admin_db_t *db, const char *id, const char *name, cons
  *        (expireSecs <= 0: all of them count).
  */
 int vg_AdminDB_CountWarns(const vg_admin_db_t *db, const char *id, int now, int expireSecs);
+
+/**
+ * @brief Forget a player (!userdelete): admin level, warnings and name
+ *        history. Bans and mutes stay.
+ * @return 1 if anything was stored
+ */
+int vg_AdminDB_DeleteUser(vg_admin_db_t *db, const char *id);
 
 /** @brief Remove every warning of an id. @return number removed. */
 int vg_AdminDB_ClearWarns(vg_admin_db_t *db, const char *id);

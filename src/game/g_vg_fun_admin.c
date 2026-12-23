@@ -608,10 +608,15 @@ const vg_admin_cmd_t vg_admin_funCmds[] =
 	{ "medpack",   VG_PERM_GIVE,      vg_admin_cmdMedpack,   "<player|all>",           VG_N_("fun mode: give a player full health") },
 	{ "ammopack",  VG_PERM_GIVE,      vg_admin_cmdAmmopack,  "<player|all>",           VG_N_("fun mode: give a player ammo") },
 	{ "dw",        VG_PERM_DW,        vg_admin_cmdDw,        "<player|all>",           VG_N_("fun mode: a player drops the weapon in his hands") },
+	{ "crybaby",   VG_PERM_CRYBABY,   vg_admin_cmdCrybaby,   "<player|all> [seconds]", VG_N_("fun mode: a player cries like a baby (again = off)") },
+	{ "chicken",   VG_PERM_CRYBABY,   vg_admin_cmdChicken,   "<player|all> [seconds]", VG_N_("fun mode: a player clucks like a chicken (again = off)") },
+	{ "disguise",  VG_PERM_DISGUISE,  vg_admin_cmdDisguise,  "<player|all>",           VG_N_("fun mode: a player wears the enemy's uniform until he shoots (again = off)") },
 	/* v0.14.0 server-setting commands (g_vg_fun_warcmds.c): no target,
 	 * no vg_fun_tyranny needed, only fun mode and their permission. */
 	{ "war",      VG_PERM_WAR,      vg_admin_cmdWar,      "[mode|off]",      VG_N_("fun mode: show or set the weapon war (vg_fun_weaponwar)") },
 	{ "insanity", VG_PERM_INSANITY, vg_admin_cmdInsanity, "[feature] [0|1]", VG_N_("fun mode: list or switch the insanity features (instant spawn, unlimited ammo, cams, ...)") },
+	{ "crazygravity", VG_PERM_INSANITY, vg_admin_cmdCrazygravity, "[on|off]", VG_N_("fun mode: a new random gravity every 30 seconds") },
+	{ "crazyspeed",   VG_PERM_INSANITY, vg_admin_cmdCrazyspeed,   "[on|off]", VG_N_("fun mode: a new random running speed every 30 seconds") },
 	/* v0.16.0 (g_vg_fun_warcmds.c): the "insanity" permission, because
 	 * !insanity hns switches the very same cvar: a permission of its own
 	 * would protect nothing. */

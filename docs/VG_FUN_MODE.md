@@ -1119,6 +1119,10 @@ texture, no new `MOD_*`.
 | `vg_fun_crazygravity_warn` | 3 | 0..10 | Countdown popups before a change (seconds) |
 | `vg_fun_crazygravity_announce` | 1 | 0/1 | Announce the new value (centre print) and the countdown |
 | `vg_fun_crazygravity_mindelta` | 200 | 0..1500 | A new value differs from the old one by at least this much (where the range allows) |
+| `vg_fun_crazyspeed` | 0 | 0/1 | A new random running speed for everybody every interval, announced (after v0.25.8; `!crazyspeed`) |
+| `vg_fun_crazyspeed_min` | 50 | 25..300 | Lowest speed in percent of the normal one |
+| `vg_fun_crazyspeed_max` | 200 | 25..300 | Highest speed in percent |
+| `vg_fun_crazyspeed_interval` | 30 | 5..600 | Seconds between two changes |
 | `vg_fun_damagexp` | 0 | 0..100 | XP per 100 damage dealt to enemies, in the weapon's skill (0 = off) |
 | `vg_fun_classmod_carry` | 0 | 0..7 | Class skill rewards for every class, bitmask: 1 flak jacket, 2 enemy recognition with binoculars, 4 MG overheat cooldown |
 
@@ -1259,7 +1263,8 @@ one), with a countdown in the last `_warn` seconds and a centre print
 bodies keep `g_gravity`. Paused matches pause the timer. Switching it
 off returns to normal at once. Tip: high values plus normal fall damage
 hurt; combine with the fall-damage profile. Log line:
-`VG_CrazyGravity: value=450 next=30`.
+`VG_CrazyGravity: value=450 next=30`, `VG_CrazySpeed: value=150 next=30`
+(percent).
 
 ### XP tweaks
 
@@ -1278,7 +1283,7 @@ hurt; combine with the fall-damage profile. Log line:
 
 `!slap !fling !throw !launch !pip !pop !burn !lol`, and since v0.25.8
 `!freeze !disorient !gib !glow !poison !shake !rocket !moon !party
-!switch !revive !give !dw` (`src/game/g_vg_fun_fx.c`), are admin commands
+!switch !revive !give !dw !crybaby !chicken !disguise` (`src/game/g_vg_fun_fx.c`), are admin commands
 (own permissions, admin log, protection rule) that only run with
 `vg_fun 1` and `vg_fun_tyranny 1`; full description, tunables
 (`vg_fun_tyranny_*`) and permissions in `docs/ADMIN.md` ("Fun

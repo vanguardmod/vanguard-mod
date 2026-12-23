@@ -245,6 +245,10 @@ static const char *const s_whitelist[] =
 	"vg_fun_crazygravity_warn",
 	"vg_fun_crazygravity_announce",
 	"vg_fun_crazygravity_mindelta",
+	"vg_fun_crazyspeed",
+	"vg_fun_crazyspeed_min",
+	"vg_fun_crazyspeed_max",
+	"vg_fun_crazyspeed_interval",
 	"vg_fun_damagexp",
 	"vg_fun_classmod_carry",
 	/* Fun: items & classes (agent A, g_vg_fun_a.c): every gameplay

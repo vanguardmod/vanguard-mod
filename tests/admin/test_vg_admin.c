@@ -91,7 +91,7 @@ static void test_perms(void)
 	}
 	check(vg_Admin_PermByName("KICK") == VG_PERM_KICK, "perm name lookup is case-insensitive");
 	check(vg_Admin_PermByLetter('b') == VG_PERM_BAN && vg_Admin_PermByLetter('B') == VG_PERM_SHOWBANS, "letters are case-sensitive");
-	check(vg_Admin_PermByName("nope") == -1 && vg_Admin_PermByLetter('z') == -1, "unknown name/letter -> -1");
+	check(vg_Admin_PermByName("nope") == -1 && vg_Admin_PermByLetter(',') == -1, "unknown name/letter -> -1");
 	check(vg_Admin_PermName(-1) == NULL && vg_Admin_PermName(VG_PERM_COUNT) == NULL, "PermName bounds");
 
 	n = vg_Admin_ParseFlags(NULL, "help kick", p, bad, sizeof(bad));
@@ -1311,6 +1311,20 @@ static void test_pages_proto(void)
 	check(vg_AdmProto_ParseBanner(rowBad, v) != 0, "bnr row: position 5 refused");
 	check(vg_AdmProto_ParseBanner(rowInj, v) != 0, "bnr row: injection refused");
 	check(vg_AdmProto_ValidLetters("-") && vg_AdmProto_ValidLetters("hatkC!"), "letters valid");
+	{
+		/* Every letter the server can send, all at once (a "*" level):
+		 * v0.25.8 added digits, the client refused them and the LEVELS
+		 * page stayed empty. */
+		char all[VG_PERM_COUNT + 1];
+		int  i;
+
+		for (i = 0; i < VG_PERM_COUNT; i++)
+		{
+			all[i] = vg_Admin_PermLetter(i);
+		}
+		all[VG_PERM_COUNT] = '\0';
+		check(vg_AdmProto_ValidLetters(all), "letters: the whole permission table");
+	}
 	check(!vg_AdmProto_ValidLetters("") && !vg_AdmProto_ValidLetters("hh") && !vg_AdmProto_ValidLetters("h;quit")
 	      && !vg_AdmProto_ValidLetters("h k") && !vg_AdmProto_ValidLetters("*"), "letters: empty, duplicate, junk refused");
 }

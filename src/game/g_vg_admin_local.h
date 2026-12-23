@@ -77,6 +77,9 @@ void vg_admin_cmdWar(vg_admin_ctx_t *ctx);
 void vg_admin_cmdInsanity(vg_admin_ctx_t *ctx);
 /* v0.16.0 !hns (g_vg_fun_warcmds.c), permission "insanity". */
 void vg_admin_cmdHns(vg_admin_ctx_t *ctx);
+/* !crazygravity / !crazyspeed (g_vg_fun_warcmds.c), permission "insanity". */
+void vg_admin_cmdCrazygravity(vg_admin_ctx_t *ctx);
+void vg_admin_cmdCrazyspeed(vg_admin_ctx_t *ctx);
 /* v0.18.0 !mode (g_vg_fun_warcmds.c), permission "mode": the game-mode
  * framework's admin command (g_vg_mode.c). */
 void vg_admin_cmdMode(vg_admin_ctx_t *ctx);
@@ -390,5 +393,16 @@ void vg_admin_cmdRocket(vg_admin_ctx_t *ctx);
 void vg_admin_cmdMoon(vg_admin_ctx_t *ctx);
 void vg_admin_cmdParty(vg_admin_ctx_t *ctx);
 void vg_admin_cmdSwitch(vg_admin_ctx_t *ctx);
+void vg_admin_cmdCrybaby(vg_admin_ctx_t *ctx);
+void vg_admin_cmdChicken(vg_admin_ctx_t *ctx);
+void vg_admin_cmdDisguise(vg_admin_ctx_t *ctx);
+
+/* -------- g_vg_admin_more.c: numbers, presents, stored players -------- */
+
+void vg_admin_cmdStats(vg_admin_ctx_t *ctx);
+void vg_admin_cmdRecords(vg_admin_ctx_t *ctx);
+void vg_admin_cmdGivexp(vg_admin_ctx_t *ctx);
+void vg_admin_cmdUserlist(vg_admin_ctx_t *ctx);
+void vg_admin_cmdUserdelete(vg_admin_ctx_t *ctx);
 
 #endif /* VANGUARD_GAME_G_VG_ADMIN_LOCAL_H */

@@ -3,6 +3,30 @@
 User-visible changes per published version. For build / release
 mechanics, see `docs/RELEASE_PROCESS.md`.
 
+## Unreleased
+
+### Added
+
+- **More admin commands:** `!crybaby` and `!chicken` (with sounds of our
+  own), `!disguise` (the enemy's uniform for any class), `!givexp`,
+  `!crazygravity`, `!crazyspeed`, `!userlist` and `!userdelete`.
+  *Deutsch:* weinen, gackern, verkleiden, XP schenken, verrückte
+  Schwerkraft und verrücktes Tempo, gespeicherte Spieler zeigen und
+  löschen.
+- **Statistics for every player:** `!stats [player]` and map records with
+  `!records [mapname]`; a beaten record is announced at the end of the map
+  (`vg_records`, on by default; only the name is stored).
+  *Deutsch:* Statistik mit `!stats` und Kartenrekorde mit `!records`.
+- New cvars: `vg_records`, `vg_fun_crazyspeed`, `_min`, `_max`,
+  `_interval`.
+
+### Fixed
+
+- **LEVELS page of the admin menu was empty in v0.25.8** ("view only"):
+  the client refused the new permission letters 1 to 9. `!level` in the
+  chat was not affected. *Deutsch:* Die Seite LEVEL im Admin-Menü war in
+  v0.25.8 leer.
+
 ## v0.25.8 — More admin commands, your own commands, map rotation fix (2026-12-23)
 
 > **New admin commands and a fix for `!map`.** Admins get 23 new commands,

@@ -11,7 +11,8 @@
  *
  * g_vg_fun_fx.c - more admin fun commands (v0.25.8): !freeze,
  * !disorient, !gib, !glow, !poison, !shake, !rocket, !moon, !party,
- * !switch, !revive, !give (!medpack, !ammopack) and !dw.
+ * !switch, !revive, !give (!medpack, !ammopack) and !dw. Later:
+ * !crybaby, !chicken and !disguise.
  *
  * Gates: exactly those of the older fun commands (vg_FA_Ready and
  * vg_FA_Targets in g_vg_fun_admin.c): permission, vg_fun 1 AND
@@ -34,6 +35,10 @@
  *              player (the player entity's own constantLight field
  *              already carries the lean bits).
  *   moon       ps.gravity is scaled; it is networked and predicted.
+ *   crybaby,   a sound of our own at his place every few seconds; the
+ *   chicken    sound becomes known to the clients on the first use.
+ *   disguise   the stock uniform state of a covert op, for any class;
+ *              the stock rules end it (shooting, death, flag).
  *
  * Commands that would break the rules of a running game mode (revive,
  * give, dw, switch) are refused while a mode runs (vg_FX_NoMode).
@@ -72,6 +77,9 @@ typedef struct
 	int moonEnd;
 	int rocketStart;
 	int rocketNext;      /* next puff of sparks                          */
+	int voice;           /* 0 none, 1 crybaby, 2 chicken                 */
+	int voiceEnd;
+	int voiceNext;
 	int glowEnt;         /* entity number, 0 = none                      */
 } vg_fx_t;
 
@@ -420,6 +428,31 @@ static void vg_FX_PartyFrame(void)
 	vg_FX_Sparks(up);
 }
 
+/* The two sounds are made by us (assets-source/funsounds/make.py). */
+static const char *const s_voiceFile[] =
+{
+	"", "sound/vanguard/fun/crybaby.wav", "sound/vanguard/fun/chicken.wav"
+};
+
+static void vg_FX_VoiceFrame(gentity_t *e, vg_fx_t *fx)
+{
+	if (!fx->voice)
+	{
+		return;
+	}
+	if (level.time >= fx->voiceEnd)
+	{
+		fx->voice = 0;
+		return;
+	}
+	if (level.time >= fx->voiceNext && vg_FX_Room(1))
+	{
+		G_Sound(e, G_SoundIndex(s_voiceFile[fx->voice]));
+		/* Both files are about two seconds long. */
+		fx->voiceNext = level.time + 2600 + rand() % 1200;
+	}
+}
+
 #define VG_FX_SHIFT(t) do { if (t) { (t) += level.frameTime; } } while (0)
 
 void vg_FunFx_Frame(void)
@@ -457,6 +490,7 @@ void vg_FunFx_Frame(void)
 			VG_FX_SHIFT(fx->poisonNext);
 			VG_FX_SHIFT(fx->shakeEnd);
 			VG_FX_SHIFT(fx->moonEnd);
+			VG_FX_SHIFT(fx->voiceEnd);
 			VG_FX_SHIFT(fx->rocketStart);
 			continue;
 		}
@@ -480,6 +514,7 @@ void vg_FunFx_Frame(void)
 			fx->moonEnd = 0;
 		}
 		vg_FX_GlowFrame(i, fx);
+		vg_FX_VoiceFrame(e, fx);
 		if (fx->shakeEnd && level.time >= fx->shakeNext)
 		{
 			/* Only for him: the stock explosion shake at his own spot. */
@@ -826,6 +861,130 @@ void vg_admin_cmdParty(vg_admin_ctx_t *ctx)
 	trap_SendServerCommand(-1, va("cp \"%s\"", vg_Tr("^1P^3A^2R^5T^6Y^7! %s^7 started a party!", ctx->name)));
 	vg_Admin_Announce("^3party:^7 %s^7 started a party for %d seconds", ctx->name, secs);
 	vg_Admin_Log(ctx, "ok", -1, "party");
+}
+
+static void vg_FX_Voice(vg_admin_ctx_t *ctx, int voice)
+{
+	int      t[MAX_CLIENTS], n, i, secs;
+	qboolean all;
+	char     nm[VG_ADMIN_NAME_MAX];
+
+	if ((secs = vg_FX_Seconds(ctx, 2, vg_FX_DefTime(), 600)) < 0
+	    || !vg_FA_Ready(ctx, qtrue) || !(n = vg_FA_Targets(ctx, qfalse, t, &all)))
+	{
+		return;
+	}
+	vg_Admin_SlotName(t[0], nm, sizeof(nm));
+	if (!all && vg_FX_Get(t[0])->voice == voice)
+	{
+		vg_FX_Get(t[0])->voice = 0;
+		vg_FX_Done(ctx, t, n, voice == 1 ? vg_Tr("^3crybaby:^7 %s^7 stopped crying", nm)
+		           : vg_Tr("^3chicken:^7 %s^7 is human again", nm), voice == 1 ? "crybaby off" : "chicken off");
+		return;
+	}
+	for (i = 0; i < n; i++)
+	{
+		vg_fx_t *fx = vg_FX_Get(t[i]);
+
+		fx->voice     = voice;
+		fx->voiceEnd  = level.time + secs * 1000;
+		/* "all": not everybody in the same frame. */
+		fx->voiceNext = level.time + (all ? rand() % 2500 : 0);
+	}
+	if (voice == 1)
+	{
+		vg_FX_Done(ctx, t, n, all ? vg_Tr("^3crybaby:^7 %s^7 made everybody cry", ctx->name)
+		           : vg_Tr("^3crybaby:^7 %s^7 cries like a baby, thanks to %s", nm, ctx->name), "crybaby");
+	}
+	else
+	{
+		vg_FX_Done(ctx, t, n, all ? vg_Tr("^3chicken:^7 %s^7 turned everybody into chickens", ctx->name)
+		           : vg_Tr("^3chicken:^7 %s^7 was turned into a chicken by %s", nm, ctx->name), "chicken");
+	}
+}
+
+void vg_admin_cmdCrybaby(vg_admin_ctx_t *ctx)
+{
+	vg_FX_Voice(ctx, 1);
+}
+
+void vg_admin_cmdChicken(vg_admin_ctx_t *ctx)
+{
+	vg_FX_Voice(ctx, 2);
+}
+
+static void vg_FX_Undisguise(int slot)
+{
+	gclient_t *cl = &level.clients[slot];
+
+	cl->ps.powerups[PW_OPS_DISGUISED] = 0;
+	cl->disguiseClientNum             = -1;
+	ClientUserinfoChanged(slot);
+}
+
+/* The uniform needs a face: the name the enemies read is that of one of
+ * their own players. -1 = the other team is empty. */
+static int vg_FX_EnemyOf(int slot)
+{
+	int i, n = 0, pick[MAX_CLIENTS];
+
+	for (i = 0; i < level.maxclients; i++)
+	{
+		if (level.clients[i].pers.connected == CON_CONNECTED
+		    && level.clients[i].sess.sessionTeam == (level.clients[slot].sess.sessionTeam == TEAM_AXIS ? TEAM_ALLIES : TEAM_AXIS))
+		{
+			pick[n++] = i;
+		}
+	}
+	return n ? pick[rand() % n] : -1;
+}
+
+void vg_admin_cmdDisguise(vg_admin_ctx_t *ctx)
+{
+	int      t[MAX_CLIENTS], n, i, done = 0;
+	qboolean all;
+	char     nm[VG_ADMIN_NAME_MAX];
+
+	if (!vg_FX_NoMode(ctx) || !vg_FA_Ready(ctx, qtrue) || !(n = vg_FA_Targets(ctx, qfalse, t, &all)))
+	{
+		return;
+	}
+	vg_Admin_SlotName(t[0], nm, sizeof(nm));
+	if (!all && level.clients[t[0]].ps.powerups[PW_OPS_DISGUISED])
+	{
+		vg_FX_Undisguise(t[0]);
+		vg_FX_Done(ctx, t, n, vg_Tr("^3disguise:^7 %s^7 wears the own uniform again", nm), "disguise off");
+		return;
+	}
+	for (i = 0; i < n; i++)
+	{
+		gclient_t *cl   = &level.clients[t[i]];
+		int       enemy = vg_FX_EnemyOf(t[i]);
+		int       cls;
+
+		/* No uniform for a carrier, as in the stock game. */
+		if (enemy < 0 || cl->ps.powerups[PW_REDFLAG] || cl->ps.powerups[PW_BLUEFLAG])
+		{
+			continue;
+		}
+		cls                               = level.clients[enemy].sess.playerType;
+		cl->ps.powerups[PW_OPS_DISGUISED] = 1;
+		cl->ps.powerups[PW_OPS_CLASS_1]   = cls & 1;
+		cl->ps.powerups[PW_OPS_CLASS_2]   = cls & 2;
+		cl->ps.powerups[PW_OPS_CLASS_3]   = cls & 4;
+		cl->disguiseClientNum             = enemy;
+		G_AddEvent(&g_entities[t[i]], EV_DISGUISE_SOUND, 0);
+		ClientUserinfoChanged(t[i]);
+		t[done++] = t[i];
+	}
+	if (!done)
+	{
+		vg_Admin_Reply(ctx, "^3!disguise:^7 not possible: no enemies here, or the player carries the objective");
+		return;
+	}
+	vg_Admin_SlotName(t[0], nm, sizeof(nm));
+	vg_FX_Done(ctx, t, done, all ? vg_Tr("^3disguise:^7 %s^7 mixed up all uniforms", ctx->name)
+	           : vg_Tr("^3disguise:^7 %s^7 wears the enemy's uniform, thanks to %s", nm, ctx->name), "disguise");
 }
 
 /* Standing free: only then both places surely fit both players. */

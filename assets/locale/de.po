@@ -9117,9 +9117,6 @@ msgstr "Das Spiel anhalten"
 msgid "Watch a player (!spec)"
 msgstr "Einem Spieler zuschauen (!spec)"
 
-msgid "Reset a player's XP"
-msgstr "XP eines Spielers zurücksetzen"
-
 msgid "list the maps installed on this server, and the next one"
 msgstr "zeigen, welche Karten auf dem Server sind und welche als Nächstes kommt"
 
@@ -9128,3 +9125,174 @@ msgstr "^3!maplist:^7 {1} Karten, jetzt: ^2{2}^7, danach: ^3{3}"
 
 msgid "^3!maplist:^7 only the first {1} are shown; use !maplist <part of the name>"
 msgstr "^3!maplist:^7 nur die ersten {1} werden gezeigt; nimm !maplist <Teil des Namens>"
+
+msgid "give a player XP (skill: battle, engineer, medic, signals, light, heavy, covert)"
+msgstr "einem Spieler XP geben (Bereich: battle, engineer, medic, signals, light, heavy, covert)"
+
+msgid "kills, deaths, headshots, accuracy and damage on this map"
+msgstr "Kills, Tode, Kopftreffer, Trefferquote und Schaden auf dieser Karte"
+
+msgid "the best players of this server on a map"
+msgstr "die Besten dieses Servers auf einer Karte"
+
+msgid "list the stored players: id, level, last visit, name"
+msgstr "gespeicherte Spieler zeigen: Id, Level, letzter Besuch, Name"
+
+msgid "delete a stored player who is not here: level, names and warnings"
+msgstr "einen gespeicherten Spieler löschen, der nicht hier ist: Level, Namen und Verwarnungen"
+
+msgid "^3usage:^7 !stats <player>"
+msgstr "^3Aufruf:^7 !stats <Spieler>"
+
+msgid "^3!stats:^7 {1}^7 on this map"
+msgstr "^3!stats:^7 {1}^7 auf dieser Karte"
+
+msgid "  kills ^2{1}^7, deaths ^1{2}^7, kills per death {3}"
+msgstr "  Kills ^2{1}^7, Tode ^1{2}^7, Kills pro Tod {3}"
+
+msgid "  headshots {1}, accuracy {2} percent, revives {3}"
+msgstr "  Kopftreffer {1}, Trefferquote {2} Prozent, Wiederbelebungen {3}"
+
+msgid "  damage given {1}, received {2}, XP {3}"
+msgstr "  Schaden verteilt {1}, eingesteckt {2}, XP {3}"
+
+msgid "most kills: ^2{1}^7 by {2}"
+msgstr "meiste Kills: ^2{1}^7 von {2}"
+
+msgid "most headshots: ^2{1}^7 by {2}"
+msgstr "meiste Kopftreffer: ^2{1}^7 von {2}"
+
+msgid "most damage: ^2{1}^7 by {2}"
+msgstr "meister Schaden: ^2{1}^7 von {2}"
+
+msgid "most revives: ^2{1}^7 by {2}"
+msgstr "meiste Wiederbelebungen: ^2{1}^7 von {2}"
+
+msgid "best accuracy: ^2{1} percent^7 by {2}"
+msgstr "beste Trefferquote: ^2{1} Prozent^7 von {2}"
+
+msgid "^3New record on {1}:^7 {2}"
+msgstr "^3Neuer Rekord auf {1}:^7 {2}"
+
+msgid "^3!records:^7 the records are off on this server (vg_records 0)"
+msgstr "^3!records:^7 Rekorde sind auf diesem Server aus (vg_records 0)"
+
+msgid "^3usage:^7 !records [mapname]"
+msgstr "^3Aufruf:^7 !records [Kartenname]"
+
+msgid "^3!records:^7 the best on {1}"
+msgstr "^3!records:^7 die Besten auf {1}"
+
+msgid "^3!records:^7 no records on {1} yet, they are made at the end of a map"
+msgstr "^3!records:^7 noch keine Rekorde auf {1}, sie entstehen am Ende einer Karte"
+
+msgid "^3usage:^7 !givexp <player> <1-1000> [battle|engineer|medic|signals|light|heavy|covert]"
+msgstr "^3Aufruf:^7 !givexp <Spieler> <1-1000> [battle|engineer|medic|signals|light|heavy|covert]"
+
+msgid "^3!givexp:^7 not on a cup server (needs vg_fun 1)"
+msgstr "^3!givexp:^7 nicht auf einem Cup-Server (braucht vg_fun 1)"
+
+msgid "^3!givexp:^7 only while a match is running, for a player in a team"
+msgstr "^3!givexp:^7 nur während eines Matches und für einen Spieler in einem Team"
+
+msgid "admin present"
+msgstr "Geschenk vom Admin"
+
+msgid "^3givexp:^7 {1}^7 got {2} XP from {3}"
+msgstr "^3givexp:^7 {1}^7 hat {2} XP von {3}^7 bekommen"
+
+msgid "^3!userlist:^7 no stored player found"
+msgstr "^3!userlist:^7 kein gespeicherter Spieler gefunden"
+
+msgid "^3!userlist:^7 {1} stored players (id, level, last visit, name)"
+msgstr "^3!userlist:^7 {1} gespeicherte Spieler (Id, Level, letzter Besuch, Name)"
+
+msgid "  ... {1} more: !userlist <part of a name>, details: !finger #id"
+msgstr "  ... {1} weitere: !userlist <Teil des Namens>, Details: !finger #Id"
+
+msgid "^3usage:^7 !userdelete <#id> (the ids: !userlist)"
+msgstr "^3Aufruf:^7 !userdelete <#Id> (die Ids: !userlist)"
+
+msgid "^3!userdelete:^7 that player is here now and would be stored again at once"
+msgstr "^3!userdelete:^7 der Spieler ist gerade hier und würde sofort wieder gespeichert"
+
+msgid "^3!userdelete:^7 that player is banned or muted; lift that first (!unban, !unmute)"
+msgstr "^3!userdelete:^7 der Spieler ist gebannt oder stumm; erst aufheben (!unban, !unmute)"
+
+msgid "^3!userdelete:^7 nothing is stored about that player"
+msgstr "^3!userdelete:^7 über den Spieler ist nichts gespeichert"
+
+msgid "^3!userdelete:^7 deleted, but the file could not be written (see the server console)"
+msgstr "^3!userdelete:^7 gelöscht, aber die Datei konnte nicht geschrieben werden (siehe Serverkonsole)"
+
+msgid "^3!userdelete:^7 {1}^7 (#{2}) was deleted: level, names and warnings"
+msgstr "^3!userdelete:^7 {1}^7 (#{2}) wurde gelöscht: Level, Namen und Verwarnungen"
+
+msgid "fun mode: a player cries like a baby (again = off)"
+msgstr "Spaßmodus: ein Spieler weint wie ein Baby (nochmal = aus)"
+
+msgid "fun mode: a player clucks like a chicken (again = off)"
+msgstr "Spaßmodus: ein Spieler gackert wie ein Huhn (nochmal = aus)"
+
+msgid "fun mode: a player wears the enemy's uniform until he shoots (again = off)"
+msgstr "Spaßmodus: ein Spieler trägt die Uniform des Gegners, bis er schießt (nochmal = aus)"
+
+msgid "fun mode: a new random gravity every 30 seconds"
+msgstr "Spaßmodus: alle 30 Sekunden eine neue zufällige Schwerkraft"
+
+msgid "fun mode: a new random running speed every 30 seconds"
+msgstr "Spaßmodus: alle 30 Sekunden ein neues zufälliges Lauftempo"
+
+msgid "^3crybaby:^7 {1}^7 stopped crying"
+msgstr "^3crybaby:^7 {1}^7 weint nicht mehr"
+
+msgid "^3chicken:^7 {1}^7 is human again"
+msgstr "^3chicken:^7 {1}^7 ist wieder ein Mensch"
+
+msgid "^3crybaby:^7 {1}^7 made everybody cry"
+msgstr "^3crybaby:^7 {1}^7 hat alle zum Weinen gebracht"
+
+msgid "^3crybaby:^7 {1}^7 cries like a baby, thanks to {2}"
+msgstr "^3crybaby:^7 {1}^7 weint wie ein Baby, dank {2}"
+
+msgid "^3chicken:^7 {1}^7 turned everybody into chickens"
+msgstr "^3chicken:^7 {1}^7 hat alle in Hühner verwandelt"
+
+msgid "^3chicken:^7 {1}^7 was turned into a chicken by {2}"
+msgstr "^3chicken:^7 {1}^7 wurde von {2}^7 in ein Huhn verwandelt"
+
+msgid "^3disguise:^7 {1}^7 wears the own uniform again"
+msgstr "^3disguise:^7 {1}^7 trägt wieder die eigene Uniform"
+
+msgid "^3!disguise:^7 not possible: no enemies here, or the player carries the objective"
+msgstr "^3!disguise:^7 geht nicht: keine Gegner da, oder der Spieler trägt das Missionsziel"
+
+msgid "^3disguise:^7 {1}^7 mixed up all uniforms"
+msgstr "^3disguise:^7 {1}^7 hat alle Uniformen vertauscht"
+
+msgid "^3disguise:^7 {1}^7 wears the enemy's uniform, thanks to {2}"
+msgstr "^3disguise:^7 {1}^7 trägt die Uniform des Gegners, dank {2}"
+
+msgid "^3Crazy speed is over^7, everybody runs normally again"
+msgstr "^3Verrücktes Tempo ist vorbei^7, alle laufen wieder normal"
+
+msgid "^3Crazy speed:^7 {1} percent"
+msgstr "^3Verrücktes Tempo:^7 {1} Prozent"
+
+msgid "^3usage:^7 !{1} [on|off]"
+msgstr "^3Aufruf:^7 !{1} [on|off]"
+
+msgid "crazy gravity"
+msgstr "verrückte Schwerkraft"
+
+msgid "crazy speed"
+msgstr "verrücktes Tempo"
+
+msgid "Reset or give a player's XP"
+msgstr "XP eines Spielers zurücksetzen oder schenken"
+
+msgid "Fun: crybaby and chicken sounds"
+msgstr "Spaß: weinen und gackern"
+
+msgid "Fun: enemy uniform (!disguise)"
+msgstr "Spaß: Uniform des Gegners (!disguise)"

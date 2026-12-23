@@ -44,6 +44,11 @@ fi
 	"${ROOT}/tests/admin/test_vg_custom.c" "${ROOT}/src/game/g_vg_admin_custom_core.c" \
 	-o "${WORK}/test_vg_custom"
 "${WORK}/test_vg_custom"
+# Map records (!records) and !userdelete.
+"${CC}" -std=c90 -Wall -Wextra -pedantic -Werror -I"${ROOT}/src/game" \
+	"${ROOT}/tests/admin/test_vg_records.c" "${ROOT}/src/game/g_vg_records_core.c" \
+	"${ROOT}/src/game/g_vg_admin_core.c" -o "${WORK}/test_vg_records"
+"${WORK}/test_vg_records"
 # v0.16.0: the LEVELS page's copy of the permission table must match the
 # server's (names, letters, order) - see test_permtable.py.
 python3 "${ROOT}/tests/admin/test_permtable.py"

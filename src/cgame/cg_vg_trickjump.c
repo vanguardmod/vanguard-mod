@@ -55,6 +55,7 @@
 #include "cg_vg_mode.h"
 #include "../game/bg_vg_mode.h"
 #include "../game/bg_vg_trickjump.h"
+#include "cg_vg_tjhud.h"          /* key display, strafe bar, jump speeds */
 #include "cg_vg_outline.h"        /* the zone outline beams, shared with Blueprint */
 
 /* How long a split / a finish result stays on the HUD (ms). */
@@ -286,8 +287,8 @@ void CG_VG_Trickjump_Draw2D(void)
 	cg_tj_run_t   *r;
 	playerState_t *ps;
 	int           me, now, hud = cg_vgTjHud.integer;
-	float         speed;
 
+	CG_VgTjHud_KeysEverywhere();   /* cg_vgTjKeys 2: also without the mode */
 	if (!cg.snap || !CG_VG_TJ_State(&tj))
 	{
 		return;
@@ -326,6 +327,7 @@ void CG_VG_Trickjump_Draw2D(void)
 		return;
 	}
 	r = &s_cg_tj.run[me];
+	CG_VgTjHud_Draw(ps, ps == &cg.predictedPlayerState ? qtrue : qfalse, r->start);
 
 	/* The timer (y 352, under the crosshair, above the bottom HUD). */
 	if ((hud & 1) && tj.ready)
@@ -352,8 +354,9 @@ void CG_VG_Trickjump_Draw2D(void)
 	/* The speed meter: horizontal units per second (what a jump gains). */
 	if (hud & 2)
 	{
-		speed = sqrt(ps->velocity[0] * ps->velocity[0] + ps->velocity[1] * ps->velocity[1]);
-		CG_VG_Mode_Center(va("%d %s", (int)(speed + .5f), __("UPS")), 372, .22f, cyan);
+		int speed = (int)(sqrt(ps->velocity[0] * ps->velocity[0] + ps->velocity[1] * ps->velocity[1]) + .5);
+
+		CG_VG_Mode_Center(va(__("%d UPS   max %d"), speed, CG_VgTjHud_MaxSpeed()), 372, .22f, cyan);
 	}
 
 	/* Splits and results (y 330 above the timer). */

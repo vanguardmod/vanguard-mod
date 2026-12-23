@@ -128,6 +128,7 @@ typedef enum
 	VG_TJ_TOPLIST,          /* lines of /tjtop                                      */
 	VG_TJ_ANNOUNCE,         /* 0 quiet, 1 records to all, 2 every finish to all     */
 	VG_TJ_MAPTIME,   /* vg_mode_trickjump_maptime: map clock while the mode runs (-1 map, 0 off, N min; v0.22.0) */
+	VG_TJ_GHOST,            /* 1: players do not block each other                   */
 	VG_TJ_NUM_SETTINGS
 } vg_tj_setting_t;
 
@@ -471,13 +472,14 @@ int vg_TJ_RecParse(const char *text, vg_tj_table_t *t, int *bad, int *foreign);
 
 /**
  * The Trickjump part of CS_VG_FUN. Five integers separated by blanks:
- *   "<zver> <ready> <ncps> <markers> <stamina>"
+ *   "<zver> <ready> <ncps> <markers> <stamina> <ghost>"
  *   zver     zone version: changes whenever the zones change, so cgame
  *            asks for the zone list again ("vg_tj_sync")
  *   ready    1: the course has a start and a finish
  *   ncps     checkpoints of the course (0..VG_TJ_MAX_CPS)
  *   markers  1: draw the zone outlines
  *   stamina  1: unlimited sprint (bg_pmove.c predicts it from here)
+ *   ghost    1: no collision between players (the same)
  * Only digits and blanks: nothing that could break the info string.
  */
 typedef struct
@@ -487,6 +489,7 @@ typedef struct
 	int ncps;
 	int markers;
 	int stamina;
+	int ghost;
 } vg_tj_cs_t;
 
 /** @brief Pack; returns strlen(out), 0 on a bad state or a too small buffer. */
@@ -501,5 +504,8 @@ int vg_TJ_UnpackCS(const char *in, vg_tj_cs_t *s);
  *        what it is about to publish), so the prediction matches.
  */
 int vg_TJ_PmNoFatigue(const char *packed);
+
+/** @brief The same for "players do not block each other". */
+int vg_TJ_PmGhost(const char *packed);
 
 #endif /* VANGUARD_GAME_BG_VG_TRICKJUMP_H */

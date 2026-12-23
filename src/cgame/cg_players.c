@@ -34,6 +34,7 @@
  */
 
 #include "cg_local.h"
+#include "cg_vg_tjhud.h"   /* VanguardMod: Trickjump ghosts */
 #include "cg_vg_venom.h"   /* VanguardMod: fun-mode Venom spin + sounds */
 #include "cg_vg_mode.h"    /* VanguardMod: Zombie tint (cg_vg_zombie.c) */
 #include "cg_vg_freezetag.h" /* VanguardMod: Freeze Tag ice tint + markers for every class */
@@ -2851,6 +2852,12 @@ void CG_Player(centity_t *cent)
 
 	// if set to invisible, skip
 	if (cent->currentState.eFlags & EF_NODRAW)
+	{
+		return;
+	}
+
+	/* VanguardMod Trickjump: players pass through each other there. */
+	if (CG_VgTjHud_HidePlayer(cent))
 	{
 		return;
 	}

@@ -28,3 +28,9 @@ trap 'rm -rf "${WORK:?}"' EXIT
 	"${ROOT}/tests/trickjump/test_vg_trickjump.c" "${ROOT}/src/game/bg_vg_trickjump.c" \
 	-o "${WORK}/test_vg_trickjump"
 "${WORK}/test_vg_trickjump"
+
+# The strafe bar of the Trickjump HUD against a simulated air step.
+"${CC}" -std=c90 -Wall -Wextra -pedantic -Werror -I"${ROOT}/src/cgame" \
+	"${ROOT}/tests/trickjump/test_vg_tjstrafe.c" "${ROOT}/src/cgame/cg_vg_tjstrafe.c" \
+	-o "${WORK}/test_vg_tjstrafe" -lm
+"${WORK}/test_vg_tjstrafe"

@@ -42,7 +42,14 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   in der Statistik, Gift-Kills zählen.
 - **MP40 and Thompson at the same time:** `vg_fun_bothsmg 1`. *Deutsch:*
   beide Maschinenpistolen gleichzeitig.
-- New cvars: `vg_fun_bothsmg`, `vg_records`, `vg_fun_crazyspeed`, `_min`, `_max`,
+- **Trickjump helps you jump:** the pressed keys on the screen, a strafe bar
+  that shows where to look for the most speed, the speed of your last
+  jumps and your highest speed; also for whoever you watch. Players pass
+  through each other. *Deutsch:* Trickjump zeigt die gedrückten Tasten,
+  einen Strafe-Balken und das Tempo der letzten Sprünge; Spieler blockieren
+  sich nicht mehr.
+- New cvars: `vg_mode_trickjump_ghost`; player side `cg_vgTjKeys`,
+  `cg_vgTjKeysX`, `cg_vgTjKeysY`, `cg_vgTjStrafe`, `cg_vgTjJumps`; `vg_fun_bothsmg`, `vg_records`, `vg_fun_crazyspeed`, `_min`, `_max`,
   `_interval`, `vg_fun_throwknives_chargetime` (600 ms for a full throw).
   `vg_fun_throwknives_speed` is now the speed of a full throw, default
   1800 instead of 1500 (a saved value stays).

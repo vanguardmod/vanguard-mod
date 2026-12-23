@@ -608,16 +608,18 @@ void vg_Fun_Init(void)
 	 *              TR_GRAVITY (fixed DEFAULT_GRAVITY, as for grenades)
 	 *   _classes   class bitmask like vg_fun_doublejump_classes (0 = all)
 	 *   _lifetime  seconds after the throw until the knife disappears (5..300)
-	 * Only _throwknives and _classes are mirrored into CS_VG_FUN: cgame
-	 * needs them to decide whether weapalt with the knife sends the
-	 * throw command or keeps its stock behaviour. Everything else is
-	 * server-only. */
+	 *   _chargetime ms to hold the key for a full throw (0..3000, 0 =
+	 *              every throw is a full one)
+	 * _speed and _damage are those of a full throw; a tap has 45 % / 50 %.
+	 * _throwknives, _classes and _chargetime are mirrored into CS_VG_FUN
+	 * for cgame (prediction, key, charge bar). The rest is server-only. */
 	vg_Fun_RegisterCvar("vg_fun_throwknives",          "0",    CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_throwknives_count",    "3",    CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_throwknives_damage",   "50",   CVAR_ARCHIVE);
-	vg_Fun_RegisterCvar("vg_fun_throwknives_speed",    "1500", CVAR_ARCHIVE);
+	vg_Fun_RegisterCvar("vg_fun_throwknives_speed",    "1800", CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_throwknives_classes",  "0",    CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_throwknives_lifetime", "30",   CVAR_ARCHIVE);
+	vg_Fun_RegisterCvar("vg_fun_throwknives_chargetime", "600", CVAR_ARCHIVE);
 	vg_ThrowKnife_Init();
 
 	/* Fun-mode feature pack (g_vg_funmods.c). Every toggle defaults to
@@ -765,10 +767,12 @@ static const char *s_vg_fun_cs_keys[] =
 	"vg_fun_doublejump_classes",
 	"vg_fun_doublejump_stamina",
 	"vg_fun_fastreload_multiplier",
-	/* Not pmove values: read by cgame's CG_AltWeapon_f to decide whether
-	 * weapalt with the knife throws it (g_vg_throwknife.c). */
+	/* Throwing knives: pmove predicts the wind-up (vg_pm_throwknife) and
+	 * cgame's Alt Weapon key asks the same two; _chargetime is only for
+	 * the charge bar on the HUD (cg_vg_throwknife.c). */
 	"vg_fun_throwknives",
 	"vg_fun_throwknives_classes",
+	"vg_fun_throwknives_chargetime",
 	/* Fun-mode pack (g_vg_funmods.c), pmove values cgame predicts:
 	 * PM_Sprint reads _infinitesprint every frame, and
 	 * PM_BeginWeaponReload scales the reload time with _weaponwar_reload

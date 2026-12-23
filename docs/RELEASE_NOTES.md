@@ -17,8 +17,19 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   `!records [mapname]`; a beaten record is announced at the end of the map
   (`vg_records`, on by default; only the name is stored).
   *Deutsch:* Statistik mit `!stats` und Kartenrekorde mit `!records`.
+- **Throwing knives feel like throwing now:** hold the Alt Weapon key to
+  wind up, release to throw. The longer you hold, the faster the knife and
+  the more damage. The arm goes back and swings, a small bar shows the
+  power, the knife tumbles, rings off walls and floors and comes to rest,
+  with sounds for the throw, the bounces and the pick-up. The HUD counts
+  the knives left. Attack or a weapon switch calls the throw off.
+  *Deutsch:* Wurfmesser: Taste halten zum Ausholen, loslassen zum Werfen.
+  Länger halten = schneller und mehr Schaden. Mit Bewegung, Ladebalken,
+  Abprallern, Geräuschen und Zähler im HUD.
 - New cvars: `vg_records`, `vg_fun_crazyspeed`, `_min`, `_max`,
-  `_interval`.
+  `_interval`, `vg_fun_throwknives_chargetime` (600 ms for a full throw).
+  `vg_fun_throwknives_speed` is now the speed of a full throw, default
+  1800 instead of 1500 (a saved value stays).
 
 ### Fixed
 

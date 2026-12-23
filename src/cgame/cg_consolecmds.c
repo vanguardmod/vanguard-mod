@@ -35,6 +35,7 @@
  */
 
 #include "cg_local.h"
+#include "cg_vg_throwknife.h"   /* VanguardMod: throwing knives */
 #include "cg_vg_tripmine.h"   /* VanguardMod: vg_tripmine command (v0.15.0) */
 #include "cg_vg_admin.h"   /* VanguardMod: !command completion */
 #include "cg_vg_funcams.h" /* VanguardMod: /vg_killercam, /vg_missilecam (key bindings menu) */
@@ -3700,6 +3701,9 @@ static consoleCommand_t commands[] =
 	 * the server decides whether the sights come up (vg_fun_ads). */
 	{ "+vg_ads",                CG_VgAds_Down_f              },
 	{ "-vg_ads",                CG_VgAds_Up_f                },
+	/* VanguardMod throwing knives: a bound key winds up while it is
+	 * held, the bare command is a tap (cg_vg_throwknife.c). */
+	{ "vg_throwknife",          CG_VgKnife_f                 },
 	/* VanguardMod menu redesign stage 3: open a debriefing panel by
 	 * name or number (bindable, and the keyboard way to the panels the
 	 * PANELS rail offers to the mouse), see CG_VgDebriefing_Panel_f */
@@ -3837,7 +3841,6 @@ static const char *gameCommand[] =
 	"vg_funinfo",
 	"vg_link",
 	"vg_playdead",
-	"vg_throwknife",
 	"vote",
 	"weaponstats",
 	"where",

@@ -44,6 +44,7 @@
 #include "cg_vg_hns.h"     /* VanguardMod: Hide 'n Seek hider cam zoom on the wheel (v0.17.1) */
 #include "cg_vg_ads.h"     /* VanguardMod: fun aim down sights, view weapon to its sights */
 #include "cg_vg_adsalt.h"  /* VanguardMod: fun aim down sights on the Alt Weapon key (weapalt) */
+#include "cg_vg_throwknife.h"   /* VanguardMod: throwing knives */
 #include "cg_vg_freezetag.h" /* VanguardMod: Freeze Tag orbit zoom on the wheel */
 
 #define SYRINGE_VISUAL_RECOVERY_TIME 650
@@ -3079,6 +3080,9 @@ void CG_AddViewWeapon(playerState_t *ps)
 		 * aiming, i.e. always in cup mode. */
 		CG_VgAds_ViewWeapon(hand, ps->weapon, angles);
 
+		/* VanguardMod fun throwing knives: arm back, swing, next knife. */
+		CG_VgKnife_ViewWeapon(hand, ps);
+
 		// add everything onto the hand
 		CG_AddPlayerWeapon(hand, ps, &cg.predictedPlayerEntity);
 	}
@@ -3526,37 +3530,6 @@ void CG_FinishWeaponChange(int lastWeapon, int newWeapon)
 extern pmove_t cg_pmove;
 
 /**
- * @brief VanguardMod fun mode: should weapalt with the knife throw it?
- *
- * Mirrors the server-side gate of g_vg_throwknife.c::vg_ThrowKnife_Cmd
- * (feature on + class allowed) from the CS_VG_FUN configstring, which
- * carries the raw vg_fun / vg_fun_throwknives / _classes values. The
- * server re-checks everything (and the knife count, cooldown, weapon
- * state); this only decides whether the key press is turned into the
- * `vg_throwknife` command or keeps the stock weapalt behaviour, so cup
- * servers and older servers without the keys behave exactly as before.
- */
-static qboolean CG_VG_ThrowKnivesAllowed(void)
-{
-	const char *cs = CG_ConfigString(CS_VG_FUN);
-	int        classes;
-
-	if (atoi(Info_ValueForKey(cs, "vg_fun")) == 0
-	    || atoi(Info_ValueForKey(cs, "vg_fun_throwknives")) == 0)
-	{
-		return qfalse;
-	}
-
-	/* Same bitmask as vg_fun_doublejump_classes: 0 = every class. */
-	classes = atoi(Info_ValueForKey(cs, "vg_fun_throwknives_classes"));
-	if (classes != 0 && !(classes & (1 << cg.predictedPlayerState.stats[STAT_PLAYER_CLASS])))
-	{
-		return qfalse;
-	}
-	return qtrue;
-}
-
-/**
  * @brief For example, switching between WP_MAUSER and WP_SNIPERRIFLE
  */
 void CG_AltWeapon_f(void)
@@ -3656,16 +3629,12 @@ void CG_AltWeapon_f(void)
 	// don't check for weapon with alternative weapon, instead check special action
 	if (!GetWeaponTableData(cg.weaponSelect)->weapAlts)
 	{
-		/* VanguardMod fun mode: weapalt (default MOUSE2) with the knife
-		 * throws it when the server allows throwing knives. The knife has
-		 * no alternative weapon, so this key had no knife action before.
-		 * Only while the knife is the weapon actually held (not just
-		 * selected during a switch); the server validates the rest. */
-		if ((cg.weaponSelect == WP_KNIFE || cg.weaponSelect == WP_KNIFE_KABAR)
-		    && cg.snap->ps.weapon == cg.weaponSelect
-		    && CG_VG_ThrowKnivesAllowed())
+		/* VanguardMod fun mode: holding weapalt (default MOUSE2) with the
+		 * knife winds up a throw when the server allows throwing knives
+		 * (cg_vg_throwknife.c). The knife has no alternative weapon, so
+		 * this key had no knife action before. */
+		if (CG_VgKnife_Weapalt())
 		{
-			trap_SendClientCommand("vg_throwknife");
 			return;
 		}
 

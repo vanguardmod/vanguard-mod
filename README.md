@@ -308,7 +308,7 @@ features (all off / at cup values unless `vg_fun 1`):
 | Double-jump (per class, height, stamina) | `vg_fun_doublejump`, `vg_fun_doublejump_height`, `_classes`, `_stamina` | v0.7.2; airborne fix + cgame prediction in v0.7.4 |
 | Falldamage tier 2: landing thresholds and stun times | `vg_fun_falldmg_delta_*`, `vg_fun_falldmg_kb_*` | v0.7.4 |
 | Fast-reload | `vg_fun_fastreload_multiplier` | v0.7.4 |
-| Throwing knives (weapalt / MOUSE2 with the knife, pick-up refills) | `vg_fun_throwknives`, `_count`, `_damage`, `_speed`, `_classes`, `_lifetime` | v0.9.0 |
+| Throwing knives (hold weapalt / MOUSE2 with the knife, release to throw, pick-up refills) | `vg_fun_throwknives`, `_count`, `_damage`, `_speed`, `_chargetime`, `_classes`, `_lifetime` | v0.9.0 |
 | Shove with `+activate` | `vg_fun_shove`, `_strength`, `_cooldown` | v0.10.0 |
 | Goomba stomp | `vg_fun_goomba`, `_damage` | v0.10.0 |
 | Weapon wars (panzer / sniper / rifle / knife) | `vg_fun_weaponwar`, `_ammo_regen`, `_damage`, `_reload` | v0.10.0 |

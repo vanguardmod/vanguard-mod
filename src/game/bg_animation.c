@@ -1492,6 +1492,35 @@ int BG_PlayAnimName(playerState_t *ps, animModelInfo_t *animModelInfo, char *ani
 */
 
 /**
+ * @brief VanguardMod: hold a torso animation by name for holdMs, without
+ *        the animation scripts. Used by the throwing knives (the scripts
+ *        know the knife only as a stabbing weapon). Repeated calls keep
+ *        the running animation. A model without that animation is left
+ *        alone: no error, unlike BG_AnimationIndexForString.
+ */
+void BG_VgTorsoAnim(playerState_t *ps, animModelInfo_t *animModelInfo, const char *name, int holdMs)
+{
+	int i;
+
+	if (!animModelInfo)
+	{
+		return;
+	}
+	for (i = 0; i < animModelInfo->numAnimations; i++)
+	{
+		if (animModelInfo->animations[i] && !Q_stricmp(name, animModelInfo->animations[i]->name))
+		{
+			if ((ps->torsoAnim & ~ANIM_TOGGLEBIT) != i)
+			{
+				ps->torsoAnim = ((ps->torsoAnim & ANIM_TOGGLEBIT) ^ ANIM_TOGGLEBIT) | i;
+			}
+			ps->torsoTimer = holdMs;
+			return;
+		}
+	}
+}
+
+/**
  * @brief BG_ExecuteCommand
  * @param[in,out] ps
  * @param[in] animModelInfo

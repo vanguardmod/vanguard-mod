@@ -35,6 +35,7 @@
  */
 
 #include "cg_local.h"
+#include "cg_vg_throwknife.h"   /* VanguardMod: throwing knives */
 #include "../game/bg_vg_mode.h"   /* VanguardMod: vg_Mode_RoundClockSecs (round clock without timelimit) */
 #include "cg_vg_look.h"   /* VanguardMod stage 3: occupied areas for popup windows */
 
@@ -737,6 +738,14 @@ void CG_PlayerAmmoValue(int *ammo, int *clips, int *akimboammo, int *maxammo, ve
 	if (weap == WP_VG_TRIPMINE)
 	{
 		*ammo = ps->ammo[WP_VG_TRIPMINE];
+		return;
+	}
+
+	/* VanguardMod: the same for the throwing knives left, written by
+	 * qagame into ps.ammo of the knife (g_vg_throwknife.c). */
+	if ((weap == WP_KNIFE || weap == WP_KNIFE_KABAR) && CG_VgKnife_ShowCount())
+	{
+		*ammo = ps->ammo[GetWeaponTableData(weap)->ammoIndex];
 		return;
 	}
 

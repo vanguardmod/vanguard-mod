@@ -454,16 +454,24 @@ and the introspection registry that powers `vg_status`.
 
 ## Throwing knives (v0.9.0)
 
-Players can throw their knife. Server side in
-`src/game/g_vg_throwknife.c`, the input hook in
-`src/cgame/cg_weapons.c::CG_AltWeapon_f`.
+Players can throw their knife: hold the Alt Weapon key to wind up,
+release to throw (reworked after v0.25.8; before that a press threw at
+once). Server side in `src/game/g_vg_throwknife.c`, the predicted wind-up
+in `src/game/bg_pmove.c` (`vg_pm_throwknife`), the numbers in
+`src/game/bg_vg_throwknife.c` (unit test `tests/throwknife`), key, hand,
+sounds and charge bar in `src/cgame/cg_vg_throwknife.c`.
+
+*Deutsch:* Alt-Waffen-Taste mit dem Messer halten = ausholen, loslassen =
+werfen. Länger halten = schneller und mehr Schaden. Linke Maustaste oder
+Waffenwechsel bricht ab.
 
 | Cvar | Cup default | Fun default | Range | Description |
 |---|---|---|---|---|
 | `vg_fun_throwknives` | 0 | 0 | 0/1 | Master toggle (needs `vg_fun 1`) |
 | `vg_fun_throwknives_count` | 3 | 3 | 0..20 | Knives per life |
-| `vg_fun_throwknives_damage` | 50 | 50 | 1..500 | Damage per hit, before hitbox region multipliers |
-| `vg_fun_throwknives_speed` | 1500 | 1500 | 300..3000 | Launch speed in units/s |
+| `vg_fun_throwknives_damage` | 50 | 50 | 1..500 | Damage of a full throw, before hitbox region multipliers; a tap does 50 % |
+| `vg_fun_throwknives_speed` | 1800 | 1800 | 300..3000 | Launch speed of a full throw in units/s; a tap has 45 % (default was 1500 up to v0.25.8; a value saved in the server config stays) |
+| `vg_fun_throwknives_chargetime` | 600 | 600 | 0..3000 | Milliseconds to hold for a full throw; 0 = every throw is a full one |
 | `vg_fun_throwknives_classes` | 0 | 0 | bitmask | Classes allowed to throw, same bits as `vg_fun_doublejump_classes` (0 = all) |
 | `vg_fun_throwknives_lifetime` | 30 | 30 | 5..300 | Seconds after the throw until the knife disappears |
 
@@ -479,31 +487,34 @@ Out-of-range values are clamped where they are read.
 
 ### How to throw
 
-- **Alt-fire with the knife:** `weapalt` (MOUSE2 in the default
-  config) while the knife is the held weapon. The knife has no
-  alternative weapon, so this key had no knife function before; our
-  cgame turns it into the client command `vg_throwknife` when the
-  server's `CS_VG_FUN` says the feature is on for the player's class.
-  On cup servers (and when the feature is off) weapalt keeps its stock
-  behaviour.
+- **Hold `weapalt`** (MOUSE2 in the default config) with the knife in the
+  hand: the arm goes back and a bar under the crosshair fills up (gold =
+  full). **Release** to throw. A tap is a quick, weak throw. The knife has
+  no alternative weapon, so this key had no knife function before; on cup
+  servers (and when the feature is off) it keeps its stock behaviour.
+- **Call it off:** attack, a weapon switch or crawling.
 - **Own bind:** Options → Controls → VANGUARDMOD → Throw Knife (since
-  v0.15.0), or `bind MOUSE4 vg_throwknife` (a key free in both stock
-  layouts; the old example `f` was the stock Use key). Unknown console
-  commands are forwarded to the server.
+  v0.15.0), or `bind MOUSE4 vg_throwknife`; holding works the same way.
+  From the console or a script the command is a tap.
+- cgame presses the engine's `+useitem` button while the key is held (as
+  aim down sights does, which never uses it for the knife). The wind-up is
+  part of pmove, so hand, sound and body react at once at any ping.
 - No engine change; works with a stock ETLegacy 2.83.2 client.
-- Every throw prints `Throwing knives: <left>/<count>` in the popup
-  area; with none left: `No throwing knives left - pick one up.`
+- The HUD shows the knives left in the ammo place. Every throw also prints
+  `Throwing knives: <left>/<count>` in the popup area; with none left: `No
+  throwing knives left - pick one up.`
 
 ### Rules
 
 - **Count per life:** the counter lives in `gclient_t`, which
   `ClientSpawn` clears, so every spawn **and every revive** refills.
-- **Cooldown:** 500 ms between throws (anti-spam, fixed).
+- **Pace:** 500 ms from a throw until the next knife is in the hand (fixed).
 - **Not while** switching weapons, mid-stab, mounted on an MG/tank,
   in limbo, dead, spectating, or while the match is paused.
 - **Flight:** straight along the view direction with gravity (the
-  same `TR_GRAVITY` grenades use), spinning. The thrower can not hit
-  himself.
+  same `TR_GRAVITY` grenades use), tumbling; faster knives tumble faster.
+  Running forward adds its speed; strafing does not push the knife off the
+  crosshair. The thrower can not hit himself.
 - **Hit:** the first player or damageable entity on the path takes
   `_damage`. Hits run through the normal multi-region hitbox code
   (`vanguard_hitbox_mode 1`): the ray from the knife's last position
@@ -523,8 +534,9 @@ Out-of-range values are clamped where they are read.
   for a melee knife (the thrower is inflictor and attacker).
 - **Not lag-compensated:** like every projectile in ET (grenades,
   panzer) the knife flies in server time; lead moving targets.
-- **After the hit:** the knife drops at the victim's feet; on a wall
-  it bounces off and falls; on the floor it stays. A lying knife is
+- **After the hit:** the knife drops at the victim's feet. On walls and
+  floors it bounces, loses speed each time, turns the other way and comes
+  to rest lying flat. Only the first contact can do damage. A lying knife is
   a pick-up: any living player who has thrown knives this life gets
   one back by walking over it (also enemy knives). Players with a
   full count walk over it — bots never throw, so they never collect.
@@ -532,10 +544,12 @@ Out-of-range values are clamped where they are read.
   Knives that fly into the sky disappear at once.
 - **Pause:** a knife in flight while the match is paused continues
   after the pause; the pause counts against its lifetime.
-- **Sounds:** the stock knife impact sounds/particles (from
-  `knife.weap`) play on hits and wall hits. There is no extra throw
-  or pick-up sound: a server-side `.wav` sound makes the stock cgame
-  print a "cannot find sound script" warning per event.
+- **Sounds:** the stock knife impact sounds/particles (from `knife.weap`)
+  on the first hit, a quieter ring on every further bounce, the knife's
+  swing for the throw and the stock pick-up sound. The last three are the
+  event `EV_VG_KNIFE`, played by our cgame.
+- **Animation:** the stock "holding a grenade" and throwing poses for
+  everybody else, our own hand movement in first person.
 - **Assets:** the stock knife models, referenced by path only
   (`models/multiplayer/knife/knife.md3` from W:ET pak0,
   `models/weapons2/knife_kbar/knife.md3` from the ETLegacy base pak).
@@ -543,9 +557,9 @@ Out-of-range values are clamped where they are read.
 
 ### Bots and stats
 
-- **Omni-bot:** bots do not throw (they never send client commands;
-  a button-based trigger like `WBUTTON_ATTACK2` was rejected because
-  bots press it for their own alt-fire). They are hit and killed
+- **Omni-bot:** bots do not throw (the button is cleared for them;
+  `WBUTTON_ATTACK2` was rejected because bots press it for their own
+  alt-fire). They are hit and killed
   normally; the knife entity (`classname vg_thrown_knife`,
   `ET_GENERAL`) is ignored by them.
 
@@ -554,8 +568,8 @@ Out-of-range values are clamped where they are read.
 With `developer 1` the server log gets one line per knife event:
 
 ```
-VG_ThrowKnife: throw client=0 knife=320 weapon=1 speed=1500 damage=500
-VG_ThrowKnife: hit knife=320 attacker=0 victim=2 damage=500 mod=5 dist=150
+VG_ThrowKnife: throw client=0 knife=320 weapon=1 speed=1800 damage=50 charge=1000
+VG_ThrowKnife: hit knife=320 attacker=0 victim=2 damage=50 mod=5 dist=150
 VG_ThrowKnife: rest knife=320 pos=(3731 7291 -495) expires_in=29550ms
 VG_ThrowKnife: pickup client=0 knife=315 left=1
 VG_ThrowKnife: expire knife=298

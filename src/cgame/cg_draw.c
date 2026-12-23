@@ -35,6 +35,7 @@
  */
 
 #include "cg_local.h"
+#include "cg_vg_throwknife.h"   /* VanguardMod: throwing knives */
 #include "cg_vg_cup.h"   /* VanguardMod v0.24.0: cup tools HUD */
 #include "cg_vg_funcams.h"   /* VanguardMod fun cameras (missile / killer cam) */
 #include "cg_vg_hns.h"       /* VanguardMod Hide 'n Seek blindfold, countdown, banner (v0.16.0) */
@@ -4524,6 +4525,8 @@ static void CG_Draw2D(void)
 			CG_DrawActiveHud();
 			/* VanguardMod fun mode: killer-cam banner (cg_vg_funcams.c). */
 			CG_VG_FunCams_Draw2D();
+			/* VanguardMod fun mode: charge bar of a throwing knife. */
+			CG_VgKnife_Draw2D();
 			/* VanguardMod Hide 'n Seek: countdown / status line, round
 			 * banner, radar pings (cg_vg_hns.c). Nothing while it is off. */
 			CG_VG_Hns_Draw2D();

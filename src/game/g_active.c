@@ -1580,7 +1580,10 @@ void ClientThink_real(gentity_t *ent)
 	VectorCopy(client->ps.origin, vgPreOrigin);
 	vgPreCmdTime = client->ps.commandTime;
 
+	/* VanguardMod fun mode: throwing knives (g_vg_throwknife.c). */
+	vg_ThrowKnife_BeforePmove(ent);
 	Pmove(&pm); // monsterslick
+	vg_ThrowKnife_AfterPmove(ent);
 
 	// server cursor hints
 	// bots don't need to check for cursor hints

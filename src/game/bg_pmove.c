@@ -61,6 +61,7 @@ qboolean vg_FunVenom_Allowed(void);
 #include "bg_vg_zombie.h"     /* VanguardMod: Zombie mode jump height ("vgz", shared with qagame) */
 #include "bg_vg_trickjump.h"  /* VanguardMod: Trickjump unlimited sprint ("vgt", shared with qagame) */
 #include "bg_vg_funmove.h"    /* VanguardMod: fun air control + crouch slide ("vgmv", shared with qagame) */
+#include "bg_vg_throwknife.h" /* VanguardMod: throwing knives, charge and timing */
 #include "bg_vg_ads.h"        /* VanguardMod: fun aim down sights ("vgads", shared with qagame) */
 
 typedef enum
@@ -4446,6 +4447,108 @@ static void PM_HandleRecoil(void)
 //#define DO_WEAPON_DBG 1
 
 /**
+ * @brief VanguardMod fun mode: may this player wind up a throwing knife?
+ *
+ * Same inputs on both sides: the settings come from CS_VG_FUN in cgame
+ * and from the cvars in qagame (vg_pm_cvar_int), the knives left from
+ * ps.ammo of the knife, which qagame writes every frame
+ * (vg_ThrowKnife_BeforePmove). Always qfalse in cup mode.
+ */
+static qboolean vg_pm_knife_allowed(void)
+{
+	int classes;
+
+	if (!vg_pm_fun_on("vg_fun_throwknives"))
+	{
+		return qfalse;
+	}
+	classes = vg_pm_cvar_int("vg_fun_throwknives_classes", 0);
+	if (classes && !(classes & (1 << pm->ps->stats[STAT_PLAYER_CLASS])))
+	{
+		return qfalse;
+	}
+	return pm->ps->ammo[GetWeaponTableData(pm->ps->weapon)->ammoIndex] > 0 ? qtrue : qfalse;
+}
+
+/**
+ * @brief VanguardMod fun mode: throwing knives, wind up and release.
+ *
+ * The button is VG_ADS_BUTTON (+useitem), which cgame presses while the
+ * Alt Weapon key is held with the knife (cg_vg_throwknife.c); aim down
+ * sights never uses it for the knife, and bots never carry it
+ * (vg_FunAds_FilterCmd). Living in pmove, the whole throw is predicted:
+ * hand, sound and torso react at once at any ping, and the server
+ * measures the hold time from the same commands.
+ *
+ * State, all of it networked playerState: weaponstate WEAPON_FIRINGALT
+ * (used by nothing else) = winding up, weaponDelay = ms held so far. So
+ * spectators and demos see the wind-up too.
+ *
+ * @return qtrue if this frame belongs to the throw and PM_Weapon is done
+ */
+static qboolean vg_pm_throwknife(void)
+{
+	qboolean held    = (pm->cmd.buttons & VG_ADS_BUTTON) ? qtrue : qfalse;
+	qboolean winding = (pm->ps->weaponstate == WEAPON_FIRINGALT) ? qtrue : qfalse;
+
+	if (pm->ps->weapon != WP_KNIFE && pm->ps->weapon != WP_KNIFE_KABAR)
+	{
+		return qfalse;
+	}
+	if (!winding && (!held || pm->ps->weaponstate != WEAPON_READY || pm->ps->weaponTime > 0 || pm->ps->weaponDelay > 0))
+	{
+		return qfalse;   /* the usual case; also mid-stab, switching, the pause after a throw */
+	}
+
+	/* Attack, a weapon switch or crawling calls the throw off (or does
+	 * not let it start); the stock code below then handles that input. */
+	if ((pm->cmd.buttons & BUTTON_ATTACK) || pm->cmd.weapon != pm->ps->weapon
+	    || (pm->ps->eFlags & EF_PRONE_MOVING) || !vg_pm_knife_allowed())
+	{
+		if (winding)
+		{
+			pm->ps->weaponstate = WEAPON_READY;
+			pm->ps->weaponDelay = 0;
+			pm->ps->torsoTimer  = 0;
+		}
+		return qfalse;
+	}
+
+	if (!winding)
+	{
+		pm->ps->weaponstate = WEAPON_FIRINGALT;
+		pm->ps->weaponDelay = 0;
+	}
+
+	if (held)
+	{
+		/* Capped far below the 16 bits weaponDelay has on the wire; more
+		 * than a full charge changes nothing. */
+		pm->ps->weaponDelay += pml.msec;
+		if (pm->ps->weaponDelay > VG_TK_CHARGE_MAX)
+		{
+			pm->ps->weaponDelay = VG_TK_CHARGE_MAX;
+		}
+		/* The stock "holding a grenade" pose: arm drawn back. */
+		BG_VgTorsoAnim(pm->ps, pm->character->animModelInfo, "holding_grenadeA", 100);
+		return qtrue;
+	}
+
+	/* Released: throw. WEAPON_FIRING with a weaponTime makes the stock code
+	 * block stab, switch and the next throw until the hand is back, and
+	 * then return to READY by itself. */
+	pm->pmext->vgKnifeThrow = pm->ps->weaponDelay + 1;
+	pm->ps->weaponDelay     = 0;
+	pm->ps->weaponstate     = WEAPON_FIRING;
+	pm->ps->weaponTime      = VG_TK_THROW_MS;
+	pm->ps->lastFireTime    = pm->cmd.serverTime;
+	pm->ps->ammo[GetWeaponTableData(pm->ps->weapon)->ammoIndex]--;
+	BG_VgTorsoAnim(pm->ps, pm->character->animModelInfo, "firing_grenadeB", VG_TK_THROW_MS);
+	PM_AddEventExt(EV_VG_KNIFE, VG_TK_EV_THROW);
+	return qtrue;
+}
+
+/**
  * @brief Generates weapon events and modifes the weapon counter
  */
 static void PM_Weapon(void)
@@ -4558,6 +4661,12 @@ static void PM_Weapon(void)
 	// check for weapon recoil
 	// do the recoil before setting the values, that way it will be shown next frame and not this
 	PM_HandleRecoil();
+
+	/* VanguardMod fun mode: throwing knives. Never in cup mode. */
+	if (vg_pm_throwknife())
+	{
+		return;
+	}
 
 	if (PM_CheckGrenade())
 	{

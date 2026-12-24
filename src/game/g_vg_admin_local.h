@@ -401,6 +401,7 @@ void vg_admin_cmdDisguise(vg_admin_ctx_t *ctx);
 
 void vg_admin_cmdStats(vg_admin_ctx_t *ctx);
 void vg_admin_cmdRecords(vg_admin_ctx_t *ctx);
+void vg_admin_cmdSpree(vg_admin_ctx_t *ctx);   /* g_vg_house.c */
 void vg_admin_cmdGivexp(vg_admin_ctx_t *ctx);
 void vg_admin_cmdUserlist(vg_admin_ctx_t *ctx);
 void vg_admin_cmdUserdelete(vg_admin_ctx_t *ctx);

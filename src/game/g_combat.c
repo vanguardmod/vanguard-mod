@@ -53,6 +53,8 @@
 #include "g_vg_fun_arsenal.h"   /* VanguardMod: bundle grenade in a dying hand */
 #include "g_vg_cup.h"   /* VanguardMod v0.24.0: knife round damage rule */
 #include "g_vanguard.h"   /* VANGUARDMOD: vg_Hitbox_* (Phase 6.1) */
+#include "g_vg_rules.h"   /* VanguardMod: small play rules */
+#include "g_vg_house.h"   /* VanguardMod: house rules of a server */
 #include "g_vg_fun_hns.h"  /* VanguardMod: Hide 'n Seek death + damage rules (v0.16.0) */
 #include "g_vg_mode.h"            /* VanguardMod v0.18.0: game-mode framework, forwards to Hide 'n Seek & later modes */
 #include "bg_vg_i18n.h"          /* VanguardMod: vg_Tr, the "Killed by X" centre print in the player's language */
@@ -341,6 +343,7 @@ void GibEntity(gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int d
 	gentity_t *te;
 	vec3_t    dir;
 
+	vg_House_Gibbed(self, attacker);   /* VanguardMod: vg_gib_notice */
 	G_GetGibDirection(self, inflictor, attacker, dir);
 
 	te                   = G_TempEntity(self->r.currentOrigin, EV_GIB_PLAYER);
@@ -705,6 +708,7 @@ void player_die(gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int 
 		 * counts exactly once and warmup kills never do. No-op when
 		 * off (always in cup mode). */
 		vg_FunC_SpreesPlayerDie(self, attacker, meansOfDeath);
+		vg_House_Killed(self, attacker);   /* !spree */
 	}
 
 #ifdef FEATURE_LUA
@@ -717,6 +721,8 @@ void player_die(gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int 
 	}
 #endif
 
+	/* VanguardMod: vg_obituary 0 - nobody reads who killed whom. */
+	if (vg_House(VG_HS_OBITUARY))
 	{
 		// broadcast the death event to everyone
 		gentity_t *ent;
@@ -1540,6 +1546,8 @@ void G_DamageExt(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec
 	qboolean    wasAlive, onSameTeam;
 	hitRegion_t hr           = HR_NUM_HITREGIONS;
 	int         hitEventType = HIT_NONE;
+	int         vgFriendly;
+	qboolean    vgPushOnly   = qfalse;   /* VanguardMod fun: vg_fun_ff_boost, the blast pushes but does not hurt */
 	int         vgKnifeRule;   /* VanguardMod v0.24.0: knife round damage rule, see below */
 	int         vgDamageRule;  /* VanguardMod game modes: VG_MODE_DAMAGE_* of vg_Mode_DamageAllowed */
 
@@ -1768,6 +1776,13 @@ void G_DamageExt(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec
 			if ((g_gamestate.integer != GS_PLAYING && match_warmupDamage.integer == 1))
 			{
 				return;
+			}
+			else if (!g_friendlyFire.integer && (vgFriendly = vg_Rule_FriendlyHit(mod, dflags)) != VG_FF_STOCK)
+			{
+				/* VanguardMod fun mode: vg_fun_ff_landmines / _tripmines
+				 * hurt anyway, vg_fun_ff_boost only pushes (take is set
+				 * to 0 further down, the knockback stays). */
+				vgPushOnly = vgFriendly == VG_FF_PUSH ? qtrue : qfalse;
 			}
 			else if (!g_friendlyFire.integer)
 			{
@@ -2207,6 +2222,10 @@ vg_skip_legacy_hit_chain: /* VANGUARDMOD: target for multi-box success-skip (Pha
 	{
 		int vgTake = vg_FunDamage_Final(targ, attacker, mod, take, hr, &knockback);
 
+		/* VanguardMod fun mode: self / player damage off, disguise,
+		 * knife on a body (g_vg_rules.c). */
+		vgTake = vgPushOnly ? 0 : vg_Rule_DamageFinal(targ, attacker, mod, vgTake);
+
 		/* VanguardMod game modes (v0.22.0, g_vg_mode.c): the running mode
 		 * gets the final say too, with the region known. One in the
 		 * Chamber: a pistol hit kills, with headshot-only only a head
@@ -2219,11 +2238,22 @@ vg_skip_legacy_hit_chain: /* VANGUARDMOD: target for multi-box success-skip (Pha
 			hitEventType = HIT_NONE;
 		}
 		take = vgTake;
+		/* VanguardMod fun mode: vg_fun_hitsound_*. */
+		if (hitEventType != HIT_NONE && !vg_Rule_HitSound(targ, mod, hitEventType))
+		{
+			hitEventType = HIT_NONE;
+		}
 	}
 
 	/* VanguardMod extension hook: hit classified (hr), target still at its
 	 * antilag-rewound position, so distance is what the shot saw. */
 	VG_Ext_Damage(targ, attacker, mod, take, hr);
+
+	/* VanguardMod: vg_teamhits_kick counts who hits whom. */
+	if (take > 0)
+	{
+		vg_House_Hit(targ, attacker, onSameTeam, mod);
+	}
 
 	if (g_antilag.integer)
 	{
@@ -2411,7 +2441,8 @@ vg_skip_legacy_hit_chain: /* VANGUARDMOD: target for multi-box success-skip (Pha
 					G_addStats(targ, attacker, take, mod);
 				}
 
-				if ((targ->health < FORCE_LIMBO_HEALTH) && (targ->health > GIB_HEALTH))
+				/* VanguardMod fun mode: vg_fun_gib_damage, stock 113 (FORCE_LIMBO_HEALTH). */
+				if ((targ->health < -vg_Rule(VG_RL_GIB_DAMAGE)) && (targ->health > GIB_HEALTH))
 				{
 					limbo(targ, qtrue);
 				}

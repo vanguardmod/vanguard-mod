@@ -9597,3 +9597,147 @@ msgstr "geballte Ladungen"
 
 msgid "ppsh"
 msgstr "PPSh"
+
+msgid "Soldiers need a heavy weapon on this server"
+msgstr "Soldaten brauchen auf diesem Server eine schwere Waffe"
+
+msgid "You are poisoned - ^3/kill^7 is disabled."
+msgstr "Du bist vergiftet - ^3/kill^7 geht nicht."
+
+msgid "You used all your ^3/kill^7 on this map"
+msgstr "Du hast alle deine ^3/kill^7 auf dieser Map verbraucht"
+
+msgid "^3/kill^7 is off on this server"
+msgstr "^3/kill^7 ist auf diesem Server aus"
+
+msgid "You can't drop the objective again in this life"
+msgstr "Du kannst das Ziel in diesem Leben nicht noch einmal fallen lassen"
+
+msgid "{1}^7 blocked an airstrike of {2}"
+msgstr "{1}^7 hat einen Luftangriff von {2}^7 blockiert"
+
+msgid "{1}^7 was revived by {2}"
+msgstr "{1}^7 wurde von {2}^7 wiederbelebt"
+
+msgid "{1} small rules changed"
+msgstr "{1} kleine Regeln geändert"
+
+msgid "Only the engineer who planted this mine can defuse it"
+msgstr "Nur der Pionier, der diese Mine gelegt hat, kann sie entschärfen"
+
+msgid "Your own dynamite cannot be defused on this server"
+msgstr "Eigenes Dynamit lässt sich auf diesem Server nicht entschärfen"
+
+msgid "Dynamite"
+msgstr "Dynamit"
+
+msgid "Enemy dynamite"
+msgstr "Feindliches Dynamit"
+
+msgid "{1}^7 destroyed: {2}"
+msgstr "{1}^7 hat zerstört: {2}"
+
+msgid "{1}^7 built: {2}"
+msgstr "{1}^7 hat gebaut: {2}"
+
+msgid "{1}^7 planted dynamite: {2}"
+msgstr "{1}^7 hat Dynamit gelegt: {2}"
+
+msgid "{1}^7 defused the dynamite: {2}"
+msgstr "{1}^7 hat das Dynamit entschärft: {2}"
+
+msgid "^3!admintest:^7 you are hidden; your level is {1}"
+msgstr "^3!admintest:^7 du bist versteckt; dein Level ist {1}"
+
+msgid "who is on a kill streak right now"
+msgstr "wer gerade eine Kill-Serie hat"
+
+msgid "most kills without dying: ^2{1}^7 by {2}"
+msgstr "meiste Kills ohne zu sterben: ^2{1}^7 von {2}"
+
+msgid "You cannot change your name while muted"
+msgstr "Du kannst deinen Namen nicht ändern, solange du stumm bist"
+
+msgid "You cannot change your name again on this map"
+msgstr "Du kannst deinen Namen auf dieser Map nicht noch einmal ändern"
+
+msgid "You cannot ignore more players on this map"
+msgstr "Du kannst auf dieser Map keine weiteren Spieler ignorieren"
+
+msgid "Private messages are off on this server"
+msgstr "Private Nachrichten sind auf diesem Server aus"
+
+msgid "Nobody wrote to you yet"
+msgstr "Dir hat noch niemand geschrieben"
+
+msgid "usage: /m <player> <text>, /mt <team mate> <text>, /r <text> to answer"
+msgstr "Benutzung: /m <Spieler> <Text>, /mt <Mitspieler> <Text>, /r <Text> zum Antworten"
+
+msgid "No player to write to"
+msgstr "Kein Spieler, dem du schreiben kannst"
+
+msgid "This server has no menu of its own"
+msgstr "Dieser Server hat kein eigenes Menü"
+
+msgid "Hits: {1}, of these on team mates: {2} ({3} percent)"
+msgstr "Treffer: {1}, davon auf Mitspieler: {2} ({3} Prozent)"
+
+msgid "^3!spree:^7 kills since the last death (best of this map)"
+msgstr "^3!spree:^7 Kills seit dem letzten Tod (beste Serie der Map)"
+
+msgid "^3!spree:^7 nobody is on a streak right now"
+msgstr "^3!spree:^7 gerade hat niemand eine Serie"
+
+msgid "  you: {1} ({2})"
+msgstr "  du: {1} ({2})"
+
+msgid "This vote is possible in {1} seconds"
+msgstr "Diese Abstimmung ist in {1} Sekunden möglich"
+
+msgid "You can call your next vote in {1} seconds"
+msgstr "Du kannst in {1} Sekunden wieder abstimmen lassen"
+
+msgid "Votes: Axis {1} yes, {2} no; Allies {3} yes, {4} no"
+msgstr "Stimmen: Axis {1} ja, {2} nein; Allies {3} ja, {4} nein"
+
+msgid "You may not call this vote"
+msgstr "Du darfst diese Abstimmung nicht starten"
+
+msgid "This server has no votes of its own"
+msgstr "Dieser Server hat keine eigenen Abstimmungen"
+
+msgid "The votes of this server (callvote custom <name>):"
+msgstr "Die Abstimmungen dieses Servers (callvote custom <Name>):"
+
+msgid "Your mute ends in {1} minutes"
+msgstr "Deine Stummschaltung endet in {1} Minuten"
+
+msgid "{1}^7 found a landmine"
+msgstr "{1}^7 hat eine Mine entdeckt"
+
+msgid "{1}^7 found {2} landmines"
+msgstr "{1}^7 hat {2} Minen entdeckt"
+
+msgid "{1}^7 was gibbed by {2}"
+msgstr "{1}^7 wurde von {2}^7 zerfetzt"
+
+msgid "You reached {1} XP - your XP start again from 0"
+msgstr "Du hast {1} XP erreicht - deine XP beginnen wieder bei 0"
+
+msgid "Your XP will be reset at {1} XP"
+msgstr "Bei {1} XP beginnen deine XP wieder von vorn"
+
+msgid "The teams are uneven: {1} Axis, {2} Allies"
+msgstr "Die Teams sind ungleich: {1} Axis, {2} Allies"
+
+msgid "The teams are uneven: {1} Allies, {2} Axis"
+msgstr "Die Teams sind ungleich: {1} Allies, {2} Axis"
+
+msgid "SERVER MENU"
+msgstr "SERVER-MENÜ"
+
+msgid "PRONE"
+msgstr "LIEGT"
+
+msgid "CROUCHED"
+msgstr "HOCKT"

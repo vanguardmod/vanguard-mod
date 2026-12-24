@@ -23,6 +23,7 @@
  */
 
 #include "g_vg_admin_local.h"
+#include "g_vg_house.h"   /* VanguardMod: house rules of a server */
 #include "g_vg_mode.h"
 #include "g_vg_records_core.h"
 
@@ -195,6 +196,8 @@ static const char *vg_rec_text(const vg_rec_t *r)
 		return vg_Tr("most headshots: ^2%d^7 by %s", r->value, r->name);
 	case VG_REC_DAMAGE:
 		return vg_Tr("most damage: ^2%d^7 by %s", r->value, r->name);
+	case VG_REC_SPREE:
+		return vg_Tr("most kills without dying: ^2%d^7 by %s", r->value, r->name);
 	case VG_REC_REVIVES:
 		return vg_Tr("most revives: ^2%d^7 by %s", r->value, r->name);
 	default:
@@ -234,6 +237,7 @@ void vg_Records_MapEnd(void)
 		v[VG_REC_DAMAGE]    = cl->sess.damage_given;
 		v[VG_REC_REVIVES]   = s.revives;
 		v[VG_REC_ACCURACY]  = s.atts >= VG_REC_MIN_ATTS ? s.accuracy : 0;
+		v[VG_REC_SPREE]     = vg_House_BestSpree(i);
 		for (k = 0; k < VG_REC_KINDS; k++)
 		{
 			if (v[k] > best[k])

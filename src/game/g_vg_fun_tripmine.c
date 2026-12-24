@@ -80,6 +80,7 @@
 
 #include "g_local.h"
 #include "g_vanguard.h"
+#include "g_vg_rules.h"   /* VanguardMod: small play rules */
 #include "g_vg_fun_tripmine.h"
 #include "bg_vg_tripmine.h"
 #include "bg_vg_funwar.h"         /* VG_WW_NONE: no trip mines during a weapon war */
@@ -718,7 +719,9 @@ static int vg_TM_FindTrigger(gentity_t *mine)
 		{
 			continue;
 		}
-		if (!vg_TM_Triggers(mine->s.teamNum, p->client->sess.sessionTeam, p->health > 0 ? 1 : 0))
+		/* vg_fun_tripmine_team: with it a team mate is like an enemy here
+		 * (the owner too). The damage still follows friendly fire. */
+		if (!vg_TM_Triggers(vg_Rule(VG_RL_TRIPMINE_TEAM) ? -1 : mine->s.teamNum, p->client->sess.sessionTeam, p->health > 0 ? 1 : 0))
 		{
 			continue;
 		}

@@ -35,6 +35,8 @@
 #include "g_local.h"
 #include "g_vg_ext.h"   /* VanguardMod: neutral extension-hook call sites */
 #include "g_vanguard.h"         /* VanguardMod: fun-mode shove + body dragging (g_vg_funmods.c), vg_Admin_* chat/console hooks */
+#include "g_vg_rules.h"   /* VanguardMod: small play rules */
+#include "g_vg_house.h"   /* VanguardMod: house rules of a server */
 #include "g_vg_fun_hns.h"       /* VanguardMod: Hide 'n Seek team requests (v0.16.0) */
 #include "g_vg_mode.h"            /* VanguardMod v0.18.0: game-mode framework, forwards to Hide 'n Seek & later modes */
 
@@ -1320,8 +1322,14 @@ void Cmd_Kill_f(gentity_t *ent, unsigned int dwCommand, int value)
 	 * damage is credited to that enemy ("scared to death"); the fun
 	 * code then performed the death itself. qfalse when off (always in
 	 * cup mode) or when no enemy hurt the player recently. */
+	/* VanguardMod fun mode: vg_fun_kill_max, vg_fun_kill_poisoned. */
+	if (!vg_Rule_KillAllowed(ent))
+	{
+		return;
+	}
 	if (vg_FunC_FearKill(ent))
 	{
+		vg_Rule_KillDone(ent);
 		return;
 	}
 	/* VanguardMod Team Deathmatch: /kill can be off (vg_mode_tdm_selfkill). */
@@ -1330,6 +1338,7 @@ void Cmd_Kill_f(gentity_t *ent, unsigned int dwCommand, int value)
 		return;
 	}
 
+	vg_Rule_KillDone(ent);
 	ent->flags                                  &= ~FL_GODMODE;
 	ent->client->ps.stats[STAT_HEALTH]           = ent->health = 0;
 	ent->client->ps.persistant[PERS_HWEAPON_USE] = 0; // if using /kill while at MG42
@@ -1369,6 +1378,11 @@ void Cmd_DropObjective_f(gentity_t *ent, unsigned int dwCommand, int value)
 	if (level.time - ent->client->pickObjectiveTime < g_dropObjDelay.integer)
 	{
 		CP("cp \"You can't drop objective right after picking it up.\"");
+		return;
+	}
+	/* VanguardMod fun mode: vg_fun_objective_drops. */
+	if (!vg_Rule_DropObjective(ent))
+	{
 		return;
 	}
 
@@ -1624,7 +1638,9 @@ qboolean SetTeam(gentity_t *ent, const char *s, qboolean force, weapon_t w1, wea
 
 	if (oldTeam != TEAM_SPECTATOR)
 	{
-		if (!(ent->client->ps.pm_flags & PMF_LIMBO))
+		/* VanguardMod fun mode: vg_fun_teamchange_free - once per life
+		 * he changes sides without dying. */
+		if (!(ent->client->ps.pm_flags & PMF_LIMBO) && !vg_Rule_FreeTeamChange(ent, team))
 		{
 			// Kill him (makes sure he loses flags, etc)
 			ent->flags                        &= ~FL_GODMODE;
@@ -2679,6 +2695,23 @@ void Cmd_FollowCycle_f(gentity_t *ent, int dir, qboolean skipBots, qboolean serv
 		G_Error("Cmd_FollowCycle_f: bad dir %i\n", dir);
 	}
 
+	/* VanguardMod: cg_vgFollowFireteam - his fireteam first, or only. */
+	clientnum = vg_House_FollowFireteam(ent, dir);
+	if (clientnum == -2)
+	{
+		return;
+	}
+	if (clientnum >= 0)
+	{
+		ent->client->sess.spectatorClient = clientnum;
+		ent->client->sess.spectatorState  = SPECTATOR_FOLLOW;
+		if (!serverForced)
+		{
+			ent->client->sess.userSpectatorClient = clientnum;
+		}
+		return;
+	}
+
 	clientnum = ent->client->sess.spectatorClient;
 	do
 	{
@@ -3484,6 +3517,12 @@ qboolean Cmd_CallVote_f(gentity_t *ent, unsigned int dwCommand, int fRefCommand)
 		return qfalse;
 	}
 
+	/* VanguardMod: vg_vote_block, vg_vote_wait. */
+	if (!fRefCommand && !vg_House_VoteOk(ent, arg1))
+	{
+		return qfalse;
+	}
+
 	if (trap_Argc() > 1 && (i = G_voteCmdCheck(ent, arg1, arg2, fRefCommand)) != G_NOTFOUND)
 	{
 		if (i != G_OK) // only G_OK continues, G_INVALID & other are dropped here
@@ -3504,6 +3543,9 @@ qboolean Cmd_CallVote_f(gentity_t *ent, unsigned int dwCommand, int fRefCommand)
 
 	level.voteInfo.votePassed   = 0;
 	level.voteInfo.voteCanceled = 0;
+
+	/* VanguardMod: remember who voted what (vg_vote_teams, vg_vote_wait). */
+	vg_House_VoteStart(fRefCommand ? NULL : ent, level.voteInfo.vote_fn != G_Poll_v);
 
 	voteStringFormat = arg2[0] ? "%s %s" : "%s";
 	Com_sprintf(level.voteInfo.voteString, sizeof(level.voteInfo.voteString), voteStringFormat, arg1, arg2);
@@ -3974,6 +4016,7 @@ void Cmd_Vote_f(gentity_t *ent, unsigned int dwCommand, int value)
 	}
 
 	trap_SendServerCommand(ent - g_entities, "print \"Vote cast.\n\"");
+	vg_House_VoteCast(ent, tolower(msg[0]) == 'y' || msg[0] == '1');   /* VanguardMod: vg_vote_teams */
 
 	ent->client->ps.eFlags |= EF_VOTED;
 
@@ -5418,6 +5461,12 @@ void Cmd_Ignore_f(gentity_t *ent, unsigned int dwCommand, int value)
 		return;
 	}
 
+	/* VanguardMod: vg_ignore_max. */
+	if (!COM_BitCheck(ent->client->sess.ignoreClients, cnum) && !vg_House_IgnoreOk(ent))
+	{
+		return;
+	}
+
 	COM_BitSet(ent->client->sess.ignoreClients, cnum);
 	trap_SendServerCommand(ent - g_entities, va("print \"[lon]You are ignoring [lof]%s[lon]^7.\n\"", level.clients[cnum].pers.netname));
 }
@@ -5575,6 +5624,12 @@ void ClientCommand(int clientNum)
 	if (!Q_stricmp(cmd, "vgdz_sync"))
 	{
 		vg_Zones_Resend((int)(ent - g_entities));
+		return;
+	}
+
+	/* VanguardMod: private messages, the server's own menu, /teamhits. */
+	if (vg_House_ClientCommand(ent, cmd))
+	{
 		return;
 	}
 

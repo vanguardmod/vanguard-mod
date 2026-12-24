@@ -33,6 +33,8 @@
  */
 
 #include "g_local.h"
+#include "g_vg_rules.h"   /* VanguardMod: small play rules */
+#include "g_vg_house.h"   /* VanguardMod: house rules of a server */
 #include "g_vg_mode.h"   /* VanguardMod: vg_Mode_SameTeamCombat, free-for-all modes treat team mates as rivals (v0.22.0) */
 
 #ifdef FEATURE_OMNIBOT
@@ -448,6 +450,7 @@ void G_ExplodeMissile(gentity_t *ent)
 					if (ent->parent->client && hit->target_ent && GetMODTableData(MOD_DYNAMITE)->weaponClassForMOD >= hit->target_ent->constructibleStats.weaponclass)
 					{
 						G_LogPrintf("Objective_Destroyed: %d %s\n", (int)(ent->parent - g_entities), hit->track);
+						vg_House_ObjectiveDone(ent->parent, VG_HS_DID_DESTROY, hit->track);   /* VanguardMod: vg_objective_notice */
 						G_AddKillSkillPointsForDestruction(ent->parent, MOD_DYNAMITE, &hit->target_ent->constructibleStats);
 					}
 
@@ -1708,6 +1711,13 @@ void G_LandmineThink(gentity_t *self)
 		}
 #endif
 
+		/* VanguardMod fun mode: vg_fun_landmine_team. */
+		if (!vg_RL_MineTriggers(vg_Rule(VG_RL_LANDMINE_TEAM), self->s.teamNum == (int)ent->client->sess.sessionTeam,
+		                        ent->client->sess.playerType == PC_ENGINEER, self->s.otherEntityNum == ent->s.number))
+		{
+			continue;
+		}
+
 		// use the unified trigger check to see if we are close enough to prime the mine
 		if (sEntWillTriggerMine(ent, self))
 		{
@@ -1868,6 +1878,15 @@ gentity_t *fire_missile(gentity_t *self, vec3_t start, vec3_t dir, int weapon)
 	                         self->s.number, self->client ? self->client->sess.sessionTeam : self->s.teamNum, // store team so we can generate red or blue smoke
 	                         self->client ? self->client->ps.clientNum : self->s.clientNum,
 	                         self, start, dir);
+	/* VanguardMod fun mode: vg_fun_mortar_size - a shell with a body does
+	 * not fit through slits (stock: a point). */
+	if (vg_Rule(VG_RL_MORTAR_SIZE) > 0 && (GetWeaponTableData(weapon)->type & WEAPON_TYPE_MORTAR))
+	{
+		float r = (float)vg_Rule(VG_RL_MORTAR_SIZE);
+
+		VectorSet(bolt->r.mins, -r, -r, -r);
+		VectorSet(bolt->r.maxs, r, r, r);
+	}
 
 	// no self->client for shooter_grenade's
 	// if grenade time left, add it to next think and reset it, else add default value

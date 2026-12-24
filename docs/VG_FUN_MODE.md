@@ -1322,7 +1322,7 @@ deliberately **not** map-settable. While it is on, `vg_funinfo` lists
 `vg_funtest hurt <victim> <attacker> <damage> [mod]` simulates a hit,
 `vg_funtest kill <slot>` a `/kill`, `vg_funtest show <slot|all>` prints
 health, limbo, gravity, charge bar, clip/reserve and some XP,
-`vg_funtest tp <slot> <x> <y> <z> [yaw]` teleports a living player
+`vg_funtest tp <slot> <x> <y> <z> [yaw] [pitch]` teleports a living player
 (v0.15.0, puts bots onto a trip mine wire for the rig test). Made for
 `tests/fun_c/smoke.sh` (bots cannot aim on command); refused without
 `sv_cheats 1`, every use logged (`VG_FunTest:`).
@@ -2293,7 +2293,7 @@ and every client there downloads the same pk3.
   `explode`, `defuse`, `remove` and once per map the asset summary;
   the client logs which own pieces it found.
 - `vg_fun_tripmines_assets` shows the server's asset count.
-- `vg_funtest tp <slot> <x> <y> <z> [yaw]` (rcon, `sv_cheats 1`)
+- `vg_funtest tp <slot> <x> <y> <z> [yaw] [pitch]` (rcon, `sv_cheats 1`)
   teleports a player, for testing a wire with bots.
 - Rules are unit-tested in `tests/tripmine/` (SDK-free
   `src/game/bg_vg_tripmine.c`): gate, wall and wire verdicts, limits,
@@ -3238,6 +3238,135 @@ Missionsziele nehmen nur so viel Schaden wie von einer Handgranate; was
 Sprengladung oder Dynamit braucht, reagiert nicht. Beide sind ab Werk aus und
 auf Cup-Servern nie da. Eigene Modelle fehlen noch: bis dahin sieht die PPSh
 aus wie die Sten und die Ladung wie eine Stielhandgranate.
+
+## Small play rules
+
+About sixty small switches for the rules of the game, each with a setting of
+its own. **Every default is the stock game**, and on a cup server
+(`vg_fun 0`) none of them does anything. They work next to each other and
+with the wars and game modes; a mapper may set them for his map.
+
+None of them touches the hit regions or `vanguard_dmg_*`: they work on the
+damage that came out of those, or on something else altogether.
+
+### Damage
+
+| Cvar | Default | Range | Meaning |
+|---|---|---|---|
+| `vg_fun_ff_landmines` | 0 | 0, 1 | 1 = landmines hurt team mates also with friendly fire off |
+| `vg_fun_ff_tripmines` | 0 | 0, 1 | the same for trip mines |
+| `vg_fun_ff_boost` | 0 | 0, 1 | 1 = with friendly fire off a team mate's grenade still pushes (grenade boost) without hurting |
+| `vg_fun_selfdamage` | 1 | 0, 1 | 0 = your own weapons do not hurt you, but still push (falls still hurt) |
+| `vg_fun_playerdamage` | 1 | 0, 1 | 0 = players cannot hurt each other |
+| `vg_fun_instagib_damage` | 0 | 0..1000 | with `vg_fun_instagib`: 0 = just lethal, 160 = down but can be revived, 400 = gone |
+| `vg_fun_knife_gib` | 0 | 0, 1 | 1 = one stab ends a player who lies on the ground |
+| `vg_fun_gib_damage` | 113 | 1..174 | bullet damage a player on the ground takes before he has to go to limbo |
+| `vg_fun_goomba_team` | 0 | 0, 1 | with `vg_fun_goomba`: 1 = stomping hurts team mates (when friendly fire is on) |
+| `vg_fun_goomba_self` | 100 | 0..100 | percent of his own fall damage for a stomper who lands on a head |
+| `vg_fun_goomba_gib` | 0 | 0, 1 | 1 = a stomp always gibs |
+| `vg_fun_hitsound_wounded` | 1 | 0, 1 | 0 = no hit sound for shots at a player on the ground |
+| `vg_fun_hitsound_blast` | 1 | 0, 1 | 0 = no hit sound for explosives |
+| `vg_fun_hitsound_team` | 1 | 0, 1 | 0 = no warning sound for hitting team mates |
+
+### Mines and dynamite
+
+| Cvar | Default | Range | Meaning |
+|---|---|---|---|
+| `vg_fun_landmine_team` | 0 | 0..2 | who sets off his own team's landmines: 0 everybody, 1 only engineers, 2 only the one who planted it (and only he can defuse it) |
+| `vg_fun_tripmine_team` | 0 | 0, 1 | 1 = team mates and the owner trip them too; what the blast does to them follows friendly fire |
+| `vg_fun_dynamite_defuse` | 1 | 0, 1 | 0 = only the enemy can defuse a dynamite |
+| `vg_fun_dynamite_timer` | 0 | 0..2 | 1 = the team sees every dynamite of its own on an objective with the seconds left; 2 = the enemy sees that there is one, without the time |
+| `vg_fun_minespot` | 0 | 0..2048 | battle sense 4 reveals landmines for the whole team by looking at them from this close (units); 0 = off |
+
+Every player can hide the dynamite list with `cg_vgDynamite 0`.
+
+### Medics and field ops
+
+| Cvar | Default | Range | Meaning |
+|---|---|---|---|
+| `vg_fun_medic_ownpacks` | 1 | 0..2 | 0 = no healing with his own packs, 2 = they heal but do not cure poison |
+| `vg_fun_medic_fullrevive` | 0 | 0, 1 | 1 = a medic with that skill is always revived with full health |
+| `vg_fun_medic_akimbo` | 1 | 0, 1 | 0 = one pistol only |
+| `vg_fun_medic_smg` | 1 | 0, 1 | 0 = pistol only, and he picks no sub-machine gun up |
+| `vg_fun_medic_adrenaline` | 1 | 0, 1 | 0 = no adrenaline syringe |
+| `vg_fun_adrenaline_charge` | 100 | 0..100 | percent of the charge bar an adrenaline shot costs |
+| `vg_fun_revive_notice` | 0 | 0, 1 | 1 = everybody reads who revived whom |
+| `vg_fun_deathpack_speed` | 100 | 0..1000 | how far the packs of `g_dropHealth` / `g_dropAmmo` fly |
+| `vg_fun_ammopack_helmet` | 0 | 0, 1 | 1 = an ammo pack gives a lost helmet back |
+| `vg_fun_airstrike_refund` | 0 | 0..100 | percent of the charge a field ops gets back when the pilot aborts |
+| `vg_fun_airstrike_teamblock` | 1 | 0, 1 | 0 = his own team standing over the smoke does not block it |
+| `vg_fun_airstrike_skill` | 0 | 0..4 | signals level from which no player blocks his strikes, 0 = none |
+| `vg_fun_airstrike_notice` | 0 | 0, 1 | 1 = everybody reads who blocked it |
+| `vg_fun_airstrike_xp` | 0 | 0..50 | battle sense XP for the enemy who blocked it |
+
+### Weapons
+
+| Cvar | Default | Range | Meaning |
+|---|---|---|---|
+| `vg_fun_smg_choice` | 0 | 0, 1 | 1 = MP40 and Thompson in the limbo menu of both teams (`vg_fun_bothsmg` hands out both at once) |
+| `vg_fun_smg_rate` | 100 | 25..400 | fire rate of MP40, Thompson, Sten, MP34 and PPSh in percent |
+| `vg_fun_soldier_smg` | 1 | 0, 1 | 0 = no MP40 / Thompson as a soldier's main weapon, he needs a heavy one |
+| `vg_fun_soldier_pistol` | 0 | 0, 1 | 1 = a soldier with the sub-machine gun as side arm keeps his pistol |
+| `vg_fun_mortar_size` | 0 | 0..32 | half the width of a mortar shell; 8 and it no longer fits through slits |
+| `vg_fun_weapon_dropammo` | 0 | 0, 1 | 1 = a dropped weapon keeps its spare ammo |
+| `vg_fun_weapon_ammohint` | 0 | 0, 1 | 1 = a bar shows how full a weapon on the ground is |
+
+### Covert ops
+
+| Cvar | Default | Range | Meaning |
+|---|---|---|---|
+| `vg_fun_covert_spread` | 100 | 0..100 | spread through the scope in percent for level 4 |
+| `vg_fun_satchel_switch` | 0 | 0, 1 | 1 = back to the main weapon after the blast instead of the next satchel |
+| `vg_fun_disguise_damage` | 100 | 0..100 | percent of the damage he takes in disguise |
+| `vg_fun_disguise_splash` | 100 | 0..100 | the same for explosions |
+| `vg_fun_disguise_seen` | 1 | 0, 1 | 0 = silent shots an enemy sees do not cost the uniform |
+| `vg_fun_disguise_loud` | 1 | 0, 1 | 0 = loud weapons do not cost it |
+| `vg_fun_disguise_mg` | 1 | 0, 1 | 0 = a mounted gun does not cost it |
+| `vg_fun_disguise_any` | 0 | 0, 1 | 1 = any weapon, the knife too, costs it when an enemy looks |
+| `vg_fun_smoke_xp` | 0 | 0..50 | XP when his smoke covers a team mate who revives or arms dynamite on an objective |
+
+### `/kill`, spawn, teams, movement
+
+| Cvar | Default | Range | Meaning |
+|---|---|---|---|
+| `vg_fun_kill_max` | -1 | -1..1000 | how often `/kill` works per map, 0 = never, -1 = no limit |
+| `vg_fun_kill_charge` | -1 | -1..100 | charge bar after `/kill` in percent, -1 = stock (full). To keep the bar as it was: `g_stickyCharge 1` |
+| `vg_fun_kill_poisoned` | 1 | 0, 1 | 0 = not while poisoned |
+| `vg_fun_spawnshield` | 3 | 0..30 | seconds of protection after a spawn |
+| `vg_fun_spawnshield_fire` | 1 | 0, 1 | 0 = the first shot ends it |
+| `vg_fun_teamchange_free` | 0 | 0, 1 | 1 = once per life a player changes teams without dying (not with limited lives or in a game mode) |
+| `vg_fun_objective_drops` | 0 | 0..100 | how often he can drop the objective per life, 0 = no limit |
+| `vg_fun_jump_stamina` | 0 | 0..100 | percent of stamina needed for a jump |
+
+`!insanity` and the in-game information say how many of these rules a server
+changed. Diagnostic: `vg_funtest weapons <slot>` (rcon, `sv_cheats 1`) lists
+what a player carries.
+
+### Deutsch (Kurzfassung)
+
+Rund sechzig kleine Schalter für die Spielregeln. **Ab Werk ist alles wie im
+normalen Spiel**, und auf Cup-Servern (`vg_fun 0`) wirkt keiner davon. Die
+Trefferzonen und `vanguard_dmg_*` bleiben unberührt.
+
+- **Schaden:** Minen und Tripminen gegen das eigene Team, Granatensprung ohne
+  Schaden, kein Eigenschaden, kein Schaden zwischen Spielern, Messer beendet
+  Verwundete, Kopfsprung (Goomba) auch bei Mitspielern, Treffertöne einzeln
+  abschaltbar.
+- **Minen und Dynamit:** wer eigene Minen auslöst, ob das eigene Team Dynamit
+  entschärfen darf, Dynamit-Anzeige mit Restzeit (`cg_vgDynamite 0` blendet
+  sie aus), Minen aufdecken mit Kampfgeist 4.
+- **Sanitäter und Feldoffizier:** eigene Packs, volle Heilung beim
+  Wiederbeleben, Waffen, Adrenalin-Kosten, blockierte Luftangriffe mit Meldung,
+  XP und Rückgabe der Ladung, Helm durch Munitionspack.
+- **Waffen:** beide Maschinenpistolen zur Wahl, Feuertempo, Waffen von
+  Soldaten, Mörser passt nicht mehr durch Schlitze, liegende Waffen behalten
+  ihre Munition und zeigen, wie voll sie sind.
+- **Verdeckter Ermittler:** weniger Streuung, zurück zur Hauptwaffe nach der
+  Sprengladung, Schaden in Verkleidung, wann die Uniform weg ist, XP für
+  nützlichen Rauch.
+- **`/kill` und Spawn:** Anzahl pro Map, Ladebalken danach, Schutz nach dem
+  Spawn, Teamwechsel ohne Tod, Missionsziel fallen lassen, Springen nur mit
+  Ausdauer.
 
 ## Danger zones
 

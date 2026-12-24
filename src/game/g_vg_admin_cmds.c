@@ -28,6 +28,8 @@
  */
 
 #include "g_vg_admin_local.h"
+#include "g_vg_house.h"   /* VanguardMod: house rules of a server */
+#include "g_vg_house_core.h"
 #include "../../etmain/ui/menudef.h"   /* CV_SVS_LOCKTEAMS, like g_referee.c */
 
 /* The usual reply prefix: "^3!kick:^7 ". The extractor
@@ -94,7 +96,9 @@ static void vg_admin_cmdKick(vg_admin_ctx_t *ctx)
 	/* length 0: a plain kick, no engine temp-ban (that is what !ban
 	 * is for; mixing both would make "kick" mean different things on
 	 * different servers). */
-	trap_DropClient(t, va("kicked: %s", reason), 0);
+	/* vg_kick_ban: a kick that keeps him out for a while after all, for
+	 * servers whose players expect that. */
+	trap_DropClient(t, va("%s", vg_House_DropText(va("kicked: %s", reason))), MAX(vg_HS_Seconds(vg_House_Text(VG_HS_KICK_BAN)), 0));
 }
 
 /* ------------------------------------------------------------------ */
@@ -1324,6 +1328,7 @@ const vg_admin_cmd_t vg_admin_modCmds[] =
 	{ "givexp",     VG_PERM_RESETXP,    vg_admin_cmdGivexp,     "<player> <1-1000> [skill]",    VG_N_("give a player XP (skill: battle, engineer, medic, signals, light, heavy, covert)") },
 	{ "stats",      VG_PERM_TIME,       vg_admin_cmdStats,      "[player]",                     VG_N_("kills, deaths, headshots, accuracy and damage on this map") },
 	{ "records",    VG_PERM_TIME,       vg_admin_cmdRecords,    "[mapname]",                    VG_N_("the best players of this server on a map") },
+	{ "spree",      VG_PERM_TIME,       vg_admin_cmdSpree,      "",                             VG_N_("who is on a kill streak right now") },
 	{ "userlist",   VG_PERM_FINGER,     vg_admin_cmdUserlist,   "[part of a name]",             VG_N_("list the stored players: id, level, last visit, name") },
 	{ "userdelete", VG_PERM_SETLEVEL,   vg_admin_cmdUserdelete, "<#id>",                        VG_N_("delete a stored player who is not here: level, names and warnings") },
 	{ "teamstats",  VG_PERM_TIME,       vg_admin_cmdTeamstats,  "",                             VG_N_("compare the two teams on this map") },

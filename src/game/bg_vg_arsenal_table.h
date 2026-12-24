@@ -34,4 +34,11 @@
 /** @brief Write the PPSh settings into this module's weapon and class tables. */
 void vg_BG_PpshApply(const vg_ppsh_t *p);
 
+/**
+ * @brief vg_fun_smg_choice: MP40 and Thompson in the lists of every class
+ *        that has one of them, whatever the team. on 0 = the stock lists.
+ *        Call before vg_BG_PpshApply, which keeps the PPSh behind it.
+ */
+void vg_BG_SmgApply(int on);
+
 #endif /* VANGUARD_GAME_BG_VG_ARSENAL_TABLE_H */

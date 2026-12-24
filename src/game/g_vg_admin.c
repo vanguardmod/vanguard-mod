@@ -43,6 +43,7 @@
  */
 
 #include "g_vg_admin_local.h"
+#include "g_vg_house.h"   /* VanguardMod: house rules of a server */
 #include "g_vg_link_core.h"          /* vg_Link_GuidValid / vg_Link_GuidHash */
 #include "vg_hash.h"   /* VG_FormatUtc(Ceil)               */
 
@@ -2119,6 +2120,15 @@ static void vg_admin_cmdAdmintest(vg_admin_ctx_t *ctx)
 		vg_Admin_Reply(ctx, "^3!admintest:^7 the console has every permission");
 		return;
 	}
+	/* vg_admin_hidden: he passes for a visitor. */
+	if (vg_House_Hidden(ctx->clientNum))
+	{
+		vg_Admin_Announce("^3admintest:^7 %s^7 is a level %d user (%s^7)", ctx->name, 0,
+		                  vg_admin_levelName(0)[0] ? vg_admin_levelName(0) : "undefined level");
+		vg_Admin_Reply(ctx, "^3!admintest:^7 you are hidden; your level is %d", ctx->level);
+		vg_Admin_Log(ctx, "ok", -1, NULL);
+		return;
+	}
 	vg_Admin_Announce("^3admintest:^7 %s^7 is a level %d user (%s^7)", ctx->name, ctx->level,
 	                  vg_admin_levelName(ctx->level)[0] ? vg_admin_levelName(ctx->level) : "undefined level");
 	/* The answer is public (chat), not a reply, so it would never reach
@@ -2304,7 +2314,7 @@ static void vg_admin_cmdListplayers(vg_admin_ctx_t *ctx)
 		}
 		vg_Admin_SlotName(i, nm, sizeof(nm));
 		vg_Admin_ShortId(vg_admin_slots[i].id, sid);
-		vg_Admin_Reply(ctx, "  %4d %3d %-8s %-4s %-5s %s^7", i, vg_admin_slots[i].level, sid, team, marks, nm);
+		vg_Admin_Reply(ctx, "  %4d %3d %-8s %-4s %-5s %s^7", i, vg_House_Hidden(i) ? 0 : vg_admin_slots[i].level, sid, team, marks, nm);
 		n++;
 	}
 	/* i18n: singular and plural are separate sentences. */

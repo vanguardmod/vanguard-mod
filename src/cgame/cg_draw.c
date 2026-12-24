@@ -35,6 +35,7 @@
  */
 
 #include "cg_local.h"
+#include "cg_vg_extras.h"   /* VanguardMod: dynamite list */
 #include "cg_vg_throwknife.h"   /* VanguardMod: throwing knives */
 #include "cg_vg_cup.h"   /* VanguardMod v0.24.0: cup tools HUD */
 #include "cg_vg_funcams.h"   /* VanguardMod fun cameras (missile / killer cam) */
@@ -4530,6 +4531,8 @@ static void CG_Draw2D(void)
 			CG_VgKnife_Draw2D();
 			/* VanguardMod fun mode: "you walked into a danger zone". */
 			CG_VG_Zones_Draw2D();
+			/* VanguardMod fun mode: dynamites with their time. */
+			CG_VG_Extras_Draw2D();
 			/* VanguardMod Hide 'n Seek: countdown / status line, round
 			 * banner, radar pings (cg_vg_hns.c). Nothing while it is off. */
 			CG_VG_Hns_Draw2D();

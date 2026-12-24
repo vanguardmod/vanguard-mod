@@ -61,7 +61,7 @@ static const char *const s_accExample[] =
  * the engine's file system: that also looks into pk3 files, and before
  * the loose files, so a downloaded map pk3 could bring its own
  * vg_admincmds.cfg and with it run any server console command. */
-static FILE *vg_acc_open(void)
+FILE *vg_Admin_OpenOwnFile(const char *name)
 {
 	static const char *const roots[] = { "fs_homepath", "fs_basepath" };
 	char                     root[MAX_OSPATH], game[MAX_QPATH];
@@ -73,7 +73,7 @@ static FILE *vg_acc_open(void)
 		FILE *f;
 
 		trap_Cvar_VariableStringBuffer(roots[i], root, sizeof(root));
-		if (root[0] && game[0] && (f = fopen(va("%s/%s/%s", root, game, VG_ACC_FILE), "r")))
+		if (root[0] && game[0] && (f = fopen(va("%s/%s/%s", root, game, name), "r")))
 		{
 			return f;
 		}
@@ -89,7 +89,7 @@ void vg_AdminCustom_Load(void)
 	char         line[600];
 
 	vg_Acc_Begin(&s_acc);
-	in = vg_acc_open();
+	in = vg_Admin_OpenOwnFile(VG_ACC_FILE);
 	if (!in)
 	{
 		if (trap_FS_FOpenFile(VG_ACC_FILE, &f, FS_WRITE) >= 0 && f)

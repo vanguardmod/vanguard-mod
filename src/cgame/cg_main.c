@@ -34,6 +34,7 @@
  */
 
 #include "cg_local.h"
+#include "cg_vg_extras.h"   /* VanguardMod: dynamite list */
 #include "cg_vg_throwknife.h"   /* VanguardMod: throwing knives */
 #include "cg_vg_funcams.h"   /* VanguardMod fun cameras (missile / killer cam) */
 #include "cg_cvars.h"
@@ -2303,6 +2304,7 @@ void CG_Init(int serverMessageNum, int serverCommandSequence, int clientNum, qbo
 	/* VanguardMod: reset the UI's admin menu state for this server;
 	 * the server sends the real level at ClientBegin. */
 	CG_VgAdmin_Init();
+	CG_VG_Extras_Init();     /* VanguardMod dynamite list, watermark (cg_vg_extras.c) */
 	CG_VG_Zones_Init();      /* VanguardMod danger zones, asked from the server again */
 	CG_VG_Mode_LuaInit();    /* VanguardMod v0.21.0: Lua mode HUD lines, asked from the server again */
 	CG_VG_FunCams_Reset();   /* VanguardMod fun cameras: no killer cam left over from the last map */
@@ -2580,6 +2582,12 @@ qboolean CG_CheckExecKey(int key)
 	if (cg.showSpawnpointsMenu)
 	{
 		return CG_SpawnpointsCheckExecKey(key, qfalse);
+	}
+
+	/* VanguardMod: the server's own menu takes the number keys. */
+	if (CG_VG_ServerMenu_Open())
+	{
+		return CG_VG_ServerMenu_Key(key, qfalse);
 	}
 
 	if (cgs.clientinfo[cg.clientNum].shoutcaster)

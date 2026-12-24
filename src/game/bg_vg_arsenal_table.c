@@ -85,3 +85,54 @@ void vg_BG_PpshApply(const vg_ppsh_t *p)
 		}
 	}
 }
+
+void vg_BG_SmgApply(int on)
+{
+	int team, cls, i;
+
+	for (team = 0; team < 2; team++)
+	{
+		weapon_t own   = team == 0 ? WP_MP40 : WP_THOMPSON;
+		weapon_t other = team == 0 ? WP_THOMPSON : WP_MP40;
+
+		for (cls = PC_SOLDIER; cls < NUM_PLAYER_CLASSES; cls++)
+		{
+			bg_weaponclass_t *row = bg_playerClasses[team][cls].classPrimaryWeapons;
+			int              has  = -1, n = 0, add = -1;
+
+			for (i = 0; i < MAX_WEAPS_PER_CLASS && row[i].weapon; i++)
+			{
+				if (row[i].weapon == own)
+				{
+					has = i;
+				}
+				else if (row[i].weapon == other)
+				{
+					add = i;
+				}
+				n = i + 1;
+			}
+			if (on && has >= 0 && add < 0 && n < MAX_WEAPS_PER_CLASS - 1)
+			{
+				/* Behind the stock weapons (their numbers stay), before
+				 * the PPSh, which vg_BG_PpshApply looks for next. */
+				if (n > 0 && row[n - 1].weapon == WP_VG_PPSH)
+				{
+					row[n] = row[n - 1];
+					n--;
+				}
+				row[n]        = row[has];
+				row[n].weapon = other;
+			}
+			else if (!on && add >= 0)
+			{
+				/* Close the gap; the rest behind it can only be the PPSh. */
+				for (i = add; i < MAX_WEAPS_PER_CLASS - 1; i++)
+				{
+					row[i] = row[i + 1];
+				}
+				Com_Memset(&row[MAX_WEAPS_PER_CLASS - 1], 0, sizeof(row[0]));
+			}
+		}
+	}
+}

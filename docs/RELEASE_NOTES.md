@@ -48,7 +48,22 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   through each other. *Deutsch:* Trickjump zeigt die gedrückten Tasten,
   einen Strafe-Balken und das Tempo der letzten Sprünge; Spieler blockieren
   sich nicht mehr.
-- New cvars: `vg_mode_trickjump_ghost`; player side `cg_vgTjKeys`,
+- **Your own numbers for the weapons:** damage per weapon group, blast
+  radius, headshots, adrenaline, medic healing, cabinets and stamina, all
+  stock by default and for players only (objectives stay as they are).
+  *Deutsch:* Schaden pro Waffe, Radius, Kopfschuss, Adrenalin,
+  Sanitäter-Heilung, Schränke und Ausdauer einstellbar.
+- **Team damage can hit back** at the shooter (`vg_fun_reflect`), **a hit
+  sound that gets louder with the damage** (`vg_fun_hitvolume`, player side
+  `cg_vgHitVolume`), **adrenaline for every class** that has earned it
+  (`vg_fun_classmod_carry 8`) and **`!war sten`**. *Deutsch:* Teamschaden
+  trifft den Schützen, Trefferton je nach Schaden lauter, Adrenalin für
+  alle Klassen, Sten-War.
+- New cvars: `vg_fun_dmg_*`, `vg_fun_radius_*`, `vg_fun_headshot_min`,
+  `vg_fun_headshot_ratio`, `vg_fun_adrenaline_damage`, `vg_fun_medicregen`,
+  `_high`, `_pause`, `vg_fun_cabinet_health`, `vg_fun_cabinet_ammo`,
+  `vg_fun_stamina`, `vg_fun_reflect`, `vg_fun_reflect_weapons`,
+  `vg_fun_hitvolume`; `vg_mode_trickjump_ghost`; player side `cg_vgTjKeys`,
   `cg_vgTjKeysX`, `cg_vgTjKeysY`, `cg_vgTjStrafe`, `cg_vgTjJumps`; `vg_fun_bothsmg`, `vg_records`, `vg_fun_crazyspeed`, `_min`, `_max`,
   `_interval`, `vg_fun_throwknives_chargetime` (600 ms for a full throw).
   `vg_fun_throwknives_speed` is now the speed of a full throw, default

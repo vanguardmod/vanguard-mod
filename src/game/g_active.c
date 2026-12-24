@@ -928,6 +928,14 @@ void ClientTimerActions(gentity_t *ent, int msec)
 		return;
 	}
 
+	/* VanguardMod fun mode: vg_fun_medicregen_pause - a medic who was hit
+	 * does not heal himself for a while; the second starts anew. */
+	if (ent->health < client->ps.stats[STAT_MAX_HEALTH] && vg_Tune_SelfHealPaused(ent))
+	{
+		client->timeResidual = 0;
+		return;
+	}
+
 	client->timeResidual += msec;
 
 	while (client->timeResidual >= 1000)
@@ -942,7 +950,7 @@ void ClientTimerActions(gentity_t *ent, int msec)
 			{
 				if (ent->health > client->ps.stats[STAT_MAX_HEALTH] / 1.11)
 				{
-					ent->health += 2;
+					ent->health += vg_Tune_MedicRegen(qtrue);   /* VanguardMod fun: vg_fun_medicregen_high, stock 2 */
 
 					if (ent->health > client->ps.stats[STAT_MAX_HEALTH])
 					{
@@ -951,7 +959,7 @@ void ClientTimerActions(gentity_t *ent, int msec)
 				}
 				else
 				{
-					ent->health += 3;
+					ent->health += vg_Tune_MedicRegen(qfalse);  /* VanguardMod fun: vg_fun_medicregen, stock 3 */
 					if (ent->health > client->ps.stats[STAT_MAX_HEALTH] / 1.1)
 					{
 						ent->health = client->ps.stats[STAT_MAX_HEALTH] / 1.1;

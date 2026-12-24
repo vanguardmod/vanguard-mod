@@ -1023,6 +1023,21 @@ msgstr "XP für Schaden"
 msgid "class skills for all"
 msgstr "Klassen-Skills für alle"
 
+msgid "sten"
+msgstr "Sten"
+
+msgid "changed weapon damage"
+msgstr "geänderter Waffenschaden"
+
+msgid "team damage hits back x{1}"
+msgstr "Teamschaden trifft dich selbst x{1}"
+
+msgid "changed medic healing"
+msgstr "geänderte Sanitäter-Heilung"
+
+msgid "stamina recharge x{1}"
+msgstr "Ausdauer lädt x{1}"
+
 msgid "^3Crazy gravity is over^7, gravity is back to normal"
 msgstr "^3Verrückte Schwerkraft beendet^7, die Schwerkraft ist wieder normal"
 

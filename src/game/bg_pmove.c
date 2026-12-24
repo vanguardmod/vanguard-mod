@@ -60,6 +60,7 @@ qboolean vg_FunVenom_Allowed(void);
 #include "bg_vg_funwar.h"   /* VanguardMod: weapon-war mode table (shared with qagame) */
 #include "bg_vg_zombie.h"     /* VanguardMod: Zombie mode jump height ("vgz", shared with qagame) */
 #include "bg_vg_trickjump.h"  /* VanguardMod: Trickjump unlimited sprint ("vgt", shared with qagame) */
+#include "bg_vg_tuning.h"     /* VanguardMod: vg_fun_stamina (vg_TU_StaminaGain) */
 #include "bg_vg_funmove.h"    /* VanguardMod: fun air control + crouch slide ("vgmv", shared with qagame) */
 #include "bg_vg_throwknife.h" /* VanguardMod: throwing knives, charge and timing */
 #include "bg_vg_ads.h"        /* VanguardMod: fun aim down sights ("vgads", shared with qagame) */
@@ -277,6 +278,27 @@ static float vg_pm_fun_float(const char *name, float cup_default)
 static qboolean vg_pm_fun_on(const char *name)
 {
 	return (vg_pm_cvar_int("vg_fun", 0) && vg_pm_cvar_int(name, 0)) ? qtrue : qfalse;
+}
+
+#ifndef CGAMEDLL
+int vg_Tune_StaminaPercent(void);   /* g_vg_tuning.c (bg_ files do not include g_vanguard.h) */
+#endif
+
+/**
+ * @brief VanguardMod fun mode: stamina recharge in percent (vg_fun_stamina).
+ *
+ * The server publishes "vgsr" in CS_VG_FUN only while the value is not the
+ * stock 100, so a missing key means stock.
+ */
+static int vg_pm_stamina_percent(void)
+{
+#ifdef CGAMEDLL
+	const char *s = Info_ValueForKey(CG_ConfigString(CS_VG_FUN), "vgsr");
+
+	return s[0] ? Q_atoi(s) : 100;
+#else
+	return vg_Tune_StaminaPercent();
+#endif
 }
 
 /**
@@ -6282,10 +6304,21 @@ void PM_Sprint(void)
 					rechargebase *= 1.6f;
 				}
 
-				pm->pmext->sprintTime += rechargebase * pml.frametime;        // adjusted for framerate independence
-				if (pm->pmext->sprintTime > 5000)
+				/* VanguardMod fun mode: vg_fun_stamina, same two-step
+				 * recharge as below at the server's speed. */
+				if (vg_pm_stamina_percent() != 100)
 				{
-					pm->pmext->sprintTime += rechargebase * pml.frametime;    // adjusted for framerate independence
+					int gain = vg_TU_StaminaGain(pm->ps->commandTime, pml.msec, rechargebase, vg_pm_stamina_percent());
+
+					pm->pmext->sprintTime += pm->pmext->sprintTime > 5000 ? 2 * gain : gain;
+				}
+				else
+				{
+					pm->pmext->sprintTime += rechargebase * pml.frametime;        // adjusted for framerate independence
+					if (pm->pmext->sprintTime > 5000)
+					{
+						pm->pmext->sprintTime += rechargebase * pml.frametime;    // adjusted for framerate independence
+					}
 				}
 			}
 

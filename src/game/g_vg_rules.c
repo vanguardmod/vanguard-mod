@@ -98,6 +98,7 @@ void vg_Rules_RegisterCvars(void)
 		s_rl.value[i] = vg_RL_Def(i)->def;
 	}
 	vg_RL_PmDefault(&s_rl.pm);
+	bg_vgGunShowsHim = qtrue;
 }
 
 void vg_Rules_Refresh(void)
@@ -119,6 +120,8 @@ void vg_Rules_Refresh(void)
 	s_rl.pm.adrenalineCharge = vg_Rule(VG_RL_ADRENALINE_CHARGE);
 	s_rl.pm.smgChoice        = vg_Rule(VG_RL_SMG_CHOICE);
 	s_rl.pm.satchelSwitch    = vg_Rule(VG_RL_SATCHEL_SWITCH);
+	s_rl.pm.gunShowsHim      = vg_Rule(VG_RL_DISGUISE_MG);
+	bg_vgGunShowsHim         = s_rl.pm.gunShowsHim ? qtrue : qfalse;
 }
 
 void vg_Rules_AppendConfigstring(char *info, int size)
@@ -328,7 +331,8 @@ qboolean vg_Rule_KillAllowed(gentity_t *ent)
 {
 	int max = vg_Rule(VG_RL_KILL_MAX);
 
-	if (!vg_Rule(VG_RL_KILL_POISONED) && (ent->client->ps.stats[STAT_PS_FLAGS] & STAT_VG_POISONED))
+	/* The medics' poison and an admin's !poison: /kill escapes neither. */
+	if (!vg_Rule(VG_RL_KILL_POISONED) && ((ent->client->ps.stats[STAT_PS_FLAGS] & STAT_VG_POISONED) || vg_FunFx_Poisoned(ent)))
 	{
 		trap_SendServerCommand(ent - g_entities, va("cp \"%s\"", vg_Tr("You are poisoned - ^3/kill^7 is disabled.")));
 		return qfalse;

@@ -91,12 +91,12 @@ static void testTable(const char *listFile)
 static int samePm(const vg_rulesPm_t *a, const vg_rulesPm_t *b)
 {
 	return a->smgRate == b->smgRate && a->jumpStamina == b->jumpStamina && a->adrenalineCharge == b->adrenalineCharge
-	       && a->smgChoice == b->smgChoice && a->satchelSwitch == b->satchelSwitch;
+	       && a->smgChoice == b->smgChoice && a->satchelSwitch == b->satchelSwitch && a->gunShowsHim == b->gunShowsHim;
 }
 
 static void testPack(void)
 {
-	static const char *bad[] = { "", "1", "1,2,3,4", "x", ",,,,", "120,0,100,0" };
+	static const char *bad[] = { "", "1", "1,2,3,4", "x", ",,,,", "120,0,100,0", "120,0,100,0,0" };
 	vg_rulesPm_t      p, q, def;
 	char              b[96], tiny[4];
 	int               i;
@@ -110,6 +110,7 @@ static void testPack(void)
 		p.adrenalineCharge = rand() % 101;
 		p.smgChoice        = rand() & 1;
 		p.satchelSwitch    = rand() & 1;
+		p.gunShowsHim      = rand() & 1;
 		vg_RL_PmPack(&p, b, sizeof(b));
 		vg_RL_PmUnpack(b, &q);
 		check(samePm(&p, &q), "pack and unpack");
@@ -122,8 +123,8 @@ static void testPack(void)
 	}
 	vg_RL_PmUnpack(NULL, &q);
 	check(samePm(&q, &def), "no text gives stock");
-	vg_RL_PmUnpack("99999,-5,900,7,-1", &q);
-	check(q.smgRate == 400 && q.jumpStamina == 0 && q.adrenalineCharge == 100 && q.smgChoice == 1 && q.satchelSwitch == 1, "limits on the client");
+	vg_RL_PmUnpack("99999,-5,900,7,-1,9", &q);
+	check(q.smgRate == 400 && q.jumpStamina == 0 && q.adrenalineCharge == 100 && q.smgChoice == 1 && q.satchelSwitch == 1 && q.gunShowsHim == 1, "limits on the client");
 }
 
 static void testSums(void)

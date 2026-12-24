@@ -3776,18 +3776,24 @@ void BG_AddPredictableEventToPlayerstate(int newEvent, int eventParm, playerStat
 	ps->eventSequence++;
 }
 
+/* VanguardMod fun mode (vg_fun_disguise_mg 0): the stock game takes the
+ * uniform as soon as somebody mans a mounted gun, here and not only with the
+ * first shot. A plain variable, because ui and tvgame build this file too;
+ * they keep the stock value. */
+qboolean bg_vgGunShowsHim = qtrue;
+
 // NOTE: would like to just inline this but would likely break qvm support
 #define SETUP_MOUNTEDGUN_STATUS(ps)                           \
 		switch (ps->persistant[PERS_HWEAPON_USE]) {                \
 		case 1:                                                 \
 			ps->eFlags                    |= EF_MG42_ACTIVE;                       \
 			ps->eFlags                    &= ~EF_AAGUN_ACTIVE;                     \
-			ps->powerups[PW_OPS_DISGUISED] = 0;                 \
+			if (bg_vgGunShowsHim) { ps->powerups[PW_OPS_DISGUISED] = 0; } \
 			break;                                              \
 		case 2:                                                 \
 			ps->eFlags                    |= EF_AAGUN_ACTIVE;                      \
 			ps->eFlags                    &= ~EF_MG42_ACTIVE;                      \
-			ps->powerups[PW_OPS_DISGUISED] = 0;                 \
+			if (bg_vgGunShowsHim) { ps->powerups[PW_OPS_DISGUISED] = 0; } \
 			break;                                              \
 		default:                                                \
 			ps->eFlags &= ~EF_MG42_ACTIVE;                      \

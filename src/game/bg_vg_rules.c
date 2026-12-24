@@ -112,6 +112,7 @@ void vg_RL_PmDefault(vg_rulesPm_t *p)
 	p->adrenalineCharge = 100;
 	p->smgChoice        = 0;
 	p->satchelSwitch    = 0;
+	p->gunShowsHim      = 1;
 }
 
 int vg_RL_PmPack(const vg_rulesPm_t *p, char *out, int size)
@@ -130,8 +131,8 @@ int vg_RL_PmPack(const vg_rulesPm_t *p, char *out, int size)
 	{
 		return 0;
 	}
-	/* Five numbers inside their limits: 20 characters at most. */
-	n = sprintf(buf, "%d,%d,%d,%d,%d", p->smgRate, p->jumpStamina, p->adrenalineCharge, p->smgChoice, p->satchelSwitch);
+	/* Six numbers inside their limits: 20 characters at most. */
+	n = sprintf(buf, "%d,%d,%d,%d,%d,%d", p->smgRate, p->jumpStamina, p->adrenalineCharge, p->smgChoice, p->satchelSwitch, p->gunShowsHim);
 	if (n >= size)
 	{
 		return 0;
@@ -146,7 +147,7 @@ void vg_RL_PmUnpack(const char *text, vg_rulesPm_t *p)
 
 	vg_RL_PmDefault(p);
 	if (!text || !text[0]
-	    || sscanf(text, "%d,%d,%d,%d,%d", &v.smgRate, &v.jumpStamina, &v.adrenalineCharge, &v.smgChoice, &v.satchelSwitch) != 5)
+	    || sscanf(text, "%d,%d,%d,%d,%d,%d", &v.smgRate, &v.jumpStamina, &v.adrenalineCharge, &v.smgChoice, &v.satchelSwitch, &v.gunShowsHim) != 6)
 	{
 		return;
 	}
@@ -156,6 +157,7 @@ void vg_RL_PmUnpack(const char *text, vg_rulesPm_t *p)
 	p->adrenalineCharge = vg_RL_Clamp(VG_RL_ADRENALINE_CHARGE, v.adrenalineCharge);
 	p->smgChoice        = v.smgChoice != 0;
 	p->satchelSwitch    = v.satchelSwitch != 0;
+	p->gunShowsHim      = v.gunShowsHim != 0;
 }
 
 int vg_RL_ShotTime(int stockMs, int ratePercent)

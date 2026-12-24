@@ -5705,6 +5705,9 @@ msgstr "Du bist nicht Anführer eines Fireteams"
 msgid "You are not on the same fireteam as the other player"
 msgstr "Du bist nicht im selben Fireteam wie der andere Spieler"
 
+msgid "You are not on the same team as the other player"
+msgstr "Du bist nicht im selben Team wie der andere Spieler"
+
 msgid "The fireteam you requested does not exist"
 msgstr "Das gewünschte Fireteam gibt es nicht"
 
@@ -9624,6 +9627,9 @@ msgstr "{1} kleine Regeln geändert"
 
 msgid "Only the engineer who planted this mine can defuse it"
 msgstr "Nur der Pionier, der diese Mine gelegt hat, kann sie entschärfen"
+
+msgid "Dynamite kicked away from %s, still live!"
+msgstr "Dynamit weggetreten, noch scharf: %s"
 
 msgid "Your own dynamite cannot be defused on this server"
 msgstr "Eigenes Dynamit lässt sich auf diesem Server nicht entschärfen"

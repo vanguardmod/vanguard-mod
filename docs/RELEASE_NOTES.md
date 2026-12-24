@@ -132,6 +132,12 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   the client refused the new permission letters 1 to 9. `!level` in the
   chat was not affected. *Deutsch:* Die Seite LEVEL im Admin-Menü war in
   v0.25.8 leer.
+- **Kicked dynamite was reported as defused:** with `vg_fun_kick` 64 a kick
+  at an armed dynamite showed "Defused at ..." and played the voice for it,
+  while it kept ticking. Players now read "Dynamite kicked away from ...,
+  still live!". *Deutsch:* Weggetretenes Dynamit wurde als entschärft
+  gemeldet, obwohl es noch scharf war. Jetzt steht da „Dynamit weggetreten,
+  noch scharf“.
 
 ## v0.25.8 — More admin commands, your own commands, map rotation fix (2026-12-23)
 

@@ -33,6 +33,7 @@
  */
 
 #include "g_local.h"
+#include "g_vg_house.h"   /* VanguardMod: house rules of a server */
 
 #ifdef FEATURE_OMNIBOT
 #include "g_etbot_interface.h"
@@ -5013,6 +5014,14 @@ void func_constructible_spawn(gentity_t *self, gentity_t *other, gentity_t *acti
  */
 void func_constructible_explode(gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int damage, meansOfDeath_t mod)
 {
+	/* VanguardMod: vg_objective_notice. What players build is destroyed
+	 * here; G_ExplodeMissile only tells about the explosive objectives.
+	 * The same condition as for the XP below: not for a map script. */
+	if (GetMODTableData(mod)->weaponClassForMOD >= self->constructibleStats.weaponclass)
+	{
+		vg_House_ObjectiveDone(attacker, VG_HS_DID_DESTROY, self->parent && self->parent->track ? self->parent->track : self->track);
+	}
+
 	if (self->desstages)
 	{
 		if (self->grenadeFired > 1)

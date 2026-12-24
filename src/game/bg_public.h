@@ -2260,6 +2260,9 @@ typedef struct gitem_s
 
 // included in both the game dll and the client
 extern gitem_t bg_itemlist[];
+/** VanguardMod fun mode, vg_fun_disguise_mg: qtrue (stock) = whoever mans a
+ *  mounted gun loses the uniform. Set by qagame and by cgame, which predicts. */
+extern qboolean bg_vgGunShowsHim;
 
 gitem_t *BG_FindItem(const char *pickupName);
 gitem_t *BG_FindItemForClassName(const char *className);
@@ -3276,6 +3279,11 @@ typedef enum popupMessageType_e
 	PM_DISCONNECT,
 	PM_NUM_TYPES
 } popupMessageType_t;
+
+/** VanguardMod fun mode: effect2Time of a PM_DYNAMITE popup, next to the stock
+ *  0 planted and 1 defused: kicked off its objective (vg_fun_kick 64). It is
+ *  still live, so it must neither read nor sound like a defused one. */
+#define VG_PM_DYNAMITE_KICKED 2
 
 /**
  * @enum popupMessageBigType_e

@@ -919,6 +919,9 @@ void vg_FunFx_PreMove(struct gentity_s *ent, usercmd_t *ucmd);
 void vg_FunFx_Frame(void);
 /** @brief A health pack / cabinet cures the admin's poison. */
 void vg_FunFx_Cure(struct gentity_s *ent);
+/** @brief Is an admin's !poison running on him? It is not the medics' poison
+ *         and does not set STAT_VG_POISONED. */
+qboolean vg_FunFx_Poisoned(struct gentity_s *ent);
 
 /** @brief Forget per-map state (from vg_Fun_Init, every map start). */
 void vg_FunC_Init(void);

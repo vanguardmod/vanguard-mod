@@ -1370,8 +1370,11 @@ satchel and press `+activate` to kick it away.
   armed dynamite keeps ticking).
 - Armed dynamite is kickable only with bit 64 (not part of `63`). A
   kick ends its plant: if it was armed on an objective, the kick sends
-  the same "defused" script event and popup as a defuse (no XP, log
-  line `VG_Kick: unplant <client> <entity> <objective>`), and the kicked
+  the same "defused" script event as a defuse (no XP, log line
+  `VG_Kick: unplant <client> <entity> <objective>`), so the map knows the
+  objective is free. Players read "Dynamite kicked away from ..., still
+  live!" without the "defused" voice, and it leaves the dynamite list of
+  `vg_fun_dynamite_timer`, which is about objectives. The kicked
   dynamite can no longer destroy any objective wherever it lands. It
   still explodes and hurts players. Why the extra bit: moving armed
   dynamite after the planted / defused flow has run bypasses the
@@ -3321,7 +3324,7 @@ Every player can hide the dynamite list with `cg_vgDynamite 0`.
 | `vg_fun_disguise_splash` | 100 | 0..100 | the same for explosions |
 | `vg_fun_disguise_seen` | 1 | 0, 1 | 0 = silent shots an enemy sees do not cost the uniform |
 | `vg_fun_disguise_loud` | 1 | 0, 1 | 0 = loud weapons do not cost it |
-| `vg_fun_disguise_mg` | 1 | 0, 1 | 0 = a mounted gun does not cost it |
+| `vg_fun_disguise_mg` | 1 | 0, 1 | 0 = a mounted gun does not cost it, neither manning it nor firing |
 | `vg_fun_disguise_any` | 0 | 0, 1 | 1 = any weapon, the knife too, costs it when an enemy looks |
 | `vg_fun_smoke_xp` | 0 | 0..50 | XP when his smoke covers a team mate who revives or arms dynamite on an objective |
 
@@ -3331,7 +3334,7 @@ Every player can hide the dynamite list with `cg_vgDynamite 0`.
 |---|---|---|---|
 | `vg_fun_kill_max` | -1 | -1..1000 | how often `/kill` works per map, 0 = never, -1 = no limit |
 | `vg_fun_kill_charge` | -1 | -1..100 | charge bar after `/kill` in percent, -1 = stock (full). To keep the bar as it was: `g_stickyCharge 1` |
-| `vg_fun_kill_poisoned` | 1 | 0, 1 | 0 = not while poisoned |
+| `vg_fun_kill_poisoned` | 1 | 0, 1 | 0 = not while poisoned, by a medic or by `!poison` |
 | `vg_fun_spawnshield` | 3 | 0..30 | seconds of protection after a spawn |
 | `vg_fun_spawnshield_fire` | 1 | 0, 1 | 0 = the first shot ends it |
 | `vg_fun_teamchange_free` | 0 | 0, 1 | 1 = once per life a player changes teams without dying (not with limited lives or in a game mode) |

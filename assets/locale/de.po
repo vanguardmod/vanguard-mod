@@ -9941,3 +9941,108 @@ msgstr "Deine Waffe nach der Panzerfaust, einer Rauchgranate\noder der Adrenalin
 
 msgid "Ammo: %d / %d"
 msgstr "Munition: %d / %d"
+
+msgid "write a note about a player for the other admins, or read them"
+msgstr "eine Notiz zu einem Spieler für die anderen Admins schreiben oder lesen"
+
+msgid "delete a note about a player, or all"
+msgstr "eine Notiz zu einem Spieler löschen, oder alle"
+
+msgid "^3usage:^7 !note <player|#id> [text]   (without a text: read the notes)"
+msgstr "^3Benutzung:^7 !note <Spieler|#id> [Text]   (ohne Text: Notizen lesen)"
+
+msgid "^3!note:^7 nothing can be stored about that player (a bot, or no valid cl_guid)"
+msgstr "^3!note:^7 zu diesem Spieler lässt sich nichts speichern (ein Bot oder keine gültige cl_guid)"
+
+msgid "^3!note:^7 {1} notes about {2}"
+msgstr "^3!note:^7 {1} Notizen zu {2}"
+
+msgid "^3!note:^7 not stored"
+msgstr "^3!note:^7 nicht gespeichert"
+
+msgid "^3!note:^7 stored for {1}^7"
+msgstr "^3!note:^7 gespeichert für {1}^7"
+
+msgid "^3usage:^7 !delnote <player|#id> <number|all>   (numbers: !note <player>)"
+msgstr "^3Benutzung:^7 !delnote <Spieler|#id> <Nummer|all>   (Nummern: !note <Spieler>)"
+
+msgid "^3!delnote:^7 {1} notes deleted"
+msgstr "^3!delnote:^7 {1} Notizen gelöscht"
+
+msgid "^3{1}^7 has no luck: ^7{2} deaths in a row"
+msgstr "^3{1}^7 hat Pech: ^7{2} Tode in Folge"
+
+msgid "^1First headshot:^7 {1}^7 killed {2}"
+msgstr "^1Erster Kopfschuss:^7 {1}^7 tötete {2}"
+
+msgid "Names need at least {1} characters here"
+msgstr "Namen brauchen hier mindestens {1} Zeichen"
+
+msgid "You can change the team again in {1} s"
+msgstr "Du kannst das Team in {1} s wieder wechseln"
+
+msgid "Teams {1} : {2} - the next Axis player who dies helps the Allies"
+msgstr "Teams {1} : {2} - wer bei der Achse als Nächster stirbt, hilft den Alliierten"
+
+msgid "Teams {1} : {2} - the next Allied player who dies helps the Axis"
+msgstr "Teams {1} : {2} - wer bei den Alliierten als Nächster stirbt, hilft der Achse"
+
+msgid "{1}^7 plays for the Allies now, to even the teams"
+msgstr "{1}^7 spielt jetzt für die Alliierten, damit die Teams gleich sind"
+
+msgid "{1}^7 plays for the Axis now, to even the teams"
+msgstr "{1}^7 spielt jetzt für die Achse, damit die Teams gleich sind"
+
+msgid "The time limit can be voted from 1 to {1} minutes here"
+msgstr "Die Spielzeit lässt sich hier von 1 bis {1} Minuten abstimmen"
+
+msgid "^3Last kill of the round:^7 {1}^7 killed {2}"
+msgstr "^3Letzter Abschuss der Runde:^7 {1}^7 tötete {2}"
+
+msgid "^3Deathmatch:^7 {1}^7 wins the map with {2} kills"
+msgstr "^3Deathmatch:^7 {1}^7 gewinnt die Map mit {2} Abschüssen"
+
+msgid "^3Deathmatch:^7 a draw, nobody leads alone"
+msgstr "^3Deathmatch:^7 unentschieden, niemand führt allein"
+
+msgid "^3Deathmatch^7 is over: normal game rules again"
+msgstr "^3Deathmatch^7 ist vorbei: wieder normale Spielregeln"
+
+msgid "^3Deathmatch^7 is on: everybody against everybody"
+msgstr "^3Deathmatch^7 läuft: jeder gegen jeden"
+
+msgid "^3/kill^7 is off in this Deathmatch"
+msgstr "^3/kill^7 ist in diesem Deathmatch aus"
+
+msgid "Deathmatch does not run in this gametype"
+msgstr "Deathmatch läuft in diesem Spieltyp nicht"
+
+msgid "{1}^7 leads with {2} kills, target {3}"
+msgstr "{1}^7 führt mit {2} Abschüssen, Ziel {3}"
+
+msgid "Nobody leads alone, target {1}"
+msgstr "Niemand führt allein, Ziel {1}"
+
+msgid "Deathmatch"
+msgstr "Deathmatch"
+
+msgid "DEATHMATCH"
+msgstr "DEATHMATCH"
+
+msgid "Vote for Deathmatch: everybody against everybody, who reaches the target first wins the map"
+msgstr "Für Deathmatch abstimmen: jeder gegen jeden, wer das Ziel zuerst erreicht, gewinnt die Map"
+
+msgid "!mode dm: Deathmatch - everybody against everybody, who reaches the target first wins the map"
+msgstr "!mode dm: Deathmatch - jeder gegen jeden, wer das Ziel zuerst erreicht, gewinnt die Map"
+
+msgid "^3DEATHMATCH^7  to %d kills"
+msgstr "^3DEATHMATCH^7  bis %d Abschüsse"
+
+msgid "^3DEATHMATCH"
+msgstr "^3DEATHMATCH"
+
+msgid "%s^7 leads with %d"
+msgstr "%s^7 führt mit %d"
+
+msgid "Your kills: %d   Place %d"
+msgstr "Deine Abschüsse: %d   Platz %d"

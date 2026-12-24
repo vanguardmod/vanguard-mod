@@ -237,6 +237,7 @@ static void test_winner(void)
 	check(vg_Mode_BuiltinDisplayName("oitc") && !strcmp(vg_Mode_BuiltinDisplayName("OITC"), "One in the Chamber"), "oitc display name");
 	/* Team Deathmatch (g_vg_mode_tdm.c). */
 	check(vg_Mode_BuiltinDisplayName("tdm") && !strcmp(vg_Mode_BuiltinDisplayName("TDM"), "Team Deathmatch"), "tdm display name");
+	check(vg_Mode_BuiltinDisplayName("dm") && !strcmp(vg_Mode_BuiltinDisplayName("DM"), "Deathmatch"), "dm display name");
 	/* Juggernaut (g_vg_mode_juggernaut.c). */
 	check(vg_Mode_BuiltinDisplayName("juggernaut") && !strcmp(vg_Mode_BuiltinDisplayName("Juggernaut"), "Juggernaut"), "juggernaut display name");
 	/* Freeze Tag (g_vg_mode_freezetag.c): cgame's intermission reads it. */

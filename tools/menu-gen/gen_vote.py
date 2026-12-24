@@ -119,6 +119,9 @@ MODES = [
     ('blueprint', '_("BLUEPRINT")', '_("Vote for Blueprint: hold the Foundry, haul salvage, build your structure and power it on first")'),
     # Team Deathmatch (g_vg_mode_tdm.c): the last free cell of row 2.
     ('tdm', '_("TEAM DEATHMATCH")', '_("Vote for Team Deathmatch: every enemy killed is a point, the better team wins the map")'),
+    # Deathmatch (g_vg_mode_dm.c) opens row 3. Four rows fit above the
+    # footer line (450) only 20 apart instead of 22: 367 + 3*20 + 18 = 445.
+    ('dm', '_("DEATHMATCH")', '_("Vote for Deathmatch: everybody against everybody, who reaches the target first wins the map")'),
 ]
 MODE_Y = 347
 
@@ -257,7 +260,7 @@ menuDef {
 	VG_SECTION(VG_CX, %d, VG_CW, _("GAME MODE"))
 ''' % MODE_Y
     for i, (mode, text, tip) in enumerate(MODES):
-        x, y = 'GRID_X(%d)' % (i % 4), '%d+%d*22' % (MODE_Y + 20, i // 4)
+        x, y = 'GRID_X(%d)' % (i % 4), '%d+%d*20' % (MODE_Y + 20, i // 4)
         o += ghost(x, y, 'GRID_W', 18, text, '.17')
         o += button('vgb_mode%d' % i, x, y, 'GRID_W', 18, text,
                     'exec "%smode %s" ; uiScript closeingame' % (cmd, mode),

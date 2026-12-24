@@ -37,7 +37,9 @@
 #define VG_SPREE_F_REVENGE    8    /* you kill the player who killed you last  */
 #define VG_SPREE_F_ENDED     16    /* "Y ended X's killing spree"              */
 #define VG_SPREE_F_REVIVES   32    /* medic revive sprees                      */
-#define VG_SPREE_F_ALL       63
+#define VG_SPREE_F_DEATHS    64    /* died N times without a kill              */
+#define VG_SPREE_F_HEADSHOT 128    /* first kill by a head shot of the round   */
+#define VG_SPREE_F_ALL      255
 
 /* Number of named spree tiers (see vg_FunC_SpreeTier). Spree tier n is
  * reached at n * step kills; past the last tier the name stays the
@@ -120,5 +122,29 @@ int vg_FunC_CrazyGravityPick(int lo, int hi, int prev, int minDelta, int round, 
  * @param unitsPerMetre  vg_fun_killerhp_unitspermetre (<= 0 = 1)
  */
 int vg_FunC_Metres(float units, float unitsPerMetre);
+
+/* ---- own texts for the announcements (vg_fun_sprees_texts) ---- */
+
+/* The order is that of the names in g_vg_fun_c_core.c. */
+enum
+{
+	VG_SPT_SPREE1 = 0, VG_SPT_SPREE2, VG_SPT_SPREE3, VG_SPT_SPREE4, VG_SPT_SPREE5, VG_SPT_SPREE6,
+	VG_SPT_MULTI2, VG_SPT_MULTI3, VG_SPT_MULTI4, VG_SPT_MULTI5, VG_SPT_MULTI6,
+	VG_SPT_FIRSTBLOOD, VG_SPT_HEADSHOT, VG_SPT_REVENGE, VG_SPT_ENDED, VG_SPT_OVER, VG_SPT_REVIVES, VG_SPT_DEATHS,
+	VG_SPT_COUNT
+};
+#define VG_SPT_LEN 128
+
+/** @brief Key of a text in the file, "" outside the list. */
+const char *vg_FunC_TextKey(int i);
+
+/**
+ * @brief One line "key = text" of the file.
+ * @return 1 = stored, 0 = empty line or comment, -1 = not usable
+ */
+int vg_FunC_TextLine(const char *line, char table[VG_SPT_COUNT][VG_SPT_LEN]);
+
+/** @brief Fill in [n] his name, [o] the other player's, [k] the number. */
+void vg_FunC_TextFill(const char *text, const char *name, const char *other, int count, char *out, int size);
 
 #endif /* VANGUARD_GAME_G_VG_FUN_C_CORE_H */

@@ -290,7 +290,7 @@ void CG_VG_Mode_Draw2D(void)
 	 * at once for every other mode). One in the Chamber (v0.22.0) too:
 	 * lives, bullets and kills of the own player (cg_vg_oitc.c). */
 	if (CG_VG_Lms_Draw2D(&st, left, last) || CG_VG_Duel_Draw2D(&st, left) || CG_VG_Oitc_Draw2D(&st, left, last)
-	    || CG_VG_Jug_Draw2D(&st, left) || CG_VG_Tdm_Draw2D(&st))
+	    || CG_VG_Jug_Draw2D(&st, left) || CG_VG_Tdm_Draw2D(&st) || CG_VG_Dm_Draw2D(&st))
 	{
 		return;
 	}
@@ -448,6 +448,10 @@ void CG_VG_Mode_DrawIntermission(void)
 	if (!line)
 	{
 		line = CG_VG_Tdm_MapLine(&st, bg);
+	}
+	if (!line)
+	{
+		line = CG_VG_Dm_MapLine(&st, bg);
 	}
 	/* Blueprint: the race wins, then how the last race was decided
 	 * ("- powered on at 14:32", "- 4 : 3 stages at the time limit"). */

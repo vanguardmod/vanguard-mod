@@ -123,7 +123,8 @@ static const vg_mode_accessor_t s_vg_modeTable[] =
 	vg_ModeJuggernaut_Def, /* "juggernaut": one buffed player, the killer inherits the crown (g_vg_mode_juggernaut.c) */
 	vg_ModeFreezeTag_Def,  /* "freezetag": downed = frozen, team mates thaw (g_vg_mode_freezetag.c) */
 	vg_ModeBlueprint_Def,  /* "blueprint": a race to build a structure from salvage (g_vg_mode_blueprint.c) */
-	vg_ModeTdm_Def         /* "tdm": Team Deathmatch, kills win the map (g_vg_mode_tdm.c) */
+	vg_ModeTdm_Def,        /* "tdm": Team Deathmatch, kills win the map (g_vg_mode_tdm.c) */
+	vg_ModeDm_Def          /* "dm": Deathmatch, everybody against everybody (g_vg_mode_dm.c) */
 };
 
 /* The built-in modes: fixed, in table order. */

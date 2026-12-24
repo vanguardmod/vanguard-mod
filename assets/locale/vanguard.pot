@@ -1597,6 +1597,16 @@ msgstr ""
 
 #. vg_Tr
 #: src/game/g_vg_admin_cmds.c
+msgid "write a note about a player for the other admins, or read them"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
+msgid "delete a note about a player, or all"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
 msgid "details of a local ban (numbers: !showbans)"
 msgstr ""
 
@@ -1943,6 +1953,41 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_admin_more.c
 msgid "^3!dewarn:^7 warnings of {1}^7 left: {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3usage:^7 !note <player|#id> [text]   (without a text: read the notes)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!note:^7 nothing can be stored about that player (a bot, or no valid cl_guid)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!note:^7 {1} notes about {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!note:^7 not stored"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!note:^7 stored for {1}^7"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3usage:^7 !delnote <player|#id> <number|all>   (numbers: !note <player>)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "^3!delnote:^7 {1} notes deleted"
 msgstr ""
 
 #. vg_Tr
@@ -4162,7 +4207,17 @@ msgstr ""
 
 #. vg_Tr
 #: src/game/g_vg_fun_sprees.c
+msgid "^3{1}^7 has no luck: ^7{2} deaths in a row"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_sprees.c
 msgid "^1First blood:^7 {1}^7 killed {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_sprees.c
+msgid "^1First headshot:^7 {1}^7 killed {2}"
 msgstr ""
 
 #. vg_Tr
@@ -4812,6 +4867,11 @@ msgstr ""
 
 #. vg_Tr
 #: src/game/g_vg_house.c
+msgid "Names need at least {1} characters here"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
 msgid "You cannot change your name while muted"
 msgstr ""
 
@@ -4958,6 +5018,41 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_house.c
 msgid "The teams are uneven: {1} Allies, {2} Axis"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house_more.c
+msgid "You can change the team again in {1} s"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house_more.c
+msgid "Teams {1} : {2} - the next Axis player who dies helps the Allies"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house_more.c
+msgid "Teams {1} : {2} - the next Allied player who dies helps the Axis"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house_more.c
+msgid "{1}^7 plays for the Allies now, to even the teams"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house_more.c
+msgid "{1}^7 plays for the Axis now, to even the teams"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house_more.c
+msgid "The time limit can be voted from 1 to {1} minutes here"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house_more.c
+msgid "^3Last kill of the round:^7 {1}^7 killed {2}"
 msgstr ""
 
 #. vg_Tr
@@ -5538,6 +5633,51 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_mode_blueprint.c
 msgid "Blueprint"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_dm.c
+msgid "^3Deathmatch:^7 {1}^7 wins the map with {2} kills"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_dm.c
+msgid "^3Deathmatch:^7 a draw, nobody leads alone"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_dm.c
+msgid "^3Deathmatch^7 is over: normal game rules again"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_dm.c
+msgid "^3Deathmatch^7 is on: everybody against everybody"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_dm.c
+msgid "^3/kill^7 is off in this Deathmatch"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_dm.c
+msgid "Deathmatch does not run in this gametype"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_dm.c
+msgid "{1}^7 leads with {2} kills, target {3}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_dm.c
+msgid "Nobody leads alone, target {1}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_dm.c src/cgame/cg_vg_dm.c
+msgid "Deathmatch"
 msgstr ""
 
 #. vg_Tr
@@ -7264,6 +7404,14 @@ msgstr ""
 
 #: etmain/ui/ingame_vote_misc.menu etmain/ui/ingame_vote_misc_refrcon.menu
 msgid "Vote for Team Deathmatch: every enemy killed is a point, the better team wins the map"
+msgstr ""
+
+#: etmain/ui/ingame_vote_misc.menu etmain/ui/ingame_vote_misc_refrcon.menu etmain/ui/vg_adminfun.menu
+msgid "DEATHMATCH"
+msgstr ""
+
+#: etmain/ui/ingame_vote_misc.menu etmain/ui/ingame_vote_misc_refrcon.menu
+msgid "Vote for Deathmatch: everybody against everybody, who reaches the target first wins the map"
 msgstr ""
 
 #: etmain/ui/ingame_vote_misc_refrcon.menu
@@ -10306,6 +10454,10 @@ msgstr ""
 msgid "!mode tdm: Team Deathmatch - every enemy killed is a point, the better team wins the map"
 msgstr ""
 
+#: etmain/ui/vg_adminfun.menu
+msgid "!mode dm: Deathmatch - everybody against everybody, who reaches the target first wins the map"
+msgstr ""
+
 #: etmain/ui/vg_adminlevels.menu etmain/ui/vg_adminpage.h etmain/ui/vg_adminpanel.menu
 msgid "Not allowed at your admin level"
 msgstr ""
@@ -11674,6 +11826,34 @@ msgid "map %d of %d - the last one"
 msgstr ""
 
 #, c-format
+#: src/cgame/cg_vg_dm.c
+msgid "^3DEATHMATCH^7  to %d kills"
+msgstr ""
+
+#: src/cgame/cg_vg_dm.c
+msgid "^3DEATHMATCH"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_dm.c
+msgid "%s^7 leads with %d"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_dm.c
+msgid "Your kills: %d   Place %d"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_dm.c src/cgame/cg_vg_duel.c src/cgame/cg_vg_lms.c src/cgame/cg_vg_mode.c src/cgame/cg_vg_oitc.c
+msgid "%s^7 wins the map"
+msgstr ""
+
+#: src/cgame/cg_vg_dm.c src/cgame/cg_vg_juggernaut.c src/cgame/cg_vg_lms.c src/cgame/cg_vg_oitc.c
+msgid "no single winner on this map"
+msgstr ""
+
+#, c-format
 #: src/cgame/cg_vg_dogtags.c
 msgid "Dog tags: %3d    Denied: %3d"
 msgstr ""
@@ -11732,11 +11912,6 @@ msgstr ""
 
 #: src/cgame/cg_vg_duel.c src/cgame/cg_vg_hns.c src/cgame/cg_vg_lms.c src/cgame/cg_vg_mode.c src/cgame/cg_vg_oitc.c
 msgid "ROUND CANCELLED"
-msgstr ""
-
-#, c-format
-#: src/cgame/cg_vg_duel.c src/cgame/cg_vg_lms.c src/cgame/cg_vg_mode.c src/cgame/cg_vg_oitc.c
-msgid "%s^7 wins the map"
 msgstr ""
 
 #: src/cgame/cg_vg_duel.c
@@ -12023,10 +12198,6 @@ msgstr ""
 #, c-format
 #: src/cgame/cg_vg_juggernaut.c
 msgid "%s^7 wins the map with %d"
-msgstr ""
-
-#: src/cgame/cg_vg_juggernaut.c src/cgame/cg_vg_lms.c src/cgame/cg_vg_oitc.c
-msgid "no single winner on this map"
 msgstr ""
 
 #: src/cgame/cg_vg_kinds.c

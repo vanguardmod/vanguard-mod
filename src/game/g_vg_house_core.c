@@ -334,3 +334,62 @@ int vg_HS_MenuLine(const char *line, vg_smItem_t *item)
 	}
 	return 1;
 }
+
+int vg_HS_NameShort(const char *name, int min)
+{
+	int n = 0;
+
+	while (*name)
+	{
+		if (name[0] == '^' && name[1] && name[1] != '^')
+		{
+			name += 2;
+			continue;
+		}
+		if (*name != ' ')
+		{
+			n++;
+		}
+		name++;
+	}
+	return min > 0 && n < min;
+}
+
+void vg_HS_Shortcuts(char *text, int size, const char *(*value)(void *ctx, char letter), void *ctx)
+{
+	char out[1024];
+	int  n = 0;
+	char *in = text;
+
+	if (size > (int)sizeof(out))
+	{
+		size = (int)sizeof(out);
+	}
+	while (*in && n < size - 1)
+	{
+		const char *put = NULL;
+
+		if (in[0] == '[' && in[1] && in[2] == ']')
+		{
+			put = value(ctx, in[1]);
+		}
+		if (!put)
+		{
+			out[n++] = *in++;
+			continue;
+		}
+		while (*put && n < size - 1)
+		{
+			out[n++] = *put++;
+		}
+		in += 3;
+	}
+	out[n] = 0;
+	memcpy(text, out, (size_t)n + 1);
+}
+
+int vg_HS_MineCharge(int rule, int sameMan)
+{
+	/* 1 = stock: whoever takes it. 2 = only who threw it. 0 = nobody. */
+	return rule == 1 || (rule == 2 && sameMan);
+}

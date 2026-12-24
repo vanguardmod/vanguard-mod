@@ -709,6 +709,7 @@ void player_die(gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int 
 		 * off (always in cup mode). */
 		vg_FunC_SpreesPlayerDie(self, attacker, meansOfDeath);
 		vg_House_Killed(self, attacker);   /* !spree */
+		vg_HouseMore_Killed(self, attacker, meansOfDeath);   /* vg_lastkill */
 		/* vg_fun_kill_health, vg_fun_deathnade; not a second grenade next
 		 * to the one that falls out of his hand below. */
 		vg_Rule_Killed(self, attacker, meansOfDeath, self->client->ps.grenadeTimeLeft ? qtrue : qfalse);
@@ -876,7 +877,7 @@ void player_die(gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int 
 	// reward attacker for killing player on TOI area
 	if (self->client->touchingTOI || G_FindNearestTOI(self))
 	{
-		if (attackerClient && !dieFromSameTeam)
+		if (attackerClient && !dieFromSameTeam && !vg_House_Idle(self))   /* vg_xp_idle */
 		{
 			G_AddSkillPoints(attacker, SK_BATTLE_SENSE, 3.f, "kill near obj.");
 		}
@@ -2464,7 +2465,8 @@ vg_skip_legacy_hit_chain: /* VANGUARDMOD: target for multi-box success-skip (Pha
 				{
 					/* VanguardMod (v0.22.0): in a free-for-all mode a
 					 * same-team kill earns the normal kill XP. */
-					if (G_GetTeamFromEntity(inflictor) != G_GetTeamFromEntity(targ) || vg_Mode_FreeForAll())
+					if ((G_GetTeamFromEntity(inflictor) != G_GetTeamFromEntity(targ) || vg_Mode_FreeForAll())
+					    && !vg_House_Idle(targ))   /* vg_xp_idle */
 					{
 						G_AddKillSkillPoints(attacker, mod, hr, (dflags & DAMAGE_RADIUS));
 					}

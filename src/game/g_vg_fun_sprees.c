@@ -79,6 +79,8 @@ enum
 	VG_SPS_REVENGE,
 	VG_SPS_ENDED,
 	VG_SPS_REVIVE,
+	VG_SPS_DEATHS,
+	VG_SPS_HEADSHOT,
 	VG_SPS_COUNT
 };
 
@@ -90,8 +92,17 @@ static const char *s_soundCvars[VG_SPS_COUNT] =
 	"vg_fun_sprees_sound_firstblood",
 	"vg_fun_sprees_sound_revenge",
 	"vg_fun_sprees_sound_ended",
-	"vg_fun_sprees_sound_revive"
+	"vg_fun_sprees_sound_revive",
+	"vg_fun_sprees_sound_deaths",
+	"vg_fun_sprees_sound_headshot"
 };
+
+/* g_vg_admin_custom.c: a file on the disk only, never one out of a pk3. */
+FILE *vg_Admin_OpenOwnFile(const char *name);
+
+/* The operator's own texts, "" = ours (which are translated). */
+static char s_text[VG_SPT_COUNT][VG_SPT_LEN];
+static char s_textFile[MAX_QPATH];
 
 /* A configured announcement sound. path is the cvar value as typed;
  * ok says whether it passed the checks (see vg_SP_CheckSound), which
@@ -109,6 +120,7 @@ typedef struct
 	int endedMin;         /* shortest spree whose end is announced, 2..100      */
 	int multikillMs;      /* multikill window in ms, 500..10000                 */
 	int reviveStep;       /* revives between two revive-spree lines, 2..50      */
+	int deathStep;        /* deaths in a row between two lines, 2..50           */
 	int print;            /* 0 popup (cpm), 1 centre (cp), 2 chat               */
 	int maxPerSec;        /* server-wide announcement cap per second, 1..20     */
 
@@ -137,12 +149,13 @@ typedef struct
 	int multiCount;     /* length of the running multikill chain         */
 	int multiLast;      /* level.time of the last kill of that chain     */
 	int revengeOn;      /* slot + 1 of the enemy who killed us last, 0   */
+	int deaths;         /* deaths since the last enemy kill              */
 } vg_sprees_client_t;
 
 static vg_sprees_client_t s_spc[MAX_CLIENTS];
 
 /* Map-wide state. */
-static qboolean s_firstBloodDone;
+static qboolean s_firstBloodDone, s_firstHeadDone;
 /* Times of the last announcements for the per-second cap (ring). */
 #define VG_SP_RATE_RING 20
 static int s_annTimes[VG_SP_RATE_RING];
@@ -206,6 +219,55 @@ static void vg_SP_CheckSound(vg_sprees_sound_t *snd, const char *cvarName, const
 	snd->ok = qtrue;
 }
 
+/**
+ * @brief vg_fun_sprees_texts: read the operator's own texts, once per
+ *        value. A text that is not in the file stays ours.
+ */
+static void vg_SP_LoadTexts(const char *name)
+{
+	FILE *in;
+	char line[512];
+	int  got = 0, bad = 0;
+
+	if (!strcmp(name, s_textFile))
+	{
+		return;
+	}
+	Q_strncpyz(s_textFile, name, sizeof(s_textFile));
+	Com_Memset(s_text, 0, sizeof(s_text));
+	if (!name[0])
+	{
+		return;
+	}
+	if (strstr(name, "..") || strchr(name, '\\') || strchr(name, ':') || name[0] == '/' || !(in = vg_Admin_OpenOwnFile(name)))
+	{
+		G_Printf("^3VG_Spree: vg_fun_sprees_texts \"%s\" not found\n", name);
+		return;
+	}
+	while (fgets(line, sizeof(line), in))
+	{
+		int r = vg_FunC_TextLine(line, s_text);
+
+		got += r > 0;
+		bad += r < 0;
+	}
+	fclose(in);
+	G_Printf("VG_Spree: %d own texts from %s%s\n", got, name, bad ? va(", %d lines not understood", bad) : "");
+}
+
+/** @brief The operator's text for this event, or ours. */
+static const char *vg_SP_Text(int which, const char *ours, const char *name, const char *other, int count)
+{
+	static char out[256];
+
+	if (!s_text[which][0])
+	{
+		return ours;
+	}
+	vg_FunC_TextFill(s_text[which], name, other ? other : "", count, out, sizeof(out));
+	return out;
+}
+
 void vg_FunC_SpreesRefresh(void)
 {
 	char buf[MAX_QPATH];
@@ -216,6 +278,7 @@ void vg_FunC_SpreesRefresh(void)
 	s_sp.endedMin    = vg_SP_Clamp(vg_Fun_GetInt("vg_fun_sprees_ended_min", 5), 2, 100);
 	s_sp.multikillMs = vg_SP_Clamp(vg_Fun_GetInt("vg_fun_sprees_multikill_ms", 3000), 500, 10000);
 	s_sp.reviveStep  = vg_SP_Clamp(vg_Fun_GetInt("vg_fun_sprees_revive_step", 5), 2, 50);
+	s_sp.deathStep   = vg_SP_Clamp(vg_Fun_GetInt("vg_fun_sprees_death_step", 5), 2, 50);
 	s_sp.print       = vg_SP_Clamp(vg_Fun_GetInt("vg_fun_sprees_print", 0), 0, 2);
 	s_sp.maxPerSec   = vg_SP_Clamp(vg_Fun_GetInt("vg_fun_sprees_maxpersec", 4), 1, 20);
 
@@ -235,6 +298,8 @@ void vg_FunC_SpreesRefresh(void)
 	 * the three toggles above. */
 	if (s_sp.flags)
 	{
+		vg_Fun_GetString("vg_fun_sprees_texts", "", buf, sizeof(buf));
+		vg_SP_LoadTexts(buf);
 		for (i = 0; i < VG_SPS_COUNT; i++)
 		{
 			vg_Fun_GetString(s_soundCvars[i], "", buf, sizeof(buf));
@@ -254,6 +319,8 @@ void vg_FunC_SpreesInit(void)
 	Com_Memset(s_sp.sound, 0, sizeof(s_sp.sound));
 	s_annHead        = 0;
 	s_firstBloodDone = qfalse;
+	s_firstHeadDone  = qfalse;
+	s_textFile[0]    = 0;   /* read the file again: a new map, maybe new texts */
 }
 
 void vg_FunC_SpreesClientDisconnect(int clientNum)
@@ -406,8 +473,6 @@ void vg_FunC_SpreesPlayerDie(gentity_t *self, gentity_t *attacker, int meansOfDe
 	vg_sprees_client_t *v, *k = NULL;
 	char               vName[MAX_NETNAME], kName[MAX_NETNAME];
 
-	(void)meansOfDeath;
-
 	if (!s_sp.flags || !self || !self->client)
 	{
 		return;
@@ -438,13 +503,14 @@ void vg_FunC_SpreesPlayerDie(gentity_t *self, gentity_t *attacker, int meansOfDe
 		if (k)
 		{
 			vg_SP_Announce("ended", VG_SPS_ENDED,
-			               vg_Tr("^7%s^7 ended ^3%s^7's killing spree ^7(%d kills)", kName, vName, v->spreeKills),
+			               vg_SP_Text(VG_SPT_ENDED, vg_Tr("^7%s^7 ended ^3%s^7's killing spree ^7(%d kills)", kName, vName, v->spreeKills),
+			                          kName, vName, v->spreeKills),
 			               victim, v->spreeKills);
 		}
 		else
 		{
 			vg_SP_Announce("ended", VG_SPS_ENDED,
-			               vg_Tr("^3%s^7's killing spree is over ^7(%d kills)", vName, v->spreeKills),
+			               vg_SP_Text(VG_SPT_OVER, vg_Tr("^3%s^7's killing spree is over ^7(%d kills)", vName, v->spreeKills), vName, NULL, v->spreeKills),
 			               victim, v->spreeKills);
 		}
 	}
@@ -452,10 +518,23 @@ void vg_FunC_SpreesPlayerDie(gentity_t *self, gentity_t *attacker, int meansOfDe
 	v->spreeRevives = 0;
 	v->multiCount   = 0;
 
+	/* A row of deaths: every death without an enemy killed in between. */
+	if (meansOfDeath != MOD_SWITCHTEAM)
+	{
+		v->deaths++;
+		if ((s_sp.flags & VG_SPREE_F_DEATHS) && v->deaths % s_sp.deathStep == 0)
+		{
+			vg_SP_Announce("deaths", VG_SPS_DEATHS,
+			               vg_SP_Text(VG_SPT_DEATHS, vg_Tr("^3%s^7 has no luck: ^7%d deaths in a row", vName, v->deaths), vName, k ? kName : NULL, v->deaths),
+			               victim, v->deaths);
+		}
+	}
+
 	if (!k)
 	{
 		return;   /* no enemy credit: nothing else to count */
 	}
+	k->deaths = 0;
 
 	/* 2. First blood: the first enemy kill of the round. */
 	if (!s_firstBloodDone)
@@ -464,7 +543,18 @@ void vg_FunC_SpreesPlayerDie(gentity_t *self, gentity_t *attacker, int meansOfDe
 		if (s_sp.flags & VG_SPREE_F_FIRSTBLOOD)
 		{
 			vg_SP_Announce("firstblood", VG_SPS_FIRSTBLOOD,
-			               vg_Tr("^1First blood:^7 %s^7 killed %s", kName, vName), killer, 1);
+			               vg_SP_Text(VG_SPT_FIRSTBLOOD, vg_Tr("^1First blood:^7 %s^7 killed %s", kName, vName), kName, vName, 1), killer, 1);
+		}
+	}
+
+	/* First kill by a head shot (sound1to2 is the region of the last hit). */
+	if (!s_firstHeadDone && GetMODTableData(meansOfDeath)->hasHitRegion && self->sound1to2 == HR_HEAD)
+	{
+		s_firstHeadDone = qtrue;
+		if (s_sp.flags & VG_SPREE_F_HEADSHOT)
+		{
+			vg_SP_Announce("headshot", VG_SPS_HEADSHOT,
+			               vg_SP_Text(VG_SPT_HEADSHOT, vg_Tr("^1First headshot:^7 %s^7 killed %s", kName, vName), kName, vName, 1), killer, 1);
 		}
 	}
 
@@ -475,7 +565,7 @@ void vg_FunC_SpreesPlayerDie(gentity_t *self, gentity_t *attacker, int meansOfDe
 		if (s_sp.flags & VG_SPREE_F_REVENGE)
 		{
 			vg_SP_Announce("revenge", VG_SPS_REVENGE,
-			               vg_Tr("^3Revenge!^7 %s^7 got even with %s", kName, vName), killer, 1);
+			               vg_SP_Text(VG_SPT_REVENGE, vg_Tr("^3Revenge!^7 %s^7 got even with %s", kName, vName), kName, vName, 1), killer, 1);
 		}
 	}
 	/* The victim now wants revenge on his killer (replaces an older
@@ -494,7 +584,8 @@ void vg_FunC_SpreesPlayerDie(gentity_t *self, gentity_t *attacker, int meansOfDe
 		if (idx >= 0)
 		{
 			vg_SP_Announce("multikill", VG_SPS_MULTIKILL,
-			               vg_SP_MultikillText(idx, kName, k->multiCount), killer, k->multiCount);
+			               vg_SP_Text(VG_SPT_MULTI2 + MIN(idx, 4), vg_SP_MultikillText(idx, kName, k->multiCount), kName, vName, k->multiCount),
+			               killer, k->multiCount);
 		}
 	}
 	if (s_sp.flags & VG_SPREE_F_SPREE)
@@ -504,7 +595,8 @@ void vg_FunC_SpreesPlayerDie(gentity_t *self, gentity_t *attacker, int meansOfDe
 		if (tier)
 		{
 			vg_SP_Announce("spree", VG_SPS_SPREE,
-			               vg_SP_SpreeText(tier, kName, k->spreeKills), killer, k->spreeKills);
+			               vg_SP_Text(VG_SPT_SPREE1 + MIN(tier, 6) - 1, vg_SP_SpreeText(tier, kName, k->spreeKills), kName, vName, k->spreeKills),
+			               killer, k->spreeKills);
 		}
 	}
 }
@@ -535,7 +627,8 @@ void vg_FunC_SpreesRevive(gentity_t *medic, gentity_t *revived)
 	if (vg_FunC_SpreeTier(c->spreeRevives, s_sp.reviveStep))
 	{
 		vg_SP_Announce("revive", VG_SPS_REVIVE,
-		               vg_Tr("^2%s^2 is on a revive spree! ^7(%d revives)", medic->client->pers.netname, c->spreeRevives),
+		               vg_SP_Text(VG_SPT_REVIVES, vg_Tr("^2%s^2 is on a revive spree! ^7(%d revives)", medic->client->pers.netname, c->spreeRevives),
+		                          medic->client->pers.netname, NULL, c->spreeRevives),
 		               m, c->spreeRevives);
 	}
 }

@@ -3420,6 +3420,11 @@ static void CG_ServerCommand(void)
 		return;
 	}
 	/* VanguardMod dynamite list (cg_vg_extras.c). */
+	/* VanguardMod Deathmatch: own kills and place (cg_vg_dm.c). */
+	if (CG_VG_Dm_ServerCommand(cmd))
+	{
+		return;
+	}
 	if (CG_VG_Extras_ServerCommand(cmd))
 	{
 		return;

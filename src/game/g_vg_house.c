@@ -87,7 +87,19 @@ static const struct
 	{ "vg_watermark_time",      "0 0" },
 	{ "vg_dropmsg",             ""    },
 	{ "vg_admin_hidden",        ""    },
-	{ "vg_servermenu",          "0"   }
+	{ "vg_servermenu",          "0"   },
+	{ "vg_lastkill",            "0"   },
+	{ "vg_start_sound",         ""    },
+	{ "vg_balance",             "0"   },
+	{ "vg_balance_time",        "30"  },
+	{ "vg_chat_shortcuts",      "0"   },
+	{ "vg_name_min",            "0"   },
+	{ "vg_teamchange_wait",     "0"   },
+	{ "vg_empty_time",          "0"   },
+	{ "vg_empty_exec",          ""    },
+	{ "vg_xp_idle",             "0"   },
+	{ "vg_vote_timelimit_max",  "0"   },
+	{ "vg_mine_charge",         "1"   }
 };
 
 qboolean G_ClientIsFlooding(gentity_t *ent);   /* g_cmds_ext.c */
@@ -302,6 +314,7 @@ void vg_House_Init(void)
 	vg_HS_Read();
 	vg_HS_LoadMenu();
 	vg_HS_LoadVotes();
+	vg_HouseMore_Init();
 }
 
 /* ------------------------------------------------------------------ */
@@ -395,13 +408,23 @@ void vg_House_Name(int slot, const char *oldName, char *name, int size)
 	vg_housePlayer_t *p;
 	const char       *why = NULL;
 
+	/* On the way in there is no old name to go back to. */
+	if (!oldName[0] && !(ent->r.svFlags & SVF_BOT) && vg_HS_NameShort(name, vg_House(VG_HS_NAME_MIN)))
+	{
+		Com_sprintf(name, (size_t)size, "Player %d", slot + 1);
+		return;
+	}
 	if (!ent->client || ent->client->pers.connected != CON_CONNECTED || (ent->r.svFlags & SVF_BOT) || !oldName[0]
-	    || !strcmp(oldName, name) || (vg_House(VG_HS_RENAME_MAX) < 0 && vg_House(VG_HS_MUTE_RENAME)))
+	    || !strcmp(oldName, name) || (vg_House(VG_HS_RENAME_MAX) < 0 && vg_House(VG_HS_MUTE_RENAME) && vg_House(VG_HS_NAME_MIN) <= 0))
 	{
 		return;
 	}
 	p = vg_HS_Player(ent);
-	if (!vg_House(VG_HS_MUTE_RENAME) && ent->client->sess.muted)
+	if (vg_HS_NameShort(name, vg_House(VG_HS_NAME_MIN)))
+	{
+		why = vg_Tr("Names need at least %d characters here", vg_House(VG_HS_NAME_MIN));
+	}
+	else if (!vg_House(VG_HS_MUTE_RENAME) && ent->client->sess.muted)
 	{
 		why = vg_Tr("You cannot change your name while muted");
 	}
@@ -1206,6 +1229,7 @@ void vg_House_Frame(void)
 		vg_HS_PlayerCfg();
 		vg_HS_Uneven();
 	}
+	vg_HouseMore_Frame();
 	for (i = 0; i < level.maxclients; i++)
 	{
 		gentity_t        *ent = &g_entities[i];

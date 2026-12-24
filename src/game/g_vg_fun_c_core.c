@@ -31,6 +31,9 @@
  * vanguard-dev research/fun-feature-catalogue.md were used, no code.
  */
 
+#include <stdio.h>
+#include <string.h>
+
 #include "g_vg_fun_c_core.h"
 
 int vg_FunC_SpreeTier(int kills, int step)
@@ -167,4 +170,94 @@ int vg_FunC_Metres(float units, float unitsPerMetre)
 		units = -units;
 	}
 	return (int)(units / unitsPerMetre + 0.5f);
+}
+
+static const char *s_textKeys[VG_SPT_COUNT] =
+{
+	"spree1", "spree2", "spree3", "spree4", "spree5", "spree6",
+	"kills2", "kills3", "kills4", "kills5", "kills6",
+	"firstblood", "headshot", "revenge", "ended", "over", "revives", "deaths"
+};
+
+const char *vg_FunC_TextKey(int i)
+{
+	return i >= 0 && i < VG_SPT_COUNT ? s_textKeys[i] : "";
+}
+
+int vg_FunC_TextLine(const char *line, char table[VG_SPT_COUNT][VG_SPT_LEN])
+{
+	const char *eq;
+	int        i, n = 0, len;
+
+	while (*line == ' ' || *line == '\t')
+	{
+		line++;
+	}
+	if (!line[0] || line[0] == '#' || line[0] == '/' || line[0] == '\r' || line[0] == '\n')
+	{
+		return 0;
+	}
+	eq = strchr(line, '=');
+	if (!eq)
+	{
+		return -1;
+	}
+	len = (int)(eq - line);
+	while (len > 0 && (line[len - 1] == ' ' || line[len - 1] == '\t'))
+	{
+		len--;
+	}
+	for (i = 0; i < VG_SPT_COUNT; i++)
+	{
+		if ((int)strlen(s_textKeys[i]) == len && !strncmp(s_textKeys[i], line, (size_t)len))
+		{
+			break;
+		}
+	}
+	if (i == VG_SPT_COUNT)
+	{
+		return -1;
+	}
+	for (eq++; *eq == ' ' || *eq == '\t'; eq++)
+	{
+	}
+	/* Nothing that would end the server command or be read as a format. */
+	for (; *eq && *eq != '\r' && *eq != '\n' && n < VG_SPT_LEN - 1; eq++)
+	{
+		table[i][n++] = (*eq == '"' || *eq == '%' || *eq == ';' || *eq == '\\' || (unsigned char)*eq < ' ') ? ' ' : *eq;
+	}
+	while (n > 0 && table[i][n - 1] == ' ')
+	{
+		n--;
+	}
+	table[i][n] = 0;
+	return 1;
+}
+
+void vg_FunC_TextFill(const char *text, const char *name, const char *other, int count, char *out, int size)
+{
+	char num[16];
+	int  n = 0;
+
+	sprintf(num, "%d", count);
+	while (*text && n < size - 1)
+	{
+		const char *put = NULL;
+
+		if (text[0] == '[' && text[1] && text[2] == ']')
+		{
+			put = text[1] == 'n' ? name : (text[1] == 'o' ? other : (text[1] == 'k' ? num : NULL));
+		}
+		if (!put)
+		{
+			out[n++] = *text++;
+			continue;
+		}
+		while (*put && n < size - 1)
+		{
+			out[n++] = *put++;
+		}
+		text += 3;
+	}
+	out[n] = 0;
 }

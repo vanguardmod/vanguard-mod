@@ -574,7 +574,7 @@ menuDef {
 // cup server (CV_SVF_MODE, src/game/g_vote.c G_voteFlags). //
 	VG_SECTION(VG_CX, 347, VG_CW, _("GAME MODE"))
 	itemDef {
-		rect		$evalfloat(GRID_X(0)) $evalfloat(367+0*22) $evalfloat(GRID_W) $evalfloat(18)
+		rect		$evalfloat(GRID_X(0)) $evalfloat(367+0*20) $evalfloat(GRID_W) $evalfloat(18)
 		type		ITEM_TYPE_TEXT
 		text		_("NORMAL GAME")
 		textfont	UI_FONT_ARIBLK_16
@@ -591,9 +591,9 @@ menuDef {
 		visible		1
 		decoration
 	}
-	VG_BUTTON("vgb_mode0", GRID_X(0), 367+0*22, GRID_W, 18, _("NORMAL GAME"), .17, exec "cmd callvote mode none" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote to end the game mode and play the normal game"))
+	VG_BUTTON("vgb_mode0", GRID_X(0), 367+0*20, GRID_W, 18, _("NORMAL GAME"), .17, exec "cmd callvote mode none" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote to end the game mode and play the normal game"))
 	itemDef {
-		rect		$evalfloat(GRID_X(1)) $evalfloat(367+0*22) $evalfloat(GRID_W) $evalfloat(18)
+		rect		$evalfloat(GRID_X(1)) $evalfloat(367+0*20) $evalfloat(GRID_W) $evalfloat(18)
 		type		ITEM_TYPE_TEXT
 		text		_("HIDE 'N SEEK")
 		textfont	UI_FONT_ARIBLK_16
@@ -610,9 +610,9 @@ menuDef {
 		visible		1
 		decoration
 	}
-	VG_BUTTON("vgb_mode1", GRID_X(1), 367+0*22, GRID_W, 18, _("HIDE 'N SEEK"), .17, exec "cmd callvote mode hns" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for the Hide 'n Seek game mode"))
+	VG_BUTTON("vgb_mode1", GRID_X(1), 367+0*20, GRID_W, 18, _("HIDE 'N SEEK"), .17, exec "cmd callvote mode hns" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for the Hide 'n Seek game mode"))
 	itemDef {
-		rect		$evalfloat(GRID_X(2)) $evalfloat(367+0*22) $evalfloat(GRID_W) $evalfloat(18)
+		rect		$evalfloat(GRID_X(2)) $evalfloat(367+0*20) $evalfloat(GRID_W) $evalfloat(18)
 		type		ITEM_TYPE_TEXT
 		text		_("GUN GAME")
 		textfont	UI_FONT_ARIBLK_16
@@ -629,9 +629,9 @@ menuDef {
 		visible		1
 		decoration
 	}
-	VG_BUTTON("vgb_mode2", GRID_X(2), 367+0*22, GRID_W, 18, _("GUN GAME"), .17, exec "cmd callvote mode gungame" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for the Gun Game mode: every kill gives the next weapon of the ladder"))
+	VG_BUTTON("vgb_mode2", GRID_X(2), 367+0*20, GRID_W, 18, _("GUN GAME"), .17, exec "cmd callvote mode gungame" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for the Gun Game mode: every kill gives the next weapon of the ladder"))
 	itemDef {
-		rect		$evalfloat(GRID_X(3)) $evalfloat(367+0*22) $evalfloat(GRID_W) $evalfloat(18)
+		rect		$evalfloat(GRID_X(3)) $evalfloat(367+0*20) $evalfloat(GRID_W) $evalfloat(18)
 		type		ITEM_TYPE_TEXT
 		text		_("ZOMBIE")
 		textfont	UI_FONT_ARIBLK_16
@@ -648,9 +648,9 @@ menuDef {
 		visible		1
 		decoration
 	}
-	VG_BUTTON("vgb_mode3", GRID_X(3), 367+0*22, GRID_W, 18, _("ZOMBIE"), .17, exec "cmd callvote mode zombie" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for the Zombie mode: patient zero infects the humans, the dead rise as zombies"))
+	VG_BUTTON("vgb_mode3", GRID_X(3), 367+0*20, GRID_W, 18, _("ZOMBIE"), .17, exec "cmd callvote mode zombie" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for the Zombie mode: patient zero infects the humans, the dead rise as zombies"))
 	itemDef {
-		rect		$evalfloat(GRID_X(0)) $evalfloat(367+1*22) $evalfloat(GRID_W) $evalfloat(18)
+		rect		$evalfloat(GRID_X(0)) $evalfloat(367+1*20) $evalfloat(GRID_W) $evalfloat(18)
 		type		ITEM_TYPE_TEXT
 		text		_("TRICKJUMP")
 		textfont	UI_FONT_ARIBLK_16
@@ -667,9 +667,9 @@ menuDef {
 		visible		1
 		decoration
 	}
-	VG_BUTTON("vgb_mode4", GRID_X(0), 367+1*22, GRID_W, 18, _("TRICKJUMP"), .17, exec "cmd callvote mode trickjump" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for the Trickjump mode: no damage, timed runs over the course, /save and /load"))
+	VG_BUTTON("vgb_mode4", GRID_X(0), 367+1*20, GRID_W, 18, _("TRICKJUMP"), .17, exec "cmd callvote mode trickjump" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for the Trickjump mode: no damage, timed runs over the course, /save and /load"))
 	itemDef {
-		rect		$evalfloat(GRID_X(1)) $evalfloat(367+1*22) $evalfloat(GRID_W) $evalfloat(18)
+		rect		$evalfloat(GRID_X(1)) $evalfloat(367+1*20) $evalfloat(GRID_W) $evalfloat(18)
 		type		ITEM_TYPE_TEXT
 		text		_("LAST MAN STANDING")
 		textfont	UI_FONT_ARIBLK_16
@@ -686,9 +686,9 @@ menuDef {
 		visible		1
 		decoration
 	}
-	VG_BUTTON("vgb_mode5", GRID_X(1), 367+1*22, GRID_W, 18, _("LAST MAN STANDING"), .17, exec "cmd callvote mode lms" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for Last Man Standing: no respawn, the last one standing wins the round"))
+	VG_BUTTON("vgb_mode5", GRID_X(1), 367+1*20, GRID_W, 18, _("LAST MAN STANDING"), .17, exec "cmd callvote mode lms" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for Last Man Standing: no respawn, the last one standing wins the round"))
 	itemDef {
-		rect		$evalfloat(GRID_X(2)) $evalfloat(367+1*22) $evalfloat(GRID_W) $evalfloat(18)
+		rect		$evalfloat(GRID_X(2)) $evalfloat(367+1*20) $evalfloat(GRID_W) $evalfloat(18)
 		type		ITEM_TYPE_TEXT
 		text		_("1V1 DUEL")
 		textfont	UI_FONT_ARIBLK_16
@@ -705,9 +705,9 @@ menuDef {
 		visible		1
 		decoration
 	}
-	VG_BUTTON("vgb_mode6", GRID_X(2), 367+1*22, GRID_W, 18, _("1V1 DUEL"), .17, exec "cmd callvote mode duel" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for the 1v1 Duel mode: two players fight, the others queue with /duel"))
+	VG_BUTTON("vgb_mode6", GRID_X(2), 367+1*20, GRID_W, 18, _("1V1 DUEL"), .17, exec "cmd callvote mode duel" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for the 1v1 Duel mode: two players fight, the others queue with /duel"))
 	itemDef {
-		rect		$evalfloat(GRID_X(3)) $evalfloat(367+1*22) $evalfloat(GRID_W) $evalfloat(18)
+		rect		$evalfloat(GRID_X(3)) $evalfloat(367+1*20) $evalfloat(GRID_W) $evalfloat(18)
 		type		ITEM_TYPE_TEXT
 		text		_("ONE IN THE CHAMBER")
 		textfont	UI_FONT_ARIBLK_16
@@ -724,9 +724,9 @@ menuDef {
 		visible		1
 		decoration
 	}
-	VG_BUTTON("vgb_mode7", GRID_X(3), 367+1*22, GRID_W, 18, _("ONE IN THE CHAMBER"), .17, exec "cmd callvote mode oitc" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for One in the Chamber: knife and one bullet, a pistol hit kills, a kill gives the bullet back"))
+	VG_BUTTON("vgb_mode7", GRID_X(3), 367+1*20, GRID_W, 18, _("ONE IN THE CHAMBER"), .17, exec "cmd callvote mode oitc" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for One in the Chamber: knife and one bullet, a pistol hit kills, a kill gives the bullet back"))
 	itemDef {
-		rect		$evalfloat(GRID_X(0)) $evalfloat(367+2*22) $evalfloat(GRID_W) $evalfloat(18)
+		rect		$evalfloat(GRID_X(0)) $evalfloat(367+2*20) $evalfloat(GRID_W) $evalfloat(18)
 		type		ITEM_TYPE_TEXT
 		text		_("JUGGERNAUT")
 		textfont	UI_FONT_ARIBLK_16
@@ -743,9 +743,9 @@ menuDef {
 		visible		1
 		decoration
 	}
-	VG_BUTTON("vgb_mode8", GRID_X(0), 367+2*22, GRID_W, 18, _("JUGGERNAUT"), .17, exec "cmd callvote mode juggernaut" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for Juggernaut: one strong player wears the crown, whoever kills him takes it"))
+	VG_BUTTON("vgb_mode8", GRID_X(0), 367+2*20, GRID_W, 18, _("JUGGERNAUT"), .17, exec "cmd callvote mode juggernaut" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for Juggernaut: one strong player wears the crown, whoever kills him takes it"))
 	itemDef {
-		rect		$evalfloat(GRID_X(1)) $evalfloat(367+2*22) $evalfloat(GRID_W) $evalfloat(18)
+		rect		$evalfloat(GRID_X(1)) $evalfloat(367+2*20) $evalfloat(GRID_W) $evalfloat(18)
 		type		ITEM_TYPE_TEXT
 		text		_("FREEZE TAG")
 		textfont	UI_FONT_ARIBLK_16
@@ -762,9 +762,9 @@ menuDef {
 		visible		1
 		decoration
 	}
-	VG_BUTTON("vgb_mode9", GRID_X(1), 367+2*22, GRID_W, 18, _("FREEZE TAG"), .17, exec "cmd callvote mode freezetag" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for Freeze Tag: killed players freeze, team mates thaw them, freeze the whole enemy team to win the round"))
+	VG_BUTTON("vgb_mode9", GRID_X(1), 367+2*20, GRID_W, 18, _("FREEZE TAG"), .17, exec "cmd callvote mode freezetag" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for Freeze Tag: killed players freeze, team mates thaw them, freeze the whole enemy team to win the round"))
 	itemDef {
-		rect		$evalfloat(GRID_X(2)) $evalfloat(367+2*22) $evalfloat(GRID_W) $evalfloat(18)
+		rect		$evalfloat(GRID_X(2)) $evalfloat(367+2*20) $evalfloat(GRID_W) $evalfloat(18)
 		type		ITEM_TYPE_TEXT
 		text		_("BLUEPRINT")
 		textfont	UI_FONT_ARIBLK_16
@@ -781,9 +781,9 @@ menuDef {
 		visible		1
 		decoration
 	}
-	VG_BUTTON("vgb_mode10", GRID_X(2), 367+2*22, GRID_W, 18, _("BLUEPRINT"), .17, exec "cmd callvote mode blueprint" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for Blueprint: hold the Foundry, haul salvage, build your structure and power it on first"))
+	VG_BUTTON("vgb_mode10", GRID_X(2), 367+2*20, GRID_W, 18, _("BLUEPRINT"), .17, exec "cmd callvote mode blueprint" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for Blueprint: hold the Foundry, haul salvage, build your structure and power it on first"))
 	itemDef {
-		rect		$evalfloat(GRID_X(3)) $evalfloat(367+2*22) $evalfloat(GRID_W) $evalfloat(18)
+		rect		$evalfloat(GRID_X(3)) $evalfloat(367+2*20) $evalfloat(GRID_W) $evalfloat(18)
 		type		ITEM_TYPE_TEXT
 		text		_("TEAM DEATHMATCH")
 		textfont	UI_FONT_ARIBLK_16
@@ -800,7 +800,26 @@ menuDef {
 		visible		1
 		decoration
 	}
-	VG_BUTTON("vgb_mode11", GRID_X(3), 367+2*22, GRID_W, 18, _("TEAM DEATHMATCH"), .17, exec "cmd callvote mode tdm" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for Team Deathmatch: every enemy killed is a point, the better team wins the map"))
+	VG_BUTTON("vgb_mode11", GRID_X(3), 367+2*20, GRID_W, 18, _("TEAM DEATHMATCH"), .17, exec "cmd callvote mode tdm" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for Team Deathmatch: every enemy killed is a point, the better team wins the map"))
+	itemDef {
+		rect		$evalfloat(GRID_X(0)) $evalfloat(367+3*20) $evalfloat(GRID_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("DEATHMATCH")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.17
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((GRID_W)*.5)
+		textaligny	$evalfloat((18)*.5+.17*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_mode12", GRID_X(0), 367+3*20, GRID_W, 18, _("DEATHMATCH"), .17, exec "cmd callvote mode dm" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for Deathmatch: everybody against everybody, who reaches the target first wins the map"))
 
 	VG_FOOTER(2)
 }

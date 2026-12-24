@@ -3097,9 +3097,12 @@ thrown knives and poison have settings of their own.
 
 | Cvar | Default | Range | Meaning |
 |---|---|---|---|
-| `vg_fun_headshot_min` | 0 | 0..500 | A headshot does at least this much (0 = stock: 50 with `vanguard_hitbox_mode 0`, no minimum with the hit regions) |
-| `vg_fun_headshot_ratio` | 0 | 0..20 | Headshot multiplier (0 = stock: 2, or `vanguard_dmg_head`) |
+| `vg_fun_headshot_min` | 0 | 0..500 | A headshot does at least this much (0 = stock: 50 with `vanguard_hitbox_mode 0`, no minimum with the hit regions). The headshot multiplier is `vanguard_dmg_head` |
 | `vg_fun_adrenaline_damage` | 50 | 0..100 | Percent of the damage that gets through adrenaline |
+
+*Deutsch:* `vg_fun_headshot_min` ist der Mindestschaden eines Kopftreffers
+(0 = unverändert). Den Kopfschuss-Faktor stellt man wie bisher mit
+`vanguard_dmg_head` ein.
 
 ### Medics, cabinets, stamina
 

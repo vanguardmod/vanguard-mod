@@ -283,7 +283,6 @@ static const char *const s_whitelist[] =
 	"vg_fun_dmg_artillery",
 	"vg_fun_radius_artillery",
 	"vg_fun_headshot_min",
-	"vg_fun_headshot_ratio",
 	"vg_fun_adrenaline_damage",
 	"vg_fun_medicregen",
 	"vg_fun_medicregen_high",

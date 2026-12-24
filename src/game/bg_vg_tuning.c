@@ -90,20 +90,9 @@ float vg_TU_Radius(float radius, int stock, int custom)
 	return radius < 1.0f ? 1.0f : radius;   /* the callers divide by it */
 }
 
-int vg_TU_Headshot(int body, int stockHead, int min, float ratio, int stockMin)
+int vg_TU_Headshot(int stockHead, int min)
 {
-	int r;
-
-	if (min <= 0 && ratio <= 0.0f)
-	{
-		return stockHead;
-	}
-	r = ratio > 0.0f ? (int)((float)body * ratio) : stockHead;
-	if (min <= 0)
-	{
-		min = stockMin;
-	}
-	return r < min ? min : r;
+	return (min > 0 && stockHead < min) ? min : stockHead;
 }
 
 int vg_TU_Reflect(int damage, float factor)

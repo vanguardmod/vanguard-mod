@@ -2019,9 +2019,13 @@ void G_DamageExt(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec
 			mult      = vg_Hitbox_DamageMultiplierFor(mdx_ip);
 			mapped_hr = vg_Hitbox_RegionFor(mdx_ip);
 
-			/* VanguardMod fun mode: vg_fun_headshot_min / _ratio (stock:
-			 * vanguard_dmg_head and no minimum with this hit detection). */
-			take = mdx_ip == IMPACTPOINT_HEAD ? vg_Tune_Headshot(take, (int)(take * mult), 0) : (int)(take * mult);
+			take = (int)(take * mult);
+			/* VanguardMod fun mode: vg_fun_headshot_min (0 = this hit
+			 * detection has no minimum, nothing changes). */
+			if (mdx_ip == IMPACTPOINT_HEAD)
+			{
+				take = vg_Tune_Headshot(take);
+			}
 
 			if (mdx_ip == IMPACTPOINT_HEAD)
 			{
@@ -2091,7 +2095,7 @@ void G_DamageExt(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec
 		// FIXME: also when damage is 0 ?
 		// head shots, all weapons, do minimum 50 points damage
 		// sniper rifles can do full-kill (and knock into limbo)
-		take = vg_Tune_Headshot(take, MAX(50, take * 2), 50);   /* VanguardMod fun: vg_fun_headshot_min / _ratio */
+		take = vg_Tune_Headshot(MAX(50, take * 2));   /* VanguardMod fun: vg_fun_headshot_min */
 
 		if (dflags & DAMAGE_DISTANCEFALLOFF)
 		{

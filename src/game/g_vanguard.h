@@ -981,7 +981,7 @@ int vg_Tune_Damage(struct gentity_s *targ, struct gentity_s *inflictor, struct g
 /** @brief Blast radius that counts for players (vg_fun_radius_*). */
 float vg_Tune_PlayerRadius(meansOfDeath_t mod, float radius);
 /** @brief Headshot damage; stockHead = what the hit detection computed. */
-int vg_Tune_Headshot(int body, int stockHead, int stockMin);
+int vg_Tune_Headshot(int stockHead);
 int vg_Tune_Adrenaline(int take);
 /** @brief HP a medic heals himself per second, high = above 90 %. */
 int vg_Tune_MedicRegen(qboolean high);

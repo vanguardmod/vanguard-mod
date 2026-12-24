@@ -52,7 +52,6 @@ static struct
 	int dmg[VG_DG_COUNT];
 	int radius[VG_DG_COUNT];
 	int headMin;
-	float headRatio;
 	int adrenaline;               /* percent of the damage that gets through */
 	int regenLow, regenHigh;      /* medic: HP per second below / above 90 % */
 	int regenPause;               /* ms without self-healing after a hit */
@@ -79,7 +78,6 @@ void vg_Tune_RegisterCvars(void)
 		}
 	}
 	vg_Fun_RegisterCvar("vg_fun_headshot_min",      "0",   CVAR_ARCHIVE);
-	vg_Fun_RegisterCvar("vg_fun_headshot_ratio",    "0",   CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_adrenaline_damage", "50",  CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_medicregen",        "3",   CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_medicregen_high",   "2",   CVAR_ARCHIVE);
@@ -118,7 +116,6 @@ void vg_Tune_Refresh(void)
 	}
 
 	s_tu.headMin     = (int)Com_Clamp(0, 500, vg_Fun_GetInt("vg_fun_headshot_min", 0));
-	s_tu.headRatio   = Com_Clamp(0.0f, 20.0f, vg_Fun_GetFloat("vg_fun_headshot_ratio", 0.0f));
 	s_tu.adrenaline  = (int)Com_Clamp(0, 100, vg_Fun_GetInt("vg_fun_adrenaline_damage", 50));
 	s_tu.regenLow    = (int)Com_Clamp(0, 50, vg_Fun_GetInt("vg_fun_medicregen", 3));
 	s_tu.regenHigh   = (int)Com_Clamp(0, 50, vg_Fun_GetInt("vg_fun_medicregen_high", 2));
@@ -279,9 +276,9 @@ float vg_Tune_PlayerRadius(meansOfDeath_t mod, float radius)
 	return vg_TU_Radius(radius, GetWeaponTableData(rep)->splashRadius, s_tu.radius[group]);
 }
 
-int vg_Tune_Headshot(int body, int stockHead, int stockMin)
+int vg_Tune_Headshot(int stockHead)
 {
-	return vg_TU_Headshot(body, stockHead, s_tu.headMin, s_tu.headRatio, stockMin);
+	return vg_TU_Headshot(stockHead, s_tu.headMin);
 }
 
 int vg_Tune_Adrenaline(int take)
@@ -381,7 +378,7 @@ void vg_Tune_AddInfo(char *buf, int size)
 #define VG_TU_ADD(text) \
 	do { if (buf[0]) { Q_strcat(buf, size, ", "); } Q_strcat(buf, size, (text)); } while (0)
 
-	if (s_tu.anyDamage || s_tu.headMin > 0 || s_tu.headRatio > 0.0f || s_tu.adrenaline != 50)
+	if (s_tu.anyDamage || s_tu.headMin > 0 || s_tu.adrenaline != 50)
 	{
 		VG_TU_ADD(vg_Tr("changed weapon damage"));
 	}

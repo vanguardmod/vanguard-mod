@@ -78,7 +78,7 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   `_time`, `_radius`, `_compost`; `vg_censor`, `vg_censor_names`, `_allow`,
   `_tolerant`, `_penalty`, `_mutetime`, `_xp`; player side `cg_vgTdmHud`,
   `cg_vgDangerZones`; `vg_fun_dmg_*`, `vg_fun_radius_*`, `vg_fun_headshot_min`,
-  `vg_fun_headshot_ratio`, `vg_fun_adrenaline_damage`, `vg_fun_medicregen`,
+  `vg_fun_adrenaline_damage`, `vg_fun_medicregen`,
   `_high`, `_pause`, `vg_fun_cabinet_health`, `vg_fun_cabinet_ammo`,
   `vg_fun_stamina`, `vg_fun_reflect`, `vg_fun_reflect_weapons`,
   `vg_fun_hitvolume`; `vg_mode_trickjump_ghost`; player side `cg_vgTjKeys`,

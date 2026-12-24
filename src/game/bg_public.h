@@ -1084,7 +1084,14 @@ typedef enum
 	 * (g_vg_fun_tripmine.c). */
 	WP_VG_TRIPMINE,            ///< 57
 
-	WP_NUM_WEAPONS             ///< 58
+	/* VanguardMod fun mode (bg_vg_arsenal.h), appended for the same
+	 * reason. The PPSh is a primary that both teams can have
+	 * (vg_fun_ppsh); the bundle grenade is a soldier's charge against
+	 * light vehicles (vg_fun_bundle). */
+	WP_VG_PPSH,                ///< 58
+	WP_VG_BUNDLE,              ///< 59
+
+	WP_NUM_WEAPONS             ///< 60
 	///< NOTE: this cannot be larger than 64 for AI/player weapons!
 } weapon_t;
 
@@ -1321,6 +1328,10 @@ typedef enum
 	/* VanguardMod v0.15.0: kills by a fun-mode trip mine (own kill
 	 * feed line and icon instead of the landmine's). Appended last. */
 	MOD_VG_TRIPMINE,
+
+	/* VanguardMod fun mode: PPSh and bundle grenade. Appended last. */
+	MOD_VG_PPSH,
+	MOD_VG_BUNDLE,
 
 	MOD_NUM_MODS
 
@@ -2066,6 +2077,11 @@ typedef enum extWeaponStats_e
 	WS_K43,            ///< 25
 	WS_MP34,           ///< 26
 	WS_SYRINGE,        ///< 27
+	/* VanguardMod: appended, so the numbers in recorded stat lines and
+	 * demos keep their meaning (one bit each in a 32 bit mask: room for
+	 * two more). */
+	WS_VG_PPSH,        ///< 28
+	WS_VG_BUNDLE,      ///< 29
 
 	WS_MAX
 } extWeaponStats_t;
@@ -2209,6 +2225,7 @@ typedef enum item_s
 	ITEM_AMMO_30CAL_LARGE,
 	ITEM_RED_FLAG,
 	ITEM_BLUE_FLAG,
+	ITEM_WEAPON_VG_PPSH,      ///< VanguardMod fun mode, appended: item numbers go over the network
 	ITEM_MAX_ITEMS,
 
 } item_t;

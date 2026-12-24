@@ -1967,6 +1967,7 @@ team_t G_GetTeamFromEntity(gentity_t *ent)
 		case MOD_SATCHEL:
 		case MOD_DYNAMITE:
 		case MOD_LANDMINE:
+		case MOD_VG_BUNDLE:   /* VanguardMod: spares the own truck like a grenade */
 			return ent->s.teamNum;
 		default:
 			break;

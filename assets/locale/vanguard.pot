@@ -41,6 +41,16 @@ msgid "was caught by his own trip mine"
 msgstr ""
 
 #. vg_Tr
+#: src/game/bg_misc.c
+msgid "'s PPSh"
+msgstr ""
+
+#. vg_Tr
+#: src/game/bg_misc.c
+msgid "'s bundle grenade"
+msgstr ""
+
+#. vg_Tr
 #: src/game/bg_vg_blueprint.c
 msgid "Frame"
 msgstr ""
@@ -3101,6 +3111,16 @@ msgid "^7Not enough charge for adrenaline yet."
 msgstr ""
 
 #. vg_Tr
+#: src/game/g_vg_fun_arsenal.c
+msgid "PPSh"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_arsenal.c
+msgid "bundle grenades"
+msgstr ""
+
+#. vg_Tr
 #: src/game/g_vg_fun_classsteal.c
 msgid "^7You are now a ^3Soldier^7 (taken over from {1}^7)"
 msgstr ""
@@ -4598,6 +4618,11 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_funmods.c
 msgid "sten"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_funmods.c
+msgid "ppsh"
 msgstr ""
 
 #. vg_Tr

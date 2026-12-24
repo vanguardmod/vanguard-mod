@@ -1159,7 +1159,7 @@ typedef struct
 } demoBackwardsCompat_t;
 
 #define MAX_WEAP_BANKS_MP          10
-#define MAX_WEAPS_IN_BANK_MP       18
+#define MAX_WEAPS_IN_BANK_MP       19   // VanguardMod: was 18, + PPSh in bank 3
 #define MAX_WEAP_BANK_SWITCH_ORDER 4
 
 #define MAX_BACKUP_STATES (CMD_BACKUP_ETL + 2)

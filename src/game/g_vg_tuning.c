@@ -40,6 +40,7 @@
 #include "g_local.h"
 #include "g_vanguard.h"
 #include "bg_vg_tuning.h"
+#include "g_vg_fun_arsenal.h"
 #include "bg_vg_i18n.h"
 
 /* g_vg_mode_trickjump.c */
@@ -172,6 +173,9 @@ static int vg_TU_GroupOf(meansOfDeath_t mod, weapon_t *rep)
 	case MOD_THOMPSON:
 		*rep = WP_MP40;
 		return VG_DG_SMG;
+	case MOD_VG_PPSH:
+		*rep = WP_VG_PPSH;
+		return VG_DG_PPSH;
 	case MOD_MOBILE_MG42:
 	case MOD_MOBILE_BROWNING:
 		*rep = WP_MOBILE_MG42;
@@ -235,6 +239,12 @@ int vg_Tune_Damage(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, m
 	weapon_t rep = WP_NONE;
 	int      group;
 
+	/* The bundle grenade has settings of its own, and it is the one
+	 * weapon that also has a number for vehicles (g_vg_fun_arsenal.c). */
+	if (mod == MOD_VG_BUNDLE && !s_tu.reflecting)
+	{
+		return vg_FunBundle_Damage(targ, damage);
+	}
 	/* A reflected hit already has the right number. */
 	if (!s_tu.anyDamage || s_tu.reflecting || !targ->client)
 	{
@@ -264,6 +274,10 @@ float vg_Tune_PlayerRadius(meansOfDeath_t mod, float radius)
 	weapon_t rep = WP_NONE;
 	int      group;
 
+	if (mod == MOD_VG_BUNDLE)
+	{
+		return vg_FunBundle_PlayerRadius();
+	}
 	if (!s_tu.anyDamage)
 	{
 		return radius;
@@ -343,6 +357,8 @@ static int vg_TU_ReflectBit(meansOfDeath_t mod)
 		return VG_RF_MINES;
 	case MOD_VENOM:
 		return VG_RF_GUNS;
+	case MOD_VG_BUNDLE:
+		return VG_RF_GRENADES;
 	default:
 		group = vg_TU_GroupOf(mod, &rep);
 		return group < 0 ? 0 : vg_TU_Group(group)->reflectBit;

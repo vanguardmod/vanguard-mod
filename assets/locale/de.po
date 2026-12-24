@@ -9581,3 +9581,19 @@ msgstr "unentschieden"
 
 msgid "DANGER ZONE"
 msgstr "GEFAHRENZONE"
+
+# Kill feed: "<victim> was killed by <killer>'s PPSh"
+msgid "'s PPSh"
+msgstr "s PPSh"
+
+msgid "'s bundle grenade"
+msgstr "s geballter Ladung"
+
+msgid "PPSh"
+msgstr "PPSh"
+
+msgid "bundle grenades"
+msgstr "geballte Ladungen"
+
+msgid "ppsh"
+msgstr "PPSh"

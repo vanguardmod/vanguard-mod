@@ -34,6 +34,7 @@
  */
 
 #include "g_local.h"
+#include "g_vg_fun_arsenal.h"   /* VanguardMod: the bundle grenade's fire function */
 #include "g_vg_mode.h"   /* VanguardMod: vg_Mode_SameTeamCombat, free-for-all modes treat team mates as rivals (v0.22.0) */
 #include "g_vanguard.h"   /* VanguardMod fun group D hooks (poison, dog tags) */
 #include "g_vg_ext.h"   /* VanguardMod: neutral extension-hook call sites */
@@ -4559,6 +4560,10 @@ weapFireTable_t weapFireTable[] =
      * stationary ET_MISSILE itself, so the missile columns stay empty.
      * Indexed by weapon number: must stay right after the Venom. */
     { WP_VG_TRIPMINE,          vg_FunTripmine_Fire,         NULL,                       NULL,               ET_MISSILE,            EF_NONE,                    SVF_NONE,                     CONTENTS_CORPSE, TR_STATIONARY,  0,                     { { -6, -6, -6 }, { 6, 6, 6 } },                 { { -6, -6, -6 }, { 6, 6, 6 } },                 0,                0,         0,       0,     0,        0,           },
+    /* VanguardMod fun mode: PPSh (58) and bundle grenade (59). The
+     * bundle is a hand grenade with its own throw. */
+    { WP_VG_PPSH,              Bullet_Fire,                 NULL,                       NULL,               ET_GENERAL,            EF_NONE,                    SVF_NONE,                     CONTENTS_NONE,   TR_LINEAR,      0,                     { { 0, 0, 0 }, { 0, 0, 0 } },                    { { 0, 0, 0 }, { 0, 0, 0 } },                    MASK_SHOT,        0,         0,       0,     0,        0,           },
+    { WP_VG_BUNDLE,            vg_FunBundle_Fire,           G_ExplodeMissile,           NULL,               ET_MISSILE,            EF_BOUNCE_HALF | EF_BOUNCE, SVF_BROADCAST,                CONTENTS_NONE,   TR_GRAVITY,     MISSILE_PRESTEP_TIME,  { { -4.f, -4.f, 0.f }, { 4.f, 4.f, 6.f } },      { { -4.f, -4.f, 0.f }, { 4.f, 4.f, 6.f } },      MASK_MISSILESHOT, 2500,      0,       0,     0,        20,          },
 };
 // *INDENT-ON*
 

@@ -806,6 +806,13 @@ static weapon_t _weaponBotToGame(int weapon)
  */
 static int vg_Bot_VenomResolve(const gentity_t *bot, int gameWeapon)
 {
+	/* The PPSh (vg_fun_ppsh, !war ppsh) is reported as the Thompson for
+	 * the same reasons and asked for back the same way. */
+	if (gameWeapon == WP_THOMPSON && bot && bot->client && COM_BitCheck(bot->client->ps.weapons, WP_VG_PPSH)
+	    && !COM_BitCheck(bot->client->ps.weapons, WP_THOMPSON) && !COM_BitCheck(bot->client->ps.weapons, WP_VENOM))
+	{
+		return WP_VG_PPSH;
+	}
 	if (!bot || !bot->client || !COM_BitCheck(bot->client->ps.weapons, WP_VENOM))
 	{
 		return gameWeapon;
@@ -826,6 +833,7 @@ int Bot_WeaponGameToBot(int weapon)
 	/* VanguardMod v0.14.0: see vg_Bot_VenomResolve - the bot sees the
 	 * Venom as the Thompson (SMG behaviour, see there why not the MG). */
 	case WP_VENOM:
+	case WP_VG_PPSH:
 		return ET_WP_THOMPSON;
 	case WP_MEDIC_ADRENALINE:
 		return ET_WP_ADRENALINE;

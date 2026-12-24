@@ -118,7 +118,8 @@ static const vg_ww_mode_t vg_ww_modes[VG_WW_COUNT] =
 	{ "venom",       VG_WWW_VENOM,       0,                                      0,     100 },
 	/* The covert ops' silenced SMG. It overheats, so it needs no rule of
 	 * its own. Last on purpose: the admin menu counts from the front. */
-	{ "sten",        VG_WWW_STEN,        0,                                      0,     100 }
+	{ "sten",        VG_WWW_STEN,        0,                                      0,     100 },
+	{ "ppsh",        VG_WWW_PPSH,        0,                                      0,     100 }
 };
 
 /* Extra spellings admins actually type. Each maps to a mode; the
@@ -156,6 +157,7 @@ static const struct
 	{ "luger",        VG_WW_PISTOL     },
 	{ "colt",         VG_WW_PISTOL     },
 	{ "mp34",         VG_WW_STEN       },
+	{ "ppsh41",       VG_WW_PPSH       },
 	{ NULL,           VG_WW_NONE       }
 };
 

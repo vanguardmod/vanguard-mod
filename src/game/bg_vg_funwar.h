@@ -80,6 +80,7 @@ typedef enum
 	VG_WW_VENOM,       /* Venom rotary gun, both teams; only with its
 	                    * assets installed (g_vg_fun_venom.c)         */
 	VG_WW_STEN,        /* MP34 / Sten                                   */
+	VG_WW_PPSH,        /* PPSh, both teams (bg_vg_arsenal.h)            */
 	VG_WW_COUNT
 } vg_weaponwar_t;
 
@@ -106,6 +107,7 @@ typedef enum
 	VG_WWW_PISTOL,
 	VG_WWW_VENOM,      /* WP_VENOM (v0.14.0) */
 	VG_WWW_STEN,       /* MP34 / Sten */
+	VG_WWW_PPSH,       /* WP_VG_PPSH */
 	VG_WWW_COUNT
 } vg_wwweapon_t;
 

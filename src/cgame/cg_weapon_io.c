@@ -34,6 +34,7 @@
 */
 
 #include "cg_local.h"
+#include "cg_vg_arsenal.h" /* VanguardMod: PPSh, bundle grenade weapon files */
 #include "cg_vg_venom.h"   /* VanguardMod: fun-mode Venom asset gate */
 #include "cg_vg_tripmine.h"   /* VanguardMod: fun-mode trip mine pieces (v0.15.0) */
 
@@ -1823,7 +1824,11 @@ void CG_RegisterWeapon(int weaponNum, qboolean force)
 
 	if (GetWeaponTableData(weaponNum)->weapFile)
 	{
-		if (!CG_RegisterWeaponFromWeaponFile(va("weapons/%s.weap", GetWeaponTableData(weaponNum)->weapFile), weaponInfo))
+		/* VanguardMod: PPSh and bundle grenade look for a weapon file
+		 * with own models first (cg_vg_arsenal.c). */
+		if (!CG_RegisterWeaponFromWeaponFile((weaponNum == WP_VG_PPSH || weaponNum == WP_VG_BUNDLE)
+		                                     ? vg_CG_ArsenalWeapFile(GetWeaponTableData(weaponNum)->weapFile)
+		                                     : va("weapons/%s.weap", GetWeaponTableData(weaponNum)->weapFile), weaponInfo))
 		{
 			CG_Printf(S_COLOR_RED "WARNING: failed to register media for weapon %i from %s.weap\n", weaponNum, GetWeaponTableData(weaponNum)->weapFile);
 		}

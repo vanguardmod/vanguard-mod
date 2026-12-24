@@ -42,6 +42,7 @@
 #include "g_local.h"
 #include "../../etmain/ui/menudef.h"
 #include "g_strparse.h"
+#include "g_vg_fun_arsenal.h" /* VanguardMod: bundle grenade spawn hook */
 #include "g_vg_fun_venom.h"   /* VanguardMod: vg_fun_venom spawn hook */
 #include "g_vg_fun_hns.h"     /* VanguardMod: Hide 'n Seek loadout + disconnect (v0.16.0) */
 #include "g_vg_cup.h"         /* VanguardMod v0.24.0: knife round loadout */
@@ -1466,6 +1467,10 @@ void SetWolfSpawnWeapons(gclient_t *client)
 	/* VanguardMod fun mode: vg_fun_classmod_carry 8 - the adrenaline
 	 * syringe for every class that has earned it. */
 	vg_FunC_CarryAdrenaline(client);
+
+	/* VanguardMod fun mode: vg_fun_bundle - the bundle grenade for the
+	 * soldier who has earned it (g_vg_fun_arsenal.c). */
+	vg_FunBundle_Spawn(client);
 }
 
 /**
@@ -3607,6 +3612,7 @@ void ClientSpawn(gentity_t *ent, qboolean revived, qboolean teamChange, qboolean
 	if (!revived)
 	{
 		G_UpdateCharacter(client);
+		vg_FunBundle_NewLife(client);   /* VanguardMod fun mode: before the loadout (g_vg_fun_arsenal.c) */
 	}
 
 	SetWolfSpawnWeapons(client);

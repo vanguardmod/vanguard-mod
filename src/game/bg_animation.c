@@ -1802,6 +1802,16 @@ void BG_UpdateConditionValue(int client, int condition, int value, qboolean chec
 	{
 		value = WP_LANDMINE;
 	}
+	/* VanguardMod fun mode: the PPSh is held and fired like the
+	 * Thompson, the bundle grenade like a stick grenade. */
+	if (condition == ANIM_COND_WEAPON && value == WP_VG_PPSH)
+	{
+		value = WP_THOMPSON;
+	}
+	if (condition == ANIM_COND_WEAPON && value == WP_VG_BUNDLE)
+	{
+		value = WP_GRENADE_LAUNCHER;
+	}
 
 	// fixed checkConversion brained-damagedness, which would try
 	// to BitSet an insane value if checkConversion was false but this

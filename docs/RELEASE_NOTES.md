@@ -69,6 +69,15 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   through his binoculars; his team sees a red ring on the map and is warned
   on walking in. *Deutsch:* Covert Ops markieren Gefahrenzonen; das Team
   sieht sie auf der Karte und wird beim Betreten gewarnt.
+- **PPSh** (`vg_fun_ppsh`): a sub-machine gun both teams can choose in the
+  limbo menu, with its own settings for classes, teams, magazine, fire rate
+  and damage, and `!war ppsh`. *Deutsch:* PPSh für beide Teams, im
+  Limbo-Menü wählbar, alles einstellbar.
+- **Bundle grenade** (`vg_fun_bundle`): soldiers with engineering 3 and heavy
+  weapons 4 get a charge against trucks and other light vehicles. Objectives
+  that need satchel or dynamite are not touched. Both weapons use stock
+  models for now. *Deutsch:* Geballte Ladung gegen Laster für erfahrene
+  Soldaten. Beide Waffen nutzen vorerst Original-Modelle.
 - **Word filter** for chat and names (`vg_censor`, `vg_censor_names`), with
   penalties of your choice; also finds disguised words, leaves words like
   "assassin" alone. Off until you give it a list. *Deutsch:* Wort-Filter
@@ -77,7 +86,10 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   `_selfkill`, `_mapvote`, `_maptime`; `vg_fun_dangerzones`, `_team`,
   `_time`, `_radius`, `_compost`; `vg_censor`, `vg_censor_names`, `_allow`,
   `_tolerant`, `_penalty`, `_mutetime`, `_xp`; player side `cg_vgTdmHud`,
-  `cg_vgDangerZones`; `vg_fun_dmg_*`, `vg_fun_radius_*`, `vg_fun_headshot_min`,
+  `cg_vgDangerZones`; `vg_fun_ppsh`, `_classes`, `_teams`, `_clip`, `_ammo`,
+  `_rate`; `vg_fun_bundle`, `_classes`, `_engineer`, `_heavy`, `_count`,
+  `_cooldown`, `_damage`, `_radius`, `_vehicledamage`, `_tankdamage`;
+  `vg_fun_dmg_*`, `vg_fun_radius_*`, `vg_fun_headshot_min`,
   `vg_fun_adrenaline_damage`, `vg_fun_medicregen`,
   `_high`, `_pause`, `vg_fun_cabinet_health`, `vg_fun_cabinet_ammo`,
   `vg_fun_stamina`, `vg_fun_reflect`, `vg_fun_reflect_weapons`,

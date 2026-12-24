@@ -49,6 +49,7 @@ typedef enum
 	VG_DG_FG42SCOPE,   /* FG42 through the scope                            */
 	VG_DG_PISTOL,      /* Luger, Colt, silenced and akimbo                  */
 	VG_DG_SMG,         /* MP40, Thompson                                    */
+	VG_DG_PPSH,        /* the fun mode PPSh (vg_fun_ppsh)                   */
 	VG_DG_MG,          /* the soldier's mobile MG42 / Browning              */
 	VG_DG_EMPLACED,    /* fixed and tank-mounted MGs                        */
 	VG_DG_RIFLE,       /* K43, Garand, Kar98, Carbine without a scope       */

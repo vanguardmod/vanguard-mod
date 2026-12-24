@@ -37,6 +37,7 @@ static const vg_dmgGroupDef_t vg_tu_groups[VG_DG_COUNT] =
 	{ "vg_fun_dmg_fg42scope", NULL,                      VG_RF_GUNS     },
 	{ "vg_fun_dmg_pistol",    NULL,                      VG_RF_GUNS     },
 	{ "vg_fun_dmg_smg",       NULL,                      VG_RF_GUNS     },
+	{ "vg_fun_dmg_ppsh",      NULL,                      VG_RF_GUNS     },
 	{ "vg_fun_dmg_mg",        NULL,                      VG_RF_GUNS     },
 	{ "vg_fun_dmg_emplaced",  NULL,                      VG_RF_GUNS     },
 	{ "vg_fun_dmg_rifle",     NULL,                      VG_RF_GUNS     },

@@ -602,7 +602,7 @@ clamped where they are read.
 | `vg_fun_shove_cooldown` | 500 | 100..5000 | ms between two shoves of the same player |
 | `vg_fun_goomba` | 0 | 0/1 | Goomba stomp: landing on an enemy's head hurts him |
 | `vg_fun_goomba_damage` | 1.0 | 0.1..10 | Damage multiplier (base = fall speed / 10) |
-| `vg_fun_weaponwar` | "" | "", `off`, `panzer`, `sniper`, `rifle`, `knife`; since v0.14.0 also `grenade`, `riflenade`, `flamethrower`, `poison`, `smoke`, `binoculars`, `pliers`, `mortar`, `smg`, `mg`, `pistol`, `venom`, `sten` | Everyone spawns with only that weapon (+ knife + class tools); `off` = `""`. See [Weapon wars v0.14.0](#weapon-wars-v0140) |
+| `vg_fun_weaponwar` | "" | "", `off`, `panzer`, `sniper`, `rifle`, `knife`; since v0.14.0 also `grenade`, `riflenade`, `flamethrower`, `poison`, `smoke`, `binoculars`, `pliers`, `mortar`, `smg`, `mg`, `pistol`, `venom`, `sten`, `ppsh` | Everyone spawns with only that weapon (+ knife + class tools); `off` = `""`. See [Weapon wars v0.14.0](#weapon-wars-v0140) |
 | `vg_fun_weaponwar_ammo_regen` | 0 | -1..300 | Seconds between refills of the war weapon. 0 = the mode's default (off for the firearm modes, 5 s for `grenade`, `riflenade`, `poison`), -1 = never |
 | `vg_fun_weaponwar_damage` | 1.0 | 0.1..10 | Damage multiplier for the war weapon |
 | `vg_fun_weaponwar_reload` | 1.0 | 0.1..3.0 | Reload time multiplier for the war weapon (< 1 = faster) |
@@ -1872,6 +1872,8 @@ a few aliases are accepted (`mp40`/`thompson` = `smg`, `nades` =
 | `mg` | mobile MG42 / Browning | |
 | `pistol` | Luger / Colt | covert ops still get the silencer |
 | `venom` | Venom rotary gun (both teams) | only with the Venom's assets installed ([the Venom](#fun-mode-the-venom-rotary-gun-v0140)); without them `!war venom` refuses and a `venom` value set through the cvar or a map runs as no war |
+| `sten` | MP34 / Sten | also `mp34` |
+| `ppsh` | PPSh (both teams) | also without `vg_fun_ppsh`; own settings, see [PPSh](#ppsh) |
 | `sten` | MP34 / Sten | silenced, overheats as usual; no button in the admin menu (the row is full) |
 
 Common rules (unchanged from v0.10.0): the change applies at the next
@@ -3093,7 +3095,8 @@ usual.
 **Players only.** Tanks, barriers, command posts and other objectives take
 the stock damage in the stock radius, so a map plays as it was built: a
 dynamite with damage 0 still blows up the wall. The Venom, trip mines,
-thrown knives and poison have settings of their own.
+thrown knives, poison and the bundle grenade have settings of their own;
+`vg_fun_dmg_ppsh` belongs to the PPSh (see there).
 
 | Cvar | Default | Range | Meaning |
 |---|---|---|---|
@@ -3137,6 +3140,104 @@ not.
 `developer 1`: `VG_Reflect: shooter=2 target=4 damage=60 back=30 mod=MOD_MP40`.
 With `sv_cheats 1`, `rcon vg_funtest blast <attacker> <mod> <damage> <radius>
 <x> <y> <z>` sets off an explosion at a point.
+
+## PPSh and bundle grenade
+
+Two extra weapons, both off by default. With both switched off, and always
+on a cup server (`vg_fun 0`), nothing of them exists: not in the limbo menu,
+not in the class lists, not in what the server sends.
+
+The mod has no models of its own for them yet. Until then the PPSh looks and
+sounds like the Sten and the bundle grenade like the stick grenade.
+
+### PPSh
+
+A sub-machine gun that both teams can choose in the limbo menu as the last
+primary weapon of the class (also with `/class`, e.g. `/class s 6`). It can be
+dropped and picked up, counts for light weapons XP and has its own line in
+the weapon statistics (`PPSH`). Our hit regions and `vanguard_dmg_*` work with
+it like with every other gun.
+
+| Cvar | Default | Range | Meaning |
+|---|---|---|---|
+| `vg_fun_ppsh` | 0 | 0, 1 | 1 = it can be chosen |
+| `vg_fun_ppsh_classes` | 13 | 0..31 | who: 1 soldier, 2 medic, 4 engineer, 8 field ops, 16 covert ops |
+| `vg_fun_ppsh_teams` | 3 | 0..3 | 1 Axis, 2 Allies |
+| `vg_fun_ppsh_clip` | 35 | 5..100 | rounds in the magazine (71 = the drum) |
+| `vg_fun_ppsh_ammo` | 70 | 0..500 | rounds in reserve at spawn; he can carry three magazines, or this when it is more |
+| `vg_fun_ppsh_rate` | 140 | 50..1000 | ms between two shots (MP40: 150) |
+| `vg_fun_dmg_ppsh` | -1 | -1..1000 | damage; -1 = 19 (MP40: 18) |
+
+`!war ppsh` gives it to everybody, also with `vg_fun_ppsh 0`. A change of
+the settings reaches the menu at once and a player at his next spawn. A
+soldier who has earned the second sub-machine gun can carry the MP40 or
+Thompson beside it. Aiming down sights does not work with it yet: that needs
+the final model. Bots use it when they get it (weapon war), but do not choose
+it.
+
+### Bundle grenade
+
+Six heads tied around a stick grenade, thrown by a soldier who knows
+explosives. It is there for trucks and other light vehicles.
+
+- **Who:** by default a soldier with engineering level 3 and heavy weapons
+  level 4. He finds it on the grenade key (4), behind the hand grenades, as
+  soon as he has the levels. Bots do not get it.
+- **How many:** `vg_fun_bundle_count`; one comes back
+  `vg_fun_bundle_cooldown` seconds after a throw. Ammo packs and cabinets do
+  not refill it, and a revive does not give a new one.
+- **Throw:** like a hand grenade with the same 4 second fuse, but not as far.
+- **Players** take `vg_fun_bundle_damage` within `vg_fun_bundle_radius`.
+- **Vehicles** take `vg_fun_bundle_vehicledamage` (the Gold Rush truck has
+  1050). A vehicle with a mounted gun is a tank and takes
+  `vg_fun_bundle_tankdamage`, by default no more than from a hand grenade.
+  Never the own team's vehicle.
+- **Every other objective** is hurt exactly as by a hand grenade: what needs
+  a satchel charge or dynamite does not react to it, so a map plays as it
+  was built.
+
+| Cvar | Default | Range | Meaning |
+|---|---|---|---|
+| `vg_fun_bundle` | 0 | 0, 1 | 1 = on |
+| `vg_fun_bundle_classes` | 1 | 0..31 | who: 1 soldier, 2 medic, 4 engineer, 8 field ops, 16 covert ops |
+| `vg_fun_bundle_engineer` | 3 | 0.. | engineering level needed, 0 = none |
+| `vg_fun_bundle_heavy` | 4 | 0.. | heavy weapons level needed, 0 = none |
+| `vg_fun_bundle_count` | 1 | 1..10 | how many he carries |
+| `vg_fun_bundle_cooldown` | 60 | 0..600 | seconds until the next one, 0 = only at spawn |
+| `vg_fun_bundle_damage` | 400 | 0..1000 | damage to players at the centre |
+| `vg_fun_bundle_radius` | 300 | 1..1000 | radius for players |
+| `vg_fun_bundle_vehicledamage` | 600 | 0..10000 | damage to trucks and the like at the centre |
+| `vg_fun_bundle_tankdamage` | 250 | 0..10000 | the same for tanks (hand grenade: 250) |
+
+It is not handed out in a weapon war, a knife round or a game mode that has
+weapons of its own.
+
+### Own models
+
+A pk3 with own models brings `weapons/vg_ppsh_own.weap` or
+`weapons/vg_bundle_own.weap` along; the client loads that file instead of the
+stand-in `weapons/vg_ppsh.weap` / `weapons/vg_bundle.weap`. Server and client
+need the same pk3.
+
+### Diagnostic
+
+`developer 1`: `VG_Bundle: client=0 thrown, left=0 next in 60 s` and
+`VG_Bundle: target=145 kind=1 damage 230 -> 552` (kind 0 player, 1 vehicle,
+2 tank).
+
+### Deutsch (Kurzfassung)
+
+**PPSh** (`vg_fun_ppsh`): Maschinenpistole für beide Teams, im Limbo-Menü als
+letzte Hauptwaffe der Klasse. Einstellbar sind Klassen, Teams, Magazin,
+Reserve, Feuertempo und Schaden. `!war ppsh` gibt sie allen.
+**Geballte Ladung** (`vg_fun_bundle`): Granatenbündel gegen Laster und andere
+leichte Fahrzeuge für Soldaten mit Pionier-Stufe 3 und Schwere-Waffen-Stufe 4,
+auf der Granatentaste (4). Nach einem Wurf kommt nach
+`vg_fun_bundle_cooldown` Sekunden die nächste. Panzer und alle anderen
+Missionsziele nehmen nur so viel Schaden wie von einer Handgranate; was
+Sprengladung oder Dynamit braucht, reagiert nicht. Beide sind ab Werk aus und
+auf Cup-Servern nie da. Eigene Modelle fehlen noch: bis dahin sieht die PPSh
+aus wie die Sten und die Ladung wie eine Stielhandgranate.
 
 ## Danger zones
 
@@ -3246,7 +3347,8 @@ trip mine settings (v0.15.0, `vg_fun_tripmines*` except the read-only
 `vg_fun_tripmines_assets`), and the Hide 'n Seek settings (v0.16.0,
 `vg_fun_hns*` except `vg_fun_hns_taunt_sound`), and the movement
 options (`vg_fun_aircontrol*`, `vg_fun_slide*`), and aim down sights
-(v0.25.0, `vg_fun_ads*`), and the danger zones (`vg_fun_dangerzones*`).
+(v0.25.0, `vg_fun_ads*`), the danger zones (`vg_fun_dangerzones*`), the PPSh and the bundle grenade
+(`vg_fun_ppsh*`, `vg_fun_bundle*`).
 The game modes are map settings too
 (not `vg_fun_*` names, listed separately in `g_vg_funmap_core.c`): the
 selector `vg_mode` and every setting of a built-in mode

@@ -43,6 +43,7 @@
 
 #include "g_local.h"
 #include "g_vanguard.h"
+#include "g_vg_fun_arsenal.h" /* fun-mode PPSh and bundle grenade */
 #include "g_vg_fun_venom.h"   /* fun-mode Venom: cvars, asset check, CS_VG_FUN key */
 #include "g_vg_fun_tripmine.h"   /* fun-mode trip mine: cvars, asset summary (v0.15.0) */
 #include "g_vg_funmove.h"   /* fun-mode air control + crouch slide: cvars, "vgmv" key */
@@ -234,6 +235,8 @@ qboolean vg_Hitbox_IsSplashMod(meansOfDeath_t mod)
 	 * usually missed the victim's capsules and dropped the damage to 0
 	 * - found in the rig test (victim at 95 units, no damage). */
 	case MOD_VG_TRIPMINE:
+	/* The bundle grenade explodes the same way. */
+	case MOD_VG_BUNDLE:
 		return qtrue;
 	default:
 		return qfalse;
@@ -708,6 +711,7 @@ void vg_Fun_Init(void)
 	 * g_vg_fun_a.c (one call here keeps this shared file merge-friendly). */
 	vg_FunA_RegisterCvars();
 	vg_Tune_RegisterCvars();   /* weapon damage, medic, cabinets, stamina, reflect (g_vg_tuning.c) */
+	vg_FunArsenal_RegisterCvars();  /* PPSh, bundle grenade (g_vg_fun_arsenal.c) */
 	vg_Zones_RegisterCvars();  /* danger zones (g_vg_fun_zones.c) */
 	vg_Zones_Init();
 	/* Fun-mode Venom (v0.14.0, g_vg_fun_venom.c): its tunables from the
@@ -748,6 +752,7 @@ void vg_Fun_Init(void)
 	 * (G_RunFrame refreshes the cache every frame afterwards). */
 	vg_FunMods_Refresh();
 	vg_FunA_Refresh();   /* fun group A (items & classes), g_vg_fun_a.c */
+	vg_FunArsenal_Refresh();   /* before CS_VG_FUN and the first spawn: PPSh in the class lists */
 	vg_Tune_Refresh();   /* before CS_VG_FUN is built: it carries the stamina */
 	vg_FunCams_Init();   /* fun cameras (g_vg_fun_cams.c): forget last map's killers */
 
@@ -870,6 +875,8 @@ void vg_Fun_UpdateConfigstring(void)
 	vg_FunMove_AppendConfigstring(info, sizeof(info));
 	/* Stamina recharge "vgsr", only while it is not stock (g_vg_tuning.c). */
 	vg_Tune_AppendConfigstring(info, sizeof(info));
+	/* PPSh "vgpp", only while a server has it (g_vg_fun_arsenal.c). */
+	vg_FunArsenal_AppendConfigstring(info, sizeof(info));
 	/* Aim down sights (v0.25.0-dev3): ONE packed integer key "vgads"
 	 * (~20 bytes) for both pmove sides; only present while vg_fun is 1,
 	 * vg_fun_ads is 1 and Trickjump does not run (g_vg_ads.c). */

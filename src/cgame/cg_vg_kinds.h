@@ -56,6 +56,9 @@ void CG_VG_Kinds_Want(vg_kindSlot_t slot, int kind);
 void CG_VG_Kinds_Clear(void);
 
 /** @brief List of the carried weapons (cg_vg_weaponlist.c). */
+void CG_VG_WeaponList_Init(void);
+/** @brief A number key was pressed: show the list. */
+void CG_VG_WeaponList_Key(void);
 void CG_VG_WeaponList_Draw(void);
 
 /** @brief Fire of a Molotov cocktail and the burning bottle (cg_vg_fire.c). */

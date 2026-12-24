@@ -143,4 +143,26 @@ float vg_KD_JumpSpeed(float height, float gravity);
 /** @brief ms until it is up there. */
 int vg_KD_JumpTime(float height, float gravity);
 
+/* ------------------------------------------------------------------ */
+/* Weapon list on the screen (cg_vg_weaponlist.c)                     */
+/* ------------------------------------------------------------------ */
+
+#define VG_WLM_KINDS   -1   /* as VG_WLM_KEY, where the server has kinds   */
+#define VG_WLM_NEVER    0
+#define VG_WLM_KEY      1   /* after a number key or a change of the kind  */
+#define VG_WLM_CHANGE   2   /* after every change, also wheel and pickup   */
+#define VG_WLM_ALWAYS   3
+
+#define VG_WL_FADE_MS   300
+
+/**
+ * @brief How strongly the list is drawn, 0 = not at all, 1 = fully.
+ * @param mode        VG_WLM_*
+ * @param kinds       the server offers kinds of mines or grenades
+ * @param keyAge      ms since a number key or a change of the kind, < 0 = never
+ * @param changeAge   ms since any change of the weapon, < 0 = never
+ * @param ms          how long it is shown, the fading included
+ */
+float vg_KD_ListAlpha(int mode, int kinds, int keyAge, int changeAge, int ms);
+
 #endif /* VANGUARD_GAME_BG_VG_KINDS_H */

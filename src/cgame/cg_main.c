@@ -1374,6 +1374,7 @@ static void CG_RegisterGraphics(void)
 	vg_CG_ArsenalConfig();
 	CG_VG_FireInit();   /* Molotov cocktail (cg_vg_fire.c) */
 	CG_VG_Kinds_Clear();
+	CG_VG_WeaponList_Init();   /* cg_vg_weaponlist.c */
 	/* VanguardMod fun aim down sights: the sleeve-fade twin skins, loaded
 	 * with the weapons so the first aim does not load them mid-game
 	 * (cg_vg_ads.c, "Sleeve fade"). */

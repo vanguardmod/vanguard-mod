@@ -1885,7 +1885,9 @@ Common rules (unchanged from v0.10.0): the change applies at the next
 spawn; classes stay selectable and keep health, skills, charge bar and
 the class tools that keep a map playable (pliers, dynamite, syringe,
 adrenaline, med packs, ammo packs); everything else that kills is
-removed. `_damage` scales only the war weapon's damage (pliers: the
+removed. Trip mines, the other kinds of mines and smoke grenades, the
+shotgun, Molotov cocktails and bundle grenades go away at once, also from
+players who are already alive. `_damage` scales only the war weapon's damage (pliers: the
 pliers hit, binoculars: the artillery, smoke: the choking, poison: the
 poison ticks), `_reload` its reload time, `_ammo_regen` its refill.
 
@@ -3398,20 +3400,27 @@ by". When the thrower leaves or changes teams the rest is only fog.
 
 ### The weapon list on the screen
 
-On servers with kinds a small list appears at the left edge for a moment after
-each change: number key, picture, name and ammunition of all carried weapons,
-and under the mine or smoke grenade its kinds, the chosen one marked. It keeps
-clear of the fireteam list and the messages and gets smaller when there is
-little room.
+On servers with kinds a small list appears at the left edge when a player
+presses a number key or changes the kind (same key again, Alt Weapon,
+`vg_nextkind`), and fades out after a moment: one narrow row per key with the
+pictures of the weapons on it. For the mine or smoke grenade in the hand the
+row shows its kinds, the chosen one marked. The mouse wheel, a spawn, a pickup
+or an empty gun do not bring it up. It keeps clear of the fireteam list and the
+messages and gets smaller when there is little room. Nothing is shown to
+spectators and in demos.
 
 | Cvar (player) | Default | Meaning |
 |---|---|---|
-| `cg_vgWeaponList` | -1 | -1 = after a change, where the server has kinds; 0 = never; 1 = after a change, everywhere; 2 = always |
-| `cg_vgWeaponListTime` | 2500 | ms it stays after a change |
+| `cg_vgWeaponList` | -1 | -1 = after a number key or a change of the kind, where the server has kinds; 0 = never; 1 = the same on every server; 2 = after every change of the weapon, on every server; 3 = always |
+| `cg_vgWeaponListTime` | 1500 | ms it is shown, the last 300 fading |
 | `cg_vgWeaponListSide` | 0 | 0 left, 1 right |
 | `cg_vgWeaponListX`, `cg_vgWeaponListY` | 0 | moves it by so many units (the screen is 480 high) |
 | `cg_vgWeaponListSize` | 1 | 0.5..2 |
-| `cg_vgWeaponListNames` | 1 | 0 = only key, picture and ammunition |
+| `cg_vgWeaponListNames` | 0 | 1 = with names, a row for each weapon |
+| `cg_vgWeaponListAmmo` | 0 | 1 = with ammunition, a row for each weapon |
+
+The six pictures of the kinds (`icons/vg_kind_*`) are our own, drawn by
+`assets-source/kindicons/make.py`.
 
 All of it is in Options -> Game, page 2.
 
@@ -3452,10 +3461,11 @@ Medipack, Schrank oder Adrenalin heilen. Einstellbar sind Klassen, Schaden,
 Radius, Dauer, Nachwirkung und Höchstzahl pro Spieler. **Wurfmesser** können
 auch vergiften (`vg_fun_throwknives_poison`, `_poison_time`).
 
-**Waffenliste:** Auf Servern mit Sorten erscheint nach jedem Wechsel kurz links
-eine Übersicht aller Waffen mit Taste, Bild, Name, Munition und den Sorten.
-Einstellbar mit `cg_vgWeaponList` (aus, kurz, immer), Seite, Lage, Größe und
-Namen. Ab Werk ist alles aus; auf Cup-Servern gibt es keine Sorten.
+**Waffenliste:** Auf Servern mit Sorten erscheint beim Drücken einer
+Zifferntaste oder beim Wechsel der Sorte kurz links eine kleine Liste: Taste und
+Bild, bei der gewählten Mine oder Granate ihre Sorten. Mausrad, Spawn und
+Aufheben zeigen sie nicht. Einstellbar mit `cg_vgWeaponList` (nie, Zifferntaste,
+jeder Wechsel, immer), Dauer, Seite, Lage, Größe, Namen und Munition. Ab Werk ist alles aus; auf Cup-Servern gibt es keine Sorten.
 
 ## Small play rules
 

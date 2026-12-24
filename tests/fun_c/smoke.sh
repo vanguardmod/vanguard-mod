@@ -68,7 +68,7 @@ rcon "vg_funtest hurt ${C} ${A} 10" > /dev/null
 log_mark
 rcon "vg_funtest kill ${C}" > /dev/null
 wait_log "Kill: ${C} ${C} " 20 && pass "off: /kill after a hit stays a suicide" || fail "off: /kill after a hit stays a suicide"
-R="$(rcon vg_status)"
+R="$(vg_status)"
 expect_not "$R" "kill announcements|instant spawn|crazy gravity" "off: vg_status lists none of the group"
 
 # ================= 2. announcements, killer info, damage XP =================
@@ -84,7 +84,7 @@ rcon "map_restart 0" > /dev/null
 for _ in $(seq 1 40); do rcon status | grep -q "^map" && break; sleep 0.25; done
 playing
 for _ in $(seq 1 60); do [ "$(slots_alive | wc -w)" -ge 6 ] && break; sleep 0.5; done
-R="$(rcon vg_status)"
+R="$(vg_status)"
 expect "$R" "kill announcements" "vg_status lists kill announcements"
 expect "$R" "killer health on death" "vg_status lists killer info"
 expect "$R" "instant spawn" "vg_status lists instant spawn"
@@ -165,7 +165,7 @@ for s in $(slots_alive); do
 done
 [ "$OK_C" -ge 4 ] && pass "no charge cost: bars full (${OK_C} players)" || fail "no charge cost: bars full (${OK_C})"
 [ "$OK_A" -ge 2 ] && pass "infinite ammo: clips full while bots fight (${OK_A} players)" || fail "infinite ammo: clips full (${OK_A})"
-R="$(rcon vg_status)"
+R="$(vg_status)"
 expect "$R" "infinite ammo" "vg_status lists infinite ammo"
 expect "$R" "no charge cost" "vg_status lists no charge cost"
 
@@ -197,7 +197,7 @@ for _ in $(seq 1 80); do rcon status | grep -Eq "^map +: *radar" && break; sleep
 expect "$(rcon status)" "^map +: *radar" "map change with all features on"
 for _ in $(seq 1 60); do [ "$(slots_alive | wc -w)" -ge 4 ] && break; sleep 0.5; done
 playing
-R="$(rcon vg_status)"
+R="$(vg_status)"
 expect "$R" "crazy gravity 300-500" "features survive the map change"
 stop_server
 

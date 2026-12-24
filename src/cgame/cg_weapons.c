@@ -4421,6 +4421,7 @@ void CG_WeaponBank_f(void)
 	{
 		return;
 	}
+	CG_VG_WeaponList_Key();   /* VanguardMod: show the small weapon list */
 
 	CG_WeaponIndex(cg.weaponSelect, &curbank, &curcycle);  // get bank/cycle of current weapon
 

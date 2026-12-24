@@ -22,13 +22,18 @@
  */
 
 /*
- * cg_vg_weaponlist.c - list of the carried weapons at the edge of the
- * screen: number key, picture, name, ammunition, and under a mine or smoke
- * grenade its kinds (bg_vg_kinds.h) with the chosen one marked.
+ * cg_vg_weaponlist.c - small list of the carried weapons at the edge of the
+ * screen: one narrow row per number key with the pictures of the weapons on
+ * it. For the mine or smoke grenade in the hand the row shows its kinds
+ * (bg_vg_kinds.h) instead, the chosen one marked.
  *
- * cg_vgWeaponList: -1 = shown for a moment after a change, but only on
- * servers that offer kinds, because there a player has to see what he
- * chose; 0 = never, 1 = for a moment on every server, 2 = always.
+ * cg_vgWeaponList (VG_WLM_*): -1 = after a number key or a change of the
+ * kind, but only on servers that offer kinds, because there a player has to
+ * see what he chose; 0 = never; 1 = the same on every server; 2 = after
+ * every change of the weapon (wheel, pickup, empty gun); 3 = always.
+ *
+ * cg_vgWeaponListNames and cg_vgWeaponListAmmo need a row for each weapon,
+ * so with one of them the weapons on a key stand below each other.
  *
  * Place: on the left between the fireteam list (above) and the messages
  * (below), or on the right under the compass. When the room is too small it
@@ -39,20 +44,63 @@
 #include "cg_vg_kinds.h"
 #include "cg_vg_look.h"
 
-#define VG_WL_ROW     12.0f   /* height of a weapon    */
-#define VG_WL_SUB      8.5f   /* height of a kind      */
-#define VG_WL_KEY      9.0f
-#define VG_WL_ICON    12.0f   /* height; twice as wide */
-#define VG_WL_MAX     24
+#define VG_WL_ROW     11.0f   /* height of a row                       */
+#define VG_WL_KEY      9.0f   /* room for the number                   */
+#define VG_WL_ICON     9.0f   /* height; a long gun is twice as wide   */
+#define VG_WL_GAP      2.0f
+#define VG_WL_NAME    52.0f
+#define VG_WL_AMMO    22.0f
+#define VG_WL_ROWS    16
+#define VG_WL_ICONS    5      /* in one row                            */
 
 typedef struct
 {
-	int bank;             /* 0 = a kind of the weapon above */
-	int weapon;           /* row of the weapon tables       */
+	qhandle_t pic;
+	float width;          /* in icon heights */
 	int chosen;
+} vg_wlIcon_t;
+
+typedef struct
+{
+	int bank;
+	int weapon;           /* row of the weapon tables, for name and ammunition */
+	int chosen;
+	int num;
+	vg_wlIcon_t icon[VG_WL_ICONS];
 	char name[32];        /* a copy: translated texts share a few buffers */
 	int ammo, reserve;    /* -1 = nothing to say            */
 } vg_wlRow_t;
+
+/* Our own pictures of the kinds (assets-source/kindicons/make.py): the
+ * weapons themselves share theirs. Order: vg_kindSlot_t, kind. */
+static qhandle_t   s_wlKind[VG_KS_COUNT][4];
+static const char *s_wlKindPic[VG_KS_COUNT][4] =
+{
+	{ "icons/vg_kind_landmine", "icons/vg_kind_bounce", "icons/vg_kind_gasmine", "icons/vg_kind_trip" },
+	{ "icons/vg_kind_smoke",    "icons/vg_kind_gas",    NULL,                    NULL                 },
+};
+
+/* cg.time of the last press of a number key, 0 = none on this map */
+static int s_wlKeyTime;
+
+void CG_VG_WeaponList_Init(void)
+{
+	int i, k;
+
+	s_wlKeyTime = 0;
+	for (i = 0; i < VG_KS_COUNT; i++)
+	{
+		for (k = 0; k < 4; k++)
+		{
+			s_wlKind[i][k] = s_wlKindPic[i][k] ? trap_R_RegisterShaderNoMip(s_wlKindPic[i][k]) : 0;
+		}
+	}
+}
+
+void CG_VG_WeaponList_Key(void)
+{
+	s_wlKeyTime = cg.time;
+}
 
 /** Names for what has none in the statistics. */
 static const char *CG_VG_WL_Name(int w)
@@ -112,95 +160,134 @@ static void CG_VG_WL_Ammo(vg_wlRow_t *r)
 	}
 }
 
-/** Collect the lines; the height at size 1 comes back in *h. */
-static int CG_VG_WL_Collect(vg_wlRow_t *row, float *h)
+static void CG_VG_WL_AddIcon(vg_wlRow_t *r, qhandle_t pic, float width, int chosen)
 {
-	int bank, i, k, n = 0, first;
+	if (pic && r->num < VG_WL_ICONS)
+	{
+		r->icon[r->num].pic    = pic;
+		r->icon[r->num].width  = width;
+		r->icon[r->num].chosen = chosen;
+		r->num++;
+	}
+}
 
-	*h = 0.0f;
+/** Collect the rows. @param single  a row for each weapon, not for each key */
+static int CG_VG_WL_Collect(vg_wlRow_t *row, int single)
+{
+	int bank, i, k, n = 0;
+
 	for (bank = 1; bank < MAX_WEAP_BANKS_MP; bank++)
 	{
-		for (i = 0, first = n; i < MAX_WEAPS_IN_BANK_MP; i++)
-		{
-			int w = CG_WeaponInBank(bank, i), slot, mask;
+		int seen[MAX_WEAPS_IN_BANK_MP], num = 0;
 
-			if (!w || n >= VG_WL_MAX || !CG_WeaponSelectable(w, qfalse))
+		for (i = 0; i < MAX_WEAPS_IN_BANK_MP; i++)
+		{
+			int              w = CG_WeaponInBank(bank, i), slot, mask, chosen;
+			vg_wlRow_t       *r;
+			const weaponInfo_t *wi;
+
+			if (!w || !CG_WeaponSelectable(w, qfalse))
 			{
 				continue;
 			}
 			/* The same gun with and without silencer or launcher: once. */
-			for (k = first; k < n && (int)GetWeaponTableData(w)->weapAlts != row[k].weapon; k++)
+			for (k = 0; k < num && (int)GetWeaponTableData(w)->weapAlts != seen[k]; k++)
 			{
 			}
-			if (k < n)
+			if (k < num)
 			{
 				continue;
 			}
-			slot = CG_VG_KindSlot(w);
-			mask = slot >= 0 ? CG_VG_KindMask((vg_kindSlot_t)slot) : 0;
-
-			row[n].bank   = bank;
-			row[n].weapon = (mask && w == WP_LANDMINE && CG_VG_Kind(VG_KS_MINE) == VG_KD_MINE_TRIP) ? WP_VG_TRIPMINE : w;
-			row[n].chosen = w == cg.weaponSelect || ((int)GetWeaponTableData(w)->weapAlts == cg.weaponSelect && cg.weaponSelect);
-			Q_strncpyz(row[n].name, mask ? CG_VG_KindName((vg_kindSlot_t)slot, CG_VG_Kind((vg_kindSlot_t)slot)) : CG_VG_WL_Name(w), sizeof(row[n].name));
-			CG_VG_WL_Ammo(&row[n]);
-			n++;
-			*h += VG_WL_ROW;
-
-			for (k = 0; vg_KD_Count(mask) > 1 && k < 4 && n < VG_WL_MAX; k++)
+			if (!num || single)
 			{
-				if (mask & (1 << k))
+				if (n >= VG_WL_ROWS)
 				{
-					row[n].bank   = 0;
-					row[n].weapon = w;
-					row[n].chosen = k == CG_VG_Kind((vg_kindSlot_t)slot);
-					Q_strncpyz(row[n].name, CG_VG_KindName((vg_kindSlot_t)slot, k), sizeof(row[n].name));
-					row[n].ammo   = row[n].reserve = -1;
-					n++;
-					*h += VG_WL_SUB;
+					return n;
 				}
+				Com_Memset(&row[n], 0, sizeof(row[n]));
+				row[n].bank = bank;
+				row[n].ammo = row[n].reserve = -1;
+				n++;
 			}
+			seen[num++] = w;
+			r           = &row[n - 1];
+			slot        = CG_VG_KindSlot(w);
+			mask        = slot >= 0 ? CG_VG_KindMask((vg_kindSlot_t)slot) : 0;
+			chosen      = w == cg.weaponSelect || ((int)GetWeaponTableData(w)->weapAlts == cg.weaponSelect && cg.weaponSelect);
+			r->chosen  |= chosen;
+
+			if (single)
+			{
+				r->weapon = (mask && w == WP_LANDMINE && CG_VG_Kind(VG_KS_MINE) == VG_KD_MINE_TRIP) ? WP_VG_TRIPMINE : w;
+				Q_strncpyz(r->name, mask ? CG_VG_KindName((vg_kindSlot_t)slot, CG_VG_Kind((vg_kindSlot_t)slot)) : CG_VG_WL_Name(w), sizeof(r->name));
+				CG_VG_WL_Ammo(r);
+			}
+			/* The kinds of the weapon in the hand, or of one in the pocket
+			 * when /vg_nextkind has just changed it there. */
+			if (vg_KD_Count(mask) > 1 && (chosen || (CG_VG_KindTime() > s_wlKeyTime && CG_VG_KindSlot(cg.weaponSelect) < 0)))
+			{
+				for (k = 0; k < 4; k++)
+				{
+					if (mask & (1 << k))
+					{
+						CG_VG_WL_AddIcon(r, s_wlKind[slot][k], 1.0f, k == CG_VG_Kind((vg_kindSlot_t)slot));
+					}
+				}
+				continue;
+			}
+			wi = &cg_weapons[w];
+			/* The plain white picture of the fireteam list; the one for the
+			 * weapon in the hand is dark and unreadable at this size. */
+			CG_VG_WL_AddIcon(r, wi->weaponIcon[0] ? wi->weaponIcon[0] : wi->weaponIcon[1], MAX(wi->weaponIconScale, 1), chosen);
 		}
 	}
 	return n;
 }
 
+/** Width of the row at size 1. */
+static float CG_VG_WL_Width(const vg_wlRow_t *r)
+{
+	float w = VG_WL_KEY + VG_WL_GAP;
+	int   i;
+
+	for (i = 0; i < r->num; i++)
+	{
+		w += r->icon[i].width * VG_WL_ICON + VG_WL_GAP;
+	}
+	return w;
+}
+
 void CG_VG_WeaponList_Draw(void)
 {
-	playerState_t  *ps  = &cg.snap->ps;
-	int            mode = cg_vgWeaponList.integer, ms = MAX(cg_vgWeaponListTime.integer, 200), age, n, i;
-	vg_wlRow_t     row[VG_WL_MAX];
-	float          size, w, h, x, y, top, bottom, alpha = 1.0f;
-	vec4_t         c, back;
-	hudStucture_t  *hud = CG_GetActiveHUD();
+	playerState_t *ps   = &cg.snap->ps;
+	int           names = cg_vgWeaponListNames.integer, ammo = cg_vgWeaponListAmmo.integer, n, i, k;
+	vg_wlRow_t    row[VG_WL_ROWS];
+	float         size, w = 0.0f, h, x, y, top, bottom, alpha;
+	vec4_t        c;
+	hudStucture_t *hud = CG_GetActiveHUD();
 
-	if (mode < 0)
-	{
-		mode = atoi(Info_ValueForKey(CG_ConfigString(CS_VG_FUN), "vgkd")) ? 1 : 0;
-	}
-	if (!mode || cg.demoPlayback || ps->pm_type != PM_NORMAL || ps->stats[STAT_HEALTH] <= 0
+	if (cg.demoPlayback || ps->pm_type != PM_NORMAL || ps->stats[STAT_HEALTH] <= 0
 	    || (ps->pm_flags & (PMF_FOLLOW | PMF_LIMBO)) || ps->persistant[PERS_TEAM] == TEAM_SPECTATOR
 	    || BG_PlayerMounted(ps->eFlags) || cg.zoomedBinoc || cg.zoomed)
 	{
 		return;
 	}
-	if (mode == 1)
-	{
-		age = cg.time - MAX(cg.weaponSelectTime, CG_VG_KindTime());
-		if (age < 0 || age >= ms)
-		{
-			return;
-		}
-		alpha = ms - age < 200 ? (ms - age) / 200.0f : 1.0f;
-	}
-	n = CG_VG_WL_Collect(row, &h);
-	if (!n)
+	i     = MAX(s_wlKeyTime, CG_VG_KindTime());
+	alpha = vg_KD_ListAlpha(cg_vgWeaponList.integer, Q_atoi(Info_ValueForKey(CG_ConfigString(CS_VG_FUN), "vgkd")),
+	                        i ? cg.time - i : -1, cg.weaponSelectTime ? cg.time - cg.weaponSelectTime : -1,
+	                        MAX(cg_vgWeaponListTime.integer, VG_WL_FADE_MS));
+	if (alpha <= 0.0f || !(n = CG_VG_WL_Collect(row, names || ammo)))
 	{
 		return;
 	}
 
+	for (i = 0; i < n; i++)
+	{
+		w = MAX(w, CG_VG_WL_Width(&row[i]));
+	}
+	w   += (names ? VG_WL_NAME : 0.0f) + (ammo ? VG_WL_AMMO : 0.0f);
+	h    = n * VG_WL_ROW;
 	size = Com_Clamp(0.5f, 2.0f, cg_vgWeaponListSize.value);
-	w    = cg_vgWeaponListNames.integer ? 128.0f : 74.0f;
 	if (cg_vgWeaponListSide.integer)
 	{
 		top    = 140.0f;   /* compass */
@@ -231,55 +318,63 @@ void CG_VG_WeaponList_Draw(void)
 		CG_VgLook_Place(&x, &y, w * size, h * size);   /* not even that: next to it */
 	}
 
-	for (i = 0; i < n; i++)
+	for (i = 0; i < n; i++, y += VG_WL_ROW * size)
 	{
-		const vg_wlRow_t *r = &row[i];
-		float            rh = (r->bank ? VG_WL_ROW : VG_WL_SUB) * size, tx;
+		const vg_wlRow_t *r    = &row[i];
+		int              right = cg_vgWeaponListSide.integer;
+		float            tx, kx, rw, iy = y + (VG_WL_ROW - VG_WL_ICON) * 0.5f * size, base = y + 8.0f * size;
 
-		Vector4Set(back, 0.0f, 0.0f, 0.0f, (r->chosen && r->bank ? 0.72f : 0.50f) * alpha);
-		CG_FillRect(x, y, w * size, rh, back);
+		/* No wider than what is in it, so little of the view is covered. On
+		 * the right the numbers stand at the edge, the pictures left of
+		 * them; with texts it is a table and looks the same on both sides. */
+		rw = (names || ammo ? w : CG_VG_WL_Width(r)) * size;
+		if (names || ammo)
+		{
+			right = 0;
+		}
+		kx = right ? x + (w - VG_WL_KEY) * size : x;
+		tx = right ? x + w * size - rw + VG_WL_GAP * size : x + (VG_WL_KEY + VG_WL_GAP) * size;
+		Vector4Set(c, 0.0f, 0.0f, 0.0f, (r->chosen ? 0.55f : 0.30f) * alpha);
+		CG_FillRect(right ? x + w * size - rw : x, y, rw, VG_WL_ROW * size - 0.5f, c);
+		if (r->chosen)
+		{
+			Vector4Copy(vg_lookRed, c);
+			c[3] *= alpha;
+			CG_FillRect(right ? x + (w - 1.2f) * size : x, y, 1.2f * size, VG_WL_ROW * size - 0.5f, c);
+		}
 		Vector4Copy(r->chosen ? colorWhite : vg_lookLabel, c);
 		c[3] *= alpha;
-		if (r->bank)
-		{
-			const weaponInfo_t *wi   = &cg_weapons[r->weapon];
-			qhandle_t          icon  = r->chosen && wi->weaponIcon[1] ? wi->weaponIcon[1] : wi->weaponIcon[0];
-			float              iconH = VG_WL_ICON * size - 1.0f, iconW = iconH * MAX(wi->weaponIconScale, 1);
-			vec4_t             white;
+		CG_VgLook_Text(kx + (right ? 3.5f : 5.5f) * size, base, va("%d", r->bank), 0.14f * size, c, ITEM_ALIGN_CENTER, 0.0f, 0.0f, &cgs.media.limboFont2);
 
-			CG_VgLook_Text(x + 5.0f * size, y + 8.8f * size, va("%d", r->bank), 0.15f * size, c, ITEM_ALIGN_CENTER, 0.0f, 0.0f, &cgs.media.limboFont2);
-			if (r->chosen)
-			{
-				vec4_t mark;
-
-				Vector4Copy(vg_lookRed, mark);
-				mark[3] *= alpha;
-				CG_FillRect(x, y, 1.5f * size, rh, mark);
-			}
-			tx = x + (VG_WL_KEY + 2.0f * VG_WL_ICON + 4.0f) * size;
-			if (icon)
-			{
-				Vector4Set(white, 1.0f, 1.0f, 1.0f, alpha * (r->chosen ? 1.0f : 0.85f));
-				trap_R_SetColor(white);
-				CG_DrawPic(tx - 3.0f * size - iconW, y + 0.5f, iconW, iconH, icon);
-				trap_R_SetColor(NULL);
-			}
-			if (cg_vgWeaponListNames.integer)
-			{
-				CG_VgLook_Text(tx, y + 8.8f * size, r->name, 0.15f * size, c, ITEM_ALIGN_LEFT, 58.0f * size, 0.0f, &cgs.media.limboFont2);
-			}
-			if (r->ammo >= 0)
-			{
-				CG_VgLook_Text(x + (w - 3.0f) * size, y + 8.8f * size, r->reserve >= 0 ? va("%d/%d", r->ammo, r->reserve) : va("%d", r->ammo),
-				               0.14f * size, c, ITEM_ALIGN_RIGHT, 0.0f, 0.0f, &cgs.media.limboFont2);
-			}
-		}
-		else
+		for (k = 0; k < r->num; k++)
 		{
-			tx = x + (cg_vgWeaponListNames.integer ? VG_WL_KEY + 2.0f * VG_WL_ICON + 4.0f : 12.0f) * size;
-			CG_VgLook_Text(tx, y + 6.5f * size, va("%s %s", r->chosen ? ">" : "-", r->name), 0.125f * size, c, ITEM_ALIGN_LEFT,
-			               (x + w * size) - tx - 2.0f, 0.0f, &cgs.media.limboFont2);
+			float iw = r->icon[k].width * VG_WL_ICON * size;
+
+			if (r->icon[k].chosen && r->num > 1)
+			{
+				/* Which of several it is: a light field and a red line. */
+				Vector4Set(c, 1.0f, 1.0f, 1.0f, 0.22f * alpha);
+				CG_FillRect(tx - 0.7f * size, y, iw + 1.4f * size, VG_WL_ROW * size - 0.5f, c);
+				Vector4Copy(vg_lookRed, c);
+				c[3] *= alpha;
+				CG_FillRect(tx - 0.7f * size, y + (VG_WL_ROW - 1.0f) * size - 0.5f, iw + 1.4f * size, 1.0f * size, c);
+			}
+			Vector4Set(c, 1.0f, 1.0f, 1.0f, alpha * (r->icon[k].chosen ? 1.0f : 0.85f));
+			trap_R_SetColor(c);
+			CG_DrawPic(tx, iy, iw, VG_WL_ICON * size, r->icon[k].pic);
+			trap_R_SetColor(NULL);
+			tx += iw + VG_WL_GAP * size;
 		}
-		y += rh;
+		Vector4Copy(r->chosen ? colorWhite : vg_lookLabel, c);
+		c[3] *= alpha;
+		if (names)
+		{
+			CG_VgLook_Text(x + (w - (ammo ? VG_WL_AMMO : 0.0f) - VG_WL_NAME) * size, base, r->name, 0.13f * size, c, ITEM_ALIGN_LEFT, (VG_WL_NAME - 2.0f) * size, 0.0f, &cgs.media.limboFont2);
+		}
+		if (ammo && r->ammo >= 0)
+		{
+			CG_VgLook_Text(x + (w - 2.0f) * size, base, r->reserve >= 0 ? va("%d/%d", r->ammo, r->reserve) : va("%d", r->ammo),
+			               0.12f * size, c, ITEM_ALIGN_RIGHT, 0.0f, 0.0f, &cgs.media.limboFont2);
+		}
 	}
 }

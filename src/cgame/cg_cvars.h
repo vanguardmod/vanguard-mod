@@ -204,6 +204,7 @@ extern vmCvar_t cg_vgWeaponListX;
 extern vmCvar_t cg_vgWeaponListY;
 extern vmCvar_t cg_vgWeaponListSize;
 extern vmCvar_t cg_vgWeaponListNames;
+extern vmCvar_t cg_vgWeaponListAmmo;
 extern vmCvar_t cg_vgKindAlt;
 extern vmCvar_t cg_vgKindKey;
 extern vmCvar_t cg_vgFollowFireteam;

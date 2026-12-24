@@ -8115,7 +8115,7 @@ msgid "Show Weapon List:"
 msgstr ""
 
 #: etmain/ui/options_customise_game_2.menu
-msgid "The weapons you carry with key, icon and ammo.\nWith Kinds: for a moment after a change, on servers with several kinds\nof mines or smoke grenades (cg_vgWeaponList)"
+msgid "Small list of the weapons you carry: key and picture.\nWith Kinds: after a number key, only on servers with several kinds\nof mines or smoke grenades (cg_vgWeaponList)"
 msgstr ""
 
 #: etmain/ui/options_customise_game_2.menu
@@ -8123,7 +8123,7 @@ msgid "Shown For:"
 msgstr ""
 
 #: etmain/ui/options_customise_game_2.menu
-msgid "How long the list stays after a change (ms)"
+msgid "How long the list is shown (ms)"
 msgstr ""
 
 #: etmain/ui/options_customise_game_2.menu
@@ -8147,7 +8147,15 @@ msgid "Weapon Names:"
 msgstr ""
 
 #: etmain/ui/options_customise_game_2.menu
-msgid "Yes: with names. No: only key, icon and ammo (cg_vgWeaponListNames)"
+msgid "Yes: with the name of each weapon (cg_vgWeaponListNames)"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "Ammunition:"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "Yes: with the ammunition of each weapon (cg_vgWeaponListAmmo)"
 msgstr ""
 
 #: etmain/ui/options_customise_game_2.menu

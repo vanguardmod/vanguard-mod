@@ -110,19 +110,20 @@ menuDef {
 
 // VanguardMod: list of the carried weapons (cg_vg_weaponlist.c) //
 #define WLIST_Y (MISC_Y + MISC_H + SUBWINDOW_OPTION_Y_PADDING)
-#define WLIST_H SUBWINDOW_OPTION_COMPUTE_H(7)
+#define WLIST_H SUBWINDOW_OPTION_COMPUTE_H(8)
 	SUBWINDOW(SUBWINDOW_OPTION_HEADER_X2_START, WLIST_Y, SUBWINDOW_OPTION_HEADER_WIDTH_R, WLIST_H, _("WEAPON LIST"))
-	MULTI(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(WLIST_Y, 1), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, _("Show Weapon List:"), .2, 8, "cg_vgWeaponList", cvarFloatList { "With Kinds" -1 "Never" 0 "On Weapon Change" 1 "Always" 2 }, _("The weapons you carry with key, icon and ammo.\nWith Kinds: for a moment after a change, on servers with several kinds\nof mines or smoke grenades (cg_vgWeaponList)"))
+	MULTI(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(WLIST_Y, 1), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, _("Show Weapon List:"), .2, 8, "cg_vgWeaponList", cvarFloatList { "With Kinds" -1 "Never" 0 "On Number Key" 1 "On Every Change" 2 "Always" 3 }, _("Small list of the weapons you carry: key and picture.\nWith Kinds: after a number key, only on servers with several kinds\nof mines or smoke grenades (cg_vgWeaponList)"))
 	CVARFLOATLABEL(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(WLIST_Y, 2), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, "cg_vgWeaponListTime", .2, ITEM_ALIGN_RIGHT, $evalfloat((SUBWINDOW_OPTION_WIDTH_R)-6), 8)
-	SLIDER(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(WLIST_Y, 2), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, _("Shown For:"), .2, 8, "cg_vgWeaponListTime" 2500 500 10000, _("How long the list stays after a change (ms)"))
+	SLIDER(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(WLIST_Y, 2), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, _("Shown For:"), .2, 8, "cg_vgWeaponListTime" 1500 500 10000, _("How long the list is shown (ms)"))
 	MULTI(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(WLIST_Y, 3), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, _("Side:"), .2, 8, "cg_vgWeaponListSide", cvarFloatList { "Left" 0 "Right" 1 }, _("Edge of the screen for the weapon list (cg_vgWeaponListSide)"))
 	CVARFLOATLABEL(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(WLIST_Y, 4), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, "cg_vgWeaponListSize", .2, ITEM_ALIGN_RIGHT, $evalfloat((SUBWINDOW_OPTION_WIDTH_R)-6), 8)
 	SLIDER(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(WLIST_Y, 4), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, _("List Size:"), .2, 8, "cg_vgWeaponListSize" 1 0.5 2, _("Size of the weapon list; it gets smaller by itself\nwhen the room between other parts of the screen is too small"))
-	YESNO(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(WLIST_Y, 5), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, _("Weapon Names:"), .2, 8, "cg_vgWeaponListNames", _("Yes: with names. No: only key, icon and ammo (cg_vgWeaponListNames)"))
-	CVARFLOATLABEL(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(WLIST_Y, 6), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, "cg_vgWeaponListX", .2, ITEM_ALIGN_RIGHT, $evalfloat((SUBWINDOW_OPTION_WIDTH_R)-6), 8)
-	SLIDER(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(WLIST_Y, 6), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, _("Move Sideways:"), .2, 8, "cg_vgWeaponListX" 0 -200 200, _("Moves the weapon list left or right (cg_vgWeaponListX)"))
-	CVARFLOATLABEL(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(WLIST_Y, 7), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, "cg_vgWeaponListY", .2, ITEM_ALIGN_RIGHT, $evalfloat((SUBWINDOW_OPTION_WIDTH_R)-6), 8)
-	SLIDER(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(WLIST_Y, 7), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, _("Move Up / Down:"), .2, 8, "cg_vgWeaponListY" 0 -200 200, _("Moves the weapon list up or down (cg_vgWeaponListY)"))
+	YESNO(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(WLIST_Y, 5), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, _("Weapon Names:"), .2, 8, "cg_vgWeaponListNames", _("Yes: with the name of each weapon (cg_vgWeaponListNames)"))
+	YESNO(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(WLIST_Y, 6), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, _("Ammunition:"), .2, 8, "cg_vgWeaponListAmmo", _("Yes: with the ammunition of each weapon (cg_vgWeaponListAmmo)"))
+	CVARFLOATLABEL(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(WLIST_Y, 7), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, "cg_vgWeaponListX", .2, ITEM_ALIGN_RIGHT, $evalfloat((SUBWINDOW_OPTION_WIDTH_R)-6), 8)
+	SLIDER(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(WLIST_Y, 7), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, _("Move Sideways:"), .2, 8, "cg_vgWeaponListX" 0 -200 200, _("Moves the weapon list left or right (cg_vgWeaponListX)"))
+	CVARFLOATLABEL(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(WLIST_Y, 8), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, "cg_vgWeaponListY", .2, ITEM_ALIGN_RIGHT, $evalfloat((SUBWINDOW_OPTION_WIDTH_R)-6), 8)
+	SLIDER(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(WLIST_Y, 8), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, _("Move Up / Down:"), .2, 8, "cg_vgWeaponListY" 0 -200 200, _("Moves the weapon list up or down (cg_vgWeaponListY)"))
 
 // VanguardMod: what changes the kind (cg_vg_kinds.c). The key for
 // /vg_nextkind is on the VANGUARDMOD page of the controls.

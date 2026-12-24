@@ -643,10 +643,12 @@ static int vg_FB_KickBit(const gentity_t *m)
  * announcement), or leave the field while the script still counts it
  * as planted.
  *
- * Rule: a kick ends the plant. We send the same "defused" events and
- * popup a stock defuse sends for that spot (trigger_objective_info
- * with a func_explosive target, else a dynamitable constructible in
- * splash range), clear the planted flag and the free callback. The
+ * Rule: a kick ends the plant. We send the same "defused" script event
+ * a stock defuse sends for that spot (trigger_objective_info with a
+ * func_explosive target, else a dynamitable constructible in splash
+ * range), clear the planted flag and the free callback. The popup has a
+ * state of its own (VG_PM_DYNAMITE_KICKED): "defused" with the voice from
+ * headquarters told players it was safe, while it kept ticking. The
  * kicked dynamite still explodes and hurts players, but it can no
  * longer destroy any objective: G_ExplodeMissile's objective block
  * needs the planted flag, and G_Damage refuses unplanted dynamite on
@@ -699,7 +701,7 @@ static void vg_FB_KickUnplant(gentity_t *m, gentity_t *kicker)
 		}
 		G_Script_ScriptEvent(hit->target_ent, "defused", teamStr);
 		pm                = G_PopupMessage(PM_DYNAMITE);
-		pm->s.effect2Time = 1;     /* 1 = defused */
+		pm->s.effect2Time = VG_PM_DYNAMITE_KICKED;   /* not 1: it still ticks */
 		pm->s.effect3Time = hit->s.teamNum;
 		pm->s.teamNum     = kickTeam;
 		G_LogPrintf("VG_Kick: unplant %d %d %s\n", (int)(kicker - g_entities), m->s.number,
@@ -726,7 +728,7 @@ static void vg_FB_KickUnplant(gentity_t *m, gentity_t *kicker)
 		}
 		G_Script_ScriptEvent(hit, "defused", teamStr);
 		pm                = G_PopupMessage(PM_DYNAMITE);
-		pm->s.effect2Time = 1;
+		pm->s.effect2Time = VG_PM_DYNAMITE_KICKED;
 		pm->s.effect3Time = hit->parent ? hit->parent->s.teamNum : hit->s.teamNum;
 		pm->s.teamNum     = kickTeam;
 		G_LogPrintf("VG_Kick: unplant %d %d %s\n", (int)(kicker - g_entities), m->s.number,

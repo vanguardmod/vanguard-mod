@@ -656,7 +656,7 @@ Not in warmup, for spectators, in Last Man Standing or in a game mode.
 | `vg_vote_mute` | `0` | how long a voted mute lasts (`3h`), 0 = as before: until he leaves |
 | `vg_vote_teams` | `0` | 1 = admins with `cancelvote` see how each team voted, 2 = everybody |
 | `vg_vote_custom` | `0` | 1 = votes of your own, `/callvote custom <name>`, from `vg_votes.cfg` |
-| `vg_mapvote_include` | `""` | maps that are always in the map vote (`oasis radar`), whatever `g_excludedMaps`, `g_minMapAge` or the player numbers say; never the map just played |
+| `vg_mapvote_include` | `""` | maps that are always in the map vote (`oasis radar`), whatever `g_excludedMaps`, `g_minMapAge`, the player numbers or the draw for the `g_maxMapsVotedFor` places say; never the map just played. More of them than places: the draw decides among them |
 
 `vg_votes.cfg` has the format of the [custom commands](#custom-commands-v0258):
 

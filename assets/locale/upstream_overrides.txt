@@ -205,6 +205,7 @@ The leader has now left the fireteam you applied to
 Too many players already on this fireteam
 You are not the leader of a fireteam
 You are not on the same fireteam as the other player
+You are not on the same team as the other player
 The fireteam you requested does not exist
 You are not on a fireteam
 You must be a fireteam admin to give admin rights to someone else

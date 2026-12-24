@@ -1248,6 +1248,8 @@ const char *CG_GetPMItemText(centity_t *cent)
 			return va(CG_TranslateString("Planted at %s."), CG_ConfigString(CS_OID_TRIGGERS + cent->currentState.effect3Time));
 		case 1:
 			return va(CG_TranslateString("Defused at %s."), CG_ConfigString(CS_OID_TRIGGERS + cent->currentState.effect3Time));
+		case VG_PM_DYNAMITE_KICKED:   /* VanguardMod; no voice for it in CG_PlayPMItemSound */
+			return va(__("Dynamite kicked away from %s, still live!"), CG_ConfigString(CS_OID_TRIGGERS + cent->currentState.effect3Time));
 		}
 		break;
 	case PM_CONSTRUCTION:

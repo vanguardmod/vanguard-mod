@@ -10944,6 +10944,11 @@ msgid "ACC"
 msgstr ""
 
 #, c-format
+#: src/cgame/cg_popupmessages.c
+msgid "Dynamite kicked away from %s, still live!"
+msgstr ""
+
+#, c-format
 #: src/cgame/cg_scoreboard.c
 msgid "CLOCK IS NOW SET TO ^7%s^9!"
 msgstr ""
@@ -13539,6 +13544,10 @@ msgstr ""
 
 #: src/game/g_fireteams.c
 msgid "You are not on the same team as that fireteam"
+msgstr ""
+
+#: src/game/g_fireteams.c
+msgid "You are not on the same team as the other player"
 msgstr ""
 
 #: src/game/g_fireteams.c

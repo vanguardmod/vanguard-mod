@@ -573,6 +573,13 @@ void vg_FunFx_Cure(gentity_t *ent)
 	}
 }
 
+qboolean vg_FunFx_Poisoned(gentity_t *ent)
+{
+	int slot = (int)(ent - g_entities);
+
+	return (slot >= 0 && slot < MAX_CLIENTS && s_fx[slot].poisonEnd) ? qtrue : qfalse;
+}
+
 /* ------------------------------------------------------------------ */
 /* Commands                                                           */
 /* ------------------------------------------------------------------ */

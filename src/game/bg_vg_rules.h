@@ -143,6 +143,7 @@ typedef struct
 	int adrenalineCharge;  /* percent */
 	int smgChoice;
 	int satchelSwitch;
+	int gunShowsHim;       /* 1 = manning a mounted gun takes the uniform (stock) */
 } vg_rulesPm_t;
 
 void vg_RL_PmDefault(vg_rulesPm_t *p);

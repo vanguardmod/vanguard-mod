@@ -2968,6 +2968,22 @@ void BeginIntermission(void)
 			for (i = 0; i < maxMaps; ++i)
 			{
 				int r = rand() % maxMaps;
+				int k;
+
+				/* VanguardMod: the maps of vg_mapvote_include first, or a
+				 * server with more than MAX_VOTE_MAPS maps would lose
+				 * some of them at the cut below. Searched from the random
+				 * place on, so their own order is random as well. */
+				for (k = 0; k < maxMaps; k++)
+				{
+					int n = (r + k) % maxMaps;
+
+					if (!shuffled[n] && vg_HS_InList(vg_House_Text(VG_HS_MAPVOTE_INCLUDE), shuffledNames[n]))
+					{
+						r = n;
+						break;
+					}
+				}
 
 				while (shuffled[r])
 				{
@@ -3013,6 +3029,13 @@ void BeginIntermission(void)
 			Q_strncpyz(level.mapvoteinfo[i].bspName, str, sizeof(level.mapvoteinfo[0].bspName));
 
 			level.mapvoteinfo[i].zOrder     = rand();
+			/* VanguardMod: only the first g_maxMapsVotedFor of the sorted
+			 * list can be voted for, so vg_mapvote_include has to win the
+			 * draw as well, not only pass the filters. */
+			if (vg_HS_InList(vg_House_Text(VG_HS_MAPVOTE_INCLUDE), str))
+			{
+				level.mapvoteinfo[i].zOrder = 0x7fffffff;
+			}
 			level.mapvoteinfo[i].lastPlayed = -1;
 			level.sortedMaps[i]             = i;
 		}

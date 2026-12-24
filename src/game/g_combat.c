@@ -1762,6 +1762,14 @@ void G_DamageExt(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec
 			}
 			else if (!g_friendlyFire.integer)
 			{
+				/* VanguardMod fun mode: vg_fun_reflect also works with
+				 * friendly fire off - the team mate is unhurt, the
+				 * shooter is not. Hit region and armour are not known
+				 * here, so the plain weapon damage comes back. */
+				if (onSameTeam && wasAlive)
+				{
+					vg_Tune_Reflect(targ, attacker, mod, vg_Tune_Damage(targ, inflictor, attacker, mod, MAX(damage, 0)));
+				}
 				return;
 			}
 		}
@@ -1784,6 +1792,11 @@ void G_DamageExt(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec
 	}
 
 	take = MAX(damage, 0);
+	/* VanguardMod fun mode: the server's own damage for this weapon
+	 * (vg_fun_dmg_*, g_vg_tuning.c). First, so that falloff, knockback and
+	 * the armour rules below work on it; players only, objectives keep the
+	 * stock damage. */
+	take = vg_Tune_Damage(targ, inflictor, attacker, mod, take);
 
 	if (dflags & DAMAGE_DISTANCEFALLOFF)
 	{
@@ -1814,7 +1827,7 @@ void G_DamageExt(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec
 	// adrenaline junkie!
 	if (targ->client && targ->client->ps.powerups[PW_ADRENALINE])
 	{
-		take *= .5f;
+		take = vg_Tune_Adrenaline(take);   /* VanguardMod fun: vg_fun_adrenaline_damage, stock 50 % */
 	}
 
 	// save some from flak jacket
@@ -2006,7 +2019,9 @@ void G_DamageExt(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec
 			mult      = vg_Hitbox_DamageMultiplierFor(mdx_ip);
 			mapped_hr = vg_Hitbox_RegionFor(mdx_ip);
 
-			take = (int)(take * mult);
+			/* VanguardMod fun mode: vg_fun_headshot_min / _ratio (stock:
+			 * vanguard_dmg_head and no minimum with this hit detection). */
+			take = mdx_ip == IMPACTPOINT_HEAD ? vg_Tune_Headshot(take, (int)(take * mult), 0) : (int)(take * mult);
 
 			if (mdx_ip == IMPACTPOINT_HEAD)
 			{
@@ -2076,7 +2091,7 @@ void G_DamageExt(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec
 		// FIXME: also when damage is 0 ?
 		// head shots, all weapons, do minimum 50 points damage
 		// sniper rifles can do full-kill (and knock into limbo)
-		take = MAX(50, take * 2);
+		take = vg_Tune_Headshot(take, MAX(50, take * 2), 50);   /* VanguardMod fun: vg_fun_headshot_min / _ratio */
 
 		if (dflags & DAMAGE_DISTANCEFALLOFF)
 		{
@@ -2268,7 +2283,7 @@ vg_skip_legacy_hit_chain: /* VANGUARDMOD: target for multi-box success-skip (Pha
 	{
 		if (!hitEventOut)
 		{
-			G_AddEvent(attacker, EV_PLAYER_HIT, hitEventType);
+			G_AddEvent(attacker, EV_PLAYER_HIT, vg_Tune_HitParm(hitEventType, take));   /* VanguardMod fun: + damage level (vg_fun_hitvolume) */
 		}
 		else
 		{
@@ -2335,6 +2350,8 @@ vg_skip_legacy_hit_chain: /* VANGUARDMOD: target for multi-box success-skip (Pha
 		{
 			targ->client->pers.lastteambleed_client = attacker->s.number;
 			targ->client->pers.lastteambleed_dmg    = take;
+			/* VanguardMod fun mode: vg_fun_reflect, with friendly fire on. */
+			vg_Tune_Reflect(targ, attacker, mod, take);
 		}
 	}
 
@@ -2713,6 +2730,28 @@ void G_AdjustedDamageVec(gentity_t *ent, vec3_t origin, vec3_t vec)
 	}
 }
 
+/**
+ * @brief VanguardMod: is ent inside the blast's stock box?
+ *
+ * With a larger vg_fun_radius_* the search box is larger than the stock
+ * one, for the players' sake only. Everything else that lies in the added
+ * space (objectives, other dynamite) must behave as if it had not been
+ * found, or the setting would change dynamite chaining on objectives.
+ */
+static qboolean vg_InStockBlast(const gentity_t *ent, const vec3_t origin, float boxradius)
+{
+	int i;
+
+	for (i = 0; i < 3; i++)
+	{
+		if (ent->r.absmin[i] > origin[i] + boxradius || ent->r.absmax[i] < origin[i] - boxradius)
+		{
+			return qfalse;
+		}
+	}
+	return qtrue;
+}
+
 vec3_t explosionOrigin;
 
 /**
@@ -2774,7 +2813,8 @@ qboolean G_RadiusDamage(vec3_t origin, gentity_t *inflictor, gentity_t *attacker
 	vec3_t    dir;
 	int       i, e;
 	qboolean  hitClient = qfalse;
-	float     boxradius;
+	float     boxradius, searchradius;
+	float     playerRadius, entRadius;   /* VanguardMod: blast radius for players (vg_fun_radius_*) */
 	vec3_t    dest;
 	trace_t   tr;
 	vec3_t    midpoint;
@@ -2791,7 +2831,9 @@ qboolean G_RadiusDamage(vec3_t origin, gentity_t *inflictor, gentity_t *attacker
 		radius = 1;
 	}
 
-	boxradius = M_SQRT2 * radius; // radius * sqrt(2) for bounding box enlargement --
+	playerRadius = vg_Tune_PlayerRadius(mod, radius);
+	searchradius = M_SQRT2 * MAX(radius, playerRadius);
+	boxradius    = M_SQRT2 * radius; // radius * sqrt(2) for bounding box enlargement --
 	// bounding box was checking against radius / sqrt(2) if collision is along box plane
 	/* VanguardMod fun mode: dynamite chain reaction and splash damage
 	 * to shootable projectiles (g_vg_fun_explosives.c). Only schedules
@@ -2802,8 +2844,8 @@ qboolean G_RadiusDamage(vec3_t origin, gentity_t *inflictor, gentity_t *attacker
 
 	for (i = 0 ; i < 3 ; i++)
 	{
-		mins[i] = origin[i] - boxradius;
-		maxs[i] = origin[i] + boxradius;
+		mins[i] = origin[i] - searchradius;
+		maxs[i] = origin[i] + searchradius;
 	}
 
 	numListedEntities = trap_EntitiesInBox(mins, maxs, entityList, MAX_GENTITIES);
@@ -2823,6 +2865,11 @@ qboolean G_RadiusDamage(vec3_t origin, gentity_t *inflictor, gentity_t *attacker
 	{
 		ent = &g_entities[entityList[e]];
 
+		if (searchradius > boxradius && !vg_InStockBlast(ent, origin, boxradius))
+		{
+			continue;
+		}
+
 		// grenadeFired is used to store the stage, 0 means completely destroyed
 		if ((ent->desstages || ent->constages) && ent->grenadeFired > 1)
 		{
@@ -2833,6 +2880,13 @@ qboolean G_RadiusDamage(vec3_t origin, gentity_t *inflictor, gentity_t *attacker
 	for (e = 0 ; e < numListedEntities ; e++)
 	{
 		ent = &g_entities[entityList[e]];
+
+		/* VanguardMod: only players feel the server's own radius. */
+		entRadius = ent->client ? playerRadius : radius;
+		if (!ent->client && searchradius > boxradius && !vg_InStockBlast(ent, origin, boxradius))
+		{
+			continue;
+		}
 
 		// dyno chaining
 		// only if within blast radius and both on the same objective or both or no objectives
@@ -2860,12 +2914,12 @@ qboolean G_RadiusDamage(vec3_t origin, gentity_t *inflictor, gentity_t *attacker
 		G_AdjustedDamageVec(ent, origin, v);
 
 		dist = VectorLength(v);
-		if (dist >= radius)
+		if (dist >= entRadius)
 		{
 			continue;
 		}
 
-		points = damage * (1.0f - dist / radius);
+		points = damage * (1.0f - dist / entRadius);
 
 		if (CanDamage(ent, origin))
 		{
@@ -2901,7 +2955,7 @@ qboolean G_RadiusDamage(vec3_t origin, gentity_t *inflictor, gentity_t *attacker
 			{
 				VectorSubtract(dest, origin, dest);
 				dist = VectorLength(dest);
-				if (dist < radius * 0.2f)     // closer than 1/4 dist (actually 1/5)
+				if (dist < entRadius * 0.2f)     // closer than 1/4 dist (actually 1/5)
 				{
 					if (ent->dmgparent)
 					{
@@ -2950,7 +3004,8 @@ qboolean etpro_RadiusDamage(vec3_t origin, gentity_t *inflictor, gentity_t *atta
 	vec3_t    dir;
 	int       i, e;
 	qboolean  hitClient = qfalse;
-	float     boxradius;
+	float     boxradius, searchradius;
+	float     playerRadius, entRadius;   /* VanguardMod: blast radius for players (vg_fun_radius_*) */
 	vec3_t    dest;
 	trace_t   tr;
 	vec3_t    midpoint;
@@ -2967,7 +3022,9 @@ qboolean etpro_RadiusDamage(vec3_t origin, gentity_t *inflictor, gentity_t *atta
 		radius = 1;
 	}
 
-	boxradius = M_SQRT2 * radius; // radius * sqrt(2) for bounding box enlargement --
+	playerRadius = vg_Tune_PlayerRadius(mod, radius);
+	searchradius = M_SQRT2 * MAX(radius, playerRadius);
+	boxradius    = M_SQRT2 * radius; // radius * sqrt(2) for bounding box enlargement --
 	// bounding box was checking against radius / sqrt(2) if collision is along box plane
 	/* VanguardMod fun mode: see G_RadiusDamage. Planted dynamite and
 	 * satchels run this function twice (players, then the world); the
@@ -2979,8 +3036,8 @@ qboolean etpro_RadiusDamage(vec3_t origin, gentity_t *inflictor, gentity_t *atta
 
 	for (i = 0 ; i < 3 ; i++)
 	{
-		mins[i] = origin[i] - boxradius;
-		maxs[i] = origin[i] + boxradius;
+		mins[i] = origin[i] - searchradius;
+		maxs[i] = origin[i] + searchradius;
 	}
 
 	numListedEntities = trap_EntitiesInBox(mins, maxs, entityList, MAX_GENTITIES);
@@ -3003,6 +3060,11 @@ qboolean etpro_RadiusDamage(vec3_t origin, gentity_t *inflictor, gentity_t *atta
 	{
 		ent = &g_entities[entityList[e]];
 
+		if (searchradius > boxradius && !vg_InStockBlast(ent, origin, boxradius))
+		{
+			continue;
+		}
+
 		// grenadeFired is used to store the stage, 0 means completely destroyed
 		if ((ent->desstages || ent->constages) && ent->grenadeFired > 1)
 		{
@@ -3013,6 +3075,13 @@ qboolean etpro_RadiusDamage(vec3_t origin, gentity_t *inflictor, gentity_t *atta
 	for (e = 0 ; e < numListedEntities ; e++)
 	{
 		ent = &g_entities[entityList[e]];
+
+		/* VanguardMod: only players feel the server's own radius. */
+		entRadius = ent->client ? playerRadius : radius;
+		if (!ent->client && searchradius > boxradius && !vg_InStockBlast(ent, origin, boxradius))
+		{
+			continue;
+		}
 
 		// dyno chaining
 		// only if within blast radius and both on the same objective or both or no objectives
@@ -3051,12 +3120,12 @@ qboolean etpro_RadiusDamage(vec3_t origin, gentity_t *inflictor, gentity_t *atta
 		G_AdjustedDamageVec(ent, origin, v);
 
 		dist = VectorLength(v);
-		if (dist >= radius)
+		if (dist >= entRadius)
 		{
 			continue;
 		}
 
-		points = damage * (1.0f - dist / radius);
+		points = damage * (1.0f - dist / entRadius);
 
 		if (CanDamage(ent, origin))
 		{
@@ -3092,7 +3161,7 @@ qboolean etpro_RadiusDamage(vec3_t origin, gentity_t *inflictor, gentity_t *atta
 			{
 				VectorSubtract(dest, origin, dest);
 				dist = VectorLength(dest);
-				if (dist < radius * 0.2f)     // closer than 1/4 dist
+				if (dist < entRadius * 0.2f)     // closer than 1/4 dist
 				{
 					if (ent->dmgparent)
 					{

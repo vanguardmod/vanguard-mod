@@ -778,6 +778,14 @@ void Touch_Item(gentity_t *ent, gentity_t *other, trace_t *trace)
 		return;
 	}
 
+	/* VanguardMod fun mode: vg_fun_medicregen_pause - a medic who was just
+	 * hit cannot heal himself with his own packs either. Team mates' packs
+	 * still work. */
+	if (ent->item->giType == IT_HEALTH && ent->parent == other && vg_Tune_SelfHealPaused(other))
+	{
+		return;
+	}
+
 	// ensure we don't pick a dropped obj up right away
 	// FIXME: this really should be in 'BG_CanItemBeGrabbed', but we'd need to store the drop timestamp somewhere
 	if (ent->item->giType == IT_TEAM && level.time - other->client->dropObjectiveTime < PICKUP_DROPPED_COOLDOWN)

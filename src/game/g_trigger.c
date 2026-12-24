@@ -803,7 +803,7 @@ void heal_touch(gentity_t *self, gentity_t *other, trace_t *trace)
  */
 void trigger_heal_think(gentity_t *self)
 {
-	self->nextthink = level.time + HEALTH_REGENTIME;
+	self->nextthink = level.time + vg_Tune_CabinetTime(qfalse);   /* VanguardMod fun: vg_fun_cabinet_health */
 	self->health   += self->damage;
 
 	if (self->health > self->count)
@@ -1036,7 +1036,7 @@ void ammo_touch(gentity_t *self, gentity_t *other, trace_t *trace)
  */
 void trigger_ammo_think(gentity_t *self)
 {
-	self->nextthink = level.time + AMMO_REGENTIME;
+	self->nextthink = level.time + vg_Tune_CabinetTime(qtrue);   /* VanguardMod fun: vg_fun_cabinet_ammo */
 	self->health   += self->damage;
 
 	if (self->health > self->count)

@@ -943,6 +943,34 @@ void vg_FunC_Damage(struct gentity_s *targ, struct gentity_s *attacker, int mod,
 /** @brief Skill carry-over: flak jacket / enemy recognition for all. */
 qboolean vg_FunC_CarryFlak(void);
 qboolean vg_FunC_CarrySpot(void);
+/** @brief Skill carry-over bit 8: adrenaline syringe for every class. */
+void vg_FunC_CarryAdrenaline(struct gclient_s *client);
+
+/* g_vg_tuning.c: the server's own numbers (vg_fun_dmg_*, vg_fun_radius_*,
+ * headshots, adrenaline, medic healing, cabinets, stamina, reflected
+ * friendly fire, hit-sound volume). All stock by default and in cup mode. */
+void vg_Tune_RegisterCvars(void);
+void vg_Tune_Refresh(void);
+void vg_Tune_AddInfo(char *buf, int size);
+void vg_Tune_AppendConfigstring(char *info, int size);
+/** @brief Damage of this hit with vg_fun_dmg_*; unchanged for non-players. */
+int vg_Tune_Damage(struct gentity_s *targ, struct gentity_s *inflictor, struct gentity_s *attacker, meansOfDeath_t mod, int damage);
+/** @brief Blast radius that counts for players (vg_fun_radius_*). */
+float vg_Tune_PlayerRadius(meansOfDeath_t mod, float radius);
+/** @brief Headshot damage; stockHead = what the hit detection computed. */
+int vg_Tune_Headshot(int body, int stockHead, int stockMin);
+int vg_Tune_Adrenaline(int take);
+/** @brief HP a medic heals himself per second, high = above 90 %. */
+int vg_Tune_MedicRegen(qboolean high);
+/** @brief Medic, hit less than vg_fun_medicregen_pause ms ago. */
+qboolean vg_Tune_SelfHealPaused(struct gentity_s *ent);
+/** @brief ms between two refills of a health / ammo cabinet. */
+int vg_Tune_CabinetTime(qboolean ammo);
+int vg_Tune_StaminaPercent(void);
+/** @brief EV_PLAYER_HIT parameter: hit type plus damage level. */
+int vg_Tune_HitParm(int hitType, int take);
+/** @brief Give the shooter his share of the damage to a team mate. */
+void vg_Tune_Reflect(struct gentity_s *targ, struct gentity_s *attacker, meansOfDeath_t mod, int damage);
 
 /* g_vg_fun_sprees.c (called through the functions above or directly) */
 void vg_FunC_SpreesRefresh(void);

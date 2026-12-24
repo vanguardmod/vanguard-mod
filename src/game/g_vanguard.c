@@ -510,8 +510,9 @@ const char *vg_Netcode_ProfileName(void)
  * the limit is generous: 512 entries cost ~66 KiB of static memory in
  * qagame, which is negligible. The lookup is a linear walk, but it runs
  * only on registration and in vg_Fun_RegistryDefault, which the hot
- * paths avoid through their per-frame caches. */
-#define VG_FUN_REGISTRY_MAX 512
+ * paths avoid through their per-frame caches. 768 since the weapon
+ * tuning (g_vg_tuning.c) filled the 512 slots to the last one. */
+#define VG_FUN_REGISTRY_MAX 768
 
 typedef struct
 {
@@ -706,6 +707,7 @@ void vg_Fun_Init(void)
 	 * uniform stealing. The cvars, their defaults and ranges live in
 	 * g_vg_fun_a.c (one call here keeps this shared file merge-friendly). */
 	vg_FunA_RegisterCvars();
+	vg_Tune_RegisterCvars();   /* weapon damage, medic, cabinets, stamina, reflect (g_vg_tuning.c) */
 	/* Fun-mode Venom (v0.14.0, g_vg_fun_venom.c): its tunables from the
 	 * one settings table in bg_vg_venom.c, then the asset check that
 	 * decides whether the gun can be handed out on this map at all. */
@@ -744,6 +746,7 @@ void vg_Fun_Init(void)
 	 * (G_RunFrame refreshes the cache every frame afterwards). */
 	vg_FunMods_Refresh();
 	vg_FunA_Refresh();   /* fun group A (items & classes), g_vg_fun_a.c */
+	vg_Tune_Refresh();   /* before CS_VG_FUN is built: it carries the stamina */
 	vg_FunCams_Init();   /* fun cameras (g_vg_fun_cams.c): forget last map's killers */
 
 	/* v0.7.2.5: (re)publish CS_VG_FUN on every map start / restart.
@@ -863,6 +866,8 @@ void vg_Fun_UpdateConfigstring(void)
 	 * vg_fun is 1, a toggle is on and Trickjump does not run, so a cup
 	 * server's CS_VG_FUN is unchanged (g_vg_funmove.c). */
 	vg_FunMove_AppendConfigstring(info, sizeof(info));
+	/* Stamina recharge "vgsr", only while it is not stock (g_vg_tuning.c). */
+	vg_Tune_AppendConfigstring(info, sizeof(info));
 	/* Aim down sights (v0.25.0-dev3): ONE packed integer key "vgads"
 	 * (~20 bytes) for both pmove sides; only present while vg_fun is 1,
 	 * vg_fun_ads is 1 and Trickjump does not run (g_vg_ads.c). */

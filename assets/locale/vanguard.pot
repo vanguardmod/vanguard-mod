@@ -4567,6 +4567,11 @@ msgstr ""
 
 #. vg_Tr
 #: src/game/g_vg_funmods.c
+msgid "sten"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_funmods.c
 msgid "double jump"
 msgstr ""
 
@@ -6363,6 +6368,26 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_throwknife.c
 msgid "^7No throwing knives left - pick one up."
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_tuning.c
+msgid "changed weapon damage"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_tuning.c
+msgid "team damage hits back x{1}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_tuning.c
+msgid "changed medic healing"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_tuning.c
+msgid "stamina recharge x{1}"
 msgstr ""
 
 #: etmain/ui/changelog.menu

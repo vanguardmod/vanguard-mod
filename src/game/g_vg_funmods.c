@@ -441,6 +441,7 @@ static weapon_t vg_FM_WarWeaponAxis(int www)
 	 * weapon instead of one whose models the clients lack; normally
 	 * vg_FM_ParseWeaponWar has already turned the war off. */
 	case VG_WWW_VENOM:      return vg_FunVenom_Allowed() ? WP_VENOM : WP_NONE;
+	case VG_WWW_STEN:       return WP_MP34;             /* Allies: WP_STEN                       */
 	default:                return WP_NONE;
 	}
 }
@@ -1503,7 +1504,8 @@ static const char *vg_FM_WarName(vg_weaponwar_t mode)
 		VG_N_("smg"),
 		VG_N_("mg"),
 		VG_N_("pistol"),
-		VG_N_("venom")
+		VG_N_("venom"),
+		VG_N_("sten")
 	};
 	typedef char vg_fm_warname_size_check[(sizeof(names) / sizeof(names[0]) == VG_WW_COUNT) ? 1 : -1];
 
@@ -1631,6 +1633,7 @@ static void vg_FM_BuildActiveList(char *buf, int size)
 
 	/* Group C fun features (g_vg_fun_insanity.c / _sprees.c). */
 	vg_FunC_AddInfo(buf, size);
+	vg_Tune_AddInfo(buf, size);
 	/* Fun group A (items & classes): appends its own entries. */
 	vg_FunA_AddInfo(buf, size);
 

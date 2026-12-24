@@ -38,6 +38,7 @@
 #include "cg_vg_funcams.h"   /* VanguardMod fun cameras (missile / killer cam) */
 #include "cg_vg_mode.h"     /* VanguardMod: CG_VG_Mode_FreeForAll, free-for-all kills are no teamkills (v0.22.0) */
 #include "../game/bg_local.h"
+#include "../game/bg_vg_tuning.h"   /* VanguardMod: hit-sound level (vg_fun_hitvolume) */
 
 extern void CG_StartShakeCamera(float param);
 extern void CG_Tracer(vec3_t source, vec3_t dest, int sparks);
@@ -1997,8 +1998,27 @@ void CG_PlayGlobalSound(centity_t *cent, int index)
 
 extern void CG_AddBulletParticles(vec3_t origin, vec3_t dir, int speed, int duration, int count, float randScale);
 
-static void CG_PlayHitSound(const int clientNum, const int hitSound)
+/**
+ * @brief VanguardMod: start a hit sound, louder for more damage.
+ *
+ * The level only arrives while the server runs vg_fun_hitvolume; without it
+ * (or with cg_vgHitVolume 0) this is the stock call.
+ */
+static void CG_VgStartHitSound(sfxHandle_t sfx, int level)
 {
+	if (level > 0 && cg_vgHitVolume.integer)
+	{
+		trap_S_StartSoundVControl(NULL, cg.snap->ps.clientNum, CHAN_LOCAL_SOUND, sfx, vg_TU_HitVolume(level));
+		return;
+	}
+	trap_S_StartLocalSound(sfx, CHAN_LOCAL_SOUND);
+}
+
+static void CG_PlayHitSound(const int clientNum, const int hitParm)
+{
+	const int hitSound = VG_HIT_TYPE(hitParm);
+	const int level    = VG_HIT_LEVEL(hitParm);
+
 	if (hitSound == HIT_NONE)
 	{
 		return;
@@ -2027,23 +2047,23 @@ static void CG_PlayHitSound(const int clientNum, const int hitSound)
 	case HIT_TEAMSHOT:
 		if (!(cg_hitSounds.integer & HITSOUNDS_NOTEAMSHOT))
 		{
-			trap_S_StartLocalSound(cgs.media.teamShot, CHAN_LOCAL_SOUND);
+			CG_VgStartHitSound(cgs.media.teamShot, level);
 		}
 		break;
 	case HIT_HEADSHOT:
 		if (!(cg_hitSounds.integer & HITSOUNDS_NOHEADSHOT))
 		{
-			trap_S_StartLocalSound(cgs.media.headShot, CHAN_LOCAL_SOUND);
+			CG_VgStartHitSound(cgs.media.headShot, level);
 		}
 		else if (!(cg_hitSounds.integer & HITSOUNDS_NOBODYSHOT))
 		{
-			trap_S_StartLocalSound(cgs.media.bodyShot, CHAN_LOCAL_SOUND);
+			CG_VgStartHitSound(cgs.media.bodyShot, level);
 		}
 		break;
 	case HIT_BODYSHOT:
 		if (!(cg_hitSounds.integer & HITSOUNDS_NOBODYSHOT))
 		{
-			trap_S_StartLocalSound(cgs.media.bodyShot, CHAN_LOCAL_SOUND);
+			CG_VgStartHitSound(cgs.media.bodyShot, level);
 		}
 		break;
 	default:

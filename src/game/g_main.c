@@ -5103,6 +5103,7 @@ void G_RunFrame(int levelTime)
 	/* Group C fun features (sprees, insanity, crazy gravity, ...):
 	 * same per-frame cache refresh, plus the crazy-gravity timer. */
 	vg_FunC_Refresh();
+	vg_Tune_Refresh();   /* weapon damage, medic, cabinets, ... (g_vg_tuning.c) */
 	/* Fun group A (items & classes, g_vg_fun_a.c): same per-frame cache. */
 	vg_FunA_Refresh();
 	/* v0.25.8: timers of the admin effects (g_vg_fun_fx.c). */

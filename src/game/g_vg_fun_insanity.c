@@ -99,6 +99,7 @@ qboolean vg_BG_InfiniteAmmoWeapon(int weapon, int explosives);
 #define VG_CARRY_FLAK   1   /* engineer flak jacket (half explosive damage) */
 #define VG_CARRY_SPOT   2   /* field-ops enemy recognition with binoculars  */
 #define VG_CARRY_MGCOOL 4   /* soldier MG cooldown (pmove, mirrored)        */
+#define VG_CARRY_ADRENALINE 8 /* medic adrenaline syringe, any class        */
 
 typedef struct
 {
@@ -304,7 +305,7 @@ void vg_FunC_Refresh(void)
 
 	s_in.damageXp = Com_Clamp(0.0f, 100.0f, vg_Fun_GetFloat("vg_fun_damagexp", 0.0f));
 	v             = vg_Fun_GetInt("vg_fun_classmod_carry", 0);
-	s_in.carry    = vg_IN_Clamp(v, 0, 7);
+	s_in.carry    = vg_IN_Clamp(v, 0, 15);
 
 	/* Entity budget: only measured while a flooding switch is on. */
 	if (s_in.noCharge || ((s_in.infiniteAmmo & VG_IA_CLIP) && s_in.infiniteExpl))
@@ -749,6 +750,27 @@ qboolean vg_FunC_CarrySpot(void)
 	return (s_in.carry & VG_CARRY_SPOT) ? qtrue : qfalse;
 }
 
+void AddWeaponToPlayer(gclient_t *client, weapon_t weapon, int ammo, int ammoclip, qboolean setcurrent);   /* g_client.c */
+
+/*
+ * Bit 8: who has earned the adrenaline syringe (First Aid level 4) spawns
+ * with it in every class. It uses the class's own charge bar like the
+ * medic's. Called at the end of the stock loadout, so weapon wars and game
+ * modes with a loadout of their own stay as they are. Not for bots: the
+ * bot scripts only expect it on a medic.
+ */
+void vg_FunC_CarryAdrenaline(gclient_t *client)
+{
+	if (!(s_in.carry & VG_CARRY_ADRENALINE)
+	    || (g_entities[client->ps.clientNum].r.svFlags & SVF_BOT)
+	    || COM_BitCheck(client->ps.weapons, WP_MEDIC_ADRENALINE)
+	    || !BG_IsSkillAvailable(client->sess.skill, SK_FIRST_AID, SK_MEDIC_ADRENALINE))
+	{
+		return;
+	}
+	AddWeaponToPlayer(client, WP_MEDIC_ADRENALINE, 0, 1, qfalse);
+}
+
 /* ------------------------------------------------------------------ */
 /* Test tool (rcon, sv_cheats 1 only)                                 */
 /* ------------------------------------------------------------------ */
@@ -762,6 +784,10 @@ qboolean vg_FunC_CarrySpot(void)
  *       had shot him with that means of death (default MOD_MP40). Goes
  *       through the normal damage rules except the spawn shield, so it
  *       feeds kills, sprees, multikills, damage XP and lasthurt (fear).
+ *   vg_funtest blast <attacker> <mod> <damage> <radius> <x> <y> <z>
+ *       G_RadiusDamage at a point, as if attacker's explosive had gone off
+ *       there (rig test of vg_fun_dmg_* / vg_fun_radius_*: bots cannot be
+ *       told where to throw).
  *   vg_funtest kill <slot>
  *       the player's /kill (Cmd_Kill_f), so fear can be tested.
  *   vg_funtest show <slot|all>
@@ -837,6 +863,31 @@ void vg_FunC_TestCmd(void)
 		G_Damage(&g_entities[victim], &g_entities[attacker], &g_entities[attacker], NULL, NULL,
 		         dmg, DAMAGE_NO_PROTECTION, (meansOfDeath_t)mod);
 		G_Printf("vg_funtest: victim %d health now %d\n", victim, g_entities[victim].health);
+		return;
+	}
+	if (!Q_stricmp(sub, "blast"))
+	{
+		char   arg[16];
+		vec3_t at;
+		int    i;
+
+		attacker = Q_atoi(a1);
+		mod      = Q_atoi(a2);
+		if (attacker < 0 || attacker >= MAX_CLIENTS || !g_entities[attacker].inuse
+		    || !g_entities[attacker].client || !IS_VALID_MOD(mod))
+		{
+			G_Printf("vg_funtest: blast <attacker> <mod> <damage> <radius> <x> <y> <z>: bad slot or bad mod\n");
+			return;
+		}
+		for (i = 0; i < 3; i++)
+		{
+			trap_Argv(6 + i, arg, sizeof(arg));
+			at[i] = Q_atof(arg);
+		}
+		G_LogPrintf("VG_FunTest: blast attacker=%d mod=%d\n", attacker, mod);
+		G_RadiusDamage(at, &g_entities[attacker], &g_entities[attacker], vg_IN_Clamp(Q_atoi(a3), 1, 1000),
+		               vg_IN_Clamp(Q_atoi(a4), 1, 1000), NULL, (meansOfDeath_t)mod);
+		G_Printf("vg_funtest: blast done\n");
 		return;
 	}
 	if (!Q_stricmp(sub, "kill"))

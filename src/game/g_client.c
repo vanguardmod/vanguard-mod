@@ -1462,6 +1462,10 @@ void SetWolfSpawnWeapons(gclient_t *client)
 	 * Venom assets or with vg_fun_venom 0 (g_vg_fun_venom.c). A weapon
 	 * war returned above and gives its own loadout. */
 	vg_FunVenom_SpawnWeapons(client, weaponPrimary);
+
+	/* VanguardMod fun mode: vg_fun_classmod_carry 8 - the adrenaline
+	 * syringe for every class that has earned it. */
+	vg_FunC_CarryAdrenaline(client);
 }
 
 /**

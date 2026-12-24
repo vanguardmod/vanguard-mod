@@ -67,8 +67,9 @@ weapon_t weapBanksMultiPlayer[MAX_WEAP_BANKS_MP][MAX_WEAPS_IN_BANK_MP] =
 	 * mines you place, so they are one weapon category. CG_WeaponBank_f
 	 * cycles through the bank in this order and skips what the player
 	 * does not hold: an engineer presses the key once for the landmine
-	 * and again for the trip mine, then back to the landmine (the medic's
-	 * adrenaline in between is never held by an engineer). Selectable
+	 * and again for the trip mine, then back to the landmine (the
+	 * adrenaline in between: see vg_fun_classmod_carry in
+	 * CG_WeaponBank_f). Selectable
 	 * only while the server gave it (fun mode, vg_fun_tripmines, engineer
 	 * only); `vg_tripmine` stays as a direct shortcut. */
 	{ WP_LANDMINE,         WP_MEDIC_ADRENALINE,  WP_VG_TRIPMINE,  0,               0,              0,                0,                      0,                       0,       0,      0,              0,                  0,         0,          0,          0,        0,     0       },
@@ -4516,6 +4517,21 @@ void CG_WeaponBank_f(void)
 				}
 			}
 		}
+	}
+
+	/* VanguardMod fun mode (vg_fun_classmod_carry 8): an engineer can hold
+	 * the adrenaline syringe next to his mines. The stock cycle below never
+	 * offers the direct neighbour in a bank, so these two steps are done
+	 * here: landmine -> adrenaline -> trip mine. The way back works. */
+	if (bank == 7 && cg.weaponSelect == WP_LANDMINE && CG_WeaponSelectable(WP_MEDIC_ADRENALINE, qfalse))
+	{
+		CG_FinishWeaponChange(cg.weaponSelect, WP_MEDIC_ADRENALINE);
+		return;
+	}
+	if (bank == 7 && cg.weaponSelect == WP_MEDIC_ADRENALINE && CG_WeaponSelectable(WP_VG_TRIPMINE, qfalse))
+	{
+		CG_FinishWeaponChange(cg.weaponSelect, WP_VG_TRIPMINE);
+		return;
 	}
 
 	if (!cg.lastWeapSelInBank[bank])

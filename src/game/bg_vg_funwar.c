@@ -115,7 +115,10 @@ static const vg_ww_mode_t vg_ww_modes[VG_WW_COUNT] =
 	 * only runs it with the weapon's assets installed (!war refuses,
 	 * the cvar path falls back to "no war": g_vg_funmods.c and
 	 * vg_pm_weaponwar_mode). No flags: a normal clip weapon. */
-	{ "venom",       VG_WWW_VENOM,       0,                                      0,     100 }
+	{ "venom",       VG_WWW_VENOM,       0,                                      0,     100 },
+	/* The covert ops' silenced SMG. It overheats, so it needs no rule of
+	 * its own. Last on purpose: the admin menu counts from the front. */
+	{ "sten",        VG_WWW_STEN,        0,                                      0,     100 }
 };
 
 /* Extra spellings admins actually type. Each maps to a mode; the
@@ -152,6 +155,7 @@ static const struct
 	{ "browning",     VG_WW_MG         },
 	{ "luger",        VG_WW_PISTOL     },
 	{ "colt",         VG_WW_PISTOL     },
+	{ "mp34",         VG_WW_STEN       },
 	{ NULL,           VG_WW_NONE       }
 };
 

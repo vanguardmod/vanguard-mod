@@ -601,7 +601,7 @@ clamped where they are read.
 | `vg_fun_shove_cooldown` | 500 | 100..5000 | ms between two shoves of the same player |
 | `vg_fun_goomba` | 0 | 0/1 | Goomba stomp: landing on an enemy's head hurts him |
 | `vg_fun_goomba_damage` | 1.0 | 0.1..10 | Damage multiplier (base = fall speed / 10) |
-| `vg_fun_weaponwar` | "" | "", `off`, `panzer`, `sniper`, `rifle`, `knife`; since v0.14.0 also `grenade`, `riflenade`, `flamethrower`, `poison`, `smoke`, `binoculars`, `pliers`, `mortar`, `smg`, `mg`, `pistol` | Everyone spawns with only that weapon (+ knife + class tools); `off` = `""`. See [Weapon wars v0.14.0](#weapon-wars-v0140) |
+| `vg_fun_weaponwar` | "" | "", `off`, `panzer`, `sniper`, `rifle`, `knife`; since v0.14.0 also `grenade`, `riflenade`, `flamethrower`, `poison`, `smoke`, `binoculars`, `pliers`, `mortar`, `smg`, `mg`, `pistol`, `venom`, `sten` | Everyone spawns with only that weapon (+ knife + class tools); `off` = `""`. See [Weapon wars v0.14.0](#weapon-wars-v0140) |
 | `vg_fun_weaponwar_ammo_regen` | 0 | -1..300 | Seconds between refills of the war weapon. 0 = the mode's default (off for the firearm modes, 5 s for `grenade`, `riflenade`, `poison`), -1 = never |
 | `vg_fun_weaponwar_damage` | 1.0 | 0.1..10 | Damage multiplier for the war weapon |
 | `vg_fun_weaponwar_reload` | 1.0 | 0.1..3.0 | Reload time multiplier for the war weapon (< 1 = faster) |
@@ -1144,7 +1144,7 @@ texture, no new `MOD_*`.
 | `vg_fun_crazyspeed_max` | 200 | 25..300 | Highest speed in percent |
 | `vg_fun_crazyspeed_interval` | 30 | 5..600 | Seconds between two changes |
 | `vg_fun_damagexp` | 0 | 0..100 | XP per 100 damage dealt to enemies, in the weapon's skill (0 = off) |
-| `vg_fun_classmod_carry` | 0 | 0..7 | Class skill rewards for every class, bitmask: 1 flak jacket, 2 enemy recognition with binoculars, 4 MG overheat cooldown |
+| `vg_fun_classmod_carry` | 0 | 0..15 | Class skill rewards for every class, bitmask: 1 flak jacket, 2 enemy recognition with binoculars, 4 MG overheat cooldown, 8 adrenaline syringe |
 
 ### Activation
 
@@ -1292,10 +1292,13 @@ hurt; combine with the fall-damage profile. Log line:
   skill of the weapon (on top of the kill XP). Only the health actually
   removed counts (no XP for gibbing bodies). Paid in whole points (one
   `xpgain` message per point, not per bullet).
-- `vg_fun_classmod_carry` lifts the class check of three skill rewards
+- `vg_fun_classmod_carry` lifts the class check of four skill rewards
   (the skill level is still needed): 1 flak jacket (Explosives level 4,
   half damage from explosives), 2 enemy recognition with binoculars
-  (Signals level), 4 faster MG cooldown (Heavy Weapons level). XP is
+  (Signals level), 4 faster MG cooldown (Heavy Weapons level), 8 the
+  adrenaline syringe (First Aid level 4): it is handed out at spawn, sits
+  on weapon bank 7 and has three doses per life; not for bots and not in
+  weapon wars. XP is
   per map unless the server keeps it with `g_xpSaver` (bit 4, since
   v0.15.0); the carry-over follows whatever skill levels the player has.
 
@@ -1868,6 +1871,7 @@ a few aliases are accepted (`mp40`/`thompson` = `smg`, `nades` =
 | `mg` | mobile MG42 / Browning | |
 | `pistol` | Luger / Colt | covert ops still get the silencer |
 | `venom` | Venom rotary gun (both teams) | only with the Venom's assets installed ([the Venom](#fun-mode-the-venom-rotary-gun-v0140)); without them `!war venom` refuses and a `venom` value set through the cvar or a map runs as no war |
+| `sten` | MP34 / Sten | silenced, overheats as usual; no button in the admin menu (the row is full) |
 
 Common rules (unchanged from v0.10.0): the change applies at the next
 spawn; classes stay selectable and keep health, skills, charge bar and
@@ -3051,6 +3055,84 @@ Grenzen der Original-Modelle: Sten-Diopter ohne Loch, Browning-Klappe
 ohne Öffnung, FG42-Zielfernrohrmontage auf der Kimme. Die K43 bleibt
 ohne Kimme und Korn (Owner-Entscheidung): der Stiel ihrer
 Zielfernrohrmontage stünde auf der Bildmitte.
+
+## Weapon damage, medics, cabinets, team damage (tuning)
+
+The server's own numbers for things the stock game has fixed. Every default
+is the stock value, and with `vg_fun 0` all of them are ignored. A map can
+set them for itself like every other fun cvar.
+
+### Damage and blast radius
+
+`-1` = stock, `0` = none, up to 1000. A full hit does exactly the number;
+distance, armour, hit region and the covert ops' double stab work on it as
+usual.
+
+| Cvar | Weapons | Stock |
+|---|---|---|
+| `vg_fun_dmg_knife` | knife from the front (not the backstab, not thrown knives) | 10 |
+| `vg_fun_dmg_sten` | Sten, MP34 | 14 |
+| `vg_fun_dmg_fg42` / `vg_fun_dmg_fg42scope` | FG42 / through the scope | 16 / 30 |
+| `vg_fun_dmg_pistol` | Luger, Colt, silenced, akimbo | 18 |
+| `vg_fun_dmg_smg` | MP40, Thompson | 18 |
+| `vg_fun_dmg_mg` | mobile MG42, Browning | 18 |
+| `vg_fun_dmg_emplaced` | fixed and tank MGs (a map's own value is scaled) | 20 |
+| `vg_fun_dmg_rifle` / `vg_fun_dmg_sniper` | K43, Garand, Kar98, Carbine / through the scope | 34 / 50 |
+| `vg_fun_dmg_flamer` | flamethrower and burning, per tick | 5 |
+| `vg_fun_dmg_grenade`, `vg_fun_radius_grenade` | hand grenades | 250, 250 |
+| `vg_fun_dmg_riflenade`, `vg_fun_radius_riflenade` | rifle grenades | 250, 250 |
+| `vg_fun_dmg_landmine`, `vg_fun_radius_landmine` | landmines | 250, 250 |
+| `vg_fun_dmg_satchel`, `vg_fun_radius_satchel` | satchel charge | 250, 250 |
+| `vg_fun_dmg_panzer`, `vg_fun_radius_panzer` | Panzerfaust, Bazooka | 400, 300 |
+| `vg_fun_dmg_mortar`, `vg_fun_radius_mortar` | mortar | 400, 400 |
+| `vg_fun_dmg_dynamite`, `vg_fun_radius_dynamite` | dynamite | 400, 400 |
+| `vg_fun_dmg_airstrike`, `vg_fun_radius_airstrike` | airstrike, per bomb | 400, 400 |
+| `vg_fun_dmg_artillery`, `vg_fun_radius_artillery` | artillery, per shell | 400, 400 |
+
+**Players only.** Tanks, barriers, command posts and other objectives take
+the stock damage in the stock radius, so a map plays as it was built: a
+dynamite with damage 0 still blows up the wall. The Venom, trip mines,
+thrown knives and poison have settings of their own.
+
+| Cvar | Default | Range | Meaning |
+|---|---|---|---|
+| `vg_fun_headshot_min` | 0 | 0..500 | A headshot does at least this much (0 = stock: 50 with `vanguard_hitbox_mode 0`, no minimum with the hit regions) |
+| `vg_fun_headshot_ratio` | 0 | 0..20 | Headshot multiplier (0 = stock: 2, or `vanguard_dmg_head`) |
+| `vg_fun_adrenaline_damage` | 50 | 0..100 | Percent of the damage that gets through adrenaline |
+
+### Medics, cabinets, stamina
+
+| Cvar | Default | Range | Meaning |
+|---|---|---|---|
+| `vg_fun_medicregen` | 3 | 0..50 | HP a medic heals himself per second up to 90 % |
+| `vg_fun_medicregen_high` | 2 | 0..50 | the same above 90 % |
+| `vg_fun_medicregen_pause` | 0 | 0..60000 | ms after a hit in which a medic heals himself neither by himself nor with his own packs |
+| `vg_fun_cabinet_health` | 10 | 1..600 | seconds between two refills of a health cabinet |
+| `vg_fun_cabinet_ammo` | 60 | 1..600 | seconds between two refills of an ammo cabinet (a change counts after the running interval) |
+| `vg_fun_stamina` | 1.0 | 0..10 | how fast stamina comes back; 0 = only with adrenaline. Not in Trickjump |
+
+### Team damage that hits back
+
+- `vg_fun_reflect` (0, 0..5): this share of the damage to a team mate also
+  hits the shooter. 1 = the full damage, 0.5 = half. Works with friendly
+  fire on and off; with it off the team mate is unhurt and the plain weapon
+  damage counts. Never in modes where everybody is an enemy.
+- `vg_fun_reflect_weapons` (31): which weapons, add up: 1 guns, 2 grenades,
+  4 knives, 8 Panzerfaust, 16 flamethrower, 32 mortar, 64 satchel,
+  128 airstrike and artillery, 256 dynamite, 512 mines.
+
+### Hit sound
+
+`vg_fun_hitvolume 1` makes the hit sound louder the more damage the hit did.
+A player can switch it off for himself with `cg_vgHitVolume 0`. Off by
+default, because the volume tells the shooter something the stock game does
+not.
+
+### Diagnostic
+
+`developer 1`: `VG_Reflect: shooter=2 target=4 damage=60 back=30 mod=MOD_MP40`.
+With `sv_cheats 1`, `rcon vg_funtest blast <attacker> <mod> <damage> <radius>
+<x> <y> <z>` sets off an explosion at a point.
 
 ## For mappers
 

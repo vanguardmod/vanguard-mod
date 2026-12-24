@@ -213,7 +213,7 @@ static void vg_DL_Timeout(void)
 		}
 		s_dl.timeoutBase = now;
 	}
-	need = need > s_dl.timeoutBase - 90 ? need + 120 : s_dl.timeoutBase;
+	need = s_dl.st.running && need > s_dl.timeoutBase - 90 ? need + 120 : s_dl.timeoutBase;
 	if (need == s_dl.timeoutBase)
 	{
 		trap_Cvar_Set("sv_dl_timeout", va("%d", s_dl.timeoutBase));

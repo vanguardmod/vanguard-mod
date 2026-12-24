@@ -1159,7 +1159,7 @@ typedef struct
 } demoBackwardsCompat_t;
 
 #define MAX_WEAP_BANKS_MP          10
-#define MAX_WEAPS_IN_BANK_MP       19   // VanguardMod: was 18, + PPSh in bank 3
+#define MAX_WEAPS_IN_BANK_MP       20   // VanguardMod: was 18, + PPSh and shotgun in bank 3
 #define MAX_WEAP_BANK_SWITCH_ORDER 4
 
 #define MAX_BACKUP_STATES (CMD_BACKUP_ETL + 2)
@@ -3253,6 +3253,8 @@ void CG_NextWeapon_f(void);
 void CG_PrevWeapon_f(void);
 void CG_Weapon_f(void);
 void CG_WeaponBank_f(void);
+int CG_WeaponIndex(int weapnum, int *bank, int *cycle);
+weapon_t CG_WeaponInBank(int bank, int cycle);   // VanguardMod
 qboolean CG_WeaponSelectable(int weapon, qboolean playSound);
 
 void CG_FinishWeaponChange(int lastweap, int newweap);

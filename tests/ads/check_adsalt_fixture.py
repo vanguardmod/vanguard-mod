@@ -47,7 +47,7 @@ for line in body.splitlines():
         pending = []
 
 # weaponTable rows: { WP_X, item, team, skill, weapAlts, ..., type (15th), ...
-table = misc[misc.index("weaponTable_t weaponTable[WP_NUM_WEAPONS] ="):]
+table = misc[misc.index("weaponTable_t weaponTable[WP_NUM_ROWS] ="):]
 table = table[:table.index("\n};")]
 alt, wtype = {}, {}
 for line in table.splitlines():

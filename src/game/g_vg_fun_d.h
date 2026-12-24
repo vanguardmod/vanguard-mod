@@ -112,6 +112,15 @@ void     vg_FunPD_FeatureOff(void);
 void     vg_FunPO_PreMove(gentity_t *ent);
 void     vg_FunPO_PlayerDie(gentity_t *ent);
 qboolean vg_FunPO_Inject(gentity_t *medic, gentity_t *victim);
+/** Where poison comes from. Gas and knives work without vg_fun_poison and
+ *  have their own damage; cures, the green edge of the screen, the pause and
+ *  the kill credit are the same for all. */
+#define VG_PO_SRC_SYRINGE  0
+#define VG_PO_SRC_GAS      1
+#define VG_PO_SRC_KNIFE    2
+/** @brief Poison an enemy for so many ms, perSecond health points each
+ *         second. Again from the same source: it only lasts longer. */
+qboolean vg_FunPO_Infect(gentity_t *attacker, gentity_t *victim, int source, int perSecond, int ms);
 float    vg_FunPO_SpeedScale(gentity_t *ent);
 void     vg_FunPO_Frame(void);
 

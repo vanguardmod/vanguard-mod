@@ -33,6 +33,7 @@
  */
 
 #include "g_local.h"
+#include "g_vg_fun_kinds.h"   /* VanguardMod: kinds of mines and smoke grenades */
 #include "g_vg_ext.h"   /* VanguardMod: neutral extension-hook call sites */
 #include "g_vanguard.h"         /* VanguardMod: fun-mode shove + body dragging (g_vg_funmods.c), vg_Admin_* chat/console hooks */
 #include "g_vg_rules.h"   /* VanguardMod: small play rules */
@@ -5624,6 +5625,12 @@ void ClientCommand(int clientNum)
 	if (!Q_stricmp(cmd, "vgdz_sync"))
 	{
 		vg_Zones_Resend((int)(ent - g_entities));
+		return;
+	}
+
+	/* VanguardMod fun mode: another kind of mine or smoke grenade. */
+	if (vg_FunKinds_ClientCommand(ent, cmd))
+	{
 		return;
 	}
 

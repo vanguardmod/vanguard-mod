@@ -31,11 +31,10 @@ void vg_FunTripmine_RegisterCvars(void);
 void vg_FunTripmine_Init(void);
 
 /**
- * @brief Per living client think (g_active.c, paused with the stock
- *        timers): give the trip mine to whoever may carry it, strip it
- *        from whoever may not. Two bit tests for everyone else.
+ * @brief May this player choose the trip mine as a kind of his landmine
+ *        (g_vg_fun_kinds.c)? *left = how many more he may place.
  */
-void vg_FunTripmine_ClientThink(struct gentity_s *ent);
+qboolean vg_FunTripmine_Offer(gentity_t *ent, int *left);
 
 /**
  * @brief weapFireTable fire function of WP_VG_TRIPMINE: place a mine on

@@ -51,6 +51,26 @@ msgid "'s bundle grenade"
 msgstr ""
 
 #. vg_Tr
+#: src/game/bg_misc.c
+msgid "'s shotgun"
+msgstr ""
+
+#. vg_Tr
+#: src/game/bg_misc.c
+msgid "'s Molotov cocktail"
+msgstr ""
+
+#. vg_Tr
+#: src/game/bg_misc.c
+msgid "was gassed by"
+msgstr ""
+
+#. vg_Tr
+#: src/game/bg_misc.c
+msgid "'s poison gas"
+msgstr ""
+
+#. vg_Tr
 #: src/game/bg_vg_blueprint.c
 msgid "Frame"
 msgstr ""
@@ -3132,7 +3152,17 @@ msgstr ""
 
 #. vg_Tr
 #: src/game/g_vg_fun_arsenal.c
+msgid "shotgun"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_arsenal.c
 msgid "bundle grenades"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_arsenal.c
+msgid "Molotov cocktails"
 msgstr ""
 
 #. vg_Tr
@@ -3936,6 +3966,31 @@ msgid "damage"
 msgstr ""
 
 #. vg_Tr
+#: src/game/g_vg_fun_kinds.c
+msgid "bouncing mines"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_kinds.c
+msgid "gas mines"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_kinds.c
+msgid "gas grenades"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_kinds.c
+msgid "guns stay cool"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_kinds.c
+msgid "You already have {1} mines of this kind (the limit)."
+msgstr ""
+
+#. vg_Tr
 #: src/game/g_vg_fun_livesteal.c
 msgid "uniform stolen alive"
 msgstr ""
@@ -4023,6 +4078,11 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_fun_poison.c
 msgid "^7You poisoned {1}^7."
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_poison.c
+msgid "^1Poison gas! ^7Get out and find a health pack."
 msgstr ""
 
 #. vg_Tr
@@ -7655,6 +7715,14 @@ msgid "The stock Use key. Fun mode also uses it to shove, kick grenades,\ndrag b
 msgstr ""
 
 #: etmain/ui/options_controls_vanguard.menu
+msgid "Next Kind of Mine / Smoke:"
+msgstr ""
+
+#: etmain/ui/options_controls_vanguard.menu
+msgid "Landmine, bouncing, gas or trip mine; smoke or gas grenade.\nThe Alt Weapon key and the weapon's own key do it as well (Options, Game, page 2)\n(only where the server offers kinds)"
+msgstr ""
+
+#: etmain/ui/options_controls_vanguard.menu
 msgid "NOTES"
 msgstr ""
 
@@ -8036,6 +8104,86 @@ msgstr ""
 
 #: etmain/ui/options_customise_game_2.menu
 msgid "Auto Command:"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "WEAPON LIST"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "Show Weapon List:"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "The weapons you carry with key, icon and ammo.\nWith Kinds: for a moment after a change, on servers with several kinds\nof mines or smoke grenades (cg_vgWeaponList)"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "Shown For:"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "How long the list stays after a change (ms)"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "Side:"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "Edge of the screen for the weapon list (cg_vgWeaponListSide)"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "List Size:"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "Size of the weapon list; it gets smaller by itself\nwhen the room between other parts of the screen is too small"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "Weapon Names:"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "Yes: with names. No: only key, icon and ammo (cg_vgWeaponListNames)"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "Move Sideways:"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "Moves the weapon list left or right (cg_vgWeaponListX)"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "Move Up / Down:"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "Moves the weapon list up or down (cg_vgWeaponListY)"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "KINDS OF MINES AND SMOKE GRENADES"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "Alt Weapon Key Changes the Kind:"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "Yes: with a mine or smoke grenade in hand the Alt Weapon key (MOUSE2)\ntakes the next kind. Only where the server offers kinds (cg_vgKindAlt)"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "Weapon Key Again Changes the Kind:"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "Yes: pressing the weapon's own number key again (7 or 5) takes the next kind.\nOnly where the server offers kinds (cg_vgKindKey)"
 msgstr ""
 
 #: etmain/ui/options_customise_hud.menu etmain/ui/options_customise_hud_2.menu
@@ -11820,6 +11968,30 @@ msgstr ""
 msgid "no single winner on this map"
 msgstr ""
 
+#: src/cgame/cg_vg_kinds.c
+msgid "Gas grenade"
+msgstr ""
+
+#: src/cgame/cg_vg_kinds.c src/cgame/cg_vg_weaponlist.c
+msgid "Smoke grenade"
+msgstr ""
+
+#: src/cgame/cg_vg_kinds.c
+msgid "Bouncing mine"
+msgstr ""
+
+#: src/cgame/cg_vg_kinds.c
+msgid "Gas mine"
+msgstr ""
+
+#: src/cgame/cg_vg_kinds.c
+msgid "Trip mine"
+msgstr ""
+
+#: src/cgame/cg_vg_kinds.c src/cgame/cg_vg_weaponlist.c
+msgid "Landmine"
+msgstr ""
+
 #: src/cgame/cg_vg_lms.c
 msgid "The last team with a player standing wins the round"
 msgstr ""
@@ -11997,6 +12169,46 @@ msgstr ""
 
 #: src/cgame/cg_vg_tripmine.c
 msgid "TRIP MINE"
+msgstr ""
+
+#: src/cgame/cg_vg_weaponlist.c
+msgid "Syringe"
+msgstr ""
+
+#: src/cgame/cg_vg_weaponlist.c
+msgid "Adrenaline"
+msgstr ""
+
+#: src/cgame/cg_vg_weaponlist.c
+msgid "Health pack"
+msgstr ""
+
+#: src/cgame/cg_vg_weaponlist.c
+msgid "Ammo pack"
+msgstr ""
+
+#: src/cgame/cg_vg_weaponlist.c
+msgid "Pliers"
+msgstr ""
+
+#: src/cgame/cg_vg_weaponlist.c
+msgid "Binoculars"
+msgstr ""
+
+#: src/cgame/cg_vg_weaponlist.c
+msgid "Airstrike"
+msgstr ""
+
+#: src/cgame/cg_vg_weaponlist.c
+msgid "Satchel"
+msgstr ""
+
+#: src/cgame/cg_vg_weaponlist.c
+msgid "Bundle grenade"
+msgstr ""
+
+#: src/cgame/cg_vg_weaponlist.c
+msgid "Molotov"
 msgstr ""
 
 #: src/cgame/cg_vg_zombie.c

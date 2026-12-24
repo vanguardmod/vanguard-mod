@@ -35,6 +35,7 @@
  */
 
 #include "cg_local.h"
+#include "../game/bg_vg_kinds.h"   /* VanguardMod: poison gas */
 
 /**
  * @brief Bullets shot underwater
@@ -1071,6 +1072,13 @@ qboolean CG_SpawnSmokeSprite(centity_t *cent, float dist)
 		smokesprite->colour[1] = smokesprite->colour[0];
 		smokesprite->colour[2] = smokesprite->colour[0];
 		smokesprite->colour[3] = .8f;
+		/* VanguardMod fun mode: poison gas (bg_vg_kinds.h), a sick green. */
+		if (cent->currentState.dmgFlags == VG_KD_SMOKE_GAS)
+		{
+			smokesprite->colour[0] = .30f;
+			smokesprite->colour[1] = .42f;
+			smokesprite->colour[2] = .10f;
+		}
 
 		// Advance sprite
 		if (!CG_SmokeSpritePhysics(smokesprite, dist))

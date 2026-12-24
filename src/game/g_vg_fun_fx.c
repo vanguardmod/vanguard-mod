@@ -1173,7 +1173,7 @@ void vg_admin_cmdDw(vg_admin_ctx_t *ctx)
 		weapon_t  cur = (weapon_t)cl->ps.weapon;
 		weapon_t  w   = G_GetPrimaryWeaponForClient(cl);   /* what a dying player drops */
 
-		if (!IS_VALID_WEAPON(w) || !vg_FX_Room(1)
+		if (!IS_CARRY_WEAPON(w) || !vg_FX_Room(1)
 		    || (cl->ps.eFlags & (EF_MG42_ACTIVE | EF_AAGUN_ACTIVE | EF_MOUNTEDTANK))
 		    || (IS_VALID_WEAPON(cur) && (GetWeaponTableData(cur)->type & WEAPON_TYPE_SET)))
 		{

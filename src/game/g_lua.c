@@ -1114,7 +1114,7 @@ static int _et_AddWeaponToPlayer(lua_State *L)
 		return 0;
 	}
 
-	if (!IS_VALID_WEAPON(weapon))
+	if (!IS_CARRY_WEAPON(weapon))
 	{
 		luaL_error(L, "weapon \"%d\" is not a valid weapon", weapon);
 		return 0;
@@ -1157,7 +1157,7 @@ static int _et_RemoveWeaponFromPlayer(lua_State *L)
 		return 0;
 	}
 
-	if (!IS_VALID_WEAPON(weapon))
+	if (!IS_CARRY_WEAPON(weapon))
 	{
 		luaL_error(L, "weapon \"%d\" is not a valid weapon", weapon);
 		return 0;

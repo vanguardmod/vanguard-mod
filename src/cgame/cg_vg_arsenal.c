@@ -22,13 +22,14 @@
  */
 
 /*
- * cg_vg_arsenal.c - client side of the PPSh and the bundle grenade
- * (bg_vg_arsenal.h).
+ * cg_vg_arsenal.c - client side of PPSh, bundle grenade, shotgun and
+ * Molotov cocktail (bg_vg_arsenal.h).
  *
- * The mod ships no models of its own for the two yet. vg_ppsh.weap uses
- * the stock Sten, vg_bundle.weap the stock stick grenade. A pk3 with
- * finished models brings weapons/vg_ppsh_own.weap or
- * weapons/vg_bundle_own.weap along with its files, and that one is loaded
+ * The mod ships no models of its own for them yet. vg_ppsh.weap uses the
+ * stock Sten, vg_bundle.weap the stock stick grenade, vg_shotgun.weap the
+ * K43, vg_molotov.weap the smoke marker. A pk3 with finished models brings
+ * weapons/vg_ppsh_own.weap (vg_bundle_own.weap, vg_shotgun_own.weap,
+ * vg_molotov_own.weap) along with its files, and that one is loaded
  * instead: a new model may have other parts and tags, so the description
  * has to come with it. The file is looked for first, so a missing one
  * leaves no warning in the console.
@@ -45,14 +46,15 @@ static vg_rulesPm_t s_rules = { 100, 0, 100, 0, 0, 1 };
 
 void vg_CG_ArsenalConfig(void)
 {
-	vg_ppsh_t p;
+	vg_ppsh_t    p;
+	vg_shotgun_t sg;
 
 	/* No key (cup, off, other server) = switched off. */
 	vg_PP_Unpack(Info_ValueForKey(CG_ConfigString(CS_VG_FUN), VG_PP_CS_KEY), &p);
 	vg_RL_PmUnpack(Info_ValueForKey(CG_ConfigString(CS_VG_FUN), VG_RL_CS_KEY), &s_rules);
-	vg_BG_SmgApply(s_rules.smgChoice);
 	bg_vgGunShowsHim = s_rules.gunShowsHim ? qtrue : qfalse;
-	vg_BG_PpshApply(&p);
+	vg_SG_Unpack(Info_ValueForKey(CG_ConfigString(CS_VG_FUN), VG_SG_CS_KEY), &sg);
+	vg_BG_ClassWeaponsApply(s_rules.smgChoice, &p, &sg);
 }
 
 const vg_rulesPm_t *vg_CG_RulesPm(void)

@@ -42,7 +42,8 @@
 #include "g_local.h"
 #include "../../etmain/ui/menudef.h"
 #include "g_strparse.h"
-#include "g_vg_fun_arsenal.h" /* VanguardMod: bundle grenade spawn hook */
+#include "g_vg_fun_arsenal.h" /* VanguardMod: bundle grenade, Molotov spawn hook */
+#include "g_vg_fun_kinds.h"   /* VanguardMod: kinds of mines */
 #include "g_vg_fun_venom.h"   /* VanguardMod: vg_fun_venom spawn hook */
 #include "g_vg_fun_hns.h"     /* VanguardMod: Hide 'n Seek loadout + disconnect (v0.16.0) */
 #include "g_vg_cup.h"         /* VanguardMod v0.24.0: knife round loadout */
@@ -1470,9 +1471,9 @@ void SetWolfSpawnWeapons(gclient_t *client)
 	 * syringe for every class that has earned it. */
 	vg_FunC_CarryAdrenaline(client);
 
-	/* VanguardMod fun mode: vg_fun_bundle - the bundle grenade for the
-	 * soldier who has earned it (g_vg_fun_arsenal.c). */
-	vg_FunBundle_Spawn(client);
+	/* VanguardMod fun mode: the bundle grenade for the soldier who has
+	 * earned it and the Molotov cocktail (g_vg_fun_arsenal.c). */
+	vg_FunArsenal_Spawn(client);
 
 	/* VanguardMod fun mode: vg_fun_medic_*, vg_fun_soldier_* take away or
 	 * add guns. Last, on the finished loadout (g_vg_rules.c). */
@@ -3178,6 +3179,7 @@ void ClientBegin(int clientNum)
 	/* VanguardMod fun mode: one console line listing the active fun
 	 * features (humans only, and only when at least one is on). */
 	vg_FunMods_ClientBegin(ent);
+	vg_FunKinds_ClientBegin(clientNum);   /* no choice of kinds left from the one before */
 
 	/* VanguardMod: admin greeting + stored-name refresh. */
 	vg_Admin_ClientBegin(clientNum);
@@ -3628,10 +3630,11 @@ void ClientSpawn(gentity_t *ent, qboolean revived, qboolean teamChange, qboolean
 	if (!revived)
 	{
 		G_UpdateCharacter(client);
-		vg_FunBundle_NewLife(client);   /* VanguardMod fun mode: before the loadout (g_vg_fun_arsenal.c) */
+		vg_FunArsenal_NewLife(client);   /* VanguardMod fun mode: before the loadout (g_vg_fun_arsenal.c) */
 		vg_Rule_SpawnCharge(ent);       /* VanguardMod fun mode: vg_fun_kill_charge (g_vg_rules.c) */
 	}
 
+	vg_FunKinds_NewLoadout(client);   /* VanguardMod fun mode: kinds of mines (g_vg_fun_kinds.c) */
 	SetWolfSpawnWeapons(client);
 
 	// increases stats[STAT_MAX_HEALTH] based on # of medics in game

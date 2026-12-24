@@ -34,6 +34,7 @@
  */
 
 #include "cg_local.h"
+#include "cg_vg_kinds.h"   /* VanguardMod: CG_VG_Fire */
 #include "cg_vg_tripmine.h"   /* VanguardMod: fun-mode trip mine drawing (v0.15.0) */
 #include "cg_vg_funcams.h"   /* VanguardMod fun cameras (missile / killer cam) */
 #include "../game/bg_ebs.h"
@@ -1240,7 +1241,7 @@ static void CG_Missile(centity_t *cent)
 	const weaponInfo_t *weapon;
 	qboolean           riflenadeAxis = qfalse;
 
-	if (s1->weapon > WP_NUM_WEAPONS)
+	if (s1->weapon >= WP_NUM_ROWS)
 	{
 		s1->weapon = 0;
 	}
@@ -1253,6 +1254,13 @@ static void CG_Missile(centity_t *cent)
 	if (s1->weapon == WP_VG_TRIPMINE)
 	{
 		vg_CG_TripmineDraw(cent);
+		return;
+	}
+
+	/* VanguardMod fun mode: Molotov cocktail, the bottle in the air and the
+	 * fire on the floor (cg_vg_fire.c). */
+	if (s1->weapon == WP_VG_MOLOTOV && CG_VG_Fire(cent))
+	{
 		return;
 	}
 

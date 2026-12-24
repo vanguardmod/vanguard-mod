@@ -605,6 +605,10 @@ struct gentity_s
 	 *                    VG_TM_ARM_GUARD_MS no-defuse guard */
 	int vgTmArmProgress;
 	int vgTmArmedAt;
+	/* VanguardMod fun mode, Molotov cocktail: the s.onFireEnd it wrote. Such
+	 * flames are only to be seen, the stock burn damage leaves them out
+	 * (g_active.c). */
+	int vgFireShown;
 };
 
 /**
@@ -1226,6 +1230,11 @@ struct gclient_s
 	int vgPoisonNextInject;
 	int vgPoisonAttackerConnect;
 	int vgPoisonAttackerTeam;
+	/*   vgPoisonSource / vgPoisonDamage  where the poison came from
+	 *                       (VG_PO_SRC_*, g_vg_fun_d.h; 0 = a syringe) and,
+	 *                       for gas and knives, health points per second */
+	int vgPoisonSource;
+	int vgPoisonDamage;
 	/* VanguardMod fun mode: explosives & projectiles group
 	 * (g_vg_fun_explosives.c). Anti-spam timers, reset on every spawn by
 	 * the ClientSpawn memset (a fresh life may kick / party at once):
@@ -2924,7 +2933,7 @@ typedef struct weapFireTable_t
 } weapFireTable_t;
 
 // Lookup table to find weapon fire properties
-extern weapFireTable_t weapFireTable[WP_NUM_WEAPONS];
+extern weapFireTable_t weapFireTable[WP_NUM_ROWS];
 #define GetWeaponFireTableData(weapIndex) ((weapFireTable_t *)(&weapFireTable[weapIndex]))
 
 /**

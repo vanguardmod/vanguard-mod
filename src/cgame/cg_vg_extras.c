@@ -288,45 +288,6 @@ static void CG_VG_Extras_DrawStance(void)
 	}
 }
 
-/** @brief cg_vgWeaponBar: what he carries, for a moment after a change. */
-static void CG_VG_Extras_DrawWeapons(void)
-{
-	playerState_t *ps = &cg.snap->ps;
-	int           t   = cg.time - cg.weaponSelectTime, w, n = 0;
-	float         x   = Ccg_WideX(SCREEN_WIDTH) - 66.f, y;
-	vec4_t        c   = { 1.f, 1.f, 1.f, 1.f };
-
-	if (cg_vgWeaponBar.integer <= 0 || t < 0 || t >= cg_vgWeaponBar.integer || ps->pm_type != PM_NORMAL
-	    || ps->stats[STAT_HEALTH] <= 0 || (ps->pm_flags & (PMF_FOLLOW | PMF_LIMBO)))
-	{
-		return;
-	}
-	if (cg_vgWeaponBar.integer - t < 200)
-	{
-		c[3] = (cg_vgWeaponBar.integer - t) / 200.f;
-	}
-	for (w = WP_NONE + 1; w < WP_NUM_WEAPONS; w++)
-	{
-		n += CG_WeaponSelectable(w, qtrue) && cg_weapons[w].weaponIcon[0] ? 1 : 0;
-	}
-	y = 330.f - n * 9.f;
-	for (w = WP_NONE + 1; w < WP_NUM_WEAPONS; w++)
-	{
-		int   on = w == cg.weaponSelect;
-		float iw;
-
-		if (!CG_WeaponSelectable(w, qtrue) || !cg_weapons[w].weaponIcon[0])
-		{
-			continue;
-		}
-		iw = 16.f * cg_weapons[w].weaponIconScale;
-		trap_R_SetColor(c);
-		CG_DrawPic(x + 56.f - iw, y, iw, 16.f, cg_weapons[w].weaponIcon[on && cg_weapons[w].weaponIcon[1] ? 1 : 0]);
-		trap_R_SetColor(NULL);
-		y += 18.f;
-	}
-}
-
 /** @brief Tell the server whom he wants to watch from limbo. */
 static void CG_VG_Extras_SendFollow(void)
 {
@@ -354,6 +315,5 @@ void CG_VG_Extras_Draw2D(void)
 	CG_VG_Extras_DrawWatermark();
 	CG_VG_Extras_DrawDynamite();
 	CG_VG_Extras_DrawStance();
-	CG_VG_Extras_DrawWeapons();
 	CG_VG_Extras_DrawMenu();
 }

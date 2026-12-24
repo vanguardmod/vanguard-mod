@@ -119,7 +119,52 @@ def dangerzone():
     save('dangerzone.wav', [v * 0.6 for v in buf])
 
 
+def shotgun_fire():
+    # A hard crack, a deep push of air under it, and the room answering.
+    rng = random.Random(97)
+    n = int(1.1 * RATE)
+    buf = []
+    low = lower = 0.0
+    for i in range(n):
+        t = i / RATE
+        r = rng.random() * 2 - 1
+        low += 0.30 * (r - low)          # noise without its hiss
+        lower += 0.05 * (r - lower)      # only the rumble
+        v = 1.0 * r * math.exp(-t / 0.012)
+        v += 1.6 * low * math.exp(-t / 0.07)
+        v += 3.0 * lower * math.exp(-t / 0.22)
+        v += 1.1 * math.sin(2 * math.pi * (55 + 70 * math.exp(-t / 0.03)) * t) * math.exp(-t / 0.09)
+        # the pump, back and forward
+        for at, hz in ((0.46, 1500), (0.60, 1150)):
+            if t > at:
+                d = t - at
+                v += 0.16 * (r * 0.8 + math.sin(2 * math.pi * hz * d)) * math.exp(-d / 0.014)
+        buf.append(math.tanh(1.5 * v) * min(1.0, (n - i) / (0.05 * RATE)))
+    save('shotgun_fire.wav', buf)
+
+
+def shotgun_shell():
+    # A shell pushed into the tube: a scrape and two small clicks.
+    rng = random.Random(12)
+    n = int(0.26 * RATE)
+    buf = []
+    low = 0.0
+    for i in range(n):
+        t = i / RATE
+        r = rng.random() * 2 - 1
+        low += 0.45 * (r - low)
+        v = 0.35 * (r - low) * curve([(0, 0), (0.2, 1), (0.55, 0.6), (0.7, 0), (1, 0)], i / n)
+        for at, hz, g in ((0.02, 2300, 0.5), (0.165, 1400, 1.0)):
+            if t > at:
+                d = t - at
+                v += g * (0.7 * r + math.sin(2 * math.pi * hz * d)) * math.exp(-d / 0.007)
+        buf.append(v * min(1.0, (n - i) / (0.02 * RATE)))
+    save('shotgun_shell.wav', [0.7 * v for v in buf])
+
+
 if __name__ == '__main__':
     crybaby()
     chicken()
     dangerzone()
+    shotgun_fire()
+    shotgun_shell()

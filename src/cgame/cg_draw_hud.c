@@ -35,6 +35,7 @@
  */
 
 #include "cg_local.h"
+#include "cg_vg_kinds.h"   /* VanguardMod: trip mines left */
 #include "cg_vg_throwknife.h"   /* VanguardMod: throwing knives */
 #include "../game/bg_vg_mode.h"   /* VanguardMod: vg_Mode_RoundClockSecs (round clock without timelimit) */
 #include "cg_vg_look.h"   /* VanguardMod stage 3: occupied areas for popup windows */
@@ -732,12 +733,12 @@ void CG_PlayerAmmoValue(int *ammo, int *clips, int *akimboammo, int *maxammo, ve
 	/* VanguardMod: the fun-mode trip mine uses no ammo (useAmmo qfalse),
 	 * but like the landmine it shows a count: how many more mines the
 	 * player may place right now, written by qagame into
-	 * ps.ammo[WP_VG_TRIPMINE] (g_vg_fun_tripmine.c, vg_TM_Remaining). No
+	 * stats[STAT_VG_KINDS] (g_vg_fun_kinds.c, vg_TM_Remaining). No
 	 * clip / max value: the limits are server settings, and without a
 	 * max the clip bar stays hidden, as for the landmine. */
 	if (weap == WP_VG_TRIPMINE)
 	{
-		*ammo = ps->ammo[WP_VG_TRIPMINE];
+		*ammo = vg_KD_TripLeft(ps->stats[STAT_VG_KINDS]);
 		return;
 	}
 

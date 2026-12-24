@@ -41,6 +41,8 @@
 #include "g_vanguard.h"
 #include "bg_vg_tuning.h"
 #include "g_vg_fun_arsenal.h"
+#include "g_vg_fun_kinds.h"     /* the bouncing mine has its own numbers */
+#include "bg_vg_arsenal.h"
 #include "bg_vg_i18n.h"
 
 /* g_vg_mode_trickjump.c */
@@ -237,13 +239,20 @@ static int vg_TU_GroupOf(meansOfDeath_t mod, weapon_t *rep)
 int vg_Tune_Damage(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, meansOfDeath_t mod, int damage)
 {
 	weapon_t rep = WP_NONE;
-	int      group;
+	int      group, own;
+	float    ownRadius;
 
 	/* The bundle grenade has settings of its own, and it is the one
 	 * weapon that also has a number for vehicles (g_vg_fun_arsenal.c). */
 	if (mod == MOD_VG_BUNDLE && !s_tu.reflecting)
 	{
 		return vg_FunBundle_Damage(targ, damage);
+	}
+	/* So has the bouncing mine, for players (g_vg_fun_kinds.c). What it does
+	 * to anything else stays the landmine's. */
+	if (mod == MOD_LANDMINE && !s_tu.reflecting && targ->client && vg_FunKinds_Blast(&own, &ownRadius))
+	{
+		return vg_BN_Damage(damage, GetWeaponTableData(WP_LANDMINE)->splashDamage, own);
 	}
 	/* A reflected hit already has the right number. */
 	if (!s_tu.anyDamage || s_tu.reflecting || !targ->client)
@@ -272,11 +281,16 @@ int vg_Tune_Damage(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, m
 float vg_Tune_PlayerRadius(meansOfDeath_t mod, float radius)
 {
 	weapon_t rep = WP_NONE;
-	int      group;
+	int      group, own;
+	float    ownRadius;
 
 	if (mod == MOD_VG_BUNDLE)
 	{
 		return vg_FunBundle_PlayerRadius();
+	}
+	if (mod == MOD_LANDMINE && vg_FunKinds_Blast(&own, &ownRadius))
+	{
+		return ownRadius;
 	}
 	if (!s_tu.anyDamage)
 	{

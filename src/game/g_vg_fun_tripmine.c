@@ -70,8 +70,8 @@
  *
  * Old clients: a client always runs the mod's own cgame (sv_pure), so
  * there is no "old cgame" that could see an unknown weapon number. The
- * engine is untouched (weapon 57 < MAX_WEAPONS 64 fits the networked
- * weapon bits and ammo arrays, like the Venom's 56).
+ * engine is untouched: WP_VG_TRIPMINE is a row of the weapon tables behind
+ * the numbers a player can carry; entityState.weapon has 8 bits for it.
  *
  * Clean-room: own code, built on the stock landmine / dynamite code of
  * ETLegacy (g_weapon.c, g_missile.c); no other mod's trip mine was
@@ -83,12 +83,9 @@
 #include "g_vg_rules.h"   /* VanguardMod: small play rules */
 #include "g_vg_fun_tripmine.h"
 #include "bg_vg_tripmine.h"
+#include "bg_vg_kinds.h"          /* the trip mine is a kind of the landmine */
 #include "bg_vg_funwar.h"         /* VG_WW_NONE: no trip mines during a weapon war */
 #include "bg_vg_i18n.h"           /* vg_Tr: translatable player texts (docs/I18N.md) */
-
-/* g_client.c, not exported through g_local.h (the Venom and Lua
- * declare it locally the same way). */
-void AddWeaponToPlayer(gclient_t *client, weapon_t weapon, int ammo, int ammoclip, qboolean setcurrent);
 
 /* How long a defused mine stays (invisible, inert) so every client gets
  * at least one snapshot with s.effect3Time set and plays the defuse
@@ -228,27 +225,6 @@ static int vg_TM_GateFor(gentity_t *ent)
 	                  ent->client->sess.playerType, vg_FunWeaponWar_Mode() != VG_WW_NONE ? 1 : 0);
 }
 
-/**
- * @brief Remove the trip mine from a client (bit, ammo, current
- *        weapon), the same steps as the Venom's strip: if it was in
- *        hand, EV_WEAPONSWITCHED with weapon 0 makes cgame pick the next
- *        best weapon. No Omni-bot event: bots never get it.
- */
-static void vg_TM_Strip(gentity_t *ent)
-{
-	gclient_t *client = ent->client;
-
-	COM_BitClear(client->ps.weapons, WP_VG_TRIPMINE);
-	client->ps.ammo[WP_VG_TRIPMINE]     = 0;
-	client->ps.ammoclip[WP_VG_TRIPMINE] = 0;
-
-	if (client->ps.weapon == WP_VG_TRIPMINE)
-	{
-		client->ps.weapon = 0;
-		G_AddEvent(ent, EV_WEAPONSWITCHED, 0);
-	}
-}
-
 /* Defined in the placement section below. */
 static void vg_TM_Count(int clientNum, int team, int *mine, int *teamCount);
 
@@ -301,68 +277,28 @@ static void vg_TM_LiveCounts(void)
 	}
 }
 
-void vg_FunTripmine_ClientThink(gentity_t *ent)
+/*
+ * Up to v0.25.8 the trip mine was a weapon with a number of its own and was
+ * handed out here. Now it is a kind of the landmine (bg_vg_kinds.h), and
+ * g_vg_fun_kinds.c asks every frame whether this player may choose it. So
+ * switching the feature on (rcon, !insanity tripmines 1) equips the
+ * engineers at once, and a class change is followed the same frame.
+ *
+ * *left is the count for the HUD: how many more he may place.
+ */
+qboolean vg_FunTripmine_Offer(gentity_t *ent, int *left)
 {
-	gclient_t *client = ent->client;
-	qboolean  has;
-
-	if (!client)
-	{
-		return;
-	}
-	has = COM_BitCheck(client->ps.weapons, WP_VG_TRIPMINE) ? qtrue : qfalse;
-
-	/* Cup mode: only the safety net (a holder after a mode change loses
-	 * it); nothing else runs, not even the cached settings read. */
-	if (!vg_Fun_IsActive())
-	{
-		if (has)
-		{
-			vg_TM_Strip(ent);
-		}
-		return;
-	}
-
-	/* Only living players in a team are given anything; a dead or
-	 * limbo player keeps what he has until he is alive again (the
-	 * respawn clears the weapon bits anyway). */
-	if (client->ps.stats[STAT_HEALTH] <= 0 || (client->ps.pm_flags & PMF_LIMBO)
-	    || (client->sess.sessionTeam != TEAM_AXIS && client->sess.sessionTeam != TEAM_ALLIES))
-	{
-		return;
-	}
-
 	/* Bots do not place trip mines (Omni-bot has no trip mine in its
-	 * weapon list and would only carry dead weight); they trigger and
-	 * suffer them like everyone else. */
-	if (vg_TM_GateFor(ent) == VG_TM_OK && !(ent->r.svFlags & SVF_BOT))
+	 * weapon list); they trigger and suffer them like everyone else. */
+	if (!ent->client || (ent->r.svFlags & SVF_BOT) || vg_TM_GateFor(ent) != VG_TM_OK)
 	{
-		if (!has)
-		{
-			/* Given here instead of only at spawn: switching the feature
-			 * on (rcon, !insanity tripmines 1) equips the engineers at
-			 * once, and a class switch by the fun class stealing is
-			 * followed the same frame. Ammo / clip 1 although the mine
-			 * uses none: an empty clip would play the "last shot" hand
-			 * animation and let cgame treat the item as empty. */
-			AddWeaponToPlayer(client, WP_VG_TRIPMINE, 1, 1, qfalse);
-		}
-		/* HUD count like the landmine's: ps.ammo holds how many more
-		 * mines he may place (vg_TM_Remaining), ps.ammoclip stays 1
-		 * (see above). The weapon has useAmmo qfalse, so pmove never
-		 * spends or checks ps.ammo for it, cgame's CG_WeaponHasAmmo
-		 * still sees the clip, and the stock ammo code (packs, fun
-		 * infinite ammo, class steal, drops) skips it. Rewritten every
-		 * frame, so nothing else can leave a wrong number behind. */
-		vg_TM_LiveCounts();
-		client->ps.ammo[WP_VG_TRIPMINE] = vg_TM_Remaining(s_vg_tm_live.own[ent->s.number],
-		                                                  s_vg_tm_live.team[client->sess.sessionTeam],
-		                                                  vg_TM_Get(VG_TM_PER_PLAYER), vg_TM_Get(VG_TM_PER_TEAM));
+		*left = 0;
+		return qfalse;
 	}
-	else if (has)
-	{
-		vg_TM_Strip(ent);
-	}
+	vg_TM_LiveCounts();
+	*left = vg_TM_Remaining(s_vg_tm_live.own[ent->s.number], s_vg_tm_live.team[ent->client->sess.sessionTeam],
+	                        vg_TM_Get(VG_TM_PER_PLAYER), vg_TM_Get(VG_TM_PER_TEAM));
+	return qtrue;
 }
 
 /* ------------------------------------------------------------------ */
@@ -478,12 +414,11 @@ gentity_t *vg_FunTripmine_Fire(gentity_t *ent)
 	int       verdict, mineCount, teamCount, wireLen;
 	float     len;
 
-	/* Safety: the item can only be fired when held, and only held when
-	 * allowed; a mode change between the two strips it here too. */
+	/* Safety: the kind can only be chosen when allowed; the setting can
+	 * change between two frames. */
 	if (vg_TM_GateFor(ent) != VG_TM_OK || (ent->r.svFlags & SVF_BOT))
 	{
 		vg_TM_Refund(ent);
-		vg_TM_Strip(ent);
 		return NULL;
 	}
 
@@ -1014,11 +949,10 @@ void vg_FunTripmine_Cmd(gentity_t *ent, unsigned int dwCommand, int value)
 		msg = vg_Tr("^3Trip mine:^7 only engineers carry trip mines.");
 		break;
 	default:
-		if (COM_BitCheck(ent->client->ps.weapons, WP_VG_TRIPMINE))
+		if (vg_KD_Mask(ent->client->ps.stats[STAT_VG_KINDS], VG_KS_MINE) & (1 << VG_KD_MINE_TRIP))
 		{
-			/* Weapon bank 7 = the landmine key (cg_weapons.c
-			 * weapBanksMultiPlayer): pressing it again switches
-			 * landmine <-> trip mine. */
+			/* Weapon bank 7 = the landmine key: pressing it again goes
+			 * through the kinds of mines (cg_vg_kinds.c). */
 			msg = vg_Tr("^3Trip mine:^7 press your landmine key (weapon bank 7) again to switch to it, then place it on a wall with fire.");
 		}
 		else

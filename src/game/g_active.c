@@ -37,7 +37,7 @@
 #include "g_vanguard.h"        /* vg_Fun_GetInt + vg_fun (v0.7.1 falldamage) */
 #include "g_vg_fun_arsenal.h"  /* VanguardMod: PPSh, bundle grenade */
 #include "g_vg_fun_venom.h"    /* VanguardMod: fun-mode Venom safety net */
-#include "g_vg_fun_tripmine.h" /* VanguardMod: fun-mode trip mine give/strip (v0.15.0) */
+#include "g_vg_fun_kinds.h"    /* VanguardMod: kinds of mines and smoke grenades */
 #include "g_vg_fun_hns.h"      /* VanguardMod: Hide 'n Seek freeze, speed, respawn (v0.16.0) */
 #include "g_vg_mode.h"            /* VanguardMod v0.18.0: game-mode framework, forwards to Hide 'n Seek & later modes */
 #include "bg_vg_i18n.h"          /* VanguardMod: vg_Tr, inactivity countdowns in the player's language */
@@ -231,7 +231,9 @@ void P_WorldEffects(gentity_t *ent)
 			// That way minimum resolution (1 point) damage changes become less critical.
 
 			ent->client->lastBurnTime = level.time;
-			if (ent->s.onFireEnd > level.time && ent->health > 0)
+			/* VanguardMod fun mode: the flames of a Molotov cocktail do their
+			 * own damage (g_vg_fun_molotov.c). */
+			if (ent->s.onFireEnd > level.time && ent->health > 0 && ent->s.onFireEnd != ent->vgFireShown)
 			{
 				gentity_t *attacker = g_entities + ent->flameBurnEnt;
 
@@ -1856,10 +1858,9 @@ void ClientThink_real(gentity_t *ent)
 		 * it is not allowed (cup mode, assets missing). One bit test for
 		 * everyone without it (g_vg_fun_venom.c). */
 		vg_FunVenom_ClientThink(ent);
-		/* Fun-mode trip mine (v0.15.0): hand it to the engineers (by
-		 * default) while vg_fun_tripmines is on, take it away when not
-		 * (g_vg_fun_tripmine.c). One bit test in cup mode. */
-		vg_FunTripmine_ClientThink(ent);
+		/* Kinds of mines and smoke grenades, the trip mine among them:
+		 * what he may choose and what he has chosen (g_vg_fun_kinds.c). */
+		vg_FunKinds_ClientThink(ent);
 		/* PPSh, bundle grenade: refill and safety net (g_vg_fun_arsenal.c). */
 		vg_FunArsenal_ClientThink(ent);
 	}

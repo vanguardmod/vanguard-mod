@@ -52,6 +52,7 @@
 
 #include "cg_local.h"
 #include "cg_vg_tripmine.h"
+#include "cg_vg_kinds.h"   /* the trip mine is a kind of the landmine */
 #include "../game/bg_vg_tripmine.h"
 #include "../game/bg_vg_funwar.h"   /* vg_WW_Parse: no trip mine during a weapon war (limbo loadout) */
 
@@ -492,19 +493,24 @@ void vg_CG_Tripmine_f(void)
 {
 	/* Holding one: toggle back to the previous weapon, like pressing
 	 * the bank key of the item you already hold would cycle away. */
-	if (cg.snap && CG_WeaponSelectable(WP_VG_TRIPMINE, qfalse))
+	if (cg.snap && (CG_VG_KindMask(VG_KS_MINE) & (1 << VG_KD_MINE_TRIP)) && CG_WeaponSelectable(WP_LANDMINE, qfalse))
 	{
 		if (!CG_CheckCanSwitch())
 		{
 			return;
 		}
-		if (cg.weaponSelect == WP_VG_TRIPMINE)
+		if (cg.weaponSelect == WP_LANDMINE && CG_VG_Kind(VG_KS_MINE) == VG_KD_MINE_TRIP)
 		{
 			CG_LastWeaponUsed_f();
 		}
 		else
 		{
-			CG_FinishWeaponChange(cg.weaponSelect, WP_VG_TRIPMINE);
+			/* A kind of the landmine: take that one and choose the kind. */
+			CG_VG_Kinds_Want(VG_KS_MINE, VG_KD_MINE_TRIP);
+			if (cg.weaponSelect != WP_LANDMINE)
+			{
+				CG_FinishWeaponChange(cg.weaponSelect, WP_LANDMINE);
+			}
 		}
 		return;
 	}

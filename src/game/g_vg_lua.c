@@ -1887,7 +1887,7 @@ static weapon_t vg_Lua_CheckWeapon(lua_State *L, int idx)
 {
 	int w = (int)luaL_checkinteger(L, idx);
 
-	if (!IS_VALID_WEAPON(w))
+	if (!IS_CARRY_WEAPON(w))
 	{
 		luaL_error(L, "weapon %d is not a valid weapon (use et.WP_*)", w);
 	}

@@ -40,6 +40,7 @@
  */
 
 #include "cg_local.h"
+#include "cg_vg_kinds.h"   /* VanguardMod: kinds of mines and smoke grenades */
 #include "cg_vg_extras.h"   /* VanguardMod: cg_vgEffectDistance */
 #include "cg_vg_venom.h"   /* VanguardMod: fun-mode Venom barrels */
 #include "cg_vg_hns.h"     /* VanguardMod: Hide 'n Seek hider cam zoom on the wheel (v0.17.1) */
@@ -59,21 +60,15 @@ weapon_t weapBanksMultiPlayer[MAX_WEAP_BANKS_MP][MAX_WEAPS_IN_BANK_MP] =
 	{ 0,                   0,                    0,               0,               0,              0,                0,                      0,                       0,       0,      0,              0,                  0,         0,          0,          0,        0,     0       }, // empty bank '0'
 	{ WP_KNIFE,            WP_KNIFE_KABAR,       0,               0,               0,              0,                0,                      0,                       0,       0,      0,              0,                  0,         0,          0,          0,        0,     0       },
 	{ WP_LUGER,            WP_COLT,              WP_AKIMBO_COLT,  WP_AKIMBO_LUGER, WP_SILENCER,    WP_SILENCED_COLT, WP_AKIMBO_SILENCEDCOLT, WP_AKIMBO_SILENCEDLUGER, 0,       0,      0,              0,                  0,         0,          0,          0,        0,     0       },
-	{ WP_MP40,             WP_THOMPSON,          WP_STEN,         WP_GARAND,       WP_PANZERFAUST, WP_FLAMETHROWER,  WP_KAR98,               WP_CARBINE,              WP_FG42, WP_K43, WP_MOBILE_MG42, WP_MOBILE_BROWNING, WP_MORTAR, WP_MORTAR2, WP_BAZOOKA, WP_GPG40, WP_M7, WP_MP34, WP_VG_PPSH },
-	{ WP_GRENADE_LAUNCHER, WP_GRENADE_PINEAPPLE, WP_VG_BUNDLE,    0,               0,              0,                0,                      0,                       0,       0,      0,              0,                  0,         0,          0,          0,        0,     0       },
+	{ WP_MP40,             WP_THOMPSON,          WP_STEN,         WP_GARAND,       WP_PANZERFAUST, WP_FLAMETHROWER,  WP_KAR98,               WP_CARBINE,              WP_FG42, WP_K43, WP_MOBILE_MG42, WP_MOBILE_BROWNING, WP_MORTAR, WP_MORTAR2, WP_BAZOOKA, WP_GPG40, WP_M7, WP_MP34, WP_VG_PPSH, WP_VG_SHOTGUN },
+	{ WP_GRENADE_LAUNCHER, WP_GRENADE_PINEAPPLE, WP_VG_BUNDLE,    WP_VG_MOLOTOV,   0,              0,                0,                      0,                       0,       0,      0,              0,                  0,         0,          0,          0,        0,     0       },
 	{ WP_MEDIC_SYRINGE,    WP_PLIERS,            WP_SMOKE_MARKER, WP_SMOKE_BOMB,   0,              0,                0,                      0,                       0,       0,      0,              0,                  0,         0,          0,          0,        0,     0       },
 	{ WP_DYNAMITE,         WP_MEDKIT,            WP_AMMO,         WP_SATCHEL,      WP_SATCHEL_DET, 0,                0,                      0,                       0,       0,      0,              0,                  0,         0,          0,          0,        0,     0       },
-	/* VanguardMod v0.15.0: the fun-mode trip mine shares bank 7 (the
-	 * landmine key, "weaponbank 7") with the landmine: both are engineer
-	 * mines you place, so they are one weapon category. CG_WeaponBank_f
-	 * cycles through the bank in this order and skips what the player
-	 * does not hold: an engineer presses the key once for the landmine
-	 * and again for the trip mine, then back to the landmine (the
-	 * adrenaline in between: see vg_fun_classmod_carry in
-	 * CG_WeaponBank_f). Selectable
-	 * only while the server gave it (fun mode, vg_fun_tripmines, engineer
-	 * only); `vg_tripmine` stays as a direct shortcut. */
-	{ WP_LANDMINE,         WP_MEDIC_ADRENALINE,  WP_VG_TRIPMINE,  0,               0,              0,                0,                      0,                       0,       0,      0,              0,                  0,         0,          0,          0,        0,     0       },
+	/* VanguardMod: bouncing, gas and trip mine are kinds of the landmine
+	 * (bg_vg_kinds.h), so they have no place here: the key goes through the
+	 * kinds first (CG_VG_Kinds_Bank), then on to the adrenaline that
+	 * vg_fun_classmod_carry can give an engineer. */
+	{ WP_LANDMINE,         WP_MEDIC_ADRENALINE,  0,               0,               0,              0,                0,                      0,                       0,       0,      0,              0,                  0,         0,          0,          0,        0,     0       },
 	{ WP_BINOCULARS,       0,                    0,               0,               0,              0,                0,                      0,                       0,       0,      0,              0,                  0,         0,          0,          0,        0,     0       },
 	/* VanguardMod v0.14.0: bank 9 = the fun-mode Venom. Bank 3 (the
 	 * primaries) is full (MAX_WEAPS_IN_BANK_MP); a bank of its own also
@@ -1546,6 +1541,7 @@ void CG_AddPlayerWeapon(refEntity_t *parent, playerState_t *ps, centity_t *cent)
 		case WP_GRENADE_LAUNCHER:
 		case WP_GRENADE_PINEAPPLE:
 		case WP_VG_BUNDLE:
+		case WP_VG_MOLOTOV:
 			if (
 				// hide when out of ammo
 				!ps->ammoclip[weaponNum]
@@ -1653,6 +1649,7 @@ void CG_AddPlayerWeapon(refEntity_t *parent, playerState_t *ps, centity_t *cent)
 		case WP_GRENADE_LAUNCHER:
 		case WP_GRENADE_PINEAPPLE:
 		case WP_VG_BUNDLE:
+		case WP_VG_MOLOTOV:
 			if ((cg.time > (cent->firedTime + 80)) && (cg.time < (cent->firedTime + 700)))
 			{
 				return;
@@ -2979,7 +2976,7 @@ void CG_AddViewWeapon(playerState_t *ps)
 
 	if (ps->weapon > WP_NONE)
 	{
-		weapon = &cg_weapons[ps->weapon];
+		weapon = &cg_weapons[vg_BG_HeldWeapon(ps)];   /* VanguardMod: the trip mine is a kind of the landmine */
 
 		Com_Memset(hand, 0, sizeof(refEntity_t));
 
@@ -3073,7 +3070,7 @@ void CG_AddViewWeapon(playerState_t *ps)
 			AxisToAngles(hand->axis, angles);
 			AngleVectors(angles, forward, right, up);
 
-			CG_ApplyETLDynamicGunFovOffset(hand, ps->weapon);
+			CG_ApplyETLDynamicGunFovOffset(hand, vg_BG_HeldWeapon(ps));
 		}
 
 		/* VanguardMod fun aim down sights: slide the weapon from this
@@ -3218,6 +3215,15 @@ qboolean CG_WeaponSelectable(int weapon, qboolean playSound)
 	}
 
 	return qtrue;
+}
+
+/**
+ * @brief VanguardMod: weapon at a place of a number key, WP_NONE = no more.
+ */
+weapon_t CG_WeaponInBank(int bank, int cycle)
+{
+	return (bank > 0 && bank < MAX_WEAP_BANKS_MP && cycle >= 0 && cycle < MAX_WEAPS_IN_BANK_MP)
+	       ? weapBanksMultiPlayer[bank][cycle] : WP_NONE;
 }
 
 /**
@@ -3638,6 +3644,13 @@ void CG_AltWeapon_f(void)
 		 * (cg_vg_throwknife.c). The knife has no alternative weapon, so
 		 * this key had no knife action before. */
 		if (CG_VgKnife_Weapalt())
+		{
+			return;
+		}
+
+		/* VanguardMod fun mode: the next kind of mine or smoke grenade
+		 * (cg_vg_kinds.c); only with a choice, and cg_vgKindAlt 1. */
+		if (CG_VG_Kinds_Alt())
 		{
 			return;
 		}
@@ -4522,18 +4535,19 @@ void CG_WeaponBank_f(void)
 		}
 	}
 
+	/* VanguardMod fun mode: the key again = the next kind of the mine or
+	 * smoke grenade in his hand (cg_vg_kinds.c). */
+	if (CG_VG_Kinds_Bank(bank))
+	{
+		return;
+	}
 	/* VanguardMod fun mode (vg_fun_classmod_carry 8): an engineer can hold
 	 * the adrenaline syringe next to his mines. The stock cycle below never
-	 * offers the direct neighbour in a bank, so these two steps are done
-	 * here: landmine -> adrenaline -> trip mine. The way back works. */
+	 * offers the direct neighbour in a bank, so this step is done here. The
+	 * way back works. */
 	if (bank == 7 && cg.weaponSelect == WP_LANDMINE && CG_WeaponSelectable(WP_MEDIC_ADRENALINE, qfalse))
 	{
 		CG_FinishWeaponChange(cg.weaponSelect, WP_MEDIC_ADRENALINE);
-		return;
-	}
-	if (bank == 7 && cg.weaponSelect == WP_MEDIC_ADRENALINE && CG_WeaponSelectable(WP_VG_TRIPMINE, qfalse))
-	{
-		CG_FinishWeaponChange(cg.weaponSelect, WP_VG_TRIPMINE);
 		return;
 	}
 
@@ -4599,6 +4613,12 @@ void CG_WeaponBank_f(void)
 		return;
 	}
 
+	/* VanguardMod fun mode: once around the key, back to the first kind. */
+	if (bank == curbank && newWeapon != cg.weaponSelect)
+	{
+		CG_VG_Kinds_Restart(newWeapon);
+	}
+
 	CG_FinishWeaponChange(cg.weaponSelect, newWeapon);
 }
 
@@ -4631,6 +4651,13 @@ void CG_OutOfAmmoChange(qboolean allowForceSwitch)
 
 	// trivial switching
 	if (cg.weaponSelect == WP_PLIERS || (cg.weaponSelect == WP_SATCHEL_DET && cg.predictedPlayerState.ammoclip[WP_SATCHEL_DET]))
+	{
+		return;
+	}
+
+	/* VanguardMod fun mode: after placing a trip mine it stays in the hand,
+	 * as it always did; he may have more of them. */
+	if (allowForceSwitch && cg.weaponSelect == WP_LANDMINE && vg_BG_HeldWeapon(&cg.predictedPlayerState) == WP_VG_TRIPMINE)
 	{
 		return;
 	}
@@ -4854,9 +4881,9 @@ void CG_FireWeapon(centity_t *cent)
 		return;
 	}
 
-	if (cent->currentState.weapon >= WP_NUM_WEAPONS)
+	if (cent->currentState.weapon >= WP_NUM_ROWS)
 	{
-		CG_Error("CG_FireWeapon: ent->weapon >= WP_NUM_WEAPONS\n");
+		CG_Error("CG_FireWeapon: ent->weapon >= WP_NUM_ROWS\n");
 	}
 
 	weap = &cg_weapons[cent->currentState.weapon];

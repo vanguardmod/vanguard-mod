@@ -22,7 +22,7 @@
  */
 
 /*
- * test_vg_arsenal.c - rules of the PPSh and the bundle grenade
+ * test_vg_arsenal.c - rules of PPSh, bundle grenade, shotgun and Molotov
  * (src/game/bg_vg_arsenal.c).
  */
 
@@ -142,10 +142,63 @@ static void testBundle(void)
 	check(vg_BN_Damage(100, 0, 600) == 100, "unknown stock damage");
 }
 
+static void testShotgun(void)
+{
+	vg_shotgun_t p, q;
+	char         b[64];
+	int          t, c;
+
+	vg_SG_Default(&p);
+	check(p.classes == 0 && p.clip == 5 && p.ammo == 15 && p.rate == 900 && p.reload == 550, "defaults, switched off");
+	for (t = 0; t < 2; t++)
+	{
+		for (c = 0; c < 5; c++)
+		{
+			check(!vg_SG_ClassHas(&p, t, c), "off: nobody has it");
+		}
+	}
+	p.classes = 13;
+	p.teams   = VG_PP_TEAM_ALLIES;
+	check(!vg_SG_ClassHas(&p, 0, 0) && vg_SG_ClassHas(&p, 1, 0) && !vg_SG_ClassHas(&p, 1, 1) && vg_SG_ClassHas(&p, 1, 2), "class and team");
+	check(!vg_SG_ClassHas(&p, 1, -1) && !vg_SG_ClassHas(&p, 1, 5) && !vg_SG_ClassHas(&p, 2, 0), "no such class or team");
+	check(vg_SG_Pack(b, sizeof(b), &p) && !strcmp(b, "13 2 5 15 900 550"), "packed");
+	vg_SG_Unpack(b, &q);
+	check(!memcmp(&p, &q, sizeof(p)), "and back");
+	check(!vg_SG_Pack(b, 5, &p) && !b[0], "too small: nothing at all");
+	vg_SG_Unpack("", &q);
+	check(q.classes == 0 && q.clip == 5, "no key = off");
+	vg_SG_Unpack("13 2 5 15 900", &q);
+	check(q.classes == 0, "a short one = off");
+	vg_SG_Unpack("999 9 0 -4 1 1", &q);
+	check(q.classes == (999 & 31) && q.teams == 1 && q.clip == 1 && q.ammo == 0 && q.rate == 200 && q.reload == 100, "limits");
+	check(vg_SG_MaxAmmo(&p) == 15, "three fillings");
+	p.ammo = 40;
+	check(vg_SG_MaxAmmo(&p) == 40, "or the spawn ammo");
+}
+
+static void testMolotov(void)
+{
+	int d, i, sum;
+
+	check(vg_MT_Tick(0) == 0 && vg_MT_Tick(1) == 1, "0 = harmless, never less than 1");
+	for (d = 2; d <= 500; d += 2)
+	{
+		for (i = 0, sum = 0; i < 1000; i += VG_MT_TICK_MS)
+		{
+			sum += vg_MT_Tick(d);
+		}
+		check(sum == d, "a second of ticks is the damage per second");
+	}
+	check(vg_MT_Reaches(0, 0, 24, 110) && vg_MT_Reaches(77, 77, 24, 110) && !vg_MT_Reaches(79, 79, 24, 110), "a circle on the floor");
+	check(vg_MT_Reaches(0, 0, -24, 110) && !vg_MT_Reaches(0, 0, -40, 110) && !vg_MT_Reaches(0, 0, 100, 110), "not the floor above or below");
+}
+
 int main(void)
 {
 	testPpsh();
 	testBundle();
+	testShotgun();
+	testMolotov();
 	printf("%d checks, %d failed\n", checks, failed);
 	return failed ? 1 : 0;
 }

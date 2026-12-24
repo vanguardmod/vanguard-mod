@@ -78,6 +78,7 @@
 #include "g_vanguard.h"
 #include "g_vg_rules.h"   /* VanguardMod: small play rules */
 #include "g_vg_fun_arsenal.h"     /* PPSh and bundle grenade: info line */
+#include "g_vg_fun_kinds.h"       /* kinds of mines: info line */
 #include "g_vg_fun_venom.h"       /* Venom war weapon, gate and info line (v0.14.0) */
 #include "g_vg_fun_tripmine.h"    /* trip mine info line (v0.15.0) */
 #include "g_vg_funmove.h"          /* air control + crouch slide info line */
@@ -1648,6 +1649,7 @@ static void vg_FM_BuildActiveList(char *buf, int size)
 	vg_Tune_AddInfo(buf, size);
 	vg_Zones_AddInfo(buf, size);
 	vg_FunArsenal_AddInfo(buf, size);
+	vg_FunKinds_AddInfo(buf, size);
 	vg_Rules_AddInfo(buf, size);
 	/* Fun group A (items & classes): appends its own entries. */
 	vg_FunA_AddInfo(buf, size);

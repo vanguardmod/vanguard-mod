@@ -111,6 +111,7 @@
 
 #include "g_local.h"
 #include "g_vanguard.h"
+#include "g_vg_fun_d.h"   /* vg_FunPO_Infect: poisoned knives */
 #include "g_vg_mode.h"             /* vg_Mode_FreeForAll */
 #include "bg_vg_i18n.h"          /* vg_Tr: translatable player texts (docs/I18N.md) */
 #include "bg_vg_throwknife.h"   /* charge, speed, damage, bounce (shared with cgame) */
@@ -175,6 +176,15 @@ extern vec3_t muzzleTrace;
  * The feature itself can only be on when vg_fun is 1, so no extra mode
  * check is needed. Format: "VG_ThrowKnife: <event> key=value ...". */
 #define VG_TK_DIAG (g_developer.integer != 0)
+
+int vg_ThrowKnife_Poison(int *ms)
+{
+	if (ms)
+	{
+		*ms = (int)Com_Clamp(1, 60, vg_Fun_GetInt("vg_fun_throwknives_poison_time", 5)) * 1000;
+	}
+	return (vg_Fun_IsActive() && vg_Fun_GetInt("vg_fun_throwknives", 0)) ? (int)Com_Clamp(0, 100, vg_Fun_GetInt("vg_fun_throwknives_poison", 0)) : 0;
+}
 
 /**
  * @brief Is the feature on? vg_Fun_GetInt returns the cup default 0
@@ -442,6 +452,19 @@ static void vg_TK_HitEntity(gentity_t *knife, gentity_t *victim, const trace_t *
 	 * fire / obituary check sees a plain knife attack by this player. */
 	G_Damage(victim, attacker, attacker, dir, (vec_t *)tr->endpos, knife->damage, 0,
 	         (meansOfDeath_t)knife->methodOfDeath);
+
+	/* vg_fun_throwknives_poison: only when the knife did hurt him (no
+	 * spawn shield, no team mate). */
+	if (victim->client && victim->health > 0 && victim->health < health)
+	{
+		int ms;
+		int perSecond = vg_ThrowKnife_Poison(&ms);
+
+		if (perSecond > 0)
+		{
+			vg_FunPO_Infect(attacker, victim, VG_PO_SRC_KNIFE, perSecond, ms);
+		}
+	}
 
 	/* Own statistics of thrown knives, by the rules of the stock weapon
 	 * statistics (G_addStats): a running match, enemies, real damage. The

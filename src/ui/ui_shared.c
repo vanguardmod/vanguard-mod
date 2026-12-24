@@ -943,6 +943,7 @@ static bind_t g_bindings[] =
 	{ "vg_throwknife",                             -1,              -1,  -1,              -1,  -1, -1, -1 },
 	{ "vg_playdead",                               -1,              -1,  -1,              -1,  -1, -1, -1 },
 	{ "vg_tripmine",                               -1,              -1,  -1,              -1,  -1, -1, -1 },   /* v0.15.0 fun trip mine, no default key */
+	{ "vg_nextkind",                               -1,              -1,  -1,              -1,  -1, -1, -1 },   /* next kind of mine or smoke grenade, no default key */
 	{ "vg_hidecam",                                K_F5,            -1,  K_F5,            -1,  -1, -1, -1 },   /* v0.17.1 Hide 'n Seek hider cam: F5 (free in both stock layouts) */
 	{ "vg_funinfo",                                -1,              -1,  -1,              -1,  -1, -1, -1 },
 	{ "vg_dogtags",                                -1,              -1,  -1,              -1,  -1, -1, -1 },

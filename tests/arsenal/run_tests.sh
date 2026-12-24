@@ -4,7 +4,7 @@
 #
 # This file is part of VanguardMod.
 #
-# run_tests.sh - unit tests of the PPSh and bundle grenade rules: settings,
+# run_tests.sh - unit tests of the PPSh, bundle grenade, shotgun and Molotov rules: settings,
 # configstring, who may have them, refill, damage per kind of target
 # (src/game/bg_vg_arsenal.c). Built as C90 with -pedantic -Werror like
 # the other core tests. Needs only cc and libm.

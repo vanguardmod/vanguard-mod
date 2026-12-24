@@ -22,9 +22,10 @@
  */
 
 /*
- * bg_vg_arsenal.h - rules of the two extra fun mode weapons: the PPSh
- * sub-machine gun (vg_fun_ppsh) and the bundle grenade (vg_fun_bundle), an
- * improvised charge against trucks and other light vehicles.
+ * bg_vg_arsenal.h - rules of the extra fun mode weapons: the PPSh
+ * sub-machine gun (vg_fun_ppsh), the bundle grenade (vg_fun_bundle), an
+ * improvised charge against trucks and other light vehicles, the shotgun
+ * (vg_fun_shotgun) and the Molotov cocktail (vg_fun_molotov).
  *
  * Why SDK-free: numbers, masks and one configstring key, so tests/arsenal
  * can pin them with a bare C90 compiler. bg_vg_arsenal_table.c writes the
@@ -80,6 +81,52 @@ int vg_PP_ClassHas(const vg_ppsh_t *p, int team, int cls);
 /** @brief Most rounds a player can carry in reserve: like the MP40 three
  *         magazines, or the spawn ammo when that is more. */
 int vg_PP_MaxAmmo(const vg_ppsh_t *p);
+
+/* ------------------------------------------------------------------ */
+/* Shotgun                                                            */
+/* ------------------------------------------------------------------ */
+
+/** CS_VG_FUN key, "classes teams clip ammo rate reload". Absent = none.
+ *  Pellets, damage and spread are the server's business alone. */
+#define VG_SG_CS_KEY       "vgsg"
+
+#define VG_SG_PELLETS_MAX  16
+
+typedef struct
+{
+	int classes;    /* who may choose it, 0 = switched off */
+	int teams;      /* VG_PP_TEAM_*                        */
+	int clip;       /* shells in the gun                   */
+	int ammo;       /* shells in reserve at spawn          */
+	int rate;       /* ms between two shots                */
+	int reload;     /* ms to load one shell                */
+} vg_shotgun_t;
+
+/** @brief Switched off, with the default numbers. */
+void vg_SG_Default(vg_shotgun_t *p);
+void vg_SG_Clamp(vg_shotgun_t *p);
+int vg_SG_Pack(char *out, int size, const vg_shotgun_t *p);
+/** @brief Read it back, clamped. Anything malformed = vg_SG_Default. */
+void vg_SG_Unpack(const char *in, vg_shotgun_t *p);
+int vg_SG_ClassHas(const vg_shotgun_t *p, int team, int cls);
+/** @brief Most shells in reserve: three fillings, or the spawn ammo. */
+int vg_SG_MaxAmmo(const vg_shotgun_t *p);
+
+/* ------------------------------------------------------------------ */
+/* Molotov cocktail                                                   */
+/* ------------------------------------------------------------------ */
+
+#define VG_MT_TICK_MS   500     /* the fire hurts this often             */
+
+/** @brief Damage of one tick for so many health points per second. */
+int vg_MT_Tick(int perSecond);
+
+/**
+ * @brief Does the fire reach a player?
+ * @param dx,dy  his distance on the floor
+ * @param dz     his origin above the floor of the fire (standing: 24)
+ */
+int vg_MT_Reaches(float dx, float dy, float dz, float radius);
 
 /* ------------------------------------------------------------------ */
 /* Bundle grenade                                                     */

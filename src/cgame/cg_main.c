@@ -39,6 +39,7 @@
 #include "cg_vg_funcams.h"   /* VanguardMod fun cameras (missile / killer cam) */
 #include "cg_cvars.h"
 #include "cg_vg_arsenal.h" /* VanguardMod PPSh and bundle grenade */
+#include "cg_vg_kinds.h"   /* VanguardMod kinds of mines, Molotov fire */
 #include "cg_vg_admin.h"   /* VanguardMod admin menu state */
 #include "cg_vg_hns.h"     /* VanguardMod Hide 'n Seek client state (v0.16.0) */
 #include "cg_vg_zones.h"   /* VanguardMod danger zones (CG_VG_Zones_Init) */
@@ -1364,13 +1365,15 @@ static void CG_RegisterGraphics(void)
 	Com_Memset(cg_weapons, 0, sizeof(cg_weapons));
 
 	CG_LoadingString(" - weapons -");
-	for (i = WP_KNIFE; i < WP_NUM_WEAPONS; i++)
+	for (i = WP_KNIFE; i < WP_NUM_ROWS; i++)
 	{
 		CG_RegisterWeapon(i, qfalse);
 	}
 	/* VanguardMod fun mode: the server's PPSh, before the limbo menu is
 	 * opened for the first time. */
 	vg_CG_ArsenalConfig();
+	CG_VG_FireInit();   /* Molotov cocktail (cg_vg_fire.c) */
+	CG_VG_Kinds_Clear();
 	/* VanguardMod fun aim down sights: the sleeve-fade twin skins, loaded
 	 * with the weapons so the first aim does not load them mid-game
 	 * (cg_vg_ads.c, "Sleeve fade"). */

@@ -107,6 +107,13 @@ void CG_VgLook_Reserve(float x, float y, float w, float h);
 void CG_VgLook_Place(float *x, float *y, float w, float h);
 
 /**
+ * @brief Look for room for something h high in the strip x .. x + w between
+ * *top and *bottom that no live area touches: the lowest gap that is high
+ * enough, else the highest gap there is. The gap comes back in *top, *bottom.
+ */
+void CG_VgLook_Gap(float x, float w, float h, float *top, float *bottom);
+
+/**
  * @brief v0.25.0-dev2: one skill medal as an icon with its level as a
  * small number (scoreboard rows, +stats window).
  *

@@ -86,6 +86,61 @@ void vg_BG_PpshApply(const vg_ppsh_t *p)
 	}
 }
 
+/** Take the shotgun out of a class list; it is always the last entry. */
+static void vg_BG_ShotgunDrop(bg_weaponclass_t *row)
+{
+	int i;
+
+	for (i = 0; i < MAX_WEAPS_PER_CLASS && row[i].weapon; i++)
+	{
+		if (row[i].weapon == WP_VG_SHOTGUN)
+		{
+			Com_Memset(&row[i], 0, sizeof(row[i]));
+			return;
+		}
+	}
+}
+
+void vg_BG_ClassWeaponsApply(int bothSmgs, const vg_ppsh_t *ppsh, const vg_shotgun_t *sg)
+{
+	weaponTable_t *wt = &weaponTable[WP_VG_SHOTGUN];
+	int           team, cls, i;
+
+	wt->maxClip      = sg->clip;
+	wt->maxAmmo      = vg_SG_MaxAmmo(sg);
+	wt->nextShotTime = sg->rate;
+	wt->reloadTime   = sg->reload;
+
+	/* The two functions below count on being the last ones in the lists. */
+	for (team = 0; team < 2; team++)
+	{
+		for (cls = PC_SOLDIER; cls < NUM_PLAYER_CLASSES; cls++)
+		{
+			vg_BG_ShotgunDrop(bg_playerClasses[team][cls].classPrimaryWeapons);
+		}
+	}
+	vg_BG_SmgApply(bothSmgs);
+	vg_BG_PpshApply(ppsh);
+	for (team = 0; team < 2; team++)
+	{
+		for (cls = PC_SOLDIER; cls < NUM_PLAYER_CLASSES; cls++)
+		{
+			bg_weaponclass_t *row = bg_playerClasses[team][cls].classPrimaryWeapons;
+
+			for (i = 0; i < MAX_WEAPS_PER_CLASS && row[i].weapon; i++)
+			{
+			}
+			if (i < MAX_WEAPS_PER_CLASS && vg_SG_ClassHas(sg, team, cls))
+			{
+				row[i].weapon       = WP_VG_SHOTGUN;
+				row[i].skill        = SK_LIGHT_WEAPONS;
+				row[i].startingAmmo = sg->ammo;
+				row[i].startingClip = sg->clip;
+			}
+		}
+	}
+}
+
 void vg_BG_SmgApply(int on)
 {
 	int team, cls, i;

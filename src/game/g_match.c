@@ -408,7 +408,8 @@ void G_addStats(gentity_t *targ, gentity_t *attacker, int damage, meansOfDeath_t
 	// Player weapon stats
 	/* VanguardMod: the injection itself was the hit (vg_FunPO_Inject), not
 	 * every tick of the poison. */
-	if (damage > 0 && !(mod == MOD_SYRINGE && vg_FunPO_On()))
+	/* Likewise the bottle and the gas: one throw, many ticks. */
+	if (damage > 0 && !(mod == MOD_SYRINGE && vg_FunPO_On()) && mod != MOD_VG_MOLOTOV && mod != MOD_VG_GAS)
 	{
 		attacker->client->sess.aWeaponStats[GetMODTableData(mod)->indexWeaponStat].hits++;
 	}

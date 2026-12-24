@@ -98,6 +98,82 @@ int vg_PP_MaxAmmo(const vg_ppsh_t *p)
 	return p->ammo > 3 * p->clip ? p->ammo : 3 * p->clip;
 }
 
+void vg_SG_Default(vg_shotgun_t *p)
+{
+	p->classes = 0;
+	p->teams   = VG_PP_TEAM_AXIS | VG_PP_TEAM_ALLIES;
+	p->clip    = 5;
+	p->ammo    = 15;
+	p->rate    = 900;
+	p->reload  = 550;
+}
+
+void vg_SG_Clamp(vg_shotgun_t *p)
+{
+	p->classes = p->classes < 0 ? 0 : (p->classes & VG_PP_CLASSES_ALL);
+	p->teams   = p->teams < 0 ? 0 : (p->teams & (VG_PP_TEAM_AXIS | VG_PP_TEAM_ALLIES));
+	p->clip    = vg_ar_clamp(p->clip, 1, 20);
+	p->ammo    = vg_ar_clamp(p->ammo, 0, 200);
+	/* Every shot is up to 16 bullets: faster than this would be a hose. */
+	p->rate    = vg_ar_clamp(p->rate, 200, 5000);
+	p->reload  = vg_ar_clamp(p->reload, 100, 5000);
+}
+
+int vg_SG_Pack(char *out, int size, const vg_shotgun_t *p)
+{
+	char b[64];
+
+	sprintf(b, "%d %d %d %d %d %d", p->classes, p->teams, p->clip, p->ammo, p->rate, p->reload);
+	if ((int)strlen(b) >= size)
+	{
+		if (size > 0)
+		{
+			out[0] = '\0';
+		}
+		return 0;
+	}
+	strcpy(out, b);
+	return 1;
+}
+
+void vg_SG_Unpack(const char *in, vg_shotgun_t *p)
+{
+	if (!in || sscanf(in, "%d %d %d %d %d %d", &p->classes, &p->teams, &p->clip, &p->ammo, &p->rate, &p->reload) != 6)
+	{
+		vg_SG_Default(p);
+		return;
+	}
+	vg_SG_Clamp(p);
+}
+
+int vg_SG_ClassHas(const vg_shotgun_t *p, int team, int cls)
+{
+	if (cls < 0 || cls > 4 || team < 0 || team > 1)
+	{
+		return 0;
+	}
+	return ((p->classes & (1 << cls)) && (p->teams & (team ? VG_PP_TEAM_ALLIES : VG_PP_TEAM_AXIS))) ? 1 : 0;
+}
+
+int vg_SG_MaxAmmo(const vg_shotgun_t *p)
+{
+	return p->ammo > 3 * p->clip ? p->ammo : 3 * p->clip;
+}
+
+int vg_MT_Tick(int perSecond)
+{
+	int d = (perSecond * VG_MT_TICK_MS + 500) / 1000;
+
+	return (perSecond > 0 && d < 1) ? 1 : d;
+}
+
+int vg_MT_Reaches(float dx, float dy, float dz, float radius)
+{
+	/* From a little below (stairs, a prone player's low origin) up to
+	 * someone who jumps through the flames. */
+	return (dx * dx + dy * dy <= radius * radius && dz >= -24.0f && dz <= 80.0f) ? 1 : 0;
+}
+
 int vg_BN_Earned(int classes, int cls, int engineer, int needEngineer, int heavy, int needHeavy)
 {
 	return (cls >= 0 && cls <= 4 && (classes & (1 << cls))

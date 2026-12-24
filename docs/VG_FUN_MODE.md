@@ -475,6 +475,8 @@ Waffenwechsel bricht ab.
 | `vg_fun_throwknives_chargetime` | 600 | 600 | 0..3000 | Milliseconds to hold for a full throw; 0 = every throw is a full one |
 | `vg_fun_throwknives_classes` | 0 | 0 | bitmask | Classes allowed to throw, same bits as `vg_fun_doublejump_classes` (0 = all) |
 | `vg_fun_throwknives_lifetime` | 30 | 30 | 5..300 | Seconds after the throw until the knife disappears |
+| `vg_fun_throwknives_poison` | 0 | 0 | 0..100 | Health points per second the poison on the knife takes, 0 = none ([details](#poisoned-throwing-knives)) |
+| `vg_fun_throwknives_poison_time` | 5 | 5 | 1..60 | Seconds that poison works |
 
 Out-of-range values are clamped where they are read.
 
@@ -2071,14 +2073,13 @@ Y's trip mine", German "X stolperte über Ys Stolperdraht-Mine").
 cursor and progress bar; the enemy gets the landmine's 4 XP). Once
 triggered it can no longer be defused.
 
-- **How to select:** the trip mine shares **weapon bank 7** with the
-  landmine (the landmine key `7`; the old text here said "bank 6",
-  which was never right): the key brings up the mine you used last in
-  that bank, pressing it again switches landmine <-> trip mine (stock
-  ETL bank cycling, `CG_WeaponBank_f`). Next / previous weapon passes
-  landmine -> trip mine in that order. The bindable command
-  **`vg_tripmine`** jumps to it directly (again switches back; without
-  it the server answers why).
+- **How to select:** the trip mine is a kind of the landmine (since the
+  release after v0.25.8, before it was a weapon of its own): press the
+  landmine key `7` again or the Alt Weapon key until it is in your hand,
+  see [Kinds of mines](#kinds-of-mines-and-smoke-grenades). The bindable
+  command **`vg_tripmine`** jumps to it directly (again switches back;
+  without it the server answers why). An engineer without landmines (a
+  game mode took them) still gets the trip mine, as the only kind.
 - **Limbo panel (v0.16.0):** the engineer's weapon card shows a small
   "+ TRIP MINE" tag (German "+ STOLPERDRAHT-MINE") with the trip mine's
   selection icon while the server hands it out. cgame decides with the
@@ -2089,7 +2090,7 @@ triggered it can no longer be defused.
 - **HUD (v0.16.0):** next to the trip mine icon the HUD shows how many
   more mines you may place right now (the smaller of the player and
   team limits left), like the landmine's count; qagame writes it into
-  `ps.ammo[WP_VG_TRIPMINE]` (the weapon uses no ammo, the clip stays 1).
+  `stats[STAT_VG_KINDS]` (the weapon uses no ammo).
 - **How to place:**
   Aim at a wall and fire. The class charge bar pays for it
   (`vg_fun_tripmines_charge` percent of a full bar, default 50; the
@@ -2277,9 +2278,9 @@ still stand-ins from the stock game.
 ### Netcode
 
 The mine is a stationary `ET_MISSILE` with `s.weapon WP_VG_TRIPMINE`
-(weapon number 57, appended after the Venom; the stock weapon and
-means-of-death tables are indexed by number, so new rows only go at
-the end). Everything the client needs travels in the entity state:
+(a row of the weapon tables behind the numbers a player can carry; he
+carries the mine as a kind of the landmine, see
+[Kinds of mines](#kinds-of-mines-and-smoke-grenades)). Everything the client needs travels in the entity state:
 wall point, normal (`angles2`), wire end (`origin2`), team, owner,
 placed / armed / triggered / defused times and the wire visibility.
 cgame plays all sounds from those time stamps, so there are no server
@@ -3241,6 +3242,220 @@ Missionsziele nehmen nur so viel Schaden wie von einer Handgranate; was
 Sprengladung oder Dynamit braucht, reagiert nicht. Beide sind ab Werk aus und
 auf Cup-Servern nie da. Eigene Modelle fehlen noch: bis dahin sieht die PPSh
 aus wie die Sten und die Ladung wie eine Stielhandgranate.
+
+## Shotgun and Molotov cocktail
+
+Two more weapons, both off by default and never there on a cup server
+(`vg_fun 0`). No own models yet: the shotgun looks like the K43 (its sounds
+are our own), the Molotov cocktail like the smoke marker with a burning rag.
+
+### Shotgun
+
+A pump gun that both teams can choose in the limbo menu, behind all other
+primary weapons of the class. One shot is several pellets, and every pellet is
+a bullet like any other: same trace, same hit regions and `vanguard_dmg_*`,
+same loss over distance. Deadly close up, weak from afar.
+
+It is loaded **shell by shell**. The fire button ends the loading after the
+shell at hand, so a half full gun can shoot at once.
+
+| Cvar | Default | Range | Meaning |
+|---|---|---|---|
+| `vg_fun_shotgun` | 0 | 0, 1 | 1 = it can be chosen |
+| `vg_fun_shotgun_classes` | 13 | 0..31 | who: 1 soldier, 2 medic, 4 engineer, 8 field ops, 16 covert ops |
+| `vg_fun_shotgun_teams` | 3 | 0..3 | 1 Axis, 2 Allies |
+| `vg_fun_shotgun_pellets` | 8 | 1..16 | pellets per shot |
+| `vg_fun_shotgun_damage` | 12 | 0..500 | damage of one pellet, before hit region and distance |
+| `vg_fun_shotgun_spread` | 900 | 0..4000 | spread (MP40: up to 400); it does not depend on moving |
+| `vg_fun_shotgun_clip` | 5 | 1..20 | shells in the gun |
+| `vg_fun_shotgun_ammo` | 15 | 0..200 | shells in reserve at spawn; he can carry three fillings, or this when it is more |
+| `vg_fun_shotgun_rate` | 900 | 200..5000 | ms between two shots |
+| `vg_fun_shotgun_reload` | 550 | 100..5000 | ms to load one shell |
+
+With `vanguard_hitbox_mode 0` the stock rule "a headshot does at least 50"
+counts for each pellet. In the statistics (`SHTG`) shots and hits are counted
+in pellets. Bots shoot with it when they pick one up, but do not choose it.
+
+### Molotov cocktail
+
+A bottle on the grenade key (4) that breaks on the first thing it hits and
+burns on the floor below for a while. The fire hurts players only, the thrower
+too, and team mates by the friendly fire rules; objectives and vehicles do not
+care. It does not burn in water. One comes back some time after a throw; ammo
+packs and cabinets do not refill it. Bots do not get it.
+
+| Cvar | Default | Range | Meaning |
+|---|---|---|---|
+| `vg_fun_molotov` | 0 | 0, 1 | 1 = on |
+| `vg_fun_molotov_classes` | 5 | 0..31 | who, bits as above (soldier and engineer) |
+| `vg_fun_molotov_count` | 1 | 1..10 | how many he carries |
+| `vg_fun_molotov_cooldown` | 45 | 0..600 | seconds until the next one, 0 = only at spawn |
+| `vg_fun_molotov_damage` | 25 | 0..500 | health points per second in the fire |
+| `vg_fun_molotov_radius` | 110 | 32..400 | radius of the fire |
+| `vg_fun_molotov_duration` | 8 | 1..60 | seconds it burns |
+
+### Guns that stay cool
+
+`vg_fun_noheat` (default 0): 1 = Sten and MP34 do not overheat, 2 = the
+soldier's machine gun does not, 3 = both. Mounted guns are not affected.
+
+### Own models
+
+As for the PPSh: `weapons/vg_shotgun_own.weap` and
+`weapons/vg_molotov_own.weap` in a pk3 replace the stand-ins.
+
+### Diagnostic
+
+`developer 1`: `VG_Molotov: fire=314 owner=0 at=(...) radius=110 duration=8000`
+and `VG_Molotov: burn fire=314 victim=1 damage=13 health=83`.
+
+### Deutsch (Kurzfassung)
+
+**Schrotflinte** (`vg_fun_shotgun`): für beide Teams, im Limbo-Menü als letzte
+Hauptwaffe. Jedes Schrotkorn zählt wie eine eigene Kugel, auch bei unseren
+Trefferzonen. Geladen wird Patrone für Patrone; die Feuertaste bricht das Laden
+ab. Einstellbar: Klassen, Teams, Zahl der Körner, Schaden, Streuung, Magazin,
+Reserve, Tempo und Ladezeit. **Molotow-Cocktail** (`vg_fun_molotov`): auf der
+Granatentaste (4), zerbricht beim Aufprall und brennt am Boden. Schadet nur
+Spielern, auch dem Werfer. Einstellbar: Klassen, Anzahl, Wartezeit, Schaden pro
+Sekunde, Radius und Brenndauer. **`vg_fun_noheat`**: 1 = Sten/MP34, 2 = MG des
+Soldaten, 3 = beide überhitzen nicht mehr. Alles ab Werk aus, auf Cup-Servern
+nie da. Eigene Modelle fehlen noch.
+
+## Kinds of mines and smoke grenades
+
+The game knows 64 weapon numbers, and nearly all of them are taken. So a new
+mine is no new weapon: it is a **kind** of the landmine, and the gas grenade is
+a kind of the covert ops' smoke grenade. All kinds share the charge bar and
+the place on the number key.
+
+| Kind | Switch | What it does |
+|---|---|---|
+| Bouncing mine | `vg_fun_bouncemine` | jumps up before it explodes and reaches further |
+| Gas mine | `vg_fun_gasmine` | no blast; lets out a cloud of poison gas |
+| Trip mine | `vg_fun_tripmines` | on a wall, with a wire: [Trip mines](#trip-mines-v0150) |
+| Gas grenade | `vg_fun_gasnade` | the smoke grenade with poison gas |
+
+### Choosing a kind
+
+With the mine or smoke grenade in hand:
+
+- **the same number key again** (`7`, covert ops `5`): landmine -> bouncing
+  -> gas -> trip mine -> from the start. Only what the server offers is in the
+  round. If the player has something else on that key (the adrenaline of
+  `vg_fun_classmod_carry 8`), it comes behind the last kind.
+- **the Alt Weapon key** (right mouse button): the next kind.
+- **`/vg_nextkind`**, for a key of your own (Options -> Controls ->
+  VanguardMod); `vg_tripmine` goes straight to the trip mine.
+
+Each player can switch off the first two: `cg_vgKindKey 0` and `cg_vgKindAlt 0`
+(Options -> Game, page 2). Then those keys do what they always did. The choice
+lasts until the end of the map. On a server without kinds nothing changes.
+
+### Mines
+
+Bouncing and gas mines are landmines in every other way: thrown and armed the
+same, spotted, flagged and defused the same, under the same team limit, the
+same friendly fire rules and `vg_fun_landmine_team`. The own team reads the kind
+under the crosshair. A game mode without landmines has none of them either.
+
+| Cvar | Default | Range | Meaning |
+|---|---|---|---|
+| `vg_fun_bouncemine` | 0 | 0, 1 | 1 = on |
+| `vg_fun_bouncemine_classes` | 4 | 0..31 | who, of those who have landmines (4 engineer) |
+| `vg_fun_bouncemine_max` | 0 | 0..64 | armed ones per player, 0 = only the team's limit |
+| `vg_fun_bouncemine_damage` | 250 | 0..1000 | damage to players at the centre |
+| `vg_fun_bouncemine_radius` | 320 | 16..1000 | radius for players (landmine: 250) |
+| `vg_fun_bouncemine_height` | 48 | 0..256 | how high it jumps, less under a low ceiling |
+| `vg_fun_gasmine` | 0 | 0, 1 | 1 = on |
+| `vg_fun_gasmine_classes` | 4 | 0..31 | who |
+| `vg_fun_gasmine_max` | 0 | 0..64 | armed ones per player, 0 = only the team's limit |
+| `vg_fun_gasmine_damage` | 10 | 0..500 | health points per second |
+| `vg_fun_gasmine_radius` | 200 | 32..800 | radius of the cloud |
+| `vg_fun_gasmine_duration` | 10 | 1..60 | seconds the cloud stays |
+| `vg_fun_gasmine_linger` | 3 | 0..60 | seconds the poison goes on outside of it |
+
+Everything but players takes a landmine's damage from a bouncing mine, so
+objectives stay as they are.
+
+### Gas grenade
+
+`vg_fun_gasnade` (0), `_classes` (16), `_damage` (10), `_radius` (250),
+`_duration` (12), `_linger` (3); meaning and ranges as for the gas mine.
+
+**The gas** is green, blocks the view a little like smoke and poisons enemies
+who stand in it, not through walls, and not the thrower's team. It is the
+poison of the [poison syringes](#poison-syringes): the same green edge of the
+screen, and a health pack, a cabinet or adrenaline cure it
+(`vg_fun_poison_cure`), but it needs no `vg_fun_poison`. Kills read "was gassed
+by". When the thrower leaves or changes teams the rest is only fog.
+
+### Poisoned throwing knives
+
+`vg_fun_throwknives_poison` (0..100, default 0) = health points per second a
+[thrown knife](#throwing-knives-v090) takes after the hit,
+`vg_fun_throwknives_poison_time` (1..60, default 5) = for how many seconds.
+
+### The weapon list on the screen
+
+On servers with kinds a small list appears at the left edge for a moment after
+each change: number key, picture, name and ammunition of all carried weapons,
+and under the mine or smoke grenade its kinds, the chosen one marked. It keeps
+clear of the fireteam list and the messages and gets smaller when there is
+little room.
+
+| Cvar (player) | Default | Meaning |
+|---|---|---|
+| `cg_vgWeaponList` | -1 | -1 = after a change, where the server has kinds; 0 = never; 1 = after a change, everywhere; 2 = always |
+| `cg_vgWeaponListTime` | 2500 | ms it stays after a change |
+| `cg_vgWeaponListSide` | 0 | 0 left, 1 right |
+| `cg_vgWeaponListX`, `cg_vgWeaponListY` | 0 | moves it by so many units (the screen is 480 high) |
+| `cg_vgWeaponListSize` | 1 | 0.5..2 |
+| `cg_vgWeaponListNames` | 1 | 0 = only key, picture and ammunition |
+
+All of it is in Options -> Game, page 2.
+
+### For developers
+
+- The kind and the allowed kinds are one playerState slot,
+  `stats[STAT_VG_KINDS]` (layout in `src/game/bg_vg_kinds.h`), always 0 in cup
+  mode. The client asks with `vgkind <0 mine, 1 smoke> <kind>`.
+- On a placed mine or a cloud `s.dmgFlags` is the kind.
+- **`WP_VG_TRIPMINE` is no weapon number any more.** Up to v0.25.8 the trip mine
+  was weapon 57; that is the shotgun now. A player with a trip mine holds
+  `WP_LANDMINE`; `vg_BG_HeldWeapon(ps)` gives the table row. Lua scripts that
+  asked for weapon 57 have to look at the kind. The weapon statistics never had
+  a trip mine of their own (they count as landmines), so saved ones stay right.
+  A demo recorded with v0.25.8 or older shows a carried trip mine wrongly.
+- Weapon numbers in use: 61 of 64 (0..60).
+
+`developer 1`: `VG_Kinds: client=0 throws weapon=26 kind=1 ent=314`,
+`VG_Kinds: mine=314 jumps 48 in 346 ms`, `VG_Gas: cloud=317 owner=0 ...`,
+`VG_Poison: infect attacker=0 victim=1 source=1 damage=10 ms=4000`.
+
+### Deutsch (Kurzfassung)
+
+Neue Minen sind **Sorten der Landmine**, die Gasgranate ist eine Sorte der
+Rauchgranate des Covert Ops. Alle Sorten teilen sich Ladebalken und Taste.
+**Springmine** (`vg_fun_bouncemine`): springt hoch und explodiert mit größerem
+Radius. **Gasmine** (`vg_fun_gasmine`): statt der Explosion kommt eine Giftwolke.
+**Stolperdraht-Mine** (`vg_fun_tripmines`): wie bisher an der Wand.
+**Gasgranate** (`vg_fun_gasnade`): Rauchgranate mit Giftgas.
+
+**Wechseln** mit der Mine oder Granate in der Hand: dieselbe Zifferntaste noch
+einmal (`7`, Covert Ops `5`), Rechtsklick (Alt-Waffe) oder `/vg_nextkind` auf
+einer eigenen Taste. Die ersten beiden kann jeder für sich abschalten
+(`cg_vgKindKey 0`, `cg_vgKindAlt 0`; Optionen -> Spiel, Seite 2).
+
+Das **Gas** vergiftet nur Gegner, nicht durch Wände, und wirkt noch kurz nach.
+Medipack, Schrank oder Adrenalin heilen. Einstellbar sind Klassen, Schaden,
+Radius, Dauer, Nachwirkung und Höchstzahl pro Spieler. **Wurfmesser** können
+auch vergiften (`vg_fun_throwknives_poison`, `_poison_time`).
+
+**Waffenliste:** Auf Servern mit Sorten erscheint nach jedem Wechsel kurz links
+eine Übersicht aller Waffen mit Taste, Bild, Name, Munition und den Sorten.
+Einstellbar mit `cg_vgWeaponList` (aus, kurz, immer), Seite, Lage, Größe und
+Namen. Ab Werk ist alles aus; auf Cup-Servern gibt es keine Sorten.
 
 ## Small play rules
 

@@ -82,6 +82,7 @@
  */
 
 #include "g_vg_fun_d.h"
+#include "g_vg_mode.h"            /* vg_Mode_SameTeamCombat: free-for-all modes */
 #include "bg_vg_i18n.h"           /* vg_Tr: translatable player texts (docs/I18N.md) */
 
 /**
@@ -146,6 +147,7 @@ qboolean vg_FunPO_Inject(gentity_t *medic, gentity_t *victim)
 	 * teams while the poison runs (see the credit check in the tick). */
 	vc->vgPoisonAttackerConnect = medic->client->pers.connectTime;
 	vc->vgPoisonAttackerTeam    = medic->client->sess.sessionTeam;
+	vc->vgPoisonSource   = VG_PO_SRC_SYRINGE;
 	vc->vgPoisonEnd      = cfg->poDurationSec > 0 ? level.time + cfg->poDurationSec * 1000 : 0;
 	vc->vgPoisonNextTick = level.time + cfg->poIntervalMs;
 	/* Client signal for the poison screen vignette (bg_public.h
@@ -176,6 +178,49 @@ qboolean vg_FunPO_Inject(gentity_t *medic, gentity_t *victim)
 		G_Printf("VG_Poison: inject medic=%d victim=%d damage=%d interval=%d duration=%d\n",
 		         medic->s.number, victim->s.number, cfg->poDamage, cfg->poIntervalMs, cfg->poDurationSec);
 	}
+	return qtrue;
+}
+
+qboolean vg_FunPO_Infect(gentity_t *attacker, gentity_t *victim, int source, int perSecond, int ms)
+{
+	gclient_t *vc = victim->client;
+
+	if (!vg_Fun_IsActive() || perSecond <= 0 || ms <= 0 || !attacker->client || !vc)
+	{
+		return qfalse;
+	}
+	/* The same people a syringe can poison. */
+	if (victim->health <= 0 || victim == attacker || vc->ps.pm_type != PM_NORMAL
+	    || (vc->sess.sessionTeam != TEAM_AXIS && vc->sess.sessionTeam != TEAM_ALLIES)
+	    || vg_Mode_SameTeamCombat(attacker, victim) || vc->ps.powerups[PW_INVULNERABLE])
+	{
+		return qfalse;
+	}
+	if (vc->vgPoisonAttacker && vc->vgPoisonSource != source)
+	{
+		return qfalse;   /* one poison at a time, the first one goes on */
+	}
+	if (!vc->vgPoisonAttacker)
+	{
+		vc->vgPoisonNextTick = level.time + 500;
+		if (g_developer.integer)
+		{
+			G_Printf("VG_Poison: infect attacker=%d victim=%d source=%d damage=%d ms=%d\n", attacker->s.number, victim->s.number, source, perSecond, ms);
+		}
+		trap_SendServerCommand(victim - g_entities,
+		                       va("cp \"%s\"", source == VG_PO_SRC_GAS ? vg_Tr("^1Poison gas! ^7Get out and find a health pack.")
+		                          : vg_Tr("^1You have been poisoned by %s^1! ^7Find a health pack.", attacker->client->pers.netname)));
+	}
+	vc->vgPoisonSource          = source;
+	vc->vgPoisonDamage          = perSecond;
+	vc->vgPoisonAttacker        = attacker->s.number + 1;
+	vc->vgPoisonAttackerConnect = attacker->client->pers.connectTime;
+	vc->vgPoisonAttackerTeam    = attacker->client->sess.sessionTeam;
+	if (level.time + ms > vc->vgPoisonEnd)
+	{
+		vc->vgPoisonEnd = level.time + ms;
+	}
+	vc->ps.stats[STAT_PS_FLAGS] |= STAT_VG_POISONED;
 	return qtrue;
 }
 
@@ -226,7 +271,8 @@ void vg_FunPO_PreMove(gentity_t *ent)
 	const vg_fund_cfg_t *cfg = vg_FunD_Cfg();
 	gclient_t           *cl  = ent->client;
 	gentity_t           *attacker;
-	int                 dmg;
+	int                 dmg, interval;
+	meansOfDeath_t      mod;
 
 	if (!cl->vgPoisonAttacker)
 	{
@@ -234,7 +280,7 @@ void vg_FunPO_PreMove(gentity_t *ent)
 	}
 	/* Feature switched off (or the server went back to cup mode on a
 	 * map restart, which also respawns everybody): stop silently. */
-	if (!cfg->poOn)
+	if (cl->vgPoisonSource == VG_PO_SRC_SYRINGE ? !cfg->poOn : !vg_Fun_IsActive())
 	{
 		vg_PO_Clear(ent, "featureoff");
 		return;
@@ -263,13 +309,17 @@ void vg_FunPO_PreMove(gentity_t *ent)
 	/* Schedule from the planned time, not from now, so the rhythm does
 	 * not drift with the client's command rate; but never fall behind
 	 * by more than one tick (a lagged client gets no burst of ticks). */
-	cl->vgPoisonNextTick += cfg->poIntervalMs;
+	interval              = cl->vgPoisonSource == VG_PO_SRC_SYRINGE ? cfg->poIntervalMs : 1000;
+	cl->vgPoisonNextTick += interval;
 	if (cl->vgPoisonNextTick <= level.time)
 	{
-		cl->vgPoisonNextTick = level.time + cfg->poIntervalMs;
+		cl->vgPoisonNextTick = level.time + interval;
 	}
 
-	dmg = vg_FunDCore_PoisonTickDamage(ent->health, cfg->poDamage, cfg->poLethal);
+	dmg = cl->vgPoisonSource == VG_PO_SRC_SYRINGE ? vg_FunDCore_PoisonTickDamage(ent->health, cfg->poDamage, cfg->poLethal)
+	      : cl->vgPoisonDamage;
+	/* A poisoned knife "was poisoned by", like a syringe. */
+	mod = cl->vgPoisonSource == VG_PO_SRC_GAS ? MOD_VG_GAS : MOD_SYRINGE;
 	if (dmg <= 0)
 	{
 		return;
@@ -299,16 +349,16 @@ void vg_FunPO_PreMove(gentity_t *ent)
 	{
 		int before = ent->health;
 
-		G_Damage(ent, attacker, attacker, NULL, NULL, dmg, DAMAGE_NO_KNOCKBACK, MOD_SYRINGE);
+		G_Damage(ent, attacker, attacker, NULL, NULL, dmg, DAMAGE_NO_KNOCKBACK, mod);
 		/* The medic's own poison numbers (!stats, +stats window). */
-		if (attacker->client && ent->health < before && g_gamestate.integer == GS_PLAYING)
+		if (attacker->client && mod == MOD_SYRINGE && ent->health < before && g_gamestate.integer == GS_PLAYING)
 		{
 			attacker->client->pers.vgPoisonStats.damage += before - (ent->health > 0 ? ent->health : 0);
 			attacker->client->pers.vgPoisonStats.kills  += ent->health <= 0 ? 1 : 0;
 		}
 	}
 
-	if ((cfg->poEffects & VG_POISON_FX_TICK_HINT) && ent->health > 0 && cl->vgPoisonEnd)
+	if (cl->vgPoisonSource == VG_PO_SRC_SYRINGE && (cfg->poEffects & VG_POISON_FX_TICK_HINT) && ent->health > 0 && cl->vgPoisonEnd)
 	{
 		CP(va("cpm \"%s\n\"", vg_Tr("^1Poisoned^7: %d s left.", (cl->vgPoisonEnd - level.time + 999) / 1000)));
 	}
@@ -377,7 +427,9 @@ void vg_FunD_PoisonCure(gentity_t *ent, int source)
 
 qboolean vg_FunPO_On(void)
 {
-	return vg_FunD_Cfg()->poOn ? qtrue : qfalse;
+	/* Poisoned knives count as well: their ticks are MOD_SYRINGE, and the
+	 * match statistics ask here whether that is damage. */
+	return (vg_FunD_Cfg()->poOn || vg_ThrowKnife_Poison(NULL)) ? qtrue : qfalse;
 }
 
 const char *vg_FunPO_WsTail(gentity_t *target)

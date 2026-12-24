@@ -813,6 +813,11 @@ static int vg_Bot_VenomResolve(const gentity_t *bot, int gameWeapon)
 	{
 		return WP_VG_PPSH;
 	}
+	if (gameWeapon == WP_THOMPSON && bot && bot->client && COM_BitCheck(bot->client->ps.weapons, WP_VG_SHOTGUN)
+	    && !COM_BitCheck(bot->client->ps.weapons, WP_THOMPSON) && !COM_BitCheck(bot->client->ps.weapons, WP_VENOM))
+	{
+		return WP_VG_SHOTGUN;
+	}
 	if (!bot || !bot->client || !COM_BitCheck(bot->client->ps.weapons, WP_VENOM))
 	{
 		return gameWeapon;
@@ -834,6 +839,7 @@ int Bot_WeaponGameToBot(int weapon)
 	 * Venom as the Thompson (SMG behaviour, see there why not the MG). */
 	case WP_VENOM:
 	case WP_VG_PPSH:
+	case WP_VG_SHOTGUN:
 		return ET_WP_THOMPSON;
 	case WP_MEDIC_ADRENALINE:
 		return ET_WP_ADRENALINE;

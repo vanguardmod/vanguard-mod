@@ -33,14 +33,15 @@ void vg_FunArsenal_RegisterCvars(void);
 void vg_FunArsenal_Refresh(void);
 void vg_FunArsenal_AppendConfigstring(char *info, int size);
 void vg_FunArsenal_AddInfo(char *buf, int size);
-/** @brief Per living player and frame: refill the bundle grenade, take
- *         either weapon away when it is not allowed any more. */
+/** @brief Per living player and frame: refill bundle grenade and Molotov
+ *         cocktail, take away what is not allowed any more. */
 void vg_FunArsenal_ClientThink(gentity_t *ent);
 
-/** @brief End of the stock loadout: the bundle grenade, if he earned it. */
-void vg_FunBundle_Spawn(gclient_t *client);
+/** @brief End of the stock loadout: bundle grenade and Molotov cocktail, if
+ *         they are his. */
+void vg_FunArsenal_Spawn(gclient_t *client);
 /** @brief A real spawn, no revive: forget what was thrown before. */
-void vg_FunBundle_NewLife(gclient_t *client);
+void vg_FunArsenal_NewLife(gclient_t *client);
 /** @brief weapFireTable fire function of WP_VG_BUNDLE. */
 gentity_t *vg_FunBundle_Fire(gentity_t *ent);
 /** @brief One was thrown, or fell out of his hand when he died. */
@@ -49,5 +50,22 @@ void vg_FunBundle_Used(gclient_t *client);
 int vg_FunBundle_Damage(const gentity_t *targ, int damage);
 /** @brief Blast radius that counts for players. */
 float vg_FunBundle_PlayerRadius(void);
+
+/** @brief weapFireTable fire function of WP_VG_SHOTGUN. */
+gentity_t *vg_FunShotgun_Fire(gentity_t *ent);
+
+/* Molotov cocktail (g_vg_fun_molotov.c) */
+
+/** @brief weapFireTable fire function of WP_VG_MOLOTOV. */
+gentity_t *vg_FunMolotov_Fire(gentity_t *ent);
+/** @brief Think of the bottle and later of the fire. */
+void vg_FunMolotov_Think(gentity_t *ent);
+/** @brief The bottle hit something (G_MissileImpact). */
+void vg_FunMolotov_Impact(gentity_t *ent, trace_t *trace);
+/** @brief Settings for g_vg_fun_molotov.c: health points per second, radius
+ *         in units, burning time in ms. */
+void vg_FunMolotov_Settings(int *damage, int *radius, int *duration);
+/** @brief One was thrown: count it and start the timer for the next. */
+void vg_FunMolotov_Used(gclient_t *client);
 
 #endif /* VANGUARD_GAME_G_VG_FUN_ARSENAL_H */

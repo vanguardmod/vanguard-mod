@@ -504,6 +504,14 @@ jobs:
             echo "no 32-bit toolchain on this runner: 64-bit only"
           fi
 
+      - name: Download service tests (requests, names, map change, limits, flood)
+        run: |
+          # vg_download: the parser alone, then the service on a local socket,
+          # loaded and unloaded like the game does it (VG_TEST_SLOW: the
+          # runner is shared, be patient). Docs: docs/DOWNLOADS.md.
+          set -euo pipefail
+          VG_TEST_SLOW=3 tests/download/run_tests.sh
+
       - name: Team Deathmatch core tests (points, target, clock, configstring)
         run: |
           # bg_vg_tdm.c is shared by qagame and cgame. Docs: docs/GAME_MODES.md.

@@ -7,6 +7,8 @@ aktuell hält. Für Server-Admins erklärt das Handbuch FastDL selbst
 (Kapitel "Installation", Abschnitt "FastDL"), ebenso das
 [README des Pterodactyl-Eggs](https://github.com/vanguardmod/vanguard-egg/blob/main/README.de.md#fastdl-schnelle-downloads).
 
+Ein Server kommt auch ohne Webspace aus: [DOWNLOADS.de.md](DOWNLOADS.de.md).
+
 ## Was wo läuft
 
 | Workflow | Auslöser | Macht |

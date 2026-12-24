@@ -39,7 +39,8 @@
  */
 
 #include "g_local.h"
-#include "g_vg_fun_arsenal.h"   /* VanguardMod: PPSh, bundle grenade */
+#include "g_vg_fun_arsenal.h"   /* VanguardMod: PPSh, bundle grenade, shotgun, Molotov */
+#include "g_vg_fun_kinds.h"     /* VanguardMod: kinds of mines and smoke grenades */
 #include "g_vg_cup.h"   /* VanguardMod v0.24.0: knife round + map veto (vg_Cup_*) */
 
 #ifdef FEATURE_OMNIBOT
@@ -4929,6 +4930,12 @@ void G_RunEntity(gentity_t *ent, int msec)
 			{
 				ent->grenadeExplodeTime += level.frameTime;
 			}
+			/* VanguardMod fun mode: a fire burns on after the pause. */
+			else if (ent->s.weapon == WP_VG_MOLOTOV && ent->s.effect1Time)
+			{
+				ent->s.time    += level.frameTime;
+				ent->nextthink += level.frameTime;
+			}
 
 			G_RunThink(ent);
 		}
@@ -5160,7 +5167,8 @@ void G_RunFrame(int levelTime)
 	/* Group C fun features (sprees, insanity, crazy gravity, ...):
 	 * same per-frame cache refresh, plus the crazy-gravity timer. */
 	vg_FunC_Refresh();
-	vg_FunArsenal_Refresh();   /* PPSh, bundle grenade (g_vg_fun_arsenal.c) */
+	vg_FunArsenal_Refresh();   /* PPSh, bundle grenade, shotgun, Molotov (g_vg_fun_arsenal.c) */
+	vg_FunKinds_Refresh();     /* kinds of mines and smoke grenades (g_vg_fun_kinds.c) */
 	vg_Tune_Refresh();   /* weapon damage, medic, cabinets, ... (g_vg_tuning.c) */
 	vg_Rules_Refresh();  /* the small play rules (g_vg_rules.c) */
 	vg_Rules_Frame();

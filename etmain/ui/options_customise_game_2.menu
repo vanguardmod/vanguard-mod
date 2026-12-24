@@ -53,6 +53,19 @@ menuDef {
 	VG_YESNO(0, 294.5, _("Limbo Class Click:"), "cg_limboClassClickConfirm", _("Toggle to stop Class Limbo Selection take effect immediately after selection"))
 	VG_YESNO(0, 309.0, _("Draw Notify Text:"), "cg_drawNotifyText", _("Print message starting by [cgnotify] to client"))
 	VG_EDIT(0, 323.5, _("Auto Command:"), "cg_autoCmd", 15, 13, _("Set a command to be executed on map start / restart"))
+	VG_SECTION(VG_ROWX(0), 340.0, VG_ROW_IN_W, _("WEAPON LIST"))
+	VG_MULTI(0, 361.0, _("Show Weapon List:"), "cg_vgWeaponList", cvarFloatList { "With Kinds" -1 "Never" 0 "On Weapon Change" 1 "Always" 2 }, _("The weapons you carry with key, icon and ammo.\nWith Kinds: for a moment after a change, on servers with several kinds\nof mines or smoke grenades (cg_vgWeaponList)"))
+	VG_SLIDER(0, 375.5, _("Shown For:"), "cg_vgWeaponListTime" 2500 500 10000, "cg_vgWeaponListTime", _("How long the list stays after a change (ms)"))
+	VG_MULTI(0, 390.0, _("Side:"), "cg_vgWeaponListSide", cvarFloatList { "Left" 0 "Right" 1 }, _("Edge of the screen for the weapon list (cg_vgWeaponListSide)"))
+	VG_PANEL(VG_COL_X(1), 120.0, VG_COL_W, 306.0)
+	VG_SECTION(VG_ROWX(1), 120.0, VG_ROW_IN_W, _("WEAPON LIST"))
+	VG_SLIDER(1, 141.0, _("List Size:"), "cg_vgWeaponListSize" 1 0.5 2, "cg_vgWeaponListSize", _("Size of the weapon list; it gets smaller by itself\nwhen the room between other parts of the screen is too small"))
+	VG_YESNO(1, 155.5, _("Weapon Names:"), "cg_vgWeaponListNames", _("Yes: with names. No: only key, icon and ammo (cg_vgWeaponListNames)"))
+	VG_SLIDER(1, 170.0, _("Move Sideways:"), "cg_vgWeaponListX" 0 -200 200, "cg_vgWeaponListX", _("Moves the weapon list left or right (cg_vgWeaponListX)"))
+	VG_SLIDER(1, 184.5, _("Move Up / Down:"), "cg_vgWeaponListY" 0 -200 200, "cg_vgWeaponListY", _("Moves the weapon list up or down (cg_vgWeaponListY)"))
+	VG_SECTION(VG_ROWX(1), 201.0, VG_ROW_IN_W, _("KINDS OF MINES AND SMOKE GRENADES"))
+	VG_YESNO(1, 222.0, _("Alt Weapon Key Changes the Kind:"), "cg_vgKindAlt", _("Yes: with a mine or smoke grenade in hand the Alt Weapon key (MOUSE2)\ntakes the next kind. Only where the server offers kinds (cg_vgKindAlt)"))
+	VG_YESNO(1, 236.5, _("Weapon Key Again Changes the Kind:"), "cg_vgKindKey", _("Yes: pressing the weapon's own number key again (7 or 5) takes the next kind.\nOnly where the server offers kinds (cg_vgKindKey)"))
 
 // Buttons //
 

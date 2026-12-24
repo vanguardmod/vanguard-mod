@@ -1826,7 +1826,7 @@ void CG_RegisterWeapon(int weaponNum, qboolean force)
 	{
 		/* VanguardMod: PPSh and bundle grenade look for a weapon file
 		 * with own models first (cg_vg_arsenal.c). */
-		if (!CG_RegisterWeaponFromWeaponFile((weaponNum == WP_VG_PPSH || weaponNum == WP_VG_BUNDLE)
+		if (!CG_RegisterWeaponFromWeaponFile((weaponNum == WP_VG_PPSH || weaponNum == WP_VG_BUNDLE || weaponNum == WP_VG_SHOTGUN || weaponNum == WP_VG_MOLOTOV)
 		                                     ? vg_CG_ArsenalWeapFile(GetWeaponTableData(weaponNum)->weapFile)
 		                                     : va("weapons/%s.weap", GetWeaponTableData(weaponNum)->weapFile), weaponInfo))
 		{

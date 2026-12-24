@@ -44,7 +44,8 @@
 #include "g_local.h"
 #include "g_vanguard.h"
 #include "g_vg_rules.h"   /* VanguardMod: small play rules */
-#include "g_vg_fun_arsenal.h" /* fun-mode PPSh and bundle grenade */
+#include "g_vg_fun_arsenal.h" /* fun-mode PPSh, bundle grenade, shotgun, Molotov */
+#include "g_vg_fun_kinds.h"   /* kinds of mines and smoke grenades */
 #include "g_vg_fun_venom.h"   /* fun-mode Venom: cvars, asset check, CS_VG_FUN key */
 #include "g_vg_fun_tripmine.h"   /* fun-mode trip mine: cvars, asset summary (v0.15.0) */
 #include "g_vg_funmove.h"   /* fun-mode air control + crouch slide: cvars, "vgmv" key */
@@ -623,6 +624,8 @@ void vg_Fun_Init(void)
 	vg_Fun_RegisterCvar("vg_fun_throwknives_damage",   "50",   CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_throwknives_speed",    "1800", CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_throwknives_classes",  "0",    CVAR_ARCHIVE);
+	vg_Fun_RegisterCvar("vg_fun_throwknives_poison",      "0", CVAR_ARCHIVE);
+	vg_Fun_RegisterCvar("vg_fun_throwknives_poison_time", "5", CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_throwknives_lifetime", "30",   CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_throwknives_chargetime", "600", CVAR_ARCHIVE);
 	vg_ThrowKnife_Init();
@@ -712,7 +715,8 @@ void vg_Fun_Init(void)
 	 * g_vg_fun_a.c (one call here keeps this shared file merge-friendly). */
 	vg_FunA_RegisterCvars();
 	vg_Tune_RegisterCvars();   /* weapon damage, medic, cabinets, stamina, reflect (g_vg_tuning.c) */
-	vg_FunArsenal_RegisterCvars();  /* PPSh, bundle grenade (g_vg_fun_arsenal.c) */
+	vg_FunArsenal_RegisterCvars();  /* PPSh, bundle grenade, shotgun, Molotov (g_vg_fun_arsenal.c) */
+	vg_FunKinds_RegisterCvars();    /* bouncing mine, gas, vg_fun_noheat (g_vg_fun_kinds.c) */
 	vg_Rules_RegisterCvars();  /* the small play rules (g_vg_rules.c) */
 	vg_Zones_RegisterCvars();  /* danger zones (g_vg_fun_zones.c) */
 	vg_Zones_Init();
@@ -756,6 +760,7 @@ void vg_Fun_Init(void)
 	vg_FunA_Refresh();   /* fun group A (items & classes), g_vg_fun_a.c */
 	vg_Rules_Refresh();        /* before the arsenal: which SMGs the class lists have */
 	vg_FunArsenal_Refresh();   /* before CS_VG_FUN and the first spawn: PPSh in the class lists */
+	vg_FunKinds_Refresh();
 	vg_Tune_Refresh();   /* before CS_VG_FUN is built: it carries the stamina */
 	vg_FunCams_Init();   /* fun cameras (g_vg_fun_cams.c): forget last map's killers */
 
@@ -880,6 +885,9 @@ void vg_Fun_UpdateConfigstring(void)
 	vg_Tune_AppendConfigstring(info, sizeof(info));
 	/* PPSh "vgpp", only while a server has it (g_vg_fun_arsenal.c). */
 	vg_FunArsenal_AppendConfigstring(info, sizeof(info));
+	/* "vg_fun_noheat" and "vgpz" (there is gas or a poisoned knife), only
+	 * while they are on (g_vg_fun_kinds.c). */
+	vg_FunKinds_AppendConfigstring(info, sizeof(info));
 	/* Small play rules "vgrl", only the ones the client predicts and only
 	 * while one is not stock (g_vg_rules.c). */
 	vg_Rules_AppendConfigstring(info, sizeof(info));

@@ -122,6 +122,7 @@ the Hider Cam on another key in the menu.
 | Play Dead | `vg_playdead` | `KP_SLASH` | server: `vg_fun_playdead` |
 | Trip Mine | `vg_tripmine` | - | server: `vg_fun_tripmines` (engineers only; the landmine key 7 also cycles to it) |
 | Use (Activate) | `+activate` | stock: `F` (left-handed: `ENTER`) | always (stock key) |
+| Next Kind of Mine / Smoke | `vg_nextkind` | - | server: `vg_fun_bouncemine`, `vg_fun_gasmine`, `vg_fun_tripmines`, `vg_fun_gasnade`; the Alt Weapon key and the weapon's own key do it as well |
 | Active Fun Features | `vg_funinfo` | `PAUSE` | always |
 | Dog Tags | `vg_dogtags` | `F6` | server: `vg_fun_dogtags` |
 | Killer Cam On/Off | `vg_killercam` | - | your own switch (`cg_vgKillerCam`) |

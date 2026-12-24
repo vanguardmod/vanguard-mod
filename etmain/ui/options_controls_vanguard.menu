@@ -49,9 +49,10 @@ menuDef {
 	VG_BIND(0, 280.0, _("Play Dead:"), "vg_playdead", _("Lie down and play dead; press again, jump or fire to get up\n(only where the server enables vg_fun_playdead)"))
 	VG_BIND(0, 294.5, _("Trip Mine:"), "vg_tripmine", _("Engineer: selects the trip mine, again switches back.\nThe landmine key (7) also cycles to it\n(only where the server enables vg_fun_tripmines)"))
 	VG_BIND(0, 309.0, _("Use (Activate):"), "+activate", _("The stock Use key. Fun mode also uses it to shove, kick grenades,\ndrag bodies and steal uniforms (where the server enables them)"))
-	VG_SECTION(VG_ROWX(0), 325.5, VG_ROW_IN_W, _("NOTES"))
+	VG_BIND(0, 323.5, _("Next Kind of Mine / Smoke:"), "vg_nextkind", _("Landmine, bouncing, gas or trip mine; smoke or gas grenade.\nThe Alt Weapon key and the weapon's own key do it as well (Options, Game, page 2)\n(only where the server offers kinds)"))
+	VG_SECTION(VG_ROWX(0), 340.0, VG_ROW_IN_W, _("NOTES"))
 	itemDef {
-		rect		$evalfloat(VG_ROWX(0)) $evalfloat(346.5) $evalfloat(VG_ROW_IN_W) $evalfloat(34.2)
+		rect		$evalfloat(VG_ROWX(0)) $evalfloat(361.0) $evalfloat(VG_ROW_IN_W) $evalfloat(25.0)
 		type		ITEM_TYPE_TEXT
 		text		_("Fun-mode keys work only on servers that switch the feature on. Elsewhere the server tells you that it is off.")
 		textfont	UI_FONT_ARIBLK_16
@@ -64,7 +65,7 @@ menuDef {
 		decoration
 	}
 	itemDef {
-		rect		$evalfloat(VG_ROWX(0)) $evalfloat(380.7) $evalfloat(VG_ROW_IN_W) $evalfloat(36.5)
+		rect		$evalfloat(VG_ROWX(0)) $evalfloat(386.0) $evalfloat(VG_ROW_IN_W) $evalfloat(31.9)
 		type		ITEM_TYPE_TEXT
 		text		_("Only the Hider Cam has a default key (F5, if it was free). Click a line or select it and press ENTER, then press a key. BACKSPACE clears, ESC cancels.")
 		textfont	UI_FONT_ARIBLK_16

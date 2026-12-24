@@ -1812,6 +1812,15 @@ void BG_UpdateConditionValue(int client, int condition, int value, qboolean chec
 	{
 		value = WP_GRENADE_LAUNCHER;
 	}
+	/* The shotgun like a rifle, the Molotov cocktail like a grenade. */
+	if (condition == ANIM_COND_WEAPON && value == WP_VG_SHOTGUN)
+	{
+		value = WP_KAR98;
+	}
+	if (condition == ANIM_COND_WEAPON && value == WP_VG_MOLOTOV)
+	{
+		value = WP_GRENADE_PINEAPPLE;
+	}
 
 	// fixed checkConversion brained-damagedness, which would try
 	// to BitSet an insane value if checkConversion was false but this

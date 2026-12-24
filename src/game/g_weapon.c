@@ -34,7 +34,8 @@
  */
 
 #include "g_local.h"
-#include "g_vg_fun_arsenal.h"   /* VanguardMod: the bundle grenade's fire function */
+#include "g_vg_fun_arsenal.h"   /* VanguardMod: fire functions of bundle grenade, shotgun, Molotov */
+#include "g_vg_fun_kinds.h"     /* VanguardMod: kinds of mines and smoke grenades */
 #include "g_vg_mode.h"   /* VanguardMod: vg_Mode_SameTeamCombat, free-for-all modes treat team mates as rivals (v0.22.0) */
 #include "g_vanguard.h"   /* VanguardMod fun group D hooks (poison, dog tags) */
 #include "g_vg_rules.h"   /* VanguardMod: small play rules */
@@ -1914,6 +1915,12 @@ void G_ArmLandmine(gentity_t *traceEnt, gentity_t *ent)
 	if (G_CountTeamLandmines(ent->client->sess.sessionTeam) >= team_maxLandmines.integer)
 	{
 		trap_SendServerCommand(ent - g_entities, "cp \"Your team has too many landmines placed\" 1");
+		G_RecoverLandmine(traceEnt, ent);
+		return;
+	}
+	/* VanguardMod fun mode: vg_fun_bouncemine_max / vg_fun_gasmine_max. */
+	if (!vg_FunKinds_MayArm(traceEnt, ent))
+	{
 		G_RecoverLandmine(traceEnt, ent);
 		return;
 	}
@@ -4164,7 +4171,9 @@ gentity_t *weapon_grenadelauncher_fire(gentity_t *ent)
 	}
 
 	// return the grenade so we can do some prediction before deciding if we really want to throw it or not
-	return fire_missile(ent, tosspos, forward, ent->s.weapon);
+	/* VanguardMod fun mode: a mine or smoke grenade of another kind is
+	 * marked here (g_vg_fun_kinds.c). */
+	return vg_FunKinds_Thrown(ent, fire_missile(ent, tosspos, forward, ent->s.weapon));
 }
 
 /**
@@ -4610,17 +4619,24 @@ weapFireTable_t weapFireTable[] =
      * bullets like the mobile MG42; spread, damage and MOD_VENOM come
      * from its weaponTable row (bg_misc.c / vg_BG_VenomSync). The array
      * is indexed by weapon number, so every row must sit at its weapon's
-     * index (v0.15.0: the trip mine follows as 57). */
+     * index. */
     { WP_VENOM,                Bullet_Fire,                 NULL,                       NULL,               ET_GENERAL,            EF_NONE,                    SVF_NONE,                     CONTENTS_NONE,   TR_LINEAR,      0,                     { { 0, 0, 0 }, { 0, 0, 0 } },                    { { 0, 0, 0 }, { 0, 0, 0 } },                    MASK_SHOT,        0,         0,       0,     0,        0,           },
-    /* VanguardMod v0.15.0: the fun-mode trip mine is placed on a wall
-     * by its own fire function (g_vg_fun_tripmine.c), which builds the
-     * stationary ET_MISSILE itself, so the missile columns stay empty.
-     * Indexed by weapon number: must stay right after the Venom. */
-    { WP_VG_TRIPMINE,          vg_FunTripmine_Fire,         NULL,                       NULL,               ET_MISSILE,            EF_NONE,                    SVF_NONE,                     CONTENTS_CORPSE, TR_STATIONARY,  0,                     { { -6, -6, -6 }, { 6, 6, 6 } },                 { { -6, -6, -6 }, { 6, 6, 6 } },                 0,                0,         0,       0,     0,        0,           },
+    /* VanguardMod fun mode: the shotgun fires several bullets at once. */
+    { WP_VG_SHOTGUN,           vg_FunShotgun_Fire,          NULL,                       NULL,               ET_GENERAL,            EF_NONE,                    SVF_NONE,                     CONTENTS_NONE,   TR_LINEAR,      0,                     { { 0, 0, 0 }, { 0, 0, 0 } },                    { { 0, 0, 0 }, { 0, 0, 0 } },                    MASK_SHOT,        0,         0,       0,     0,        0,           },
     /* VanguardMod fun mode: PPSh (58) and bundle grenade (59). The
      * bundle is a hand grenade with its own throw. */
     { WP_VG_PPSH,              Bullet_Fire,                 NULL,                       NULL,               ET_GENERAL,            EF_NONE,                    SVF_NONE,                     CONTENTS_NONE,   TR_LINEAR,      0,                     { { 0, 0, 0 }, { 0, 0, 0 } },                    { { 0, 0, 0 }, { 0, 0, 0 } },                    MASK_SHOT,        0,         0,       0,     0,        0,           },
     { WP_VG_BUNDLE,            vg_FunBundle_Fire,           G_ExplodeMissile,           NULL,               ET_MISSILE,            EF_BOUNCE_HALF | EF_BOUNCE, SVF_BROADCAST,                CONTENTS_NONE,   TR_GRAVITY,     MISSILE_PRESTEP_TIME,  { { -4.f, -4.f, 0.f }, { 4.f, 4.f, 6.f } },      { { -4.f, -4.f, 0.f }, { 4.f, 4.f, 6.f } },      MASK_MISSILESHOT, 2500,      0,       0,     0,        20,          },
+    /* The Molotov cocktail (60) breaks on the first thing it meets: no bounce
+     * flags; vg_FunMolotov_Impact takes over in G_MissileImpact. The think is
+     * for a bottle that never lands. */
+    { WP_VG_MOLOTOV,           vg_FunMolotov_Fire,          vg_FunMolotov_Think,        NULL,               ET_MISSILE,            EF_NONE,                    SVF_BROADCAST,                CONTENTS_NONE,   TR_GRAVITY,     MISSILE_PRESTEP_TIME,  { { -4.f, -4.f, 0.f }, { 4.f, 4.f, 6.f } },      { { -4.f, -4.f, 0.f }, { 4.f, 4.f, 6.f } },      MASK_MISSILESHOT, 10000,     0,       0,     0,        20,          },
+    /* VanguardMod v0.15.0: the fun-mode trip mine is placed on a wall
+     * by its own fire function (g_vg_fun_tripmine.c), which builds the
+     * stationary ET_MISSILE itself, so the missile columns stay empty.
+     * Indexed by weapon number: the first row behind the
+     * weapons a player can carry (WP_NUM_WEAPONS). */
+    { WP_VG_TRIPMINE,          vg_FunTripmine_Fire,         NULL,                       NULL,               ET_MISSILE,            EF_NONE,                    SVF_NONE,                     CONTENTS_CORPSE, TR_STATIONARY,  0,                     { { -6, -6, -6 }, { 6, 6, 6 } },                 { { -6, -6, -6 }, { 6, 6, 6 } },                 0,                0,         0,       0,     0,        0,           },
 };
 // *INDENT-ON*
 

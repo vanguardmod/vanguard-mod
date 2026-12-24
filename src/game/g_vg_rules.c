@@ -484,7 +484,7 @@ void vg_Rule_SmokeHelped(gentity_t *helped)
 		gentity_t *s = &g_entities[i];
 
 		/* effect1Time is the radius of the cloud (weapon_smokeBombExplode). */
-		if (!s->inuse || s->s.eType != ET_MISSILE || s->s.weapon != WP_SMOKE_BOMB || s->s.effect1Time < 16 || !s->parent || !s->parent->client
+		if (!s->inuse || s->s.eType != ET_MISSILE || s->s.weapon != WP_SMOKE_BOMB || s->s.dmgFlags || s->s.effect1Time < 16 || !s->parent || !s->parent->client
 		    || s->parent == helped || s->parent->client->sess.sessionTeam != helped->client->sess.sessionTeam
 		    || VectorDistance(s->r.currentOrigin, helped->r.currentOrigin) > (float)s->s.effect1Time)
 		{

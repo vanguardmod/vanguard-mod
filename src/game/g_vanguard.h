@@ -419,6 +419,9 @@ const char *vg_ThrowKnife_WsTail(struct gentity_s *target);
 const char *vg_FunPO_WsTail(struct gentity_s *target);
 /** @brief Do poison syringes run? Then MOD_SYRINGE is real damage (G_addStats). */
 qboolean vg_FunPO_On(void);
+/** @brief vg_fun_throwknives_poison: health points per second a thrown knife's
+ *         poison takes, 0 = none (g_vg_throwknife.c). ms may be NULL. */
+int vg_ThrowKnife_Poison(int *ms);
 
 /* ------------------------------------------------------------------ */
 /* Fun-mode feature pack (g_vg_funmods.c): shove, goomba stomp,       */

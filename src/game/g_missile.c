@@ -33,6 +33,8 @@
  */
 
 #include "g_local.h"
+#include "g_vg_fun_arsenal.h"   /* VanguardMod: Molotov cocktail */
+#include "g_vg_fun_kinds.h"     /* VanguardMod: kinds of mines */
 #include "g_vg_rules.h"   /* VanguardMod: small play rules */
 #include "g_vg_house.h"   /* VanguardMod: house rules of a server */
 #include "g_vg_mode.h"   /* VanguardMod: vg_Mode_SameTeamCombat, free-for-all modes treat team mates as rivals (v0.22.0) */
@@ -177,6 +179,13 @@ void G_MissileImpact(gentity_t *ent, trace_t *trace, int impactDamage)
 	entity_event_t event = EV_NONE;
 	int            param = 0, otherentnum = 0;
 
+	/* VanguardMod fun mode: the Molotov cocktail breaks and burns. */
+	if (ent->s.weapon == WP_VG_MOLOTOV)
+	{
+		vg_FunMolotov_Impact(ent, trace);
+		return;
+	}
+
 	// handle func_explosives
 	if (other->classname && Q_stricmp(other->classname, "func_explosive") == 0)
 	{
@@ -312,8 +321,15 @@ void G_MissileImpact(gentity_t *ent, trace_t *trace, int impactDamage)
  */
 void G_ExplodeMissile(gentity_t *ent)
 {
-	vec3_t dir, origin;
-	int    etype;
+	vec3_t    dir, origin;
+	int       etype;
+	gentity_t *outerBlast;
+
+	/* VanguardMod fun mode: a gas mine opens instead (g_vg_fun_kinds.c). */
+	if (vg_FunKinds_Explode(ent))
+	{
+		return;
+	}
 
 	etype        = ent->s.eType;
 	ent->s.eType = ET_GENERAL;
@@ -329,6 +345,10 @@ void G_ExplodeMissile(gentity_t *ent)
 	{
 		vg_Mode_Explosion(ent, ent->parent, ent->r.currentOrigin, ent->methodOfDeath);
 	}
+
+	/* VanguardMod fun mode: a bouncing mine has its own damage and radius
+	 * for players, for the time of its blast. */
+	outerBlast = vg_FunKinds_BlastBegin(ent);
 
 	// splash damage
 	if (ent->splashDamage)
@@ -352,6 +372,7 @@ void G_ExplodeMissile(gentity_t *ent)
 			G_RadiusDamage(origin, ent, ent->parent, ent->splashDamage, ent->splashRadius, ent, ent->splashMethodOfDeath);
 		}
 	}
+	vg_FunKinds_BlastEnd(outerBlast);
 
 	SnapVector(ent->r.currentOrigin);
 	G_SetOrigin(ent, ent->r.currentOrigin);
@@ -1626,6 +1647,11 @@ void LandMinePostTrigger(gentity_t *self)
 {
 	self->nextthink = level.time + 300;
 	self->think     = G_ExplodeMissile;
+	/* VanguardMod fun mode: a bouncing mine jumps first. */
+	if (vg_FunKinds_Jumps(self))
+	{
+		self->think = vg_FunKinds_Jump;
+	}
 }
 
 #define LANDMINE_TRIGGER_DIST 64.0f

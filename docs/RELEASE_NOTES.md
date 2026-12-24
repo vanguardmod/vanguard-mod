@@ -78,6 +78,28 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   that need satchel or dynamite are not touched. Both weapons use stock
   models for now. *Deutsch:* Geballte Ladung gegen Laster für erfahrene
   Soldaten. Beide Waffen nutzen vorerst Original-Modelle.
+- **Shotgun** (`vg_fun_shotgun`): for both teams in the limbo menu, loaded
+  shell by shell; each pellet uses our hit regions like any other bullet.
+  *Deutsch:* Schrotflinte für beide Teams, wird Patrone für Patrone geladen.
+- **Molotov cocktail** (`vg_fun_molotov`): breaks where it hits and burns
+  there for a while. *Deutsch:* Molotow-Cocktail: zerbricht beim Aufprall
+  und brennt am Boden.
+- **Bouncing mine, gas mine and gas grenade** (`vg_fun_bouncemine`,
+  `vg_fun_gasmine`, `vg_fun_gasnade`): they are kinds of the landmine and of
+  the covert ops' smoke grenade, and so is the trip mine now. Press the weapon
+  key again or the Alt Weapon key to change the kind, or bind `vg_nextkind`;
+  each player can switch the first two off (`cg_vgKindKey`, `cg_vgKindAlt`).
+  See [VG_FUN_MODE.md](VG_FUN_MODE.md#kinds-of-mines-and-smoke-grenades).
+  *Deutsch:* Springmine, Gasmine und Gasgranate als Sorten von Landmine und
+  Rauchgranate, die Stolperdraht-Mine auch. Wechsel mit derselben Taste noch
+  einmal, mit Rechtsklick oder mit `vg_nextkind`; abschaltbar.
+- **List of your weapons on the screen** (`cg_vgWeaponList`): key, picture,
+  name, ammunition and the kinds, on the left for a moment after a change;
+  side, place, size and names as you like. *Deutsch:* Übersicht der eigenen
+  Waffen am linken Rand, mit Taste, Munition und Sorten, frei einstellbar.
+- **Poisoned throwing knives** (`vg_fun_throwknives_poison`) and **guns that
+  stay cool** (`vg_fun_noheat`: Sten, machine gun). *Deutsch:* Wurfmesser mit
+  Gift; Sten und MG ohne Überhitzung.
 - **About sixty small rules to choose from** (see
   [VG_FUN_MODE.md](VG_FUN_MODE.md#small-play-rules)): own mines and dynamite,
   blocked airstrikes, uniforms, medic and soldier weapons, fire rate of the
@@ -100,7 +122,7 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
 - **`!spree`** shows who is on a kill streak; the most kills without dying
   are a map record now. *Deutsch:* `!spree` zeigt Serien, die längste zählt
   als Kartenrekord.
-- **For the player:** carried weapons after a change (`cg_vgWeaponBar`),
+- **For the player:** list of the carried weapons (`cg_vgWeaponList`),
   crouched / prone (`cg_vgStance`), watch your fireteam from limbo
   (`cg_vgFollowFireteam`), no far bullet marks (`cg_vgEffectDistance`).
   *Deutsch:* Waffenleiste, Haltung, Zuschauen beim eigenen Trupp, keine fernen
@@ -120,7 +142,16 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   `vg_fun_adrenaline_damage`, `vg_fun_medicregen`,
   `_high`, `_pause`, `vg_fun_cabinet_health`, `vg_fun_cabinet_ammo`,
   `vg_fun_stamina`, `vg_fun_reflect`, `vg_fun_reflect_weapons`,
-  `vg_fun_hitvolume`; `vg_mode_trickjump_ghost`; player side `cg_vgTjKeys`,
+  `vg_fun_hitvolume`; `vg_fun_shotgun`, `_classes`, `_teams`, `_pellets`,
+  `_damage`, `_spread`, `_clip`, `_ammo`, `_rate`, `_reload`;
+  `vg_fun_molotov`, `_classes`, `_count`, `_cooldown`, `_damage`, `_radius`,
+  `_duration`; `vg_fun_bouncemine`, `_classes`, `_max`, `_damage`, `_radius`,
+  `_height`; `vg_fun_gasmine`, `_classes`, `_max`, `_damage`, `_radius`,
+  `_duration`, `_linger`; `vg_fun_gasnade`, `_classes`, `_damage`, `_radius`,
+  `_duration`, `_linger`; `vg_fun_noheat`; `vg_fun_throwknives_poison`,
+  `_poison_time`; player side `cg_vgWeaponList`, `_Time`, `_Side`, `_X`, `_Y`,
+  `_Size`, `_Names`, `cg_vgKindAlt`, `cg_vgKindKey`;
+  `vg_mode_trickjump_ghost`; player side `cg_vgTjKeys`,
   `cg_vgTjKeysX`, `cg_vgTjKeysY`, `cg_vgTjStrafe`, `cg_vgTjJumps`; `vg_fun_bothsmg`, `vg_records`, `vg_fun_crazyspeed`, `_min`, `_max`,
   `_interval`, `vg_fun_throwknives_chargetime` (600 ms for a full throw).
   `vg_fun_throwknives_speed` is now the speed of a full throw, default

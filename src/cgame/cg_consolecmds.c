@@ -36,6 +36,7 @@
 
 #include "cg_local.h"
 #include "cg_vg_throwknife.h"   /* VanguardMod: throwing knives */
+#include "cg_vg_kinds.h"      /* VanguardMod: vg_nextkind */
 #include "cg_vg_tripmine.h"   /* VanguardMod: vg_tripmine command (v0.15.0) */
 #include "cg_vg_admin.h"   /* VanguardMod: !command completion */
 #include "cg_vg_funcams.h" /* VanguardMod: /vg_killercam, /vg_missilecam (key bindings menu) */
@@ -3552,6 +3553,8 @@ static consoleCommand_t commands[] =
 	/* VanguardMod v0.15.0: select the fun-mode trip mine (or back), or
 	 * ask the server why there is none (cg_vg_tripmine.c). */
 	{ "vg_tripmine",            vg_CG_Tripmine_f             },
+	/* VanguardMod: the next kind of mine or smoke grenade (cg_vg_kinds.c). */
+	{ "vg_nextkind",            CG_VG_NextKind_f             },
 	{ "fade",                   CG_Fade_f                    },
 
 	{ "mp_QuickMessage",        CG_QuickMessage_f            },

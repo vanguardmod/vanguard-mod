@@ -44,6 +44,7 @@
 
 #include "cg_local.h"
 #include "cg_vg_extras.h"   /* VanguardMod: dynamite list */
+#include "cg_vg_kinds.h"   /* VanguardMod kinds of mines */
 #include "cg_vg_arsenal.h" /* VanguardMod PPSh: tables follow CS_VG_FUN */
 #include "cg_vg_admin.h"   /* VanguardMod admin menu protocol */
 #include "cg_vg_throwknife.h" /* VanguardMod throwing knives: weapon-stats tail */
@@ -1475,6 +1476,7 @@ static void CG_MapRestart(void)
 	cg.centerPrintTime = 0; // reset centerprint counter so previous messages don't re-appear
 	cg.cursorHintFade  = 0; // reset cursor hint timer
 	CG_VG_Extras_Clear();   // VanguardMod: dynamite list
+	CG_VG_Kinds_Clear();    // VanguardMod: chosen kinds of mines
 	CG_VG_Zones_Clear();    // VanguardMod: the server forgot the danger zones, too
 
 	// Reset complaint system
@@ -3449,7 +3451,7 @@ static void CG_ServerCommand(void)
 	{
 		int i, start = 1;
 
-		for (i = WP_KNIFE; i < WP_NUM_WEAPONS; i++)
+		for (i = WP_KNIFE; i < WP_NUM_ROWS; i++)
 		{
 			if (GetWeaponTableData(i)->indexWeaponStat == WS_MAX)
 			{

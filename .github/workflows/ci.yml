@@ -422,7 +422,7 @@ jobs:
             echo "no 32-bit toolchain on this runner: 64-bit only"
           fi
 
-      - name: PPSh and bundle grenade tests (settings, who gets them, damage per target)
+      - name: PPSh, bundle grenade, shotgun and Molotov tests (settings, who gets them, damage per target)
         run: |
           # bg_vg_arsenal.c is shared by qagame and cgame. C90, 64- and
           # 32-bit. Docs: docs/VG_FUN_MODE.md.
@@ -430,6 +430,18 @@ jobs:
           tests/arsenal/run_tests.sh
           if echo 'int main(void){return 0;}' | cc -m32 -x c - -o /dev/null 2>/dev/null; then
             CC="cc -m32" tests/arsenal/run_tests.sh
+          else
+            echo "no 32-bit toolchain on this runner: 64-bit only"
+          fi
+
+      - name: Weapon kinds tests (network value, keys, gas cloud, bouncing mine)
+        run: |
+          # bg_vg_kinds.c is shared by qagame, cgame and ui. C90, 64- and
+          # 32-bit. Docs: docs/VG_FUN_MODE.md.
+          set -euo pipefail
+          tests/kinds/run_tests.sh
+          if echo 'int main(void){return 0;}' | cc -m32 -x c - -o /dev/null 2>/dev/null; then
+            CC="cc -m32" tests/kinds/run_tests.sh
           else
             echo "no 32-bit toolchain on this runner: 64-bit only"
           fi

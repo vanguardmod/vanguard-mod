@@ -9747,3 +9747,155 @@ msgstr "LIEGT"
 
 msgid "CROUCHED"
 msgstr "HOCKT"
+
+# Shotgun, Molotov cocktail, kinds of mines and smoke grenades, weapon list
+
+msgid "'s shotgun"
+msgstr "s Schrotflinte"
+
+msgid "'s Molotov cocktail"
+msgstr "s Molotow-Cocktail"
+
+msgid "was gassed by"
+msgstr "wurde vergast von"
+
+msgid "'s poison gas"
+msgstr "s Giftgas"
+
+msgid "shotgun"
+msgstr "Schrotflinte"
+
+msgid "Molotov cocktails"
+msgstr "Molotow-Cocktails"
+
+msgid "bouncing mines"
+msgstr "Springminen"
+
+msgid "gas mines"
+msgstr "Gasminen"
+
+msgid "gas grenades"
+msgstr "Gasgranaten"
+
+msgid "guns stay cool"
+msgstr "Waffen überhitzen nicht"
+
+msgid "You already have {1} mines of this kind (the limit)."
+msgstr "Du hast schon {1} Minen dieser Sorte (Höchstzahl)."
+
+msgid "^1Poison gas! ^7Get out and find a health pack."
+msgstr "^1Giftgas! ^7Raus hier und ein Medipack suchen."
+
+msgid "Next Kind of Mine / Smoke:"
+msgstr "Nächste Minen-/Rauchsorte:"
+
+msgid "Landmine, bouncing, gas or trip mine; smoke or gas grenade.\nThe Alt Weapon key and the weapon's own key do it as well (Options, Game, page 2)\n(only where the server offers kinds)"
+msgstr "Landmine, Springmine, Gasmine oder Stolperdraht-Mine; Rauch- oder Gasgranate.\nDie Alt-Waffe-Taste und die Taste der Waffe können das auch (Optionen, Spiel, Seite 2)\n(nur wo der Server Sorten anbietet)"
+
+msgid "WEAPON LIST"
+msgstr "WAFFENLISTE"
+
+msgid "Show Weapon List:"
+msgstr "Waffenliste zeigen:"
+
+msgid "The weapons you carry with key, icon and ammo.\nWith Kinds: for a moment after a change, on servers with several kinds\nof mines or smoke grenades (cg_vgWeaponList)"
+msgstr "Deine Waffen mit Taste, Symbol und Munition.\nWith Kinds: kurz nach einem Wechsel, auf Servern mit mehreren Sorten\nvon Minen oder Rauchgranaten (cg_vgWeaponList)"
+
+msgid "Shown For:"
+msgstr "Anzeigedauer:"
+
+msgid "How long the list stays after a change (ms)"
+msgstr "Wie lange die Liste nach einem Wechsel stehen bleibt (ms)"
+
+msgid "Side:"
+msgstr "Seite:"
+
+msgid "Edge of the screen for the weapon list (cg_vgWeaponListSide)"
+msgstr "Bildschirmrand für die Waffenliste (cg_vgWeaponListSide)"
+
+msgid "List Size:"
+msgstr "Größe der Liste:"
+
+msgid "Size of the weapon list; it gets smaller by itself\nwhen the room between other parts of the screen is too small"
+msgstr "Größe der Waffenliste; sie wird von selbst kleiner,\nwenn zwischen den anderen Anzeigen zu wenig Platz ist"
+
+msgid "Weapon Names:"
+msgstr "Waffennamen:"
+
+msgid "Yes: with names. No: only key, icon and ammo (cg_vgWeaponListNames)"
+msgstr "Ja: mit Namen. Nein: nur Taste, Symbol und Munition (cg_vgWeaponListNames)"
+
+msgid "Move Sideways:"
+msgstr "Seitlich verschieben:"
+
+msgid "Moves the weapon list left or right (cg_vgWeaponListX)"
+msgstr "Verschiebt die Waffenliste nach links oder rechts (cg_vgWeaponListX)"
+
+msgid "Move Up / Down:"
+msgstr "Höhe verschieben:"
+
+msgid "Moves the weapon list up or down (cg_vgWeaponListY)"
+msgstr "Verschiebt die Waffenliste nach oben oder unten (cg_vgWeaponListY)"
+
+msgid "KINDS OF MINES AND SMOKE GRENADES"
+msgstr "SORTEN VON MINEN UND RAUCHGRANATEN"
+
+msgid "Alt Weapon Key Changes the Kind:"
+msgstr "Alt-Waffe wechselt Sorte:"
+
+msgid "Yes: with a mine or smoke grenade in hand the Alt Weapon key (MOUSE2)\ntakes the next kind. Only where the server offers kinds (cg_vgKindAlt)"
+msgstr "Ja: Mit Mine oder Rauchgranate in der Hand nimmt die Alt-Waffe-Taste (MOUSE2)\ndie nächste Sorte. Nur wo der Server Sorten anbietet (cg_vgKindAlt)"
+
+msgid "Weapon Key Again Changes the Kind:"
+msgstr "Zifferntaste wechselt Sorte:"
+
+msgid "Yes: pressing the weapon's own number key again (7 or 5) takes the next kind.\nOnly where the server offers kinds (cg_vgKindKey)"
+msgstr "Ja: Noch einmal die Zifferntaste der Waffe (7 oder 5) nimmt die nächste Sorte.\nNur wo der Server Sorten anbietet (cg_vgKindKey)"
+
+msgid "Gas grenade"
+msgstr "Gasgranate"
+
+msgid "Smoke grenade"
+msgstr "Rauchgranate"
+
+msgid "Bouncing mine"
+msgstr "Springmine"
+
+msgid "Gas mine"
+msgstr "Gasmine"
+
+msgid "Trip mine"
+msgstr "Stolperdraht-Mine"
+
+msgid "Landmine"
+msgstr "Landmine"
+
+msgid "Syringe"
+msgstr "Spritze"
+
+msgid "Adrenaline"
+msgstr "Adrenalin"
+
+msgid "Health pack"
+msgstr "Medipack"
+
+msgid "Ammo pack"
+msgstr "Munitionspack"
+
+msgid "Pliers"
+msgstr "Zange"
+
+msgid "Binoculars"
+msgstr "Fernglas"
+
+msgid "Airstrike"
+msgstr "Luftangriff"
+
+msgid "Satchel"
+msgstr "Sprengladung"
+
+msgid "Bundle grenade"
+msgstr "Geballte Ladung"
+
+msgid "Molotov"
+msgstr "Molotow"

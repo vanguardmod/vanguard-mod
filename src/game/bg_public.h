@@ -840,9 +840,14 @@ typedef enum
 	 * auto-thaw countdown, a thawer progress AND whose body it is; the
 	 * two do not fit one signed 16-bit value at per-mille resolution.
 	 * One player is never both at once, so one slot serves both. Slot 14
-	 * (slot 15 stays free for later features). Same netcode rules as
-	 * STAT_VG_FT above. */
-	STAT_VG_FT_AUX
+	 *. Same netcode rules as STAT_VG_FT above. */
+	STAT_VG_FT_AUX,
+	/* VanguardMod fun mode: chosen and allowed kinds of the landmine and of
+	 * the covert ops' smoke grenade, and how many trip mines are left; the
+	 * layout is in bg_vg_kinds.h. pmove reads the kind on both sides, so it
+	 * is part of the playerState. Slot 15, the last one. Always 0 while the
+	 * server offers nothing but the stock weapons, so always in cup mode. */
+	STAT_VG_KINDS
 } statIndex_t;
 
 /**
@@ -1077,12 +1082,11 @@ typedef enum
 	 * dropped. Team-neutral (weapEquiv = itself). */
 	WP_VENOM,                  ///< 56
 
-	/* VanguardMod v0.15.0: the fun-mode trip mine (bg_vg_tripmine.h).
-	 * Appended after the Venom for the same reason (stock ids stay).
-	 * An engineer item placed with fire on a wall; in no class table,
-	 * no map item, never dropped; qagame hands it out in fun mode only
-	 * (g_vg_fun_tripmine.c). */
-	WP_VG_TRIPMINE,            ///< 57
+	/* VanguardMod fun mode: the shotgun, a primary for both teams
+	 * (vg_fun_shotgun, bg_vg_arsenal.h). It has the number the trip mine
+	 * had until v0.25.8; that one is a kind of the landmine now and needs
+	 * none (WP_VG_TRIPMINE below, bg_vg_kinds.h). */
+	WP_VG_SHOTGUN,             ///< 57
 
 	/* VanguardMod fun mode (bg_vg_arsenal.h), appended for the same
 	 * reason. The PPSh is a primary that both teams can have
@@ -1090,9 +1094,24 @@ typedef enum
 	 * light vehicles (vg_fun_bundle). */
 	WP_VG_PPSH,                ///< 58
 	WP_VG_BUNDLE,              ///< 59
+	/* The Molotov cocktail (vg_fun_molotov). */
+	WP_VG_MOLOTOV,             ///< 60
 
-	WP_NUM_WEAPONS             ///< 60
+	WP_NUM_WEAPONS,            ///< 61
 	///< NOTE: this cannot be larger than 64 for AI/player weapons!
+
+	/* VanguardMod: rows of the weapon tables that no player can carry, so
+	 * they use up none of the 64 numbers. The bit fields and ammo arrays of
+	 * the playerState never see them; entityState.weapon (8 bits) and the
+	 * tables do.
+	 *
+	 * The trip mine (v0.15.0, bg_vg_tripmine.h) is carried as a kind of the
+	 * landmine (bg_vg_kinds.h). In the hand and on the wall it still is a
+	 * weapon of its own: own model, icon, sounds, fire function. So
+	 * vg_BG_HeldWeapon turns "landmine, kind trip mine" into this row for
+	 * the entityState and for pmove's weapon code. */
+	WP_VG_TRIPMINE = WP_NUM_WEAPONS,
+	WP_NUM_ROWS
 } weapon_t;
 
 /**
@@ -1332,6 +1351,10 @@ typedef enum
 	/* VanguardMod fun mode: PPSh and bundle grenade. Appended last. */
 	MOD_VG_PPSH,
 	MOD_VG_BUNDLE,
+	/* Shotgun, Molotov cocktail, poison gas (mine and grenade). */
+	MOD_VG_SHOTGUN,
+	MOD_VG_MOLOTOV,
+	MOD_VG_GAS,
 
 	MOD_NUM_MODS
 
@@ -1544,7 +1567,10 @@ typedef struct modtable_s
 
 extern weaponTable_t *GetWeaponTableData(int weaponIndex);
 
-#define IS_VALID_WEAPON(w) ((w) > WP_NONE && (w) < WP_NUM_WEAPONS)
+/* VanguardMod: a row of the weapon tables; IS_CARRY_WEAPON = one a player can
+ * have in his weapon bits. */
+#define IS_VALID_WEAPON(w) ((w) > WP_NONE && (w) < WP_NUM_ROWS)
+#define IS_CARRY_WEAPON(w) ((w) > WP_NONE && (w) < WP_NUM_WEAPONS)
 #define IS_VALID_MOD(mod) ((mod) >= MOD_UNKNOWN && (mod) < MOD_NUM_MODS)
 #define IS_VALID_AMMUNITION(a) ((a) >= MISSILE_NONE && (a) < MOD_NUM_MISIILES)
 
@@ -2079,9 +2105,10 @@ typedef enum extWeaponStats_e
 	WS_SYRINGE,        ///< 27
 	/* VanguardMod: appended, so the numbers in recorded stat lines and
 	 * demos keep their meaning (one bit each in a 32 bit mask: room for
-	 * two more). */
+	 * one more). */
 	WS_VG_PPSH,        ///< 28
 	WS_VG_BUNDLE,      ///< 29
+	WS_VG_SHOTGUN,     ///< 30
 
 	WS_MAX
 } extWeaponStats_t;
@@ -2226,6 +2253,7 @@ typedef enum item_s
 	ITEM_RED_FLAG,
 	ITEM_BLUE_FLAG,
 	ITEM_WEAPON_VG_PPSH,      ///< VanguardMod fun mode, appended: item numbers go over the network
+	ITEM_WEAPON_VG_SHOTGUN,
 	ITEM_MAX_ITEMS,
 
 } item_t;
@@ -2360,6 +2388,9 @@ void BG_GetMarkDir(const vec3_t dir, const vec3_t normal, vec3_t out);
 
 void BG_AddPredictableEventToPlayerstate(int newEvent, int eventParm, playerState_t *ps);
 
+/** @brief VanguardMod: table row of the weapon in his hand: ps->weapon, or the
+ *         trip mine when that is the chosen kind of the landmine. */
+int vg_BG_HeldWeapon(const playerState_t *ps);
 void BG_PlayerStateToEntityState(playerState_t *ps, entityState_t *s, int time, qboolean snap);
 
 qboolean BG_PlayerTouchesBox(playerState_t *ps, entityState_t *item, int atTime, int sideLength);
@@ -2785,7 +2816,7 @@ typedef enum
 
 #define MAX_GIB_MODELS      16
 
-#define MAX_WEAPS_PER_CLASS 8   ///< was 10
+#define MAX_WEAPS_PER_CLASS 10  ///< VanguardMod: 8 were full with the PPSh, the second SMG and the shotgun
 
 
 /**
@@ -3233,7 +3264,7 @@ qboolean BG_SS_StoreSpeaker(bg_speaker_t *speaker);
 qboolean BG_LoadSpeakerScript(const char *filename);
 
 // Lookup table to find weapon table entry
-extern weaponTable_t weaponTable[WP_NUM_WEAPONS];
+extern weaponTable_t weaponTable[WP_NUM_ROWS];
 #define GetWeaponTableData(weaponIndex) ((weaponTable_t *)(&weaponTable[weaponIndex]))
 
 // Lookup table to find mod properties

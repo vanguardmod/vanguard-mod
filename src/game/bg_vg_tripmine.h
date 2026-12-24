@@ -368,7 +368,7 @@ int vg_TM_JudgeLimits(int playerCount, int teamCount, int perPlayer, int perTeam
 /**
  * @brief How many more mines this player may place right now: the
  *        smaller of the player's and the team's free slots, never
- *        below 0. qagame writes it into ps.ammo[WP_VG_TRIPMINE] so the
+ *        below 0. qagame writes it into stats[STAT_VG_KINDS] so the
  *        HUD shows a count next to the trip mine icon, like the
  *        landmine's count (cg_draw_hud.c). Same limits as
  *        vg_TM_JudgeLimits: 0 here means the next placement is refused.

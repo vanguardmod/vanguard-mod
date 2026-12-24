@@ -304,7 +304,7 @@ static weapon_t vg_pm_after_satchel(void)
 	 * for a covert ops who picked up a second gun. */
 	static const weapon_t guns[] =
 	{
-		WP_VG_PPSH, WP_MP34, WP_STEN, WP_FG42, WP_K43, WP_GARAND, WP_MP40, WP_THOMPSON,
+		WP_VG_PPSH, WP_VG_SHOTGUN, WP_MP34, WP_STEN, WP_FG42, WP_K43, WP_GARAND, WP_MP40, WP_THOMPSON,
 		WP_KAR98, WP_CARBINE
 	};
 	int i;
@@ -317,6 +317,35 @@ static weapon_t vg_pm_after_satchel(void)
 		}
 	}
 	return WP_SATCHEL;
+}
+
+/**
+ * @brief VanguardMod fun mode: does this gun stay cool (vg_fun_noheat)?
+ *        1 = Sten and MP34, 2 = the soldier's machine gun, 3 = both.
+ *
+ * The cooling itself goes on, so a hot gun gets cold after the switch.
+ */
+static qboolean vg_pm_noheat(weapon_t weapon)
+{
+	int bit;
+
+	switch (weapon)
+	{
+	case WP_STEN:
+	case WP_MP34:
+		bit = 1;
+		break;
+	case WP_MOBILE_MG42:
+	case WP_MOBILE_MG42_SET:
+	case WP_MOBILE_BROWNING:
+	case WP_MOBILE_BROWNING_SET:
+		bit = 2;
+		break;
+	default:
+		return qfalse;
+	}
+	/* Sent to cgame only while it is not 0 (g_vg_fun_kinds.c). */
+	return (vg_pm_cvar_int("vg_fun", 0) && (vg_pm_cvar_int("vg_fun_noheat", 0) & bit)) ? qtrue : qfalse;
 }
 
 /**
@@ -3933,6 +3962,12 @@ static void PM_ReloadClip(weapon_t weapon)
 	int ammoclip    = pm->ps->ammoclip[GetWeaponTableData(weapon)->clipIndex];
 	int ammomove    = GetWeaponTableData(weapon)->maxClip - ammoclip;
 
+	/* VanguardMod fun mode: one shell at a time. */
+	if (weapon == WP_VG_SHOTGUN && ammomove > 1)
+	{
+		ammomove = 1;
+	}
+
 	if (ammoreserve < ammomove)
 	{
 		ammomove = ammoreserve;
@@ -3958,6 +3993,17 @@ static void PM_FinishWeaponReload(void)
 {
 	PM_ReloadClip(pm->ps->weapon);            // move ammo into clip
 	pm->ps->weaponstate = WEAPON_READY;     // ready to fire
+
+	/* VanguardMod fun mode: the shotgun goes on with the next shell until it
+	 * is full. The fire button or a weapon change ends that after the shell
+	 * at hand, so a player who is attacked can shoot what is loaded. */
+	if (pm->ps->weapon == WP_VG_SHOTGUN && !(pm->cmd.buttons & BUTTON_ATTACK) && pm->cmd.weapon == WP_VG_SHOTGUN
+	    && pm->ps->ammo[WP_VG_SHOTGUN] > 0 && pm->ps->ammoclip[WP_VG_SHOTGUN] < GetWeaponTableData(WP_VG_SHOTGUN)->maxClip
+	    && pm->ps->leanf == 0.f)
+	{
+		PM_BeginWeaponReload((weapon_t)pm->ps->weapon);
+		return;
+	}
 	PM_StartWeaponAnim(PM_IdleAnimForWeapon(pm->ps->weapon));
 }
 
@@ -4696,7 +4742,7 @@ static void PM_Weapon(void)
 
 	/* VanguardMod fun mode: vg_fun_smg_rate for the hand-held SMGs; the
 	 * PPSh has a rate of its own on top. */
-	if (vg_pm_rules()->smgRate != 100 && (GetWeaponTableData(pm->ps->weapon)->type & WEAPON_TYPE_SMG))
+	if (vg_pm_rules()->smgRate != 100 && pm->ps->weapon != WP_VG_SHOTGUN && (GetWeaponTableData(pm->ps->weapon)->type & WEAPON_TYPE_SMG))
 	{
 		addTime = vg_RL_ShotTime(addTime, vg_pm_rules()->smgRate);
 	}
@@ -4904,6 +4950,11 @@ static void PM_Weapon(void)
 	{
 	case WEAPON_RELOADING:
 		PM_FinishWeaponReload();
+		/* VanguardMod fun mode: the shotgun loads its next shell. */
+		if (pm->ps->weaponstate == WEAPON_RELOADING)
+		{
+			return;
+		}
 		break;
 	case WEAPON_DROPPING:
 	case WEAPON_DROPPING_TORELOAD:
@@ -5400,7 +5451,7 @@ static void PM_Weapon(void)
 	}
 
 	// check for overheat
-	if (GetWeaponTableData(pm->ps->weapon)->maxHeat)
+	if (GetWeaponTableData(pm->ps->weapon)->maxHeat && !vg_pm_noheat((weapon_t)pm->ps->weapon))
 	{
 		pm->pmext->weapHeat[pm->ps->weapon] += GetWeaponTableData(pm->ps->weapon)->nextShotTime;
 
@@ -6388,6 +6439,37 @@ void PM_Sprint(void)
 void trap_SnapVector(float *v);
 
 /**
+ * @brief VanguardMod: PM_Weapon for a player who may hold a trip mine.
+ *
+ * The trip mine is carried as a kind of the landmine but has a row of its
+ * own in the weapon table: own charge cost, own timing, no throw. For the
+ * time of PM_Weapon the player holds that row, so the weapon code runs for
+ * it as it did when the trip mine still had a weapon number. The weapon he
+ * wants to change to is a real one and is not touched.
+ */
+static void vg_pm_weapon(void)
+{
+	byte wanted = pm->cmd.weapon;
+
+	if (vg_BG_HeldWeapon(pm->ps) != WP_VG_TRIPMINE)
+	{
+		PM_Weapon();
+		return;
+	}
+	pm->ps->weapon = WP_VG_TRIPMINE;
+	if (wanted == WP_LANDMINE)
+	{
+		pm->cmd.weapon = WP_VG_TRIPMINE;
+	}
+	PM_Weapon();
+	if (pm->ps->weapon == WP_VG_TRIPMINE)
+	{
+		pm->ps->weapon = WP_LANDMINE;
+	}
+	pm->cmd.weapon = wanted;
+}
+
+/**
  * @brief PmoveSingle
  * @param[in,out] pmove
  */
@@ -6784,7 +6866,7 @@ void PmoveSingle(pmove_t *pmove)
 	 * PM_Weapon (see vg_pm_venom_frame). A no-op for everyone who does
 	 * not carry the Venom, i.e. always in cup mode. */
 	vg_pm_venom_frame();
-	PM_Weapon();
+	vg_pm_weapon();
 
 	// entering / leaving water splashes
 	PM_WaterEvents();

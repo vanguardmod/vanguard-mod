@@ -41,4 +41,10 @@ void vg_BG_PpshApply(const vg_ppsh_t *p);
  */
 void vg_BG_SmgApply(int on);
 
+/**
+ * @brief The class lists and the weapon table with all three settings, in
+ *        the one order that works: second SMG, PPSh, shotgun last.
+ */
+void vg_BG_ClassWeaponsApply(int bothSmgs, const vg_ppsh_t *ppsh, const vg_shotgun_t *sg);
+
 #endif /* VANGUARD_GAME_BG_VG_ARSENAL_TABLE_H */

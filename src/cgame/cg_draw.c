@@ -35,6 +35,7 @@
  */
 
 #include "cg_local.h"
+#include "cg_vg_kinds.h"   /* VanguardMod: weapon list, names of mine kinds */
 #include "cg_vg_extras.h"   /* VanguardMod: dynamite list */
 #include "cg_vg_throwknife.h"   /* VanguardMod: throwing knives */
 #include "cg_vg_cup.h"   /* VanguardMod v0.24.0: cup tools HUD */
@@ -2525,7 +2526,8 @@ void CG_DrawCrosshairNames(hudComponent_t *comp)
 						weaponText = "Dynamite";
 						break;
 					case WP_LANDMINE:
-						weaponText = "Landmine";
+						/* VanguardMod fun mode: his team sees what kind it is. */
+						weaponText = es->dmgFlags == VG_KD_MINE_BOUNCE ? "Bouncing mine" : (es->dmgFlags == VG_KD_MINE_GAS ? "Gas mine" : "Landmine");
 						break;
 					case WP_SATCHEL:
 						weaponText = "Satchel Charge";
@@ -4533,6 +4535,8 @@ static void CG_Draw2D(void)
 			CG_VG_Zones_Draw2D();
 			/* VanguardMod fun mode: dynamites with their time. */
 			CG_VG_Extras_Draw2D();
+			/* VanguardMod: list of the carried weapons (cg_vg_weaponlist.c). */
+			CG_VG_WeaponList_Draw();
 			/* VanguardMod Hide 'n Seek: countdown / status line, round
 			 * banner, radar pings (cg_vg_hns.c). Nothing while it is off. */
 			CG_VG_Hns_Draw2D();

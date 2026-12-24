@@ -111,7 +111,8 @@ void CG_VG_DrawPoisonVignette(void)
 
 	cs                = CG_ConfigString(CS_VG_FUN);
 	g.vgFun           = atoi(Info_ValueForKey(cs, "vg_fun")) != 0;
-	g.poisonFeature   = atoi(Info_ValueForKey(cs, "vg_fun_poison")) != 0;
+	/* "vgpz": the server has poison gas or poisoned knives. */
+	g.poisonFeature   = atoi(Info_ValueForKey(cs, "vg_fun_poison")) != 0 || atoi(Info_ValueForKey(cs, "vgpz")) != 0;
 	g.poisonedBit     = (cg.snap->ps.stats[STAT_PS_FLAGS] & STAT_VG_POISONED) != 0;
 	g.alive           = cg.snap->ps.stats[STAT_HEALTH] > 0;
 	g.pmNormal        = cg.snap->ps.pm_type == PM_NORMAL;

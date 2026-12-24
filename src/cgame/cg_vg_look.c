@@ -215,6 +215,42 @@ void CG_VgLook_Place(float *x, float *y, float w, float h)
 	}
 }
 
+void CG_VgLook_Gap(float x, float w, float h, float *top, float *bottom)
+{
+	float from = *top, bestTop = *top, best = -1.f;
+
+	/* From the top down: every step goes to the next area on the way. */
+	while (from < *bottom)
+	{
+		float next = *bottom, after = *bottom;
+		int   i;
+
+		for (i = 0; i < VG_RES_MAX; i++)
+		{
+			if (!vg_res[i].time || cg.time - vg_res[i].time > VG_RES_LIFE || vg_res[i].time > cg.time
+			    || vg_res[i].x >= x + w || vg_res[i].x + vg_res[i].w <= x || vg_res[i].y + vg_res[i].h <= from)
+			{
+				continue;
+			}
+			if (vg_res[i].y < next)
+			{
+				next  = vg_res[i].y;
+				after = vg_res[i].y + vg_res[i].h;
+			}
+		}
+		next = MAX(next, from);
+		/* >= : of several that are high enough the lowest one. */
+		if (next - from >= MIN(best, h))
+		{
+			best    = next - from;
+			bestTop = from;
+		}
+		from = MAX(after, from + 1.f);
+	}
+	*top    = bestTop;
+	*bottom = bestTop + MAX(best, 0.f);
+}
+
 /* ---- skill medals (v0.25.0-dev2, see cg_vg_look.h) ----------------- */
 
 /* The level digits: Courier bold (the mono value font of the mockups),

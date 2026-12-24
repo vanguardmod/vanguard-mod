@@ -733,7 +733,7 @@ an example file when there is none.
 | `cg_vgWatermark` | `1` | 0..1, how strong the server's watermark is drawn |
 | `cg_vgDynamite` | `1` | 0 = no dynamite list (`vg_fun_dynamite_timer`) |
 | `cg_vgStance` | `0` | 1 = the word "crouched" or "prone" above the health |
-| `cg_vgWeaponBar` | `0` | milliseconds the carried weapons are shown after a weapon change |
+| `cg_vgWeaponList` | `-1` | list of the carried weapons: -1 after a change on servers with [kinds of mines](VG_FUN_MODE.md#kinds-of-mines-and-smoke-grenades), 0 never, 1 after a change, 2 always; more settings [there](VG_FUN_MODE.md#the-weapon-list-on-the-screen) |
 | `cg_vgFollowFireteam` | `0` | whom you watch from limbo: 1 your fireteam first, 2 only your fireteam |
 | `cg_vgEffectDistance` | `0` | bullet marks and smoke farther away than this are not drawn, 0 = all |
 
@@ -755,7 +755,7 @@ Spielerzahl:** `vg_playercfg` mit Blöcken `[players 0-10]` ... `[/players]`.
 Teams, Todesmeldungen abschaltbar. **Untätigkeit:** Zuschauer und Admins
 ausnehmen. **Wasserzeichen** (`vg_watermark`) und ein **eigenes Menü** des
 Servers (`/servermenu`, Datei `vg_servermenu.cfg`). Spieler stellen selbst
-ein: `cg_vgWatermark`, `cg_vgDynamite`, `cg_vgStance`, `cg_vgWeaponBar`,
+ein: `cg_vgWatermark`, `cg_vgDynamite`, `cg_vgStance`, `cg_vgWeaponList`,
 `cg_vgFollowFireteam`, `cg_vgEffectDistance`.
 
 ## Custom commands (v0.25.8)

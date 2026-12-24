@@ -1563,6 +1563,7 @@ const unsigned int cQualifyingShots[WS_MAX] =
 	5,      // 27 WS_SYRINGE
 	30,     // 28 WS_VG_PPSH
 	5,      // 29 WS_VG_BUNDLE
+	50,     // 30 WS_VG_SHOTGUN (pellets)
 };
 
 /**

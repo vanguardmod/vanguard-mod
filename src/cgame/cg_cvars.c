@@ -197,7 +197,17 @@ vmCvar_t cg_vgDangerZones;   /* VanguardMod: danger zones, 1 command map + 2 tex
 vmCvar_t cg_vgDynamite;      /* VanguardMod: list of the dynamites on objectives (cg_vg_extras.c) */
 vmCvar_t cg_vgWatermark;     /* VanguardMod: 0..1, how strong the server's watermark is drawn */
 vmCvar_t cg_vgStance;        /* VanguardMod: "crouched" / "prone" next to the health */
-vmCvar_t cg_vgWeaponBar;     /* VanguardMod: ms the carried weapons are shown after a change */
+/* VanguardMod: list of the carried weapons (cg_vg_weaponlist.c) */
+vmCvar_t cg_vgWeaponList;      /* -1 = where the server has kinds, 0 off, 1 after a change, 2 always */
+vmCvar_t cg_vgWeaponListTime;  /* ms after a change */
+vmCvar_t cg_vgWeaponListSide;  /* 0 left, 1 right */
+vmCvar_t cg_vgWeaponListX;     /* moved by so many units */
+vmCvar_t cg_vgWeaponListY;
+vmCvar_t cg_vgWeaponListSize;
+vmCvar_t cg_vgWeaponListNames;
+/* VanguardMod: what changes the kind of a mine or smoke grenade (cg_vg_kinds.c) */
+vmCvar_t cg_vgKindAlt;         /* alt weapon key */
+vmCvar_t cg_vgKindKey;         /* the weapon's number key again */
 vmCvar_t cg_vgFollowFireteam; /* VanguardMod: from limbo watch 1 the fireteam first, 2 only the fireteam */
 vmCvar_t cg_vgEffectDistance; /* VanguardMod: bullet marks and smoke farther away are not drawn, 0 = all */
 vmCvar_t cg_vgTdmHud;        /* VanguardMod: Team Deathmatch score line (cg_vg_tdm.c) */
@@ -492,7 +502,15 @@ static cvarTable_t cvarTable[] =
 	{ &cg_vgDynamite,                          "cg_vgDynamite",                       "1",            CVAR_ARCHIVE,                 0 },
 	{ &cg_vgWatermark,                         "cg_vgWatermark",                      "1",           CVAR_ARCHIVE,                 0 },
 	{ &cg_vgStance,                            "cg_vgStance",                         "0",           CVAR_ARCHIVE,                 0 },
-	{ &cg_vgWeaponBar,                         "cg_vgWeaponBar",                      "0",           CVAR_ARCHIVE,                 0 },
+	{ &cg_vgWeaponList,                        "cg_vgWeaponList",                     "-1",          CVAR_ARCHIVE,                 0 },
+	{ &cg_vgWeaponListTime,                    "cg_vgWeaponListTime",                 "2500",        CVAR_ARCHIVE,                 0 },
+	{ &cg_vgWeaponListSide,                    "cg_vgWeaponListSide",                 "0",           CVAR_ARCHIVE,                 0 },
+	{ &cg_vgWeaponListX,                       "cg_vgWeaponListX",                    "0",           CVAR_ARCHIVE,                 0 },
+	{ &cg_vgWeaponListY,                       "cg_vgWeaponListY",                    "0",           CVAR_ARCHIVE,                 0 },
+	{ &cg_vgWeaponListSize,                    "cg_vgWeaponListSize",                 "1",           CVAR_ARCHIVE,                 0 },
+	{ &cg_vgWeaponListNames,                   "cg_vgWeaponListNames",                "1",           CVAR_ARCHIVE,                 0 },
+	{ &cg_vgKindAlt,                           "cg_vgKindAlt",                        "1",           CVAR_ARCHIVE,                 0 },
+	{ &cg_vgKindKey,                           "cg_vgKindKey",                        "1",           CVAR_ARCHIVE,                 0 },
 	{ &cg_vgFollowFireteam,                    "cg_vgFollowFireteam",                 "0",           CVAR_ARCHIVE,                 0 },
 	{ &cg_vgEffectDistance,                    "cg_vgEffectDistance",                 "0",           CVAR_ARCHIVE,                 0 },
 	{ &cg_vgTdmHud,                            "cg_vgTdmHud",                         "1",            CVAR_ARCHIVE,                 0 },

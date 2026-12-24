@@ -4930,11 +4930,12 @@ void G_RunEntity(gentity_t *ent, int msec)
 			{
 				ent->grenadeExplodeTime += level.frameTime;
 			}
-			/* VanguardMod fun mode: a fire burns on after the pause. */
+			/* VanguardMod fun mode: a fire burns on after the pause. Its
+			 * nextthink is moved on by G_RunThink below; doing it here as
+			 * well put the fire to sleep for as long as the pause was. */
 			else if (ent->s.weapon == WP_VG_MOLOTOV && ent->s.effect1Time)
 			{
-				ent->s.time    += level.frameTime;
-				ent->nextthink += level.frameTime;
+				ent->s.time += level.frameTime;
 			}
 
 			G_RunThink(ent);

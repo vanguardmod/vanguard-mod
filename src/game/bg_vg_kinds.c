@@ -178,3 +178,30 @@ int vg_KD_JumpTime(float height, float gravity)
 {
 	return (height <= 0.0f || gravity <= 0.0f) ? 0 : (int)(1000.0 * sqrt(2.0 * (double)height / (double)gravity));
 }
+
+float vg_KD_ListAlpha(int mode, int kinds, int keyAge, int changeAge, int ms)
+{
+	int age = keyAge;
+
+	if (mode < VG_WLM_NEVER)
+	{
+		mode = kinds ? VG_WLM_KEY : VG_WLM_NEVER;
+	}
+	if (mode == VG_WLM_NEVER)
+	{
+		return 0.0f;
+	}
+	if (mode >= VG_WLM_ALWAYS)
+	{
+		return 1.0f;
+	}
+	if (mode == VG_WLM_CHANGE && changeAge >= 0 && (age < 0 || changeAge < age))
+	{
+		age = changeAge;
+	}
+	if (age < 0 || age >= ms)
+	{
+		return 0.0f;
+	}
+	return ms - age < VG_WL_FADE_MS ? (float)(ms - age) / (float)VG_WL_FADE_MS : 1.0f;
+}

@@ -9798,14 +9798,14 @@ msgstr "WAFFENLISTE"
 msgid "Show Weapon List:"
 msgstr "Waffenliste zeigen:"
 
-msgid "The weapons you carry with key, icon and ammo.\nWith Kinds: for a moment after a change, on servers with several kinds\nof mines or smoke grenades (cg_vgWeaponList)"
-msgstr "Deine Waffen mit Taste, Symbol und Munition.\nWith Kinds: kurz nach einem Wechsel, auf Servern mit mehreren Sorten\nvon Minen oder Rauchgranaten (cg_vgWeaponList)"
+msgid "Small list of the weapons you carry: key and picture.\nWith Kinds: after a number key, only on servers with several kinds\nof mines or smoke grenades (cg_vgWeaponList)"
+msgstr "Kleine Liste deiner Waffen: Taste und Bild.\nWith Kinds: nach einer Zifferntaste, nur auf Servern mit mehreren Sorten\nvon Minen oder Rauchgranaten (cg_vgWeaponList)"
 
 msgid "Shown For:"
 msgstr "Anzeigedauer:"
 
-msgid "How long the list stays after a change (ms)"
-msgstr "Wie lange die Liste nach einem Wechsel stehen bleibt (ms)"
+msgid "How long the list is shown (ms)"
+msgstr "Wie lange die Liste zu sehen ist (ms)"
 
 msgid "Side:"
 msgstr "Seite:"
@@ -9822,8 +9822,14 @@ msgstr "Größe der Waffenliste; sie wird von selbst kleiner,\nwenn zwischen den
 msgid "Weapon Names:"
 msgstr "Waffennamen:"
 
-msgid "Yes: with names. No: only key, icon and ammo (cg_vgWeaponListNames)"
-msgstr "Ja: mit Namen. Nein: nur Taste, Symbol und Munition (cg_vgWeaponListNames)"
+msgid "Yes: with the name of each weapon (cg_vgWeaponListNames)"
+msgstr "Ja: mit dem Namen jeder Waffe (cg_vgWeaponListNames)"
+
+msgid "Ammunition:"
+msgstr "Munition:"
+
+msgid "Yes: with the ammunition of each weapon (cg_vgWeaponListAmmo)"
+msgstr "Ja: mit der Munition jeder Waffe (cg_vgWeaponListAmmo)"
 
 msgid "Move Sideways:"
 msgstr "Seitlich verschieben:"

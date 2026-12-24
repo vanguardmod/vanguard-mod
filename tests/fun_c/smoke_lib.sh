@@ -67,6 +67,19 @@ except socket.timeout:
 sys.stdout.write("".join(out))
 EOF
 }
+# vg_status: the whole reply. It is about 40 kB in many UDP packets with
+# the list of active features at the very end; on a busy machine the last
+# packet can be missing, and "features survive the map change" then failed
+# although nothing was wrong. The ban list line is the last one.
+vg_status() {
+	local o="" i
+	for i in 1 2 3 4 5; do
+		o="$(rcon vg_status)"
+		if printf '%s' "$o" | grep -q "Ban list source"; then break; fi
+		sleep 0.5
+	done
+	printf '%s' "$o"
+}
 expect() { if printf '%s' "$1" | grep -Eq -- "$2"; then pass "$3"; else fail "$3"; printf '%s\n' "$1" | tail -n 15; fi; }
 expect_not() { if printf '%s' "$1" | grep -Eq -- "$2"; then fail "$3"; printf '%s\n' "$1" | grep -E -- "$2" | tail -n 5; else pass "$3"; fi; }
 # Lines of games.log written since mark (log_mark sets it).

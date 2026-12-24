@@ -93,10 +93,12 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   *Deutsch:* Springmine, Gasmine und Gasgranate als Sorten von Landmine und
   Rauchgranate, die Stolperdraht-Mine auch. Wechsel mit derselben Taste noch
   einmal, mit Rechtsklick oder mit `vg_nextkind`; abschaltbar.
-- **List of your weapons on the screen** (`cg_vgWeaponList`): key, picture,
-  name, ammunition and the kinds, on the left for a moment after a change;
-  side, place, size and names as you like. *Deutsch:* Übersicht der eigenen
-  Waffen am linken Rand, mit Taste, Munition und Sorten, frei einstellbar.
+- **Small weapon list on the screen** (`cg_vgWeaponList`): press a number key
+  and key and picture of your weapons show at the left edge for a moment, with
+  the kinds of the mine or smoke grenade in your hand. Names, ammunition, side,
+  size and time as you like. *Deutsch:* Kleine Waffenliste am linken Rand: Sie
+  erscheint kurz beim Drücken einer Zifferntaste, mit Taste, Bild und Sorten,
+  frei einstellbar.
 - **Poisoned throwing knives** (`vg_fun_throwknives_poison`) and **guns that
   stay cool** (`vg_fun_noheat`: Sten, machine gun). *Deutsch:* Wurfmesser mit
   Gift; Sten und MG ohne Überhitzung.
@@ -150,7 +152,7 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   `_duration`, `_linger`; `vg_fun_gasnade`, `_classes`, `_damage`, `_radius`,
   `_duration`, `_linger`; `vg_fun_noheat`; `vg_fun_throwknives_poison`,
   `_poison_time`; player side `cg_vgWeaponList`, `_Time`, `_Side`, `_X`, `_Y`,
-  `_Size`, `_Names`, `cg_vgKindAlt`, `cg_vgKindKey`;
+  `_Size`, `_Names`, `_Ammo`, `cg_vgKindAlt`, `cg_vgKindKey`;
   `vg_mode_trickjump_ghost`; player side `cg_vgTjKeys`,
   `cg_vgTjKeysX`, `cg_vgTjKeysY`, `cg_vgTjStrafe`, `cg_vgTjJumps`; `vg_fun_bothsmg`, `vg_records`, `vg_fun_crazyspeed`, `_min`, `_max`,
   `_interval`, `vg_fun_throwknives_chargetime` (600 ms for a full throw).

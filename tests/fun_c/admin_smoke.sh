@@ -53,7 +53,7 @@ done
 
 # ================= 2. tyranny on =================
 rcon "vg_fun_tyranny 1" > /dev/null
-expect "$(rcon vg_status)" "admin fun commands" "vg_status lists the admin fun commands"
+expect "$(vg_status)" "admin fun commands" "vg_status lists the admin fun commands"
 R="$(rcon "vg_adm help")"
 expect "$R" "slap" "!help lists the fun commands"
 

@@ -161,6 +161,28 @@ static void test_jump(void)
 	CHECK(vg_KD_JumpSpeed(0.0f, 800.0f) == 0.0f && vg_KD_JumpTime(-3.0f, 800.0f) == 0);
 }
 
+static void test_list(void)
+{
+	/* The default: only a key press, only on a server with kinds. */
+	CHECK(vg_KD_ListAlpha(VG_WLM_KINDS, 0, 100, 100, 1500) == 0.0f);
+	CHECK(vg_KD_ListAlpha(VG_WLM_KINDS, 1, 100, 100, 1500) == 1.0f);
+	CHECK(vg_KD_ListAlpha(VG_WLM_KINDS, 1, -1, 100, 1500) == 0.0f);
+	CHECK(vg_KD_ListAlpha(VG_WLM_KINDS, 1, 9000, 100, 1500) == 0.0f);
+	CHECK(vg_KD_ListAlpha(VG_WLM_NEVER, 1, 0, 0, 1500) == 0.0f);
+	CHECK(vg_KD_ListAlpha(VG_WLM_KEY, 0, 0, -1, 1500) == 1.0f);
+	CHECK(vg_KD_ListAlpha(VG_WLM_KEY, 1, -1, 0, 1500) == 0.0f);
+	/* Every change: whichever was last. */
+	CHECK(vg_KD_ListAlpha(VG_WLM_CHANGE, 0, -1, 0, 1500) == 1.0f);
+	CHECK(vg_KD_ListAlpha(VG_WLM_CHANGE, 0, 9000, 10, 1500) == 1.0f);
+	CHECK(vg_KD_ListAlpha(VG_WLM_CHANGE, 0, 10, 9000, 1500) == 1.0f);
+	CHECK(vg_KD_ListAlpha(VG_WLM_CHANGE, 0, 9000, 9000, 1500) == 0.0f);
+	CHECK(vg_KD_ListAlpha(VG_WLM_ALWAYS, 0, -1, -1, 1500) == 1.0f);
+	/* It fades at the end and is gone after the set time. */
+	CHECK(vg_KD_ListAlpha(VG_WLM_KEY, 0, 1500 - VG_WL_FADE_MS, -1, 1500) == 1.0f);
+	CHECK(fabs(vg_KD_ListAlpha(VG_WLM_KEY, 0, 1500 - VG_WL_FADE_MS / 2, -1, 1500) - 0.5) < 0.01);
+	CHECK(vg_KD_ListAlpha(VG_WLM_KEY, 0, 1500, -1, 1500) == 0.0f);
+}
+
 int main(void)
 {
 	test_pack();
@@ -168,6 +190,7 @@ int main(void)
 	test_press();
 	test_gas();
 	test_jump();
+	test_list();
 	printf("vg_kinds: %d checks, %d failed\n", s_checks, s_failed);
 	return s_failed ? 1 : 0;
 }

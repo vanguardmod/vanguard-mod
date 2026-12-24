@@ -365,6 +365,11 @@ void vg_FunArsenal_NewLife(gclient_t *client)
 
 	for (k = 0; k < VG_SUP_COUNT; k++)
 	{
+		/* Set again by vg_FunArsenal_Spawn. A weapon war, a knife round or
+		 * a game mode gives a loadout of its own and never gets there: with
+		 * the "yes" of the last life left over, vg_Sup_Think would hand a
+		 * Molotov to a player who has just spawned for a knife war. */
+		s_sup[k].life[num]   = qfalse;
 		s_sup[k].next[num]   = 0;
 		s_sup[k].left[num]   = 0;
 		s_sup[k].thrown[num] = qfalse;
@@ -434,8 +439,17 @@ static void vg_Sup_Used(vg_supply_t *s, gclient_t *client)
 
 void vg_FunArsenal_ClientThink(gentity_t *ent)
 {
-	int k;
+	int      k;
+	/* The weapons of this file that are not the war's own go away at once
+	 * when a weapon war starts, like the kinds of mines and smoke grenades
+	 * and the trip mines do. Afterwards the grenades come back by
+	 * themselves, the shotgun with the next spawn. */
+	qboolean war = (vg_FunWeaponWar_Mode() != VG_WW_NONE) ? qtrue : qfalse;
 
+	if (war && COM_BitCheck(ent->client->ps.weapons, WP_VG_SHOTGUN))
+	{
+		vg_Arsenal_Strip(ent, WP_VG_SHOTGUN);
+	}
 	/* Back to cup mode in the middle of a life. */
 	if (!vg_Fun_IsActive())
 	{
@@ -450,7 +464,14 @@ void vg_FunArsenal_ClientThink(gentity_t *ent)
 	}
 	for (k = 0; k < VG_SUP_COUNT; k++)
 	{
-		vg_Sup_Think(&s_sup[k], ent);
+		if (!war)
+		{
+			vg_Sup_Think(&s_sup[k], ent);
+		}
+		else if (COM_BitCheck(ent->client->ps.weapons, s_sup[k].weapon))
+		{
+			vg_Arsenal_Strip(ent, s_sup[k].weapon);
+		}
 	}
 }
 

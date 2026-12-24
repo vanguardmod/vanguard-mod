@@ -54,6 +54,9 @@ struct usercmd_s;
  * answer depends on its settings (LMS: _teams 0) uses the freeForAll
  * hook instead. */
 #define VG_MODE_F_FFA      4
+/* The mode prints its own result at the end of the map. The framework's
+ * line speaks of round wins, which Team Deathmatch does not have. */
+#define VG_MODE_F_OWNRESULT 8
 
 /* vg_mode_def_t.spawnRule answers (the same values Hide 'n Seek used
  * since v0.16.0, VG_HNS_SPAWN_*, so g_active.c keeps its logic). */
@@ -233,6 +236,14 @@ typedef struct vg_mode_def_s
 	int (*voteCheck)(char *why, int size);
 	                                                     /* asked of the mode a vote / !mode
 	                                                      * switches to: 0 + why = not now       */
+
+	/* Added with Team Deathmatch, appended for the same reason as above. */
+	void (*objective)(int team);                         /* wm_endround of the map script: 1 Axis,
+	                                                      * 2 Allies did it; the selected mode only */
+	int (*selfkillOk)(struct gentity_s *ent);            /* /kill of a living player: 0 = refused,
+	                                                      * the mode told him why                */
+	int (*mapVote)(void);                                /* 1 = vote for the next map in the
+	                                                      * intermission; the selected mode only */
 } vg_mode_def_t;
 
 /* ------------------------------------------------------------------ */
@@ -499,6 +510,28 @@ int vg_Mode_CheckSwitch(const vg_mode_def_t *m, char *why, int size);
  */
 float vg_Mode_MapTimelimit(void);
 
+/**
+ * @brief wm_setwinner of the map script (0 Axis, 1 Allies): remembered,
+ *        because wm_endround does not say who won.
+ */
+void vg_Mode_ScriptWinner(int num);
+/** @brief wm_endround of the map script: tells the selected mode. */
+void vg_Mode_ObjectiveDone(void);
+
+/** @brief Cmd_Kill_f for a living player: 0 when a mode refuses. */
+int vg_Mode_SelfkillOk(struct gentity_s *ent);
+
+/**
+ * @brief Do the players vote for the next map in this intermission? Yes in
+ *        the gametype map voting, as always, and in a normal objective
+ *        game when the mode that just ended wants it. Decided once, when
+ *        the intermission begins, so a changed setting cannot switch the
+ *        vote off while people are voting.
+ */
+int vg_Mode_MapVoteOn(void);
+/** @brief Start of BeginIntermission: take the decision above. */
+void vg_Mode_MapVoteLatch(void);
+
 /** @brief CS_VG_FUN: "vgm" (shared round info) + the modes' own keys. */
 void vg_Mode_AppendConfigstring(char *info, int size);
 
@@ -572,6 +605,9 @@ const vg_mode_def_t *vg_ModeLms_Def(void);
 
 /** @brief One in the Chamber, mode "oitc" (g_vg_mode_oitc.c, v0.22.0). */
 const vg_mode_def_t *vg_ModeOitc_Def(void);
+
+/** @brief Team Deathmatch, mode "tdm" (g_vg_mode_tdm.c). */
+const vg_mode_def_t *vg_ModeTdm_Def(void);
 
 /** @brief Juggernaut, mode "juggernaut" (g_vg_mode_juggernaut.c). */
 const vg_mode_def_t *vg_ModeJuggernaut_Def(void);

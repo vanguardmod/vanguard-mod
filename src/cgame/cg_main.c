@@ -39,6 +39,7 @@
 #include "cg_cvars.h"
 #include "cg_vg_admin.h"   /* VanguardMod admin menu state */
 #include "cg_vg_hns.h"     /* VanguardMod Hide 'n Seek client state (v0.16.0) */
+#include "cg_vg_zones.h"   /* VanguardMod danger zones (CG_VG_Zones_Init) */
 #include "cg_vg_mode.h"    /* VanguardMod v0.21.0: Lua mode HUD lines (CG_VG_Mode_LuaInit) */
 #include "cg_vg_ads.h"     /* VanguardMod fun aim down sights: button state per map */
 #include "cg_vg_freezetag.h" /* VanguardMod Freeze Tag: per-map HUD / orbit state */
@@ -2298,6 +2299,7 @@ void CG_Init(int serverMessageNum, int serverCommandSequence, int clientNum, qbo
 	/* VanguardMod: reset the UI's admin menu state for this server;
 	 * the server sends the real level at ClientBegin. */
 	CG_VgAdmin_Init();
+	CG_VG_Zones_Init();      /* VanguardMod danger zones, asked from the server again */
 	CG_VG_Mode_LuaInit();    /* VanguardMod v0.21.0: Lua mode HUD lines, asked from the server again */
 	CG_VG_FunCams_Reset();   /* VanguardMod fun cameras: no killer cam left over from the last map */
 	CG_VG_Hns_Reset();       /* VanguardMod Hide 'n Seek: no pings / phase cues from the last map */

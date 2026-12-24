@@ -3739,6 +3739,13 @@ qboolean G_ScriptAction_SetWinner(gentity_t *ent, char *params)
 		return qtrue;
 	}
 
+	/* VanguardMod Team Deathmatch: wm_endround below has to know who did it. */
+	{
+		char *p = params;
+
+		vg_Mode_ScriptWinner(Q_atoi(COM_Parse(&p)));
+	}
+
 	/* VanguardMod Hide 'n Seek (v0.16.0): while it runs, the round wins
 	 * decide the map winner (g_vg_fun_hns.c), not an objective. The
 	 * action is skipped, but returns qtrue like a done action so the
@@ -4083,6 +4090,7 @@ qboolean G_ScriptAction_EndRound(gentity_t *ent, char *params)
 	 * end the map in the middle of the rounds; the map ends by its
 	 * timelimit (or vg_fun_hns_maxrounds). Logged so a server operator
 	 * can see that the map script tried. */
+	vg_Mode_ObjectiveDone();   /* Team Deathmatch: points for the objective */
 	if (vg_Mode_BlocksObjectiveEnd())
 	{
 		G_LogPrintf("VG_HnS: wm_endround ignored (Hide 'n Seek runs)\n");

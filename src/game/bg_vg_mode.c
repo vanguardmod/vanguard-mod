@@ -488,6 +488,7 @@ const char *vg_Mode_BuiltinDisplayName(const char *name)
 		{ "duel", "1v1 Duel" },           /* g_vg_mode_duel.c */
 		{ "oitc", "One in the Chamber" }, /* g_vg_mode_oitc.c (v0.22.0) */
 		{ "juggernaut", "Juggernaut" },   /* g_vg_mode_juggernaut.c     */
+		{ "tdm", "Team Deathmatch" },     /* g_vg_mode_tdm.c            */
 		{ "freezetag", "Freeze Tag" },    /* g_vg_mode_freezetag.c      */
 		{ "blueprint", "Blueprint" }      /* g_vg_mode_blueprint.c      */
 	};

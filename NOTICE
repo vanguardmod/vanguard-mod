@@ -87,7 +87,8 @@ ET: Legacy — https://www.etlegacy.com
   dropped clips (clip/clip_axis.md3, clip_allies.md3; textures derived
   from wahke's own photos), each with its TGA texture. Sources in
   assets-source/dogtag/ and assets-source/clip/.
-  Exception: etmain/sound/vanguard/fun/ (crybaby.wav, chicken.wav) are
+  Exception: etmain/sound/vanguard/fun/ (crybaby.wav, chicken.wav,
+  dangerzone.wav) are
   VanguardMod's own, computed by assets-source/funsounds/make.py without
   any recording, and licensed with the mod.
   Exception: six files of the fun mode's trip mine are third-party

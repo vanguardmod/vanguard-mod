@@ -805,6 +805,10 @@ void vg_FunC_CarryAdrenaline(gclient_t *client)
  *       enemy / a teammate bot right onto it). The stock
  *       TeleportPlayer, i.e. what a map teleporter does.
  *
+ *   vg_funtest trigger <scriptname> <trigger>
+ *       fire a trigger of the map script, e.g. "game_manager checkgame"
+ *       (rig test of what happens when an objective is done).
+ *
  * Why not a dev-only build: the smoke test (tests/fun_c/smoke.sh) runs
  * against the release qagame. Why sv_cheats: these are cheats (damage
  * from nowhere); a live server never runs with sv_cheats 1, and rcon is
@@ -925,6 +929,25 @@ void vg_FunC_TestCmd(void)
 		vg_IN_ShowSlot(victim);
 		return;
 	}
+	if (!Q_stricmp(sub, "trigger"))
+	{
+		char name[64], trig[64];
+		int  i, n = 0;
+
+		trap_Argv(2, name, sizeof(name));
+		trap_Argv(3, trig, sizeof(trig));
+		G_LogPrintf("VG_FunTest: trigger %s %s\n", name, trig);
+		for (i = MAX_CLIENTS; i < level.num_entities && name[0]; i++)
+		{
+			if (g_entities[i].inuse && g_entities[i].scriptName && !Q_stricmp(g_entities[i].scriptName, name))
+			{
+				G_Script_ScriptEvent(&g_entities[i], "trigger", trig);
+				n++;
+			}
+		}
+		G_Printf("vg_funtest: trigger sent to %d entities\n", n);
+		return;
+	}
 	if (!Q_stricmp(sub, "fire"))
 	{
 		/* v0.25.0-dev2: machine-readable fire-support state for the rig
@@ -957,5 +980,5 @@ void vg_FunC_TestCmd(void)
 		TeleportPlayer(&g_entities[victim], org, ang);
 		return;
 	}
-	G_Printf("usage: vg_funtest hurt <victim> <attacker> <damage> [mod] | kill <slot> | show <slot|all> | fire | tp <slot> <x> <y> <z> [yaw]   (sv_cheats 1)\n");
+	G_Printf("usage: vg_funtest hurt <victim> <attacker> <damage> [mod] | kill <slot> | show <slot|all> | fire | tp <slot> <x> <y> <z> [yaw] | trigger <scriptname> <trigger>   (sv_cheats 1)\n");
 }

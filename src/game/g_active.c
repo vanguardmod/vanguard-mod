@@ -1636,6 +1636,9 @@ void ClientThink_real(gentity_t *ent)
 	 * teleporter touched below moves the player for the NEXT move, so
 	 * no segment ever spans a teleport. No-op while no mode uses it. */
 	vg_Mode_PostMove(ent, vgPreOrigin, vgPreCmdTime);
+	/* VanguardMod fun mode: a covert ops marks a danger zone. After Pmove,
+	 * which decides whether he really looks through the binoculars. */
+	vg_Zones_Attack(ent, ucmd, &client->pers.oldcmd);
 
 	ent->waterlevel = pm.waterlevel;
 	ent->watertype  = pm.watertype;

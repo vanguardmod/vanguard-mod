@@ -434,6 +434,39 @@ jobs:
             echo "no 32-bit toolchain on this runner: 64-bit only"
           fi
 
+      - name: Word filter core tests (whole words, disguises, allowed words, worst-case time)
+        run: |
+          # g_vg_censor_core.c, C90, 64- and 32-bit. Docs: docs/ADMIN.md.
+          set -euo pipefail
+          tests/censor/run_tests.sh
+          if echo 'int main(void){return 0;}' | cc -m32 -x c - -o /dev/null 2>/dev/null; then
+            CC="cc -m32" tests/censor/run_tests.sh
+          else
+            echo "no 32-bit toolchain on this runner: 64-bit only"
+          fi
+
+      - name: Danger zone core tests (inside test, server command)
+        run: |
+          # bg_vg_zones.c is shared by qagame and cgame. Docs: docs/VG_FUN_MODE.md.
+          set -euo pipefail
+          tests/zones/run_tests.sh
+          if echo 'int main(void){return 0;}' | cc -m32 -x c - -o /dev/null 2>/dev/null; then
+            CC="cc -m32" tests/zones/run_tests.sh
+          else
+            echo "no 32-bit toolchain on this runner: 64-bit only"
+          fi
+
+      - name: Team Deathmatch core tests (points, target, clock, configstring)
+        run: |
+          # bg_vg_tdm.c is shared by qagame and cgame. Docs: docs/GAME_MODES.md.
+          set -euo pipefail
+          tests/tdm/run_tests.sh
+          if echo 'int main(void){return 0;}' | cc -m32 -x c - -o /dev/null 2>/dev/null; then
+            CC="cc -m32" tests/tdm/run_tests.sh
+          else
+            echo "no 32-bit toolchain on this runner: 64-bit only"
+          fi
+
       - name: Throwing knife core tests (charge, speed, damage, bounce, hand animation)
         run: |
           # bg_vg_throwknife.c is shared by pmove on both sides, qagame and

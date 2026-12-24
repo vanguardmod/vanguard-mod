@@ -788,6 +788,25 @@ menuDef {
 		decoration
 	}
 	VG_BUTTON("vgb_mode10", GRID_X(2), 367+2*22, GRID_W, 18, _("BLUEPRINT"), .17, exec "cmd ref mode blueprint" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for Blueprint: hold the Foundry, haul salvage, build your structure and power it on first"))
+	itemDef {
+		rect		$evalfloat(GRID_X(3)) $evalfloat(367+2*22) $evalfloat(GRID_W) $evalfloat(18)
+		type		ITEM_TYPE_TEXT
+		text		_("TEAM DEATHMATCH")
+		textfont	UI_FONT_ARIBLK_16
+		textscale	.17
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	$evalfloat((GRID_W)*.5)
+		textaligny	$evalfloat((18)*.5+.17*21)
+		style		WINDOW_STYLE_FILLED
+		backcolor	.04 .035 .03 1
+		border		WINDOW_BORDER_FULL
+		bordercolor	VG_COL_BORDER
+		forecolor	VG_COL_DIM
+		
+		visible		1
+		decoration
+	}
+	VG_BUTTON("vgb_mode11", GRID_X(3), 367+2*22, GRID_W, 18, _("TEAM DEATHMATCH"), .17, exec "cmd ref mode tdm" ; uiScript closeingame, voteFlag CV_SVF_MODE tooltip _("Vote for Team Deathmatch: every enemy killed is a point, the better team wins the map"))
 
 	VG_FOOTER(2)
 }

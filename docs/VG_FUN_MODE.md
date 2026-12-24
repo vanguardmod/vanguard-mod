@@ -158,6 +158,7 @@ on it. The first vg_fun-controlled feature ships in v0.7.1:
 | v0.25.0 | Juggernaut (`juggernaut`): one buffed player wears the crown, whoever kills him inherits it, score per second held and per kill, 12 `vg_mode_jug_*` cvars, `VG_Jug:` log lines; vote and admin buttons since the Freeze Tag build; see [GAME_MODES.md](GAME_MODES.md#juggernaut) | dev |
 | v0.25.0 | Freeze Tag (`freezetag`): team rounds on Last Man Standing's round machine, a killed player is frozen (ET's wounded state, held down; explosives cannot gib him) and his team mates thaw him by standing next to him (3 s, faster with more thawers, decays when nobody is near), medic syringe boosts the bar, auto-thaw after 90 s, sudden death in the last 60 s, the team with nobody standing loses the round, best of 9; ice tint, thaw bar, markers for every class, orbit camera; 35 `vg_mode_ft_*` cvars, `cg_vgFtHud` / `cg_vgFtCam`, `VG_FT:` log lines; vote page third GAME MODE row and admin FUN button; see [GAME_MODES.md](GAME_MODES.md#freeze-tag) | dev |
 | v0.25.0 | Blueprint (`blueprint`): two teams race to build a five-stage structure (Frame, Walls, Power coupling, Antenna, Power-on) at their own build site; salvage comes from one contested Foundry (capture meter, +1 per 10 s into a stock of 6, catch-up for the trailing owner) and from kills of the leading team's players (catch-up salvage, `_killdropmode`), and is carried on foot (3 at most; a downed carrier keeps it when revived, drops it in limbo; piles anybody can take); engineers build with the pliers (charge bar, faster with more engineers and field-ops supply), an enemy satchel or dynamite knocks a site back exactly one stage (30 s shield), the power-on (arm 5 s + a 30 s defended countdown) wins at once, otherwise stages → salvage → Foundry hold time at the 20-minute clock; base spawns, 10 s respawn; per-map layouts `blueprint/<map>.vgbp` (shipped: oasis, radar, railgun, goldrush) placed in game with `/vg_bp_place`, `/vg_bp_drop`; stock pak0 models only; 65 `vg_mode_bp_*` cvars, `cg_vgBpHud`, `VG_BP:` log lines; vote page third GAME MODE row and admin FUN button (second row); see [GAME_MODES.md](GAME_MODES.md#blueprint) | dev |
+| next | Team Deathmatch (`tdm`): kills win the map, by target score, clock or both; points for the objective, optional map vote; 7 `vg_mode_tdm_*` cvars; see [GAME_MODES.md](GAME_MODES.md#team-deathmatch) | dev |
 | v0.7.x | XP-save (`vg_fun_xpsave_persist_across_maps`): superseded in v0.15.0 by ETLegacy's own `g_xpSaver`, which the release builds now carry (README "XP save, prestige, skill rating and Lua") | dropped |
 | v0.7.x | Class modifiers (`vg_fun_classmod_*`): skill carry-over `vg_fun_classmod_carry` done in v0.13.0; max HP per class open | backlog |
 
@@ -3134,6 +3135,47 @@ not.
 With `sv_cheats 1`, `rcon vg_funtest blast <attacker> <mod> <damage> <radius>
 <x> <y> <z>` sets off an explosion at a point.
 
+## Danger zones
+
+A covert ops looks through his binoculars and presses attack: the place he
+looks at becomes a danger zone for his team, e.g. a mined road or a window
+with a sniper. Attack inside one of his own zones removes it again.
+
+- **Command map and compass:** the own team sees a red ring. The enemy's
+  client is never told, and neither are spectators.
+- **Warning:** a team mate who walks in gets "DANGER ZONE" and a sound, at
+  most every 3 seconds and not again until he has left the zone. With
+  `vg_fun_dangerzones_compost 1` only while his team has a Command Post. Who
+  marked the zone is not warned.
+- **Gone** after `vg_fun_dangerzones_time`, when the covert ops changes the
+  team or leaves, and at the end of the map. At his limit, a new mark
+  replaces his oldest one.
+- Finding landmines with the binoculars works as before (it needs no
+  button), and field ops call artillery as before. In the binoculars weapon
+  war attack calls artillery for every class, so nothing can be marked
+  there. Bots do not mark and are not warned.
+
+| Cvar | Default | Range | Meaning |
+|---|---|---|---|
+| `vg_fun_dangerzones` | 0 | 0..16 | zones per covert ops, 0 = off |
+| `vg_fun_dangerzones_team` | 6 | 1..16 | zones per team |
+| `vg_fun_dangerzones_time` | 120 | 0..3600 | seconds a zone stays, 0 = until the map ends |
+| `vg_fun_dangerzones_radius` | 400 | 100..2000 | size in units; as high above and below the mark |
+| `vg_fun_dangerzones_compost` | 1 | 0, 1 | 1 = warnings need the own Command Post, 0 = always |
+
+Player side: `cg_vgDangerZones` (7) adds up 1 the rings, 2 the text, 4 the
+sound; 0 = nothing. Log line: `VG_Zone: mark client=3 team=2 at=1200,-340,64
+radius=400`. Code: `src/game/bg_vg_zones.{c,h}` (test `tests/zones/`),
+`g_vg_fun_zones.c`, `src/cgame/cg_vg_zones.c`.
+
+*Deutsch:* Ein Covert Ops markiert mit Fernglas und Feuertaste eine
+Gefahrenzone; noch einmal in die eigene Zone = weg damit. Das eigene Team
+sieht einen roten Ring auf der Karte, und wer hineinläuft, bekommt Text und
+Ton, solange das Team einen Kommandoposten hat
+(`vg_fun_dangerzones_compost 0` = immer). `vg_fun_dangerzones` ist die Zahl
+der Zonen pro Covert Ops (0 = aus). Der Spieler stellt mit
+`cg_vgDangerZones` ein, was er haben will: 1 Ringe, 2 Text, 4 Ton.
+
 ## For mappers
 
 A map can choose its own fun settings: a weapon-war map that is always
@@ -3201,11 +3243,12 @@ trip mine settings (v0.15.0, `vg_fun_tripmines*` except the read-only
 `vg_fun_tripmines_assets`), and the Hide 'n Seek settings (v0.16.0,
 `vg_fun_hns*` except `vg_fun_hns_taunt_sound`), and the movement
 options (`vg_fun_aircontrol*`, `vg_fun_slide*`), and aim down sights
-(v0.25.0, `vg_fun_ads*`). The game modes are map settings too
+(v0.25.0, `vg_fun_ads*`), and the danger zones (`vg_fun_dangerzones*`).
+The game modes are map settings too
 (not `vg_fun_*` names, listed separately in `g_vg_funmap_core.c`): the
 selector `vg_mode` and every setting of a built-in mode
 (`vg_mode_gungame_*`, `vg_mode_zombie_*`, ..., since v0.25.0
-`vg_mode_jug_*`, Freeze Tag's `vg_mode_ft_*` and Blueprint's
+`vg_mode_jug_*`, `vg_mode_tdm_*`, Freeze Tag's `vg_mode_ft_*` and Blueprint's
 `vg_mode_bp_*`), see [GAME_MODES.md](GAME_MODES.md). Blueprint's
 positions (Foundry, build sites, bases) are not map settings: they live
 in the layout file `blueprint/<map>.vgbp`, because the `.vgfun` value

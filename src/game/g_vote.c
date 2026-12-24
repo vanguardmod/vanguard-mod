@@ -1584,7 +1584,7 @@ void G_IntermissionMapVote(gentity_t *ent, unsigned int dwCommand, int value)
 	char arg[MAX_TOKEN_CHARS];
 	int  mapID;
 
-	if (g_gametype.integer != GT_WOLF_MAPVOTE)
+	if (!vg_Mode_MapVoteOn())
 	{
 		CP(va("print \"^3Map voting not enabled!\n\""));
 		return;
@@ -1674,7 +1674,7 @@ void G_IntermissionMapList(gentity_t *ent, unsigned int dwCommand, int value)
 	char mapList[MAX_STRING_CHARS] = { 0 };
 	int  maxMaps;
 
-	if (g_gametype.integer != GT_WOLF_MAPVOTE || !level.intermissiontime)
+	if (!vg_Mode_MapVoteOn() || !level.intermissiontime)
 	{
 		return;
 	}
@@ -1732,7 +1732,7 @@ void G_IntermissionMapHistory(gentity_t *ent, unsigned int dwCommand, int value)
 	int  i;
 	char mapHistory[MAX_STRING_CHARS] = "immaphistory";
 
-	if (g_gametype.integer != GT_WOLF_MAPVOTE || !level.intermissiontime)
+	if (!vg_Mode_MapVoteOn() || !level.intermissiontime)
 	{
 		return;
 	}
@@ -1757,7 +1757,7 @@ void G_IntermissionVoteTally(gentity_t *ent)
 	int  maxMaps;
 	int  voterCount;
 
-	if (g_gametype.integer != GT_WOLF_MAPVOTE || !level.intermissiontime)
+	if (!vg_Mode_MapVoteOn() || !level.intermissiontime)
 	{
 		return;
 	}

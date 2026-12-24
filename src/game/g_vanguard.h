@@ -704,6 +704,29 @@ qboolean vg_Admin_ClientCommand(struct gentity_s *ent, const char *cmd);
  */
 int vg_Admin_SlotHasPerm(int slot, const char *permName);
 
+/**
+ * @brief Write a mute into the admin database, so that it lasts over a
+ *        reconnect and ends by itself. Does not mute the player now.
+ * @param secs 0 = until !unmute
+ * @return 1 stored, 0 no player id or vg_admin 0, -1 the table is full
+ */
+int vg_Admin_StoreMute(int slot, int secs, const char *reason, const char *by);
+
+/* g_vg_censor.c: the word filter for chat and names (vg_censor*). */
+void vg_Censor_Init(void);
+void vg_Censor_Frame(void);
+/** @brief Before G_WriteSessionData: lift the mutes only this map knows of. */
+void vg_Censor_Shutdown(void);
+void vg_Censor_ClientDisconnect(int slot);
+/**
+ * @brief Star out bad words of a chat text, in place; the penalty follows
+ *        in the next frame.
+ * @return qtrue if something was found
+ */
+qboolean vg_Censor_Chat(struct gentity_s *ent, char *text, int size);
+/** @brief The same for a cleaned player name (ClientUserinfoChanged). */
+void vg_Censor_Name(int slot, char *name, int size);
+
 /** @brief The player's admin id (guid_sha256 hex) in this slot, "" = none (bots, no cl_guid). */
 const char *vg_Admin_SlotId(int slot);
 
@@ -971,6 +994,16 @@ int vg_Tune_StaminaPercent(void);
 int vg_Tune_HitParm(int hitType, int take);
 /** @brief Give the shooter his share of the damage to a team mate. */
 void vg_Tune_Reflect(struct gentity_s *targ, struct gentity_s *attacker, meansOfDeath_t mod, int damage);
+
+/* g_vg_fun_zones.c: danger zones a covert ops marks for his team. */
+void vg_Zones_RegisterCvars(void);
+void vg_Zones_Init(void);
+void vg_Zones_Frame(void);
+/** @brief ClientThink_real after Pmove: attack pressed = mark a zone. */
+void vg_Zones_Attack(struct gentity_s *ent, const usercmd_t *ucmd, const usercmd_t *oldcmd);
+/** @brief "vgdz_sync": his cgame restarted and needs the zones again. */
+void vg_Zones_Resend(int slot);
+void vg_Zones_AddInfo(char *buf, int size);
 
 /* g_vg_fun_sprees.c (called through the functions above or directly) */
 void vg_FunC_SpreesRefresh(void);

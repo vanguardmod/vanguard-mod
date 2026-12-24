@@ -9512,3 +9512,72 @@ msgstr "SPRINT"
 
 msgid "%d UPS   max %d"
 msgstr "%d UPS   max. %d"
+
+msgid "^3You are muted for {1} seconds: mind your language"
+msgstr "^3Du bist für {1} Sekunden stumm: Achte auf deine Wortwahl"
+
+msgid "Nothing to mark there"
+msgstr "Dort ist nichts zu markieren"
+
+msgid "Danger zone removed"
+msgstr "Gefahrenzone entfernt"
+
+msgid "Your team has no danger zone left"
+msgstr "Dein Team hat keine Gefahrenzone mehr frei"
+
+msgid "{1}^7 marked a danger zone"
+msgstr "{1}^7 hat eine Gefahrenzone markiert"
+
+msgid "covert ops mark danger zones"
+msgstr "Covert Ops markieren Gefahrenzonen"
+
+msgid "^3Team Deathmatch:^7 a draw, {1} : {2}"
+msgstr "^3Team-Deathmatch:^7 unentschieden, {1} : {2}"
+
+msgid "^3Team Deathmatch:^7 {1} win the map, Axis {2} : {3} Allies"
+msgstr "^3Team-Deathmatch:^7 Sieger der Map: {1}, Achse {2} : {3} Alliierte"
+
+msgid "^3Team Deathmatch^7 is over: normal game rules again"
+msgstr "^3Team-Deathmatch^7 ist vorbei: wieder normale Spielregeln"
+
+msgid "^3Team Deathmatch^7 is on: every enemy counts a point"
+msgstr "^3Team-Deathmatch^7 läuft: Jeder Gegner zählt einen Punkt"
+
+msgid "^3Team Deathmatch:^7 {1} get {2} points for the objective"
+msgstr "^3Team-Deathmatch:^7 Missionsziel geschafft, {2} Punkte für {1}"
+
+msgid "^3/kill^7 is off in this Team Deathmatch"
+msgstr "^3/kill^7 ist in diesem Team-Deathmatch aus"
+
+msgid "Team Deathmatch does not run in this gametype"
+msgstr "Team-Deathmatch läuft in diesem Spieltyp nicht"
+
+msgid "Axis {1} : {2} Allies, target {3}"
+msgstr "Achse {1} : {2} Alliierte, Ziel {3}"
+
+msgid "Axis {1} : {2} Allies"
+msgstr "Achse {1} : {2} Alliierte"
+
+msgid "Team Deathmatch"
+msgstr "Team-Deathmatch"
+
+msgid "TEAM DEATHMATCH"
+msgstr "TEAM-DEATHMATCH"
+
+msgid "Vote for Team Deathmatch: every enemy killed is a point, the better team wins the map"
+msgstr "Für Team-Deathmatch stimmen: Jeder getötete Gegner ist ein Punkt, das bessere Team gewinnt die Map"
+
+msgid "!mode tdm: Team Deathmatch - every enemy killed is a point, the better team wins the map"
+msgstr "!mode tdm: Team-Deathmatch - jeder getötete Gegner ist ein Punkt, das bessere Team gewinnt die Map"
+
+msgid "^3TEAM DEATHMATCH^7  ^1Axis %d^7 : ^$%d Allies^7  to %d"
+msgstr "^3TEAM-DEATHMATCH^7  ^1Achse %d^7 : ^$%d Alliierte^7  bis %d"
+
+msgid "^3TEAM DEATHMATCH^7  ^1Axis %d^7 : ^$%d Allies"
+msgstr "^3TEAM-DEATHMATCH^7  ^1Achse %d^7 : ^$%d Alliierte"
+
+msgid "a draw"
+msgstr "unentschieden"
+
+msgid "DANGER ZONE"
+msgstr "GEFAHRENZONE"

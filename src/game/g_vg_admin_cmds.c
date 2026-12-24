@@ -316,17 +316,37 @@ static void vg_admin_cmdShowbans(vg_admin_ctx_t *ctx)
 /* !mute / !unmute / !warn                                             */
 /* ------------------------------------------------------------------ */
 
+/* See g_vanguard.h. Shared by !mute and the word filter, so there is one
+ * place that writes a mute record. */
+int vg_Admin_StoreMute(int slot, int secs, const char *reason, const char *by)
+{
+	const char *id = vg_Admin_SlotId(slot);
+	int        now = vg_Admin_Now();
+
+	/* Without the admin system nobody would lift the mute in time. */
+	if (!vg_admin.integer || !id[0])
+	{
+		return 0;
+	}
+	if (vg_AdminDB_SetMute(vg_Admin_DB(), id, level.clients[slot].pers.netname, reason, by, now,
+	                       secs <= 0 ? 0 : vg_Admin_ExpiryFrom(now, secs)) != 0)
+	{
+		return -1;
+	}
+	vg_Admin_SaveDB();
+	return 1;
+}
+
 static void vg_admin_cmdMute(vg_admin_ctx_t *ctx)
 {
 	int        t;
 	int        secs = 0;
 	int        kind = 1;
 	int        reasonArg = 2;
-	int        now;
+	int        stored;
 	char       reason[VG_ADMIN_REASON_MAX];
 	char       nm[VG_ADMIN_NAME_MAX];
 	char       dur[32];
-	const char *id;
 
 	if (ctx->args.argc < 2)
 	{
@@ -359,21 +379,12 @@ static void vg_admin_cmdMute(vg_admin_ctx_t *ctx)
 	/* Stored for players with an identity, so leaving and rejoining
 	 * does not lift it. Bots/no-GUID players are muted for the
 	 * session only (there is nothing to store it under). */
-	id  = vg_Admin_SlotId(t);
-	now = vg_Admin_Now();
-	if (id[0])
+	stored = vg_Admin_StoreMute(t, kind == 1 ? 0 : secs, reason, ctx->name);
+	if (stored < 0)
 	{
-		if (vg_AdminDB_SetMute(vg_Admin_DB(), id, level.clients[t].pers.netname, reason, ctx->name, now,
-		                       kind == 1 ? 0 : vg_Admin_ExpiryFrom(now, secs)) != 0)
-		{
-			vg_Admin_Reply(ctx, VG_ADMIN_PFX "the mute table is full; muted for this session only", "mute");
-		}
-		else
-		{
-			vg_Admin_SaveDB();
-		}
+		vg_Admin_Reply(ctx, VG_ADMIN_PFX "the mute table is full; muted for this session only", "mute");
 	}
-	else if (kind == 0)
+	else if (stored == 0 && kind == 0)
 	{
 		vg_Admin_Reply(ctx, VG_ADMIN_PFX "%s^7 has no identity: muted until !unmute or disconnect (no timer)", "mute", nm);
 	}

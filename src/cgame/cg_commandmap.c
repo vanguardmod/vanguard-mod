@@ -33,6 +33,7 @@
  */
 
 #include "cg_local.h"
+#include "cg_vg_zones.h"   /* VanguardMod danger zones */
 #include "cg_vg_freezetag.h"   /* VanguardMod Freeze Tag: frozen team mates on the map for every class */
 #include "cg_vg_blueprint.h"   /* VanguardMod Blueprint: Foundry, build sites, alerts, carriers */
 
@@ -1592,6 +1593,65 @@ static void CG_DrawVgBpIcons(float px, float py, float pw, float ph, mapScissor_
 	}
 }
 
+/**
+ * @brief VanguardMod fun mode: danger zones (cg_vg_zones.c) as red rings.
+ *
+ * A ring is a row of small squares, not a picture: on the round automap
+ * each square is kept or dropped on its own, so a ring that is half
+ * outside ends at the rim instead of lying over the HUD. The number of
+ * squares follows the size on the screen, so the ring stays closed.
+ */
+static void CG_DrawVgZones(float px, float py, float pw, float ph, mapScissor_t *scissor, qboolean pointTowardNorth)
+{
+	static vec4_t ring = { 1.f, .12f, .1f, .95f };
+	const vg_dz_t *z;
+	vec2_t        point;
+	float         s    = scissor ? 1.4f : 1.8f;
+	float         zoom = scissor ? scissor->zoomFactor : 1.f;
+	/* CG_DrawMap enlarged the automap's square to its diagonal, so that it
+	 * can turn; what the player sees of it is this far from the middle. */
+	float seen = pw * .5f / M_SQRT2 - s;
+	int   i, k, n = CG_VG_Zones_Get(&z);
+
+	for (i = 0; i < n; i++)
+	{
+		float size  = z[i].radius * Q_fabs(cg.mapcoordsScale[0]) * pw * zoom;
+		int   steps = Com_Clamp(12, 128, (int)(2.f * M_PI * size / s));
+
+		if (z[i].end && cg.time > z[i].end + 1000)
+		{
+			continue;   /* the server's word is still on its way */
+		}
+		for (k = 0; k < steps; k++)
+		{
+			float a  = 2.f * M_PI * k / steps;
+			float wx = z[i].x + z[i].radius * cos(a);
+			float wy = z[i].y + z[i].radius * sin(a);
+
+			point[0] = px + ((wx - cg.mapcoordsMins[0]) * cg.mapcoordsScale[0]) * pw * zoom - (scissor ? scissor->tl[0] : 0.f);
+			point[1] = py + ((wy - cg.mapcoordsMins[1]) * cg.mapcoordsScale[1]) * ph * zoom - (scissor ? scissor->tl[1] : 0.f);
+			if (!pointTowardNorth)
+			{
+				CG_RotateMapEntCoordinatePoint(px, py, pw, ph, &point, cg.refdefViewAngles[YAW] - 90);
+			}
+			if (scissor)
+			{
+				float dx = point[0] - (px + pw * .5f), dy = point[1] - (py + ph * .5f);
+
+				if (scissor->circular ? dx * dx + dy * dy > seen * seen : (Q_fabs(dx) > seen || Q_fabs(dy) > seen))
+				{
+					continue;
+				}
+			}
+			else if (point[0] < px || point[0] > px + pw || point[1] < py || point[1] > py + ph)
+			{
+				continue;   /* beyond the edge of the map picture */
+			}
+			CG_FillRect(point[0] - s * .5f, point[1] - s * .5f, s, s, ring);
+		}
+	}
+}
+
 void CG_DrawMap(float x, float y, float w, float h, int mEntFilter, mapScissor_t *scissor, qboolean interactive, float alpha, qboolean borderblend, qboolean pointTowardNorth)
 {
 	int             i;
@@ -1728,6 +1788,9 @@ void CG_DrawMap(float x, float y, float w, float h, int mEntFilter, mapScissor_t
 	/* VanguardMod game mode Blueprint: Foundry, sites, alerts, carriers;
 	 * under the player icons, which follow. */
 	CG_DrawVgBpIcons(x, y, w, h, scissor, pointTowardNorth);
+
+	/* VanguardMod fun mode: the team's danger zones. */
+	CG_DrawVgZones(x, y, w, h, scissor, pointTowardNorth);
 
 	// entnfo players data
 	for (i = 0, mEnt = &mapEntities[0]; i < mapEntityCount; ++i, ++mEnt)

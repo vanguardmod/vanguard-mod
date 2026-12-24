@@ -190,6 +190,18 @@ qboolean CG_VG_Oitc_Draw2D(const vg_mode_cs_t *st, int left, qboolean last);
 const char *CG_VG_Oitc_MapLine(const vg_mode_cs_t *st, float *bg);
 
 /**
+ * @brief Do the players vote for the next map in this intermission? The
+ *        gametype map voting, or a game mode that asked for it
+ *        (vg_Mode_MapVoteOn on the server).
+ */
+qboolean CG_VG_MapVote(void);
+
+/** @brief Team Deathmatch: the score line (cg_vg_tdm.c, cg_vgTdmHud); qfalse for other modes. */
+qboolean CG_VG_Tdm_Draw2D(const vg_mode_cs_t *st);
+/** @brief Team Deathmatch intermission bar, NULL for other modes. */
+const char *CG_VG_Tdm_MapLine(const vg_mode_cs_t *st, float *bg);
+
+/**
  * @brief Juggernaut's whole HUD (cg_vg_juggernaut.c): the banner with
  *        the current Juggernaut, his heavy weapon and score / win score,
  *        and the leader. Reads CS_VG_FUN key "vgj".

@@ -1324,6 +1324,11 @@ void Cmd_Kill_f(gentity_t *ent, unsigned int dwCommand, int value)
 	{
 		return;
 	}
+	/* VanguardMod Team Deathmatch: /kill can be off (vg_mode_tdm_selfkill). */
+	if (!vg_Mode_SelfkillOk(ent))
+	{
+		return;
+	}
 
 	ent->flags                                  &= ~FL_GODMODE;
 	ent->client->ps.stats[STAT_HEALTH]           = ent->health = 0;
@@ -2977,6 +2982,15 @@ void G_Say(gentity_t *ent, gentity_t *target, int mode, const char *chatText)
 	// don't let text be too long for malicious reasons
 	char text[MAX_SAY_TEXT];
 
+	Q_strncpyz(text, chatText, sizeof(text));
+	/* VanguardMod word filter (vg_censor), first of all: the log line below
+	 * is read by log tools that repeat it in public. The original text has
+	 * a log line of its own. */
+	if (vg_Censor_Chat(ent, text, sizeof(text)))
+	{
+		chatText = text;
+	}
+
 	switch (mode)
 	{
 	default:
@@ -2999,8 +3013,6 @@ void G_Say(gentity_t *ent, gentity_t *target, int mode, const char *chatText)
 	}
 
 	G_LogPrintf("%s: ^7%s^7: ^%c%s\n", cmd, ent->client->pers.netname, color, chatText);
-
-	Q_strncpyz(text, chatText, sizeof(text));
 
 	if (target)
 	{
@@ -3191,6 +3203,7 @@ void G_Voice(gentity_t *ent, gentity_t *target, int mode, const char *id, const 
 	int       j;
 	gentity_t *victim;
 	float     randomNum = random();
+	char      vgText[MAX_SAY_TEXT];
 
 	// Don't allow excessive spamming of voice chats
 	ent->voiceChatSquelch     -= (level.time - ent->voiceChatPreviousTime);
@@ -3215,6 +3228,14 @@ void G_Voice(gentity_t *ent, gentity_t *target, int mode, const char *id, const 
 	else
 	{
 		return;
+	}
+
+	/* VanguardMod word filter: the text a player gave his voice chat.
+	 * After the spam check, so refused chats cost no matching. */
+	Q_strncpyz(vgText, customChat ? customChat : "", sizeof(vgText));
+	if (vg_Censor_Chat(ent, vgText, sizeof(vgText)))
+	{
+		customChat = vgText;
 	}
 
 	if (target)
@@ -5023,7 +5044,7 @@ void Cmd_IntermissionReady_f(gentity_t *ent, unsigned int dwCommand, int value)
 		return;
 	}
 
-	if (g_gametype.integer == GT_WOLF_MAPVOTE && g_gamestate.integer == GS_INTERMISSION)
+	if (vg_Mode_MapVoteOn() && g_gamestate.integer == GS_INTERMISSION)
 	{
 		trap_SendServerCommand(ent - g_entities, "print \"'imready' not allowed during intermission and gametype map voting!\n\"");
 		return;
@@ -5547,6 +5568,13 @@ void ClientCommand(int clientNum)
 	 * command off this path. */
 	if ((cmd[0] == '!' || cmd[0] == 'a' || cmd[0] == 'A' || cmd[0] == 'v' || cmd[0] == 'V') && vg_Admin_ClientCommand(ent, cmd))
 	{
+		return;
+	}
+
+	/* VanguardMod: cgame started (again) and asks for the danger zones. */
+	if (!Q_stricmp(cmd, "vgdz_sync"))
+	{
+		vg_Zones_Resend((int)(ent - g_entities));
 		return;
 	}
 

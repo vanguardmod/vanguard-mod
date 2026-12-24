@@ -49,6 +49,10 @@
 /** CS_VG_FUN key of the packed round info (vg_Mode_PackCS). */
 #define VG_MODE_CS_KEY     "vgm"
 
+/** CS_VG_FUN key, "1" in an intermission with a map vote that the mode
+ *  asked for (in the gametype map voting it is absent as always). */
+#define VG_MODE_MAPVOTE_CS_KEY "vgmp"
+
 /* ------------------------------------------------------------------ */
 /* Names                                                              */
 /* ------------------------------------------------------------------ */

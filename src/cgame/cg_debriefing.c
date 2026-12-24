@@ -1876,19 +1876,19 @@ void CG_Debriefing_InfoRequests(void)
 	}
 	cgs.dbLastRequestTime = cg.time;
 
-	if (!cgs.dbMapListReceived && cgs.gametype == GT_WOLF_MAPVOTE)
+	if (!cgs.dbMapListReceived && CG_VG_MapVote())
 	{
 		trap_SendClientCommand("immaplist");
 		return;
 	}
 
-	if (!cgs.dbMapHistoryReceived && cgs.gametype == GT_WOLF_MAPVOTE)
+	if (!cgs.dbMapHistoryReceived && CG_VG_MapVote())
 	{
 		trap_SendClientCommand("immaphistory");
 		return;
 	}
 
-	if (!cgs.dbVoteTallyReceived && cgs.gametype == GT_WOLF_MAPVOTE)
+	if (!cgs.dbVoteTallyReceived && CG_VG_MapVote())
 	{
 		trap_SendClientCommand("imvotetally");
 		return;
@@ -3542,14 +3542,14 @@ void CG_Debriefing_ReadyButton_Draw(panel_button_t *button)
 
 	// keep on showing the timer when already pressed, or while being
 	// on game type map voting
-	if (cg.snap->ps.eFlags & EF_READY || cgs.gametype == GT_WOLF_MAPVOTE)
+	if (cg.snap->ps.eFlags & EF_READY || CG_VG_MapVote())
 	{
 		button->text = va("(%i:%02i)", timeleft / 60, timeleft % 60);
 	}
 
 	/* VanguardMod stage 3: READY is the primary (red) button of the
 	 * mockup while it can still be pressed */
-	if (!(cg.snap->ps.eFlags & EF_READY) && cgs.gametype != GT_WOLF_MAPVOTE && !BG_CursorInRect(&button->rect))
+	if (!(cg.snap->ps.eFlags & EF_READY) && !CG_VG_MapVote() && !BG_CursorInRect(&button->rect))
 	{
 		CG_FillRect(button->rect.x, button->rect.y, button->rect.w, button->rect.h, vg_lookRedFill);
 		CG_DrawRect_FixedBorder(button->rect.x, button->rect.y, button->rect.w, button->rect.h, 1, vg_lookRed);
@@ -3609,7 +3609,7 @@ qboolean CG_Debriefing_ReadyButton_KeyDown(panel_button_t *button, int key)
 		}
 
 		// disable the ready button so players don't interrupt intermission
-		if (cgs.gametype == GT_WOLF_MAPVOTE)
+		if (CG_VG_MapVote())
 		{
 			return qfalse;
 		}
@@ -3649,7 +3649,7 @@ qboolean CG_Debriefing_PanelButton_KeyDown(panel_button_t *button, int key)
 	if (key == K_MOUSE1)
 	{
 		// ignore map vote button selection if we are not in map vote game type
-		if (button == &buttonsPanelMapVote && cgs.gametype != GT_WOLF_MAPVOTE)
+		if (button == &buttonsPanelMapVote && !CG_VG_MapVote())
 		{
 			return qfalse;
 		}
@@ -3674,7 +3674,7 @@ qboolean CG_Debriefing_NextButton_KeyDown(panel_button_t *button, int key)
 	{
 		cgs.dbMode = (cgs.dbMode + 1) % 4;
 
-		if (cgs.gametype != GT_WOLF_MAPVOTE && cgs.dbMode == 3)
+		if (!CG_VG_MapVote() && cgs.dbMode == 3)
 		{
 			cgs.dbMode = 0;
 		}
@@ -3771,7 +3771,7 @@ void CG_Debriefing_VoteButton_Draw(panel_button_t *button)
 	qboolean hilight;
 	float    w;
 
-	if (cgs.gametype != GT_WOLF_MAPVOTE)
+	if (!CG_VG_MapVote())
 	{
 		return;
 	}
@@ -4195,7 +4195,7 @@ void CG_Debriefing_MissionTitle_Draw(panel_button_t *button)
 		w = CG_Text_Width_Ext(s, 0.25f, 0, &cgs.media.limboFont1);
 		CG_Text_Paint_Ext(button->rect.x + (button->rect.w - w) * 0.5f, button->rect.y + 16, 0.25f, 0.25f, clrTxtBck, s, 0, 0, 0, &cgs.media.limboFont1);
 	}
-	else if (cg_gameType.integer == GT_WOLF_MAPVOTE)
+	else if (CG_VG_MapVote())
 	{
 		CG_PanelButtonsRender_Window_Ext(&button->rect, CG_Debriefing_WinStringForTeam(CG_Debriefing_FindWinningTeamForMap()), 0, 18, 0.25f, 16);
 
@@ -5432,7 +5432,7 @@ void CG_VgDebriefing_Panel_f(void)
 		CG_Printf("%s\n", __("usage: vg_dbpanel <scoreboard|awards|stats|mapvote>"));
 		return;
 	}
-	if (mode == 3 && cgs.gametype != GT_WOLF_MAPVOTE)
+	if (mode == 3 && !CG_VG_MapVote())
 	{
 		return;
 	}

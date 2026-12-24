@@ -50,6 +50,7 @@
 #include "cg_vg_hns.h"     /* VanguardMod Hide 'n Seek radar pings: vghp command (v0.16.0) */
 #include "cg_vg_mode.h"    /* VanguardMod Trickjump: vgtjz / vgtjr / vgtjb commands */
 #include "cg_vg_chat.h"    /* VanguardMod chat makeover: channel / sender of every chat line */
+#include "cg_vg_zones.h"   /* VanguardMod danger zones: vgdz / vgdzin */
 #include "cg_vg_mode.h"    /* VanguardMod v0.21.0: "vgml" (Lua mode title and HUD lines) */
 /* VanguardMod: decoder of translatable server texts (docs/I18N.md). */
 #include "../game/bg_vg_i18n.h"
@@ -1470,6 +1471,7 @@ static void CG_MapRestart(void)
 
 	cg.centerPrintTime = 0; // reset centerprint counter so previous messages don't re-appear
 	cg.cursorHintFade  = 0; // reset cursor hint timer
+	CG_VG_Zones_Clear();    // VanguardMod: the server forgot the danger zones, too
 
 	// Reset complaint system
 	cgs.complaintClient  = -1;
@@ -3396,6 +3398,11 @@ static void CG_ServerCommand(void)
 	 * written in Lua (src/game/g_vg_lua.c, cg_vg_mode.c). Before the
 	 * hash switch like "vgcon". */
 	if (CG_VG_Mode_ServerCommand(cmd))
+	{
+		return;
+	}
+	/* VanguardMod danger zones (cg_vg_zones.c). */
+	if (CG_VG_Zones_ServerCommand(cmd))
 	{
 		return;
 	}

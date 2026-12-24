@@ -76,6 +76,7 @@
 
 #include "g_local.h"
 #include "g_vanguard.h"
+#include "g_vg_fun_arsenal.h"     /* PPSh and bundle grenade: info line */
 #include "g_vg_fun_venom.h"       /* Venom war weapon, gate and info line (v0.14.0) */
 #include "g_vg_fun_tripmine.h"    /* trip mine info line (v0.15.0) */
 #include "g_vg_funmove.h"          /* air control + crouch slide info line */
@@ -442,6 +443,7 @@ static weapon_t vg_FM_WarWeaponAxis(int www)
 	 * vg_FM_ParseWeaponWar has already turned the war off. */
 	case VG_WWW_VENOM:      return vg_FunVenom_Allowed() ? WP_VENOM : WP_NONE;
 	case VG_WWW_STEN:       return WP_MP34;             /* Allies: WP_STEN                       */
+	case VG_WWW_PPSH:       return WP_VG_PPSH;          /* both teams, also without vg_fun_ppsh  */
 	default:                return WP_NONE;
 	}
 }
@@ -1505,7 +1507,8 @@ static const char *vg_FM_WarName(vg_weaponwar_t mode)
 		VG_N_("mg"),
 		VG_N_("pistol"),
 		VG_N_("venom"),
-		VG_N_("sten")
+		VG_N_("sten"),
+		VG_N_("ppsh")
 	};
 	typedef char vg_fm_warname_size_check[(sizeof(names) / sizeof(names[0]) == VG_WW_COUNT) ? 1 : -1];
 
@@ -1635,6 +1638,7 @@ static void vg_FM_BuildActiveList(char *buf, int size)
 	vg_FunC_AddInfo(buf, size);
 	vg_Tune_AddInfo(buf, size);
 	vg_Zones_AddInfo(buf, size);
+	vg_FunArsenal_AddInfo(buf, size);
 	/* Fun group A (items & classes): appends its own entries. */
 	vg_FunA_AddInfo(buf, size);
 

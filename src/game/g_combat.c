@@ -50,6 +50,7 @@
  */
 
 #include "g_local.h"
+#include "g_vg_fun_arsenal.h"   /* VanguardMod: bundle grenade in a dying hand */
 #include "g_vg_cup.h"   /* VanguardMod v0.24.0: knife round damage rule */
 #include "g_vanguard.h"   /* VANGUARDMOD: vg_Hitbox_* (Phase 6.1) */
 #include "g_vg_fun_hns.h"  /* VanguardMod: Hide 'n Seek death + damage rules (v0.16.0) */
@@ -765,6 +766,14 @@ void player_die(gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int 
 				// remove nade from weapon bank
 				COM_BitClear(self->client->ps.weapons, self->client->ps.weapon);
 			}
+		}
+
+		/* VanguardMod fun mode: the bundle grenade that fell out of his
+		 * hand is gone, also when a medic revives him. */
+		else if (self->client->ps.weapon == WP_VG_BUNDLE)
+		{
+			self->client->ps.ammoclip[WP_VG_BUNDLE]--;
+			vg_FunBundle_Used(self->client);
 		}
 
 		// reduce charge time
@@ -2019,9 +2028,13 @@ void G_DamageExt(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec
 			mult      = vg_Hitbox_DamageMultiplierFor(mdx_ip);
 			mapped_hr = vg_Hitbox_RegionFor(mdx_ip);
 
-			/* VanguardMod fun mode: vg_fun_headshot_min / _ratio (stock:
-			 * vanguard_dmg_head and no minimum with this hit detection). */
-			take = mdx_ip == IMPACTPOINT_HEAD ? vg_Tune_Headshot(take, (int)(take * mult), 0) : (int)(take * mult);
+			take = (int)(take * mult);
+			/* VanguardMod fun mode: vg_fun_headshot_min (0 = this hit
+			 * detection has no minimum, nothing changes). */
+			if (mdx_ip == IMPACTPOINT_HEAD)
+			{
+				take = vg_Tune_Headshot(take);
+			}
 
 			if (mdx_ip == IMPACTPOINT_HEAD)
 			{
@@ -2091,7 +2104,7 @@ void G_DamageExt(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec
 		// FIXME: also when damage is 0 ?
 		// head shots, all weapons, do minimum 50 points damage
 		// sniper rifles can do full-kill (and knock into limbo)
-		take = vg_Tune_Headshot(take, MAX(50, take * 2), 50);   /* VanguardMod fun: vg_fun_headshot_min / _ratio */
+		take = vg_Tune_Headshot(MAX(50, take * 2));   /* VanguardMod fun: vg_fun_headshot_min */
 
 		if (dflags & DAMAGE_DISTANCEFALLOFF)
 		{
@@ -2253,6 +2266,7 @@ vg_skip_legacy_hit_chain: /* VANGUARDMOD: target for multi-box success-skip (Pha
 		                          && mod != MOD_GPG40 // ?!
 		                          && mod != MOD_M7 // ?!
 		                          && mod != MOD_LANDMINE
+		                          && mod != MOD_VG_BUNDLE   // VanguardMod: no bundle jumping either
 		                          ))
 		{
 			targ->client->ps.velocity[2] *= 0.25f;

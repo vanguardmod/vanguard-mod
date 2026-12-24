@@ -272,6 +272,19 @@ weaponTable_t weaponTable[WP_NUM_WEAPONS] =
 	 *   indexWeaponStat   WS_LANDMINE: the stats protocol has a fixed
 	 *                     weapon list, trip mine kills count as mines. */
 	{ WP_VG_TRIPMINE,          ITEM_NONE,                         TEAM_FREE,   SK_EXPLOSIVES_AND_CONSTRUCTION,              WP_NONE,                WP_VG_TRIPMINE,          WP_NONE,  WP_VG_TRIPMINE,       WP_VG_TRIPMINE,       0,     0,     0,          250,         250,         WEAPON_TYPE_NONE,                          WEAPON_FIRING_MODE_ONE_SHOT,                                 WEAPON_ATTRIBUT_CHARGE_TIME | WEAPON_ATTRIBUT_KEEP_DESGUISE | WEAPON_ATTRIBUT_NEVER_LOST_DESGUISE | WEAPON_ATTRIBUT_FIRE_UNDERWATER,                          0,      0,     "TRIP MINE",           WS_LANDMINE,        qfalse, qfalse, 999,    0,   999,    0,         100,           1000,        0,          0,                0,      0,       0,               250,            250,             0,                0,              0,        { 14, 6, -4 },    0,                 { 0, 0 },       { 0, 0 },      "vg_tripmine",     "tripmine",              SK_ENGINEER_STAMINA,              {.5f, .33f},    MOD_VG_TRIPMINE,          MOD_VG_TRIPMINE          },  // WP_VG_TRIPMINE           // 57   // VanguardMod fun-mode trip mine
+	/* VanguardMod fun mode: the PPSh, a little stronger and faster than
+	 * the MP40 but less accurate. Magazine, reserve
+	 * and fire interval here are the defaults; bg_vg_arsenal_table.c
+	 * writes the server's settings (vg_fun_ppsh_*) over them. Not in the
+	 * stock class table: the same file adds it while vg_fun_ppsh is on. */
+	{ WP_VG_PPSH,              ITEM_WEAPON_VG_PPSH,               TEAM_FREE,   SK_LIGHT_WEAPONS,                            WP_NONE,                WP_VG_PPSH,              WP_NONE,  WP_VG_PPSH,           WP_VG_PPSH,           19,    500,   0.7f,       0,           0,           WEAPON_TYPE_SMG,                           WEAPON_FIRING_MODE_AUTOMATIC,                                WEAPON_ATTRIBUT_FAST_RELOAD | WEAPON_ATTRIBUT_FALL_OFF,                                                                                                      0,      0,     "PPSH 41",             WS_VG_PPSH,         qtrue,  qtrue,  105,    1,   35,     2400,      DELAY_LOW,     140,         0,          15,               0,      0,       0,               250,            250,             0,                0,              0,        { 14, 6, -4 },    0,                 { 0, 0 },       { 0, 0 },      "",                "vg_ppsh",               0,                                {1, 1},         MOD_VG_PPSH,              MOD_VG_PPSH},  // WP_VG_PPSH               // 58
+	/* VanguardMod fun mode: the bundle grenade. Damage and radius are
+	 * the hand grenade's, that is what an objective feels; players and
+	 * vehicles have settings of their own (vg_FunBundle_Damage).
+	 * WEAPON_TYPE_NONE and maxAmmo 0 on purpose: everything that hands
+	 * out or refills "grenades" (ammo packs, cabinets, class ammo, drop,
+	 * endless ammo) must leave it alone, only its own timer refills it. */
+	{ WP_VG_BUNDLE,            ITEM_NONE,                         TEAM_FREE,   SK_EXPLOSIVES_AND_CONSTRUCTION,              WP_NONE,                WP_VG_BUNDLE,            WP_NONE,  WP_VG_BUNDLE,         WP_VG_BUNDLE,         0,     0,     0,          250,         250,         WEAPON_TYPE_NONE,                          WEAPON_FIRING_MODE_THROWABLE,                                WEAPON_ATTRIBUT_FIRE_UNDERWATER | WEAPON_ATTRIBUT_KEEP_DESGUISE | WEAPON_ATTRIBUT_SHAKE,                                                                     0,      0,     "BUNDLE GRENADE",      WS_VG_BUNDLE,       qtrue,  qfalse, 0,      1,   1,      0,         DELAY_THROW,   1600,        4000,       0,                0,      0,       0,               250,            250,             0,                0,              0,        { 14, 20, 0 },    0,                 { 0, 0 },       { 0, 0 },      "grenade",         "vg_bundle",             0,                                {1, 1},         MOD_VG_BUNDLE,            MOD_VG_BUNDLE},  // WP_VG_BUNDLE             // 59
 };
 
 /**
@@ -398,6 +411,12 @@ modTable_t modTable[MOD_NUM_MODS] =
 	 * The self-kill text covers the owner standing in his own blast when
 	 * an enemy trips the wire (the owner himself never triggers it). */
 	{ MOD_VG_TRIPMINE,                        WP_VG_TRIPMINE,          qfalse,    qtrue,      WEAPON_CLASS_FOR_MOD_EXPLOSIVE, qfalse,      VG_N_("tripped over"),       VG_N_("'s trip mine"),            VG_N_("was caught by his own trip mine"), NULL,                                    "MOD_VG_TRIPMINE",                        SK_EXPLOSIVES_AND_CONSTRUCTION,              4.f,             3.f,             {0.f, 0.f, 0.f, 0.f}, qfalse,      "trip mine",           3,            WS_LANDMINE        },
+	/* VanguardMod fun mode: the PPSh counts like the MP40 (hit regions,
+	 * light weapons XP), the bundle grenade like a hand grenade. Its
+	 * explosive class is the hand grenade's, so objectives that ask for
+	 * satchel or dynamite do not react to it. */
+	{ MOD_VG_PPSH,                            WP_VG_PPSH,              qtrue,     qfalse,     WEAPON_CLASS_FOR_MOD_NO,        qfalse,      "was killed by",             VG_N_("'s PPSh"),                 "killed himself",                        NULL,                                     "MOD_VG_PPSH",                            SK_LIGHT_WEAPONS,                            3.f,             0.f,             {5.f, 3.f, 3.f, 3.f}, qtrue,       "",                    2,            WS_VG_PPSH},
+	{ MOD_VG_BUNDLE,                          WP_VG_BUNDLE,            qfalse,    qtrue,      WEAPON_CLASS_FOR_MOD_EXPLOSIVE, qfalse,      "was exploded by",           VG_N_("'s bundle grenade"),       "dove on his own grenade",               NULL,                                     "MOD_VG_BUNDLE",                          SK_LIGHT_WEAPONS,                            3.f,             3.f,             {0.f, 0.f, 0.f, 0.f}, qfalse,      "hand grenade",        3,            WS_VG_BUNDLE},
 };
 
 // *INDENT-ON*
@@ -2471,6 +2490,28 @@ gitem_t bg_itemlist[] =
 		IT_TEAM,
 		WP_NONE,
 		PW_BLUEFLAG,
+#ifdef CGAMEDLL
+		{ 0, { 0 }, { 0 } },
+#endif
+	},
+	/* VanguardMod fun mode: the PPSh as an item, so it can be dropped
+	 * and picked up. The model and the icon come from its weapon file. */
+	{
+		ITEM_WEAPON_VG_PPSH,
+		"weapon_vg_ppsh",
+		"sound/misc/w_pkup.wav",
+		{
+			"models/weapons2/sten/sten.md3",
+			"models/weapons2/sten/v_sten.md3",
+			0
+		},
+		"icons/iconw_sten_1",    // icon
+		"icons/ammo2",           // ammo icon
+		"PPSh",                  // pickup
+		30,
+		IT_WEAPON,
+		WP_VG_PPSH,
+		PW_NONE,
 #ifdef CGAMEDLL
 		{ 0, { 0 }, { 0 } },
 #endif
@@ -4717,7 +4758,9 @@ const weap_ws_t aWeaponInfo[WS_MAX] =
 	{ qtrue,  "SGRN", "Scp.Garand" },  // 24 WS_GARAND
 	{ qtrue,  "SK43", "Scp.K43"    },  // 25 WS_K43
 	{ qtrue,  "MP34", "MP 34"      },  // 26 WS_MP34
-	{ qfalse, "SRNG", "Syringe"    }   // 27 WS_SYRINGE
+	{ qfalse, "SRNG", "Syringe"    },  // 27 WS_SYRINGE
+	{ qtrue,  "PPSH", "PPSh"       },  // 28 WS_VG_PPSH (VanguardMod fun mode)
+	{ qfalse, "BNDL", "Bundle Gr." }   // 29 WS_VG_BUNDLE (VanguardMod fun mode)
 };
 
 /**

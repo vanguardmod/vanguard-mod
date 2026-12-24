@@ -35,6 +35,7 @@
 #include "g_local.h"
 #include "g_vg_cup.h"   /* VanguardMod v0.24.0: knife round respawn rule */
 #include "g_vanguard.h"        /* vg_Fun_GetInt + vg_fun (v0.7.1 falldamage) */
+#include "g_vg_fun_arsenal.h"  /* VanguardMod: PPSh, bundle grenade */
 #include "g_vg_fun_venom.h"    /* VanguardMod: fun-mode Venom safety net */
 #include "g_vg_fun_tripmine.h" /* VanguardMod: fun-mode trip mine give/strip (v0.15.0) */
 #include "g_vg_fun_hns.h"      /* VanguardMod: Hide 'n Seek freeze, speed, respawn (v0.16.0) */
@@ -1833,6 +1834,8 @@ void ClientThink_real(gentity_t *ent)
 		 * default) while vg_fun_tripmines is on, take it away when not
 		 * (g_vg_fun_tripmine.c). One bit test in cup mode. */
 		vg_FunTripmine_ClientThink(ent);
+		/* PPSh, bundle grenade: refill and safety net (g_vg_fun_arsenal.c). */
+		vg_FunArsenal_ClientThink(ent);
 	}
 }
 

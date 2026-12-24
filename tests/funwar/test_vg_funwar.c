@@ -110,6 +110,8 @@ static void testParse(void)
 	      && vg_WW_Mode(VG_WW_VENOM)->flags == 0, "venom row: own weapon, no flags");
 	check(vg_WW_Parse("sten", &known) == VG_WW_STEN && known == 1 && vg_WW_Parse("mp34", NULL) == VG_WW_STEN
 	      && vg_WW_Mode(VG_WW_STEN)->weapon == VG_WWW_STEN && vg_WW_Mode(VG_WW_STEN)->flags == 0, "sten war");
+	check(vg_WW_Parse("ppsh", &known) == VG_WW_PPSH && known == 1 && vg_WW_Parse("PPSh41", NULL) == VG_WW_PPSH
+	      && vg_WW_Mode(VG_WW_PPSH)->weapon == VG_WWW_PPSH && vg_WW_Mode(VG_WW_PPSH)->flags == 0, "ppsh war");
 	/* Names. */
 	check(!strcmp(vg_WW_Name(VG_WW_NONE), "off") && !strcmp(vg_WW_Name(-1), "off")
 	      && !strcmp(vg_WW_Name(VG_WW_COUNT), "off"), "out-of-range name is off");

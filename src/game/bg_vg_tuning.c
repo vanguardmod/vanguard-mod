@@ -37,6 +37,7 @@ static const vg_dmgGroupDef_t vg_tu_groups[VG_DG_COUNT] =
 	{ "vg_fun_dmg_fg42scope", NULL,                      VG_RF_GUNS     },
 	{ "vg_fun_dmg_pistol",    NULL,                      VG_RF_GUNS     },
 	{ "vg_fun_dmg_smg",       NULL,                      VG_RF_GUNS     },
+	{ "vg_fun_dmg_ppsh",      NULL,                      VG_RF_GUNS     },
 	{ "vg_fun_dmg_mg",        NULL,                      VG_RF_GUNS     },
 	{ "vg_fun_dmg_emplaced",  NULL,                      VG_RF_GUNS     },
 	{ "vg_fun_dmg_rifle",     NULL,                      VG_RF_GUNS     },
@@ -90,20 +91,9 @@ float vg_TU_Radius(float radius, int stock, int custom)
 	return radius < 1.0f ? 1.0f : radius;   /* the callers divide by it */
 }
 
-int vg_TU_Headshot(int body, int stockHead, int min, float ratio, int stockMin)
+int vg_TU_Headshot(int stockHead, int min)
 {
-	int r;
-
-	if (min <= 0 && ratio <= 0.0f)
-	{
-		return stockHead;
-	}
-	r = ratio > 0.0f ? (int)((float)body * ratio) : stockHead;
-	if (min <= 0)
-	{
-		min = stockMin;
-	}
-	return r < min ? min : r;
+	return (min > 0 && stockHead < min) ? min : stockHead;
 }
 
 int vg_TU_Reflect(int damage, float factor)

@@ -99,12 +99,11 @@ int main(void)
 	check(vg_TU_Radius(300.0f, 300, 0) == 1.0f, "radius never 0 (callers divide by it)");
 
 	/* headshots: legacy detection has a minimum of 50, the hit regions none */
-	check(vg_TU_Headshot(18, 50, 0, 0.0f, 50) == 50 && vg_TU_Headshot(18, 36, 0, 0.0f, 0) == 36, "stock headshots");
-	check(vg_TU_Headshot(18, 50, 80, 0.0f, 50) == 80, "own minimum");
-	check(vg_TU_Headshot(50, 100, 80, 0.0f, 50) == 100, "own minimum only lifts weak hits");
-	check(vg_TU_Headshot(50, 100, 0, 3.0f, 50) == 150, "own multiplier");
-	check(vg_TU_Headshot(18, 50, 0, 1.0f, 50) == 50, "own multiplier keeps the stock minimum");
-	check(vg_TU_Headshot(18, 50, 1, 1.0f, 50) == 18, "both set");
+	/* 50 = the old hit detection, 36 = the hit regions with 2.0 */
+	check(vg_TU_Headshot(50, 0) == 50 && vg_TU_Headshot(36, 0) == 36, "stock headshots");
+	check(vg_TU_Headshot(0, 0) == 0 && vg_TU_Headshot(36, -5) == 36, "off means untouched");
+	check(vg_TU_Headshot(50, 80) == 80 && vg_TU_Headshot(36, 80) == 80, "own minimum");
+	check(vg_TU_Headshot(100, 80) == 100, "own minimum only lifts weak hits");
 
 	/* reflection */
 	check(vg_TU_Reflect(18, 0.0f) == 0 && vg_TU_Reflect(0, 1.0f) == 0, "nothing comes back");

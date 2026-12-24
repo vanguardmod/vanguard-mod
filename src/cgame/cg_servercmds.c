@@ -43,6 +43,7 @@
  */
 
 #include "cg_local.h"
+#include "cg_vg_arsenal.h" /* VanguardMod PPSh: tables follow CS_VG_FUN */
 #include "cg_vg_admin.h"   /* VanguardMod admin menu protocol */
 #include "cg_vg_throwknife.h" /* VanguardMod throwing knives: weapon-stats tail */
 #include "cg_vg_dogtags.h" /* VanguardMod dog tag stats: vgdt command, weapon-stats tail */
@@ -1051,6 +1052,7 @@ static void CG_ConfigStringModified(void)
 		/* VanguardMod v0.22.0: the map clock ("vgt") may have changed.
 		 * Everything else in CS_VG_FUN is read on demand. */
 		CG_VgMapClockApply();
+		vg_CG_ArsenalConfig();   /* PPSh: weapon and class table (cg_vg_arsenal.c) */
 		break;
 	case CS_MUSIC:
 		CG_StartMusic();

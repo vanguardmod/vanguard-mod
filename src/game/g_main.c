@@ -39,6 +39,7 @@
  */
 
 #include "g_local.h"
+#include "g_vg_fun_arsenal.h"   /* VanguardMod: PPSh, bundle grenade */
 #include "g_vg_cup.h"   /* VanguardMod v0.24.0: knife round + map veto (vg_Cup_*) */
 
 #ifdef FEATURE_OMNIBOT
@@ -5120,6 +5121,7 @@ void G_RunFrame(int levelTime)
 	/* Group C fun features (sprees, insanity, crazy gravity, ...):
 	 * same per-frame cache refresh, plus the crazy-gravity timer. */
 	vg_FunC_Refresh();
+	vg_FunArsenal_Refresh();   /* PPSh, bundle grenade (g_vg_fun_arsenal.c) */
 	vg_Tune_Refresh();   /* weapon damage, medic, cabinets, ... (g_vg_tuning.c) */
 	/* Fun group A (items & classes, g_vg_fun_a.c): same per-frame cache. */
 	vg_FunA_Refresh();

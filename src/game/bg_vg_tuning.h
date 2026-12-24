@@ -49,6 +49,7 @@ typedef enum
 	VG_DG_FG42SCOPE,   /* FG42 through the scope                            */
 	VG_DG_PISTOL,      /* Luger, Colt, silenced and akimbo                  */
 	VG_DG_SMG,         /* MP40, Thompson                                    */
+	VG_DG_PPSH,        /* the fun mode PPSh (vg_fun_ppsh)                   */
 	VG_DG_MG,          /* the soldier's mobile MG42 / Browning              */
 	VG_DG_EMPLACED,    /* fixed and tank-mounted MGs                        */
 	VG_DG_RIFLE,       /* K43, Garand, Kar98, Carbine without a scope       */
@@ -115,13 +116,16 @@ float vg_TU_Radius(float radius, int stock, int custom);
 
 /**
  * @brief Damage of a headshot.
- * @param body       damage before the headshot rule
- * @param stockHead  what the running hit detection makes of it
- * @param min        vg_fun_headshot_min (<= 0: keep the stock minimum)
- * @param ratio      vg_fun_headshot_ratio (<= 0: keep the stock multiplier)
- * @param stockMin   the minimum the running hit detection knows (0 = none)
+ *
+ * Only a minimum. The multiplier has its own setting already,
+ * vanguard_dmg_head of the hit regions; a second one here would only
+ * make the two contradict each other.
+ *
+ * @param stockHead  what the running hit detection makes of it (already
+ *                   with its own multiplier and minimum)
+ * @param min        vg_fun_headshot_min (<= 0: stockHead stays as it is)
  */
-int vg_TU_Headshot(int body, int stockHead, int min, float ratio, int stockMin);
+int vg_TU_Headshot(int stockHead, int min);
 
 /** @brief Damage that comes back to the shooter, 0 = none. */
 int vg_TU_Reflect(int damage, float factor);

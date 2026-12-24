@@ -80,6 +80,15 @@ endif()
 if(BUILD_SERVER_MOD)
 	add_library(qagame MODULE ${QAGAME_SRC})
 	target_link_libraries(qagame qagame_libraries mod_libraries)
+	# VANGUARDMOD: vg_download answers download requests in a thread of its
+	# own (g_vg_download_net.c). Only what the system brings along.
+	if(WIN32)
+		target_link_libraries(qagame ws2_32)
+	else()
+		find_package(Threads REQUIRED)
+		target_link_libraries(qagame ${CMAKE_THREAD_LIBS_INIT})
+	endif()
+	# END VANGUARDMOD
 	etl_enforce_linux_mod_no_undefined(qagame)
 
 	if(FEATURE_LUASQL AND FEATURE_DBMS)

@@ -187,6 +187,12 @@ If you run a non-pure server (`sv_pure 0`), connected clients still
 need the loose binaries on their end. Most admins should leave
 `sv_pure 1` as-is.
 
+## Fast downloads
+
+Players load missing maps and the mod from your server. `vg_download 1` lets the
+server hand them out at full speed without a web space; the game port has to be
+open for TCP too. See [DOWNLOADS.md](DOWNLOADS.md).
+
 ## Cup / competitive configuration
 
 VanguardMod ships multi-region damage and a strict-hitbox toggle.

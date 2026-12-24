@@ -44,6 +44,7 @@
 #include "g_vg_ext.h"   /* VanguardMod: neutral extension-hook call sites */
 #include "vg_banlist_game.h"   /* VanguardMod: vg_banlist_status / vg_banlist_refresh */
 #include "g_vanguard.h"           /* vg_Fun_PrintStatus (v0.7.0) */
+#include "g_vg_download.h"   /* VanguardMod: vg_downloads */
 
 #ifdef FEATURE_OMNIBOT
 #include "g_etbot_interface.h"
@@ -2815,6 +2816,7 @@ static consoleCommandTable_t consoleCommandTable[] =
 	{ "vg_banlist_status",          VG_Banlist_StatusCmd          },
 	{ "vg_banlist_refresh",         VG_Banlist_RefreshCmd         },
 	{ "vg_status",                  Svcmd_VG_Status_f             },
+	{ "vg_downloads",               vg_Download_StatusCmd         },
 	/* VanguardMod fun group D: developer test driver for play dead,
 	 * poison and dog tags (needs developer 1, g_vg_fun_d.c). */
 	{ "vg_fund_test",               vg_FunD_TestCmd               },

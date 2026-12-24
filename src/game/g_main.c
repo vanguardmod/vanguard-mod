@@ -62,6 +62,7 @@
 #include "vg_banlist_game.h"   /* VanguardMod: signed global ban list (public feature) */
 #include "g_vanguard.h"
 #include "g_vg_rules.h"   /* VanguardMod: small play rules */
+#include "g_vg_download.h"   /* VanguardMod: downloads from the game server itself */
 #include "g_vg_house.h"   /* VanguardMod: house rules of a server */
 #include "g_vg_house_core.h"
 #include "g_vg_fun_tripmine.h"   /* VanguardMod v0.15.0: trip mine hint + pause */
@@ -2179,6 +2180,9 @@ void G_InitGame(int levelTime, int randomSeed, int restart, int etLegacyServer, 
 	vg_Censor_Init();
 	/* House rules of the server (g_vg_house.c), for the same reason. */
 	vg_House_Init();
+	/* Downloads from the game server itself (vg_download): early, players
+	 * whose download ran over the map change are waiting. */
+	vg_Download_Init();
 
 	/* VanguardMod v0.6.1: Phase 7.3 diagnostics-foundation log.
 	 * vanguard_diag_movement is registered through gameCvarTable in
@@ -2294,6 +2298,10 @@ void G_ShutdownGame(int restart)
 
 	/* VanguardMod: Phase 7.2 netcode profile teardown. */
 	vg_Netcode_Shutdown();
+
+	/* VanguardMod vg_download: the thread must be gone before the engine
+	 * unloads this library. Last, so that downloads pause only shortly. */
+	vg_Download_Shutdown(restart);
 }
 
 //===================================================================
@@ -5106,6 +5114,8 @@ void G_RunFrame(int levelTime)
 	vg_Censor_Frame();
 	/* VanguardMod house rules: settings, limits, notices. */
 	vg_House_Frame();
+	/* VanguardMod vg_download: files, address, log. */
+	vg_Download_Frame();
 
 	/* VanguardMod v0.7.1.1 (Phase 10 perf): rate-limited stats summary.
 	 * When vanguard_perf_stats is set, emits one VG_Perf line per

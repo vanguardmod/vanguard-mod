@@ -7,6 +7,8 @@ in sync. For server admins, FastDL itself is explained in the manual
 (chapter "Installation", section "FastDL") and in the
 [Pterodactyl egg README](https://github.com/vanguardmod/vanguard-egg#fastdl-fast-downloads).
 
+A server can also do without a web space: [DOWNLOADS.md](DOWNLOADS.md).
+
 ## What runs where
 
 | Workflow | Trigger | Does |

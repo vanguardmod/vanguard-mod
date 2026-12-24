@@ -132,6 +132,14 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
 - **Dynamite list on the screen** (`vg_fun_dynamite_timer`, player side
   `cg_vgDynamite`): where dynamite ticks and how long still. *Deutsch:*
   Anzeige, wo Dynamit liegt und wie lange es noch braucht.
+- **Fast downloads without a web space** (`vg_download 1`): the game server hands
+  out missing maps and the mod itself, at full speed, to every ET: Legacy and
+  ET 2.60b player. Speed and number of downloads can be limited; a FastDL web
+  space stays possible. Off by default. See [DOWNLOADS.md](DOWNLOADS.md).
+  *Deutsch:* Schnelle Downloads ohne Webspace: Der Spielserver gibt fehlende
+  Karten und den Mod selbst mit vollem Tempo heraus. Tempo und Anzahl sind
+  einstellbar, ein FastDL geht weiterhin. Ab Werk aus. Siehe
+  [DOWNLOADS.de.md](DOWNLOADS.de.md).
 - **House rules for your server** (see [ADMIN.md](ADMIN.md#house-rules)):
   private messages, limits for renames, `/ignore` and players per address, a
   kick for hitting team mates, XP that starts over or wears off, blocked and

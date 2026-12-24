@@ -60,6 +60,7 @@ qboolean vg_FunVenom_Allowed(void);
 #include "bg_vg_funwar.h"   /* VanguardMod: weapon-war mode table (shared with qagame) */
 #include "bg_vg_zombie.h"     /* VanguardMod: Zombie mode jump height ("vgz", shared with qagame) */
 #include "bg_vg_trickjump.h"  /* VanguardMod: Trickjump unlimited sprint ("vgt", shared with qagame) */
+#include "bg_vg_rules.h"      /* VanguardMod: small play rules */
 #include "bg_vg_tuning.h"     /* VanguardMod: vg_fun_stamina (vg_TU_StaminaGain) */
 #include "bg_vg_funmove.h"    /* VanguardMod: fun air control + crouch slide ("vgmv", shared with qagame) */
 #include "bg_vg_throwknife.h" /* VanguardMod: throwing knives, charge and timing */
@@ -283,6 +284,40 @@ static qboolean vg_pm_fun_on(const char *name)
 #ifndef CGAMEDLL
 int vg_Tune_StaminaPercent(void);   /* g_vg_tuning.c (bg_ files do not include g_vanguard.h) */
 #endif
+
+/** @brief VanguardMod: the small play rules pmove predicts (bg_vg_rules.h). */
+#ifdef CGAMEDLL
+const vg_rulesPm_t *vg_CG_RulesPm(void);   /* cg_vg_arsenal.c */
+#define vg_pm_rules() vg_CG_RulesPm()
+#else
+const vg_rulesPm_t *vg_Rules_Pm(void);     /* g_vg_rules.c */
+#define vg_pm_rules() vg_Rules_Pm()
+#endif
+
+/**
+ * @brief VanguardMod fun mode: weapon after the satchel went off
+ *        (vg_fun_satchel_switch): the main weapon, stock is WP_SATCHEL.
+ */
+static weapon_t vg_pm_after_satchel(void)
+{
+	/* What the player does not have is skipped, so the order only matters
+	 * for a covert ops who picked up a second gun. */
+	static const weapon_t guns[] =
+	{
+		WP_VG_PPSH, WP_MP34, WP_STEN, WP_FG42, WP_K43, WP_GARAND, WP_MP40, WP_THOMPSON,
+		WP_KAR98, WP_CARBINE
+	};
+	int i;
+
+	for (i = 0; vg_pm_rules()->satchelSwitch && i < (int)(sizeof(guns) / sizeof(guns[0])); i++)
+	{
+		if (COM_BitCheck(pm->ps->weapons, guns[i]))
+		{
+			return guns[i];
+		}
+	}
+	return WP_SATCHEL;
+}
 
 /**
  * @brief VanguardMod fun mode: stamina recharge in percent (vg_fun_stamina).
@@ -1446,6 +1481,12 @@ static qboolean PM_CheckJump(void)
 
 	// no jumpin when prone
 	if (pm->ps->eFlags & EF_PRONE)
+	{
+		return qfalse;
+	}
+
+	/* VanguardMod fun mode: vg_fun_jump_stamina, 0 = stock. */
+	if (vg_pm_rules()->jumpStamina > 0 && pm->ps->stats[STAT_SPRINTTIME] < (int)(SPRINTTIME * vg_pm_rules()->jumpStamina / 100))
 	{
 		return qfalse;
 	}
@@ -4653,6 +4694,13 @@ static void PM_Weapon(void)
 	static int weaponstate_last = -1;
 #endif
 
+	/* VanguardMod fun mode: vg_fun_smg_rate for the hand-held SMGs; the
+	 * PPSh has a rate of its own on top. */
+	if (vg_pm_rules()->smgRate != 100 && (GetWeaponTableData(pm->ps->weapon)->type & WEAPON_TYPE_SMG))
+	{
+		addTime = vg_RL_ShotTime(addTime, vg_pm_rules()->smgRate);
+	}
+
 	// don't allow attack until all buttons are up
 	if (pm->ps->pm_flags & PMF_RESPAWNED)
 	{
@@ -4982,6 +5030,11 @@ static void PM_Weapon(void)
 		if (pm->ps->weapon == WP_VG_TRIPMINE)
 		{
 			coeff = vg_TM_ChargeCoeff(vg_pm_cvar_int("vg_fun_tripmines_charge", 50), index);
+		}
+		/* VanguardMod fun mode: vg_fun_adrenaline_charge. */
+		else if (pm->ps->weapon == WP_MEDIC_ADRENALINE && vg_pm_rules()->adrenalineCharge != 100)
+		{
+			coeff = coeff * vg_pm_rules()->adrenalineCharge / 100.f;
 		}
 
 		switch (GetWeaponTableData(pm->ps->weapon)->skillBased)
@@ -6655,9 +6708,13 @@ void PmoveSingle(pmove_t *pmove)
 	{
 		if (!(pm->ps->ammoclip[WP_SATCHEL_DET]))
 		{
-			PM_BeginWeaponChange(WP_SATCHEL_DET, WP_SATCHEL, qtrue);
+			/* VanguardMod fun mode: vg_fun_satchel_switch - the main weapon
+			 * instead of the next satchel. */
+			weapon_t next = vg_pm_after_satchel();
+
+			PM_BeginWeaponChange(WP_SATCHEL_DET, next, qtrue);
 #ifdef CGAMEDLL
-			cg.weaponSelect             = WP_SATCHEL;
+			cg.weaponSelect             = next;
 			cg.weaponSelectDuringFiring = (pm->ps->weaponstate == WEAPON_FIRING) ? cg.time : 0;
 #endif // CGAMEDLL
 		}

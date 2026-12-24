@@ -40,6 +40,7 @@
  */
 
 #include "cg_local.h"
+#include "cg_vg_extras.h"   /* VanguardMod: cg_vgEffectDistance */
 #include "cg_vg_venom.h"   /* VanguardMod: fun-mode Venom barrels */
 #include "cg_vg_hns.h"     /* VanguardMod: Hide 'n Seek hider cam zoom on the wheel (v0.17.1) */
 #include "cg_vg_ads.h"     /* VanguardMod: fun aim down sights, view weapon to its sights */
@@ -6293,6 +6294,13 @@ void CG_Bullet(int weapon, vec3_t end, int sourceEntityNum, int targetEntityNum)
 				}
 			}
 		}
+	}
+
+	/* VanguardMod: cg_vgEffectDistance - no marks, smoke and splashes that
+	 * far away. The tracer above is drawn in any case. */
+	if (!flesh && !CG_VG_EffectVisible(end))
+	{
+		return;
 	}
 
 	VectorSubtract(end, start, dir);

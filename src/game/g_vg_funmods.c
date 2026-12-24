@@ -76,6 +76,7 @@
 
 #include "g_local.h"
 #include "g_vanguard.h"
+#include "g_vg_rules.h"   /* VanguardMod: small play rules */
 #include "g_vg_fun_arsenal.h"     /* PPSh and bundle grenade: info line */
 #include "g_vg_fun_venom.h"       /* Venom war weapon, gate and info line (v0.14.0) */
 #include "g_vg_fun_tripmine.h"    /* trip mine info line (v0.15.0) */
@@ -371,9 +372,10 @@ void vg_FunGoomba_Check(gentity_t *ent, int preGroundEntityNum, float preVelocit
 	if (!victim->inuse || !victim->client || victim == ent || victim->health <= 0
 	    || (victim->client->ps.pm_type != PM_NORMAL && victim->client->ps.pm_type != PM_FREEZE)
 	    || victim->client->sess.sessionTeam == TEAM_SPECTATOR
-	    || OnSameTeam(ent, victim))
+	    || (OnSameTeam(ent, victim) && !vg_Rule(VG_RL_GOOMBA_TEAM)))
 	{
-		/* Teammates are simply stood on, as in the stock game. */
+		/* Teammates are simply stood on, as in the stock game, unless
+		 * vg_fun_goomba_team is on (then friendly fire decides). */
 		return;
 	}
 
@@ -381,6 +383,11 @@ void vg_FunGoomba_Check(gentity_t *ent, int preGroundEntityNum, float preVelocit
 	if (damage < 1)
 	{
 		damage = 1;
+	}
+
+	if (vg_Rule(VG_RL_GOOMBA_GIB))
+	{
+		damage = GIB_DAMAGE(victim->health);
 	}
 
 	/* Impact point: top of the victim's box (his head). dir NULL =
@@ -1062,9 +1069,11 @@ int vg_FunDamage_Final(gentity_t *targ, gentity_t *attacker, int mod, int take, 
 		return 0;
 	}
 
-	if (s_fm.instagib && take > 0 && !OnSameTeam(targ, attacker) && take < targ->health)
+	if (s_fm.instagib && take > 0 && !OnSameTeam(targ, attacker))
 	{
-		take = targ->health;
+		/* vg_fun_instagib_damage: 0 = just lethal, 400 also gibs. */
+		take = MAX(take, vg_Rule(VG_RL_INSTAGIB_DAMAGE));
+		take = MAX(take, targ->health);
 	}
 
 	return take;
@@ -1639,6 +1648,7 @@ static void vg_FM_BuildActiveList(char *buf, int size)
 	vg_Tune_AddInfo(buf, size);
 	vg_Zones_AddInfo(buf, size);
 	vg_FunArsenal_AddInfo(buf, size);
+	vg_Rules_AddInfo(buf, size);
 	/* Fun group A (items & classes): appends its own entries. */
 	vg_FunA_AddInfo(buf, size);
 

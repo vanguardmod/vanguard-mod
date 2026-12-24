@@ -37,6 +37,11 @@
 #include "cg_local.h"
 #include "cg_vg_arsenal.h"
 #include "../game/bg_vg_arsenal_table.h"
+#include "../game/bg_vg_rules.h"
+
+/* The small play rules pmove predicts with (bg_vg_rules.h). Filled by
+ * vg_CG_ArsenalConfig before the first predicted frame. */
+static vg_rulesPm_t s_rules = { 100, 0, 100, 0, 0 };
 
 void vg_CG_ArsenalConfig(void)
 {
@@ -44,7 +49,14 @@ void vg_CG_ArsenalConfig(void)
 
 	/* No key (cup, off, other server) = switched off. */
 	vg_PP_Unpack(Info_ValueForKey(CG_ConfigString(CS_VG_FUN), VG_PP_CS_KEY), &p);
+	vg_RL_PmUnpack(Info_ValueForKey(CG_ConfigString(CS_VG_FUN), VG_RL_CS_KEY), &s_rules);
+	vg_BG_SmgApply(s_rules.smgChoice);
 	vg_BG_PpshApply(&p);
+}
+
+const vg_rulesPm_t *vg_CG_RulesPm(void)
+{
+	return &s_rules;
 }
 
 const char *vg_CG_ArsenalWeapFile(const char *name)

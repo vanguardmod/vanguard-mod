@@ -799,7 +799,7 @@ void vg_FunC_CarryAdrenaline(gclient_t *client)
  *       vg_fun_nocharge_firesupport): the cached setting, the entity
  *       guard, and the four team counters of g_weapon.c in ms (a call is
  *       refused while its counter is above 60000).
- *   vg_funtest tp <slot> <x> <y> <z> [yaw]
+ *   vg_funtest tp <slot> <x> <y> <z> [yaw] [pitch]
  *       teleport a living player (v0.15.0, for the trip mine rig test:
  *       bots cannot be told to walk into a wire, so the test puts an
  *       enemy / a teammate bot right onto it). The stock
@@ -963,7 +963,7 @@ void vg_FunC_TestCmd(void)
 	}
 	if (!Q_stricmp(sub, "tp"))
 	{
-		char   a5[16];
+		char   a5[16], a6[16];
 		vec3_t org, ang;
 
 		trap_Argv(6, a5, sizeof(a5));
@@ -971,14 +971,35 @@ void vg_FunC_TestCmd(void)
 		if (victim < 0 || victim >= MAX_CLIENTS || !g_entities[victim].inuse || !g_entities[victim].client
 		    || g_entities[victim].health <= 0 || !a4[0])
 		{
-			G_Printf("vg_funtest: tp <slot> <x> <y> <z> [yaw]: bad slot, dead player or missing coordinates\n");
+			G_Printf("vg_funtest: tp <slot> <x> <y> <z> [yaw] [pitch]: bad slot, dead player or missing coordinates\n");
 			return;
 		}
 		VectorSet(org, (float)Q_atof(a2), (float)Q_atof(a3), (float)Q_atof(a4));
-		VectorSet(ang, 0.f, a5[0] ? (float)Q_atof(a5) : g_entities[victim].client->ps.viewangles[YAW], 0.f);
+		trap_Argv(7, a6, sizeof(a6));
+		VectorSet(ang, (float)Q_atof(a6), a5[0] ? (float)Q_atof(a5) : g_entities[victim].client->ps.viewangles[YAW], 0.f);
 		G_LogPrintf("VG_FunTest: tp client=%d pos=(%.0f %.0f %.0f)\n", victim, (double)org[0], (double)org[1], (double)org[2]);
 		TeleportPlayer(&g_entities[victim], org, ang);
 		return;
 	}
-	G_Printf("usage: vg_funtest hurt <victim> <attacker> <damage> [mod] | kill <slot> | show <slot|all> | fire | tp <slot> <x> <y> <z> [yaw] | trigger <scriptname> <trigger>   (sv_cheats 1)\n");
+	if (!Q_stricmp(sub, "weapons"))
+	{
+		/* What the loadout rules (g_vg_rules.c) left him with. */
+		victim = Q_atoi(a1);
+		if (victim < 0 || victim >= MAX_CLIENTS || !g_entities[victim].inuse || !g_entities[victim].client)
+		{
+			G_Printf("vg_funtest: weapons <slot>: bad slot\n");
+			return;
+		}
+		G_Printf("vg_funtest: weapons %d:", victim);
+		for (mod = 1; mod < WP_NUM_WEAPONS; mod++)
+		{
+			if (COM_BitCheck(g_entities[victim].client->ps.weapons, mod))
+			{
+				G_Printf(" %d", mod);
+			}
+		}
+		G_Printf("\n");
+		return;
+	}
+	G_Printf("usage: vg_funtest weapons <slot> | hurt <victim> <attacker> <damage> [mod] | kill <slot> | show <slot|all> | fire | tp <slot> <x> <y> <z> [yaw] [pitch] | trigger <scriptname> <trigger>   (sv_cheats 1)\n");
 }

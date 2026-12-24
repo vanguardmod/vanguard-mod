@@ -522,6 +522,11 @@ msgstr ""
 
 #. vg_Tr
 #: src/game/g_vg_admin.c
+msgid "^3!admintest:^7 you are hidden; your level is {1}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin.c
 msgid "^3!time:^7 server time {1}-{2}-{3} {4}:{5}:{6} (local), {7} UTC"
 msgstr ""
 
@@ -1537,6 +1542,11 @@ msgstr ""
 
 #. vg_Tr
 #: src/game/g_vg_admin_cmds.c
+msgid "who is on a kill streak right now"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
 msgid "list the stored players: id, level, last visit, name"
 msgstr ""
 
@@ -1778,6 +1788,11 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_admin_more.c
 msgid "most damage: ^2{1}^7 by {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_more.c
+msgid "most kills without dying: ^2{1}^7 by {2}"
 msgstr ""
 
 #. vg_Tr
@@ -4736,6 +4751,156 @@ msgid "^7Fun mode: ^3{1}^7 (details: /vg_funinfo)"
 msgstr ""
 
 #. vg_Tr
+#: src/game/g_vg_house.c
+msgid "You cannot change your name while muted"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "You cannot change your name again on this map"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "You cannot ignore more players on this map"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "Private messages are off on this server"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "Nobody wrote to you yet"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "usage: /m <player> <text>, /mt <team mate> <text>, /r <text> to answer"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "No player to write to"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "This server has no menu of its own"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "Hits: {1}, of these on team mates: {2} ({3} percent)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "^3!spree:^7 kills since the last death (best of this map)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "^3!spree:^7 nobody is on a streak right now"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "  you: {1} ({2})"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "This vote is possible in {1} seconds"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "You can call your next vote in {1} seconds"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "Votes: Axis {1} yes, {2} no; Allies {3} yes, {4} no"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "You may not call this vote"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "This server has no votes of its own"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "The votes of this server (callvote custom <name>):"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "Your mute ends in {1} minutes"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "{1}^7 found a landmine"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "{1}^7 found {2} landmines"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "{1}^7 built: {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "{1}^7 planted dynamite: {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "{1}^7 defused the dynamite: {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "{1}^7 destroyed: {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "{1}^7 was gibbed by {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "You reached {1} XP - your XP start again from 0"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "Your XP will be reset at {1} XP"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "The teams are uneven: {1} Axis, {2} Allies"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_house.c
+msgid "The teams are uneven: {1} Allies, {2} Axis"
+msgstr ""
+
+#. vg_Tr
 #: src/game/g_vg_link.c
 msgid "Account linking is disabled on this server."
 msgstr ""
@@ -6451,6 +6616,46 @@ msgid "Zombie"
 msgstr ""
 
 #. vg_Tr
+#: src/game/g_vg_rules.c
+msgid "Soldiers need a heavy weapon on this server"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_rules.c
+msgid "You are poisoned - ^3/kill^7 is disabled."
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_rules.c
+msgid "You used all your ^3/kill^7 on this map"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_rules.c
+msgid "^3/kill^7 is off on this server"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_rules.c
+msgid "You can't drop the objective again in this life"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_rules.c
+msgid "{1}^7 blocked an airstrike of {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_rules.c
+msgid "{1}^7 was revived by {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_rules.c
+msgid "{1} small rules changed"
+msgstr ""
+
+#. vg_Tr
 #: src/game/g_vg_throwknife.c
 msgid "^7Throwing knives: ^3{1}^7/{2}"
 msgstr ""
@@ -6493,6 +6698,16 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_tuning.c
 msgid "stamina recharge x{1}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_weapon.c
+msgid "Only the engineer who planted this mine can defuse it"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_weapon.c
+msgid "Your own dynamite cannot be defused on this server"
 msgstr ""
 
 #: etmain/ui/changelog.menu
@@ -11317,6 +11532,26 @@ msgstr ""
 
 #: src/cgame/cg_vg_duel.c
 msgid "no duel was finished on this map"
+msgstr ""
+
+#: src/cgame/cg_vg_extras.c
+msgid "Dynamite"
+msgstr ""
+
+#: src/cgame/cg_vg_extras.c
+msgid "Enemy dynamite"
+msgstr ""
+
+#: src/cgame/cg_vg_extras.c
+msgid "SERVER MENU"
+msgstr ""
+
+#: src/cgame/cg_vg_extras.c
+msgid "PRONE"
+msgstr ""
+
+#: src/cgame/cg_vg_extras.c
+msgid "CROUCHED"
 msgstr ""
 
 #, c-format

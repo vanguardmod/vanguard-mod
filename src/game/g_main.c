@@ -60,6 +60,9 @@
 #include "g_vg_ext.h"   /* VanguardMod: neutral extension-hook call sites */
 #include "vg_banlist_game.h"   /* VanguardMod: signed global ban list (public feature) */
 #include "g_vanguard.h"
+#include "g_vg_rules.h"   /* VanguardMod: small play rules */
+#include "g_vg_house.h"   /* VanguardMod: house rules of a server */
+#include "g_vg_house_core.h"
 #include "g_vg_fun_tripmine.h"   /* VanguardMod v0.15.0: trip mine hint + pause */
 #include "g_vg_fun_hns.h"        /* VanguardMod v0.16.0: Hide 'n Seek rounds, blind seekers, timelimit */
 #include "g_vg_mode.h"            /* VanguardMod v0.18.0: game-mode framework, forwards to Hide 'n Seek & later modes */
@@ -1007,6 +1010,9 @@ void G_CheckForCursorHints(gentity_t *ent)
 					if (canPickup)
 					{
 						hintType = HINT_WEAPON;
+						/* VanguardMod fun mode: vg_fun_weapon_ammohint - the
+						 * hint's bar shows how full the weapon is. */
+						hintVal = vg_Rule_AmmoHint(checkEnt, hintVal);
 					}
 					else
 					{
@@ -2170,6 +2176,8 @@ void G_InitGame(int levelTime, int randomSeed, int restart, int etLegacyServer, 
 	/* Word filter (g_vg_censor.c): also before the players come back, their
 	 * names are checked on the way in. */
 	vg_Censor_Init();
+	/* House rules of the server (g_vg_house.c), for the same reason. */
+	vg_House_Init();
 
 	/* VanguardMod v0.6.1: Phase 7.3 diagnostics-foundation log.
 	 * vanguard_diag_movement is registered through gameCvarTable in
@@ -2911,7 +2919,8 @@ void BeginIntermission(void)
 				// check for excluded maps..
 				Q_strncpyz(str, bspptrTmp, strlen(bspptrTmp) + 1);
 				Q_strncpyz(str, Q_StrReplace(str, ".bsp", ""), sizeof(str));
-				if (strstr(g_excludedMaps.string, va(":%s:", str)))
+				/* VanguardMod: vg_mapvote_include beats every other filter. */
+				if (!vg_HS_InList(vg_House_Text(VG_HS_MAPVOTE_INCLUDE), str) && strstr(g_excludedMaps.string, va(":%s:", str)))
 				{
 					bspptrTmp += strlen(bspptrTmp) + 1;
 					continue;
@@ -2936,7 +2945,7 @@ void BeginIntermission(void)
 						}
 					}
 
-					if (!isValid)
+					if (!isValid && !vg_HS_InList(vg_House_Text(VG_HS_MAPVOTE_INCLUDE), str))
 					{
 						bspptrTmp += strlen(bspptrTmp) + 1;
 						continue;
@@ -3026,7 +3035,9 @@ void BeginIntermission(void)
 			}
 
 			// played too recently?
-			if (level.mapvoteinfo[i].lastPlayed != -1 && level.mapvoteinfo[i].lastPlayed <= g_minMapAge.integer)
+			/* VanguardMod: vg_mapvote_include, but never the map just played */
+			if (level.mapvoteinfo[i].lastPlayed != -1 && level.mapvoteinfo[i].lastPlayed <= g_minMapAge.integer
+			    && (level.mapvoteinfo[i].lastPlayed == 0 || !vg_HS_InList(vg_House_Text(VG_HS_MAPVOTE_INCLUDE), level.mapvoteinfo[i].bspName)))
 			{
 				level.sortedMaps[i]         = -1;
 				level.mapvoteinfo[i].zOrder = 0;
@@ -4240,6 +4251,7 @@ void CheckVote(void)
 				G_LogPrintf("Vote Passed: (Y:%d-N:%d) %s (Required:%d, Voting Clients:%d)\n", level.voteInfo.voteYes, level.voteInfo.voteNo, level.voteInfo.voteString, threshold, total);
 			}
 
+			vg_House_VoteEnd(qtrue);   /* VanguardMod: vg_vote_teams */
 			// Perform the passed vote
 			level.voteInfo.vote_fn(NULL, 0, NULL, NULL, qfalse);
 
@@ -4261,6 +4273,7 @@ void CheckVote(void)
 			// same behavior as a no response vote
 			/* VanguardMod: translatable segment (vote results, German polish v0.18.0) */
 			AP(va("cpm \"%s\n\"", vg_Tr("^1Vote FAILED! ^7(^2Y:%d^7-^1N:%d^7) ^7(%s)", level.voteInfo.voteYes, level.voteInfo.voteNo, level.voteInfo.voteString)));
+			vg_House_VoteEnd(qfalse);   /* VanguardMod: vg_vote_teams */
 			G_LogPrintf("Vote Failed: (Y:%d-N:%d) %s (Required:%d, Voting Clients:%d)\n", level.voteInfo.voteYes, level.voteInfo.voteNo, level.voteInfo.voteString, threshold, total);
 		}
 		else if (level.time - level.voteInfo.voteTime >= VOTE_TIME) // timeout, not enough votes
@@ -4268,6 +4281,7 @@ void CheckVote(void)
 			// same behavior as a no response vote
 			/* VanguardMod: translatable segment (vote results, German polish v0.18.0) */
 			AP(va("cpm \"%s\n\"", vg_Tr("^1Vote TIMEOUT! Not enough voters to pass vote ^7(^1%d^7/^2%d^7) ^7(%s)", level.voteInfo.voteYes, threshold, level.voteInfo.voteString)));
+			vg_House_VoteEnd(qfalse);   /* VanguardMod: vg_vote_teams */
 			G_LogPrintf("Vote TIMEOUT! Not enough voters to pass vote (%d/%d) %s\n", level.voteInfo.voteYes, threshold, level.voteInfo.voteString);
 		}
 		else
@@ -5056,6 +5070,8 @@ void G_RunFrame(int levelTime)
 	vg_Admin_Frame(level.time);
 	/* VanguardMod word filter: penalties and settings. */
 	vg_Censor_Frame();
+	/* VanguardMod house rules: settings, limits, notices. */
+	vg_House_Frame();
 
 	/* VanguardMod v0.7.1.1 (Phase 10 perf): rate-limited stats summary.
 	 * When vanguard_perf_stats is set, emits one VG_Perf line per
@@ -5123,6 +5139,8 @@ void G_RunFrame(int levelTime)
 	vg_FunC_Refresh();
 	vg_FunArsenal_Refresh();   /* PPSh, bundle grenade (g_vg_fun_arsenal.c) */
 	vg_Tune_Refresh();   /* weapon damage, medic, cabinets, ... (g_vg_tuning.c) */
+	vg_Rules_Refresh();  /* the small play rules (g_vg_rules.c) */
+	vg_Rules_Frame();
 	/* Fun group A (items & classes, g_vg_fun_a.c): same per-frame cache. */
 	vg_FunA_Refresh();
 	/* v0.25.8: timers of the admin effects (g_vg_fun_fx.c). */

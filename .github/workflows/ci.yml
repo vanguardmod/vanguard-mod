@@ -434,6 +434,30 @@ jobs:
             echo "no 32-bit toolchain on this runner: 64-bit only"
           fi
 
+      - name: Small play rules tests (table, limits, configstring, map settings list)
+        run: |
+          # bg_vg_rules.c is shared by qagame and cgame. C90, 64- and
+          # 32-bit. Docs: docs/VG_FUN_MODE.md.
+          set -euo pipefail
+          tests/rules/run_tests.sh
+          if echo 'int main(void){return 0;}' | cc -m32 -x c - -o /dev/null 2>/dev/null; then
+            CC="cc -m32" tests/rules/run_tests.sh
+          else
+            echo "no 32-bit toolchain on this runner: 64-bit only"
+          fi
+
+      - name: House rules tests (vote times, durations, XP, team hits, settings by players, own menu)
+        run: |
+          # g_vg_house_core.c holds the decisions of g_vg_house.c. C90, 64- and
+          # 32-bit. Docs: docs/ADMIN.md.
+          set -euo pipefail
+          tests/house/run_tests.sh
+          if echo 'int main(void){return 0;}' | cc -m32 -x c - -o /dev/null 2>/dev/null; then
+            CC="cc -m32" tests/house/run_tests.sh
+          else
+            echo "no 32-bit toolchain on this runner: 64-bit only"
+          fi
+
       - name: Tuning core tests (weapon damage, radius, headshots, reflection, stamina, hit sound)
         run: |
           # bg_vg_tuning.c is shared by qagame, pmove and cgame. C90, 64-

@@ -34,6 +34,7 @@
 
 #include "g_local.h"
 #include "g_vanguard.h"  /* VanguardMod: fun-mode skill carry-over (vg_FunC_CarrySpot) */
+#include "g_vg_house.h"   /* VanguardMod: house rules of a server */
 
 /**
  * @brief G_PushMapEntityToBuffer
@@ -1228,7 +1229,11 @@ void G_CheckSpottedLandMines(void)
 											trap_LinkEntity(ent->client->landmineSpotted);
 										}
 
-										G_PopupMessageForMines(ent);
+										/* VanguardMod: vg_mine_notice. */
+										if (vg_House_MineFound(ent))
+										{
+											G_PopupMessageForMines(ent);
+										}
 
 										trap_SendServerCommand(ent - g_entities, "cp \"Landmine revealed\"");
 

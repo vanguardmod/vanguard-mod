@@ -78,6 +78,33 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   that need satchel or dynamite are not touched. Both weapons use stock
   models for now. *Deutsch:* Geballte Ladung gegen Laster für erfahrene
   Soldaten. Beide Waffen nutzen vorerst Original-Modelle.
+- **About sixty small rules to choose from** (see
+  [VG_FUN_MODE.md](VG_FUN_MODE.md#small-play-rules)): own mines and dynamite,
+  blocked airstrikes, uniforms, medic and soldier weapons, fire rate of the
+  sub-machine guns, spare ammo in dropped weapons, `/kill` limits, spawn
+  protection, team change without dying and more. All stock by default.
+  *Deutsch:* rund sechzig kleine Spielregeln zum Einstellen: Minen, Dynamit,
+  Luftangriffe, Uniformen, Waffen von Sanitätern und Soldaten, `/kill`,
+  Spawn-Schutz und mehr. Ab Werk alles wie bisher.
+- **Dynamite list on the screen** (`vg_fun_dynamite_timer`, player side
+  `cg_vgDynamite`): where dynamite ticks and how long still. *Deutsch:*
+  Anzeige, wo Dynamit liegt und wie lange es noch braucht.
+- **House rules for your server** (see [ADMIN.md](ADMIN.md#house-rules)):
+  private messages, limits for renames, `/ignore` and players per address, a
+  kick for hitting team mates, XP that starts over or wears off, blocked and
+  own votes, settings by number of players, notices, a watermark and a menu
+  of your own. All off by default. *Deutsch:* Hausregeln: private
+  Nachrichten, Grenzen gegen Missbrauch, XP-Verfall, eigene Abstimmungen,
+  Einstellungen nach Spielerzahl, Meldungen, Wasserzeichen und ein eigenes
+  Server-Menü. Ab Werk alles aus.
+- **`!spree`** shows who is on a kill streak; the most kills without dying
+  are a map record now. *Deutsch:* `!spree` zeigt Serien, die längste zählt
+  als Kartenrekord.
+- **For the player:** carried weapons after a change (`cg_vgWeaponBar`),
+  crouched / prone (`cg_vgStance`), watch your fireteam from limbo
+  (`cg_vgFollowFireteam`), no far bullet marks (`cg_vgEffectDistance`).
+  *Deutsch:* Waffenleiste, Haltung, Zuschauen beim eigenen Trupp, keine fernen
+  Einschläge.
 - **Word filter** for chat and names (`vg_censor`, `vg_censor_names`), with
   penalties of your choice; also finds disguised words, leaves words like
   "assassin" alone. Off until you give it a list. *Deutsch:* Wort-Filter

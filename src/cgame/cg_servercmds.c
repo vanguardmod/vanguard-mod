@@ -43,6 +43,7 @@
  */
 
 #include "cg_local.h"
+#include "cg_vg_extras.h"   /* VanguardMod: dynamite list */
 #include "cg_vg_arsenal.h" /* VanguardMod PPSh: tables follow CS_VG_FUN */
 #include "cg_vg_admin.h"   /* VanguardMod admin menu protocol */
 #include "cg_vg_throwknife.h" /* VanguardMod throwing knives: weapon-stats tail */
@@ -1473,6 +1474,7 @@ static void CG_MapRestart(void)
 
 	cg.centerPrintTime = 0; // reset centerprint counter so previous messages don't re-appear
 	cg.cursorHintFade  = 0; // reset cursor hint timer
+	CG_VG_Extras_Clear();   // VanguardMod: dynamite list
 	CG_VG_Zones_Clear();    // VanguardMod: the server forgot the danger zones, too
 
 	// Reset complaint system
@@ -3400,6 +3402,11 @@ static void CG_ServerCommand(void)
 	 * written in Lua (src/game/g_vg_lua.c, cg_vg_mode.c). Before the
 	 * hash switch like "vgcon". */
 	if (CG_VG_Mode_ServerCommand(cmd))
+	{
+		return;
+	}
+	/* VanguardMod dynamite list (cg_vg_extras.c). */
+	if (CG_VG_Extras_ServerCommand(cmd))
 	{
 		return;
 	}

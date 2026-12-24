@@ -41,6 +41,7 @@
 
 #include "g_local.h"
 #include "g_vanguard.h"   /* VanguardMod fun-mode hooks: group D (poison, dog tags), group A (vg_fun_pickany, vg_fun_drop) */
+#include "g_vg_rules.h"   /* VanguardMod: small play rules */
 #include "g_vg_fun_hns.h" /* VanguardMod: Hide 'n Seek hiders pick up no weapons (v0.16.0) */
 #include "g_vg_mode.h"            /* VanguardMod v0.18.0: game-mode framework, forwards to Hide 'n Seek & later modes */
 
@@ -412,6 +413,14 @@ gentity_t *G_DropWeapon(gentity_t *ent, weapon_t weapon)
 	//  ent2->item->quantity = client->ps.ammoclip[BG_FindClipForWeapon(weapon)]; // um, modifying an item is not a good idea
 	client->ps.ammoclip[GetWeaponTableData(weapon)->clipIndex] = 0;
 
+	/* VanguardMod fun mode: vg_fun_weapon_dropammo - the spare magazines
+	 * stay with the gun. count2 is unused on items. */
+	if (vg_Rule(VG_RL_DROP_AMMO) && GetWeaponTableData(weapon)->useClip)
+	{
+		ent2->count2                                            = client->ps.ammo[GetWeaponTableData(weapon)->ammoIndex];
+		client->ps.ammo[GetWeaponTableData(weapon)->ammoIndex] = 0;
+	}
+
 #ifdef FEATURE_OMNIBOT
 	Bot_Event_RemoveWeapon(client->ps.clientNum, Bot_WeaponGameToBot(weapon));
 #endif
@@ -436,6 +445,15 @@ qboolean G_CanPickupWeapon(weapon_t weapon, gentity_t *ent)
 	// prevent picking up when overheating
 	// FIXME: heat of dropped weapon isn't reduced overtime
 	if (ent->client->ps.curWeapHeat > 0 && ent->client->ps.weaponTime > 0)
+	{
+		return qfalse;
+	}
+
+	/* VanguardMod fun mode: medics / soldiers without the SMG do not pick
+	 * one up either (vg_fun_medic_smg, vg_fun_soldier_smg). */
+	if ((weapon == WP_MP40 || weapon == WP_THOMPSON)
+	    && ((ent->client->sess.playerType == PC_MEDIC && !vg_Rule(VG_RL_MEDIC_SMG))
+	        || (ent->client->sess.playerType == PC_SOLDIER && !vg_Rule(VG_RL_SOLDIER_SMG))))
 	{
 		return qfalse;
 	}
@@ -477,6 +495,10 @@ int Pickup_Weapon(gentity_t *ent, gentity_t *other)
 	if (ent->item->giWeapon == WP_AMMO)
 	{
 		AddMagicAmmo(other, ent->count);
+		if (vg_Rule(VG_RL_AMMOPACK_HELMET))
+		{
+			other->client->ps.eFlags &= ~EF_HEADSHOT;   /* VanguardMod fun mode: vg_fun_ammopack_helmet */
+		}
 		if (ent->parent && ent->parent->client)
 		{
 			other->client->pers.lastammo_client = ent->parent->s.clientNum;
@@ -508,6 +530,13 @@ int Pickup_Weapon(gentity_t *ent, gentity_t *other)
 
 	// check if player already had the weapon
 	alreadyHave = COM_BitCheck(other->client->ps.weapons, ent->item->giWeapon);
+
+	/* VanguardMod fun mode: vg_fun_weapon_dropammo - somebody who has the
+	 * gun already takes the spare magazines too (up to his limit). */
+	if (alreadyHave && vg_Rule(VG_RL_DROP_AMMO))
+	{
+		quantity += ent->count2;
+	}
 
 	// prevents drop/pickup weapon "quick reload" exploit
 	if (alreadyHave)
@@ -594,6 +623,12 @@ int Pickup_Weapon(gentity_t *ent, gentity_t *other)
 			other->client->ps.ammo[GetWeaponTableData(ent->item->giWeapon)->weapAlts] = ent->delay;
 		}
 
+		/* VanguardMod fun mode: vg_fun_weapon_dropammo. */
+		if (vg_Rule(VG_RL_DROP_AMMO) && ent->count2 > 0 && GetWeaponTableData(ent->item->giWeapon)->useClip)
+		{
+			Add_Ammo(other, ent->item->giWeapon, ent->count2, qfalse);
+		}
+
 		// update userinfo
 		other->client->sess.playerWeapon = ent->item->giWeapon;
 		ClientUserinfoChanged(other->client->ps.clientNum);
@@ -627,7 +662,11 @@ int Pickup_Health(gentity_t *ent, gentity_t *other)
 	}
 
 	/* VanguardMod fun mode: health packs cure poison (vg_fun_poison_cure 1). */
-	vg_FunD_PoisonCure(other, 1);
+	/* vg_fun_medic_ownpacks 2: a medic's own pack heals, but does not cure. */
+	if (ent->parent != other || vg_Rule(VG_RL_MEDIC_OWNPACKS) != 2)
+	{
+		vg_FunD_PoisonCure(other, 1);
+	}
 
 	other->health += ent->item->quantity;
 	if (other->health > other->client->ps.stats[STAT_MAX_HEALTH])
@@ -781,7 +820,7 @@ void Touch_Item(gentity_t *ent, gentity_t *other, trace_t *trace)
 	/* VanguardMod fun mode: vg_fun_medicregen_pause - a medic who was just
 	 * hit cannot heal himself with his own packs either. Team mates' packs
 	 * still work. */
-	if (ent->item->giType == IT_HEALTH && ent->parent == other && vg_Tune_SelfHealPaused(other))
+	if (ent->item->giType == IT_HEALTH && ent->parent == other && (vg_Tune_SelfHealPaused(other) || !vg_Rule(VG_RL_MEDIC_OWNPACKS)))
 	{
 		return;
 	}

@@ -3838,6 +3838,12 @@ static const char *gameCommand[] =
 	"vg_adrenother",
 	"vg_dogtags",
 	"vg_drop",
+	/* VanguardMod house rules (g_vg_house.c) */
+	"m",
+	"mt",
+	"r",
+	"servermenu",
+	"teamhits",
 	"vg_funinfo",
 	"vg_link",
 	"vg_playdead",

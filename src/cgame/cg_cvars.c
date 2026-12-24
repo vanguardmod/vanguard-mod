@@ -194,6 +194,12 @@ vmCvar_t cg_vgModeHud;       /* VanguardMod v0.18.0: shared game-mode HUD + inte
 vmCvar_t cg_vgTjHud;         /* VanguardMod Trickjump HUD bits: 1 timer, 2 speed, 4 splits, 8 zone outlines (cg_vg_trickjump.c) */
 vmCvar_t cg_vgTjKeys;        /* VanguardMod Trickjump: show the pressed keys, 1 in the mode, 2 always (cg_vg_tjhud.c) */
 vmCvar_t cg_vgDangerZones;   /* VanguardMod: danger zones, 1 command map + 2 text + 4 sound (cg_vg_zones.c) */
+vmCvar_t cg_vgDynamite;      /* VanguardMod: list of the dynamites on objectives (cg_vg_extras.c) */
+vmCvar_t cg_vgWatermark;     /* VanguardMod: 0..1, how strong the server's watermark is drawn */
+vmCvar_t cg_vgStance;        /* VanguardMod: "crouched" / "prone" next to the health */
+vmCvar_t cg_vgWeaponBar;     /* VanguardMod: ms the carried weapons are shown after a change */
+vmCvar_t cg_vgFollowFireteam; /* VanguardMod: from limbo watch 1 the fireteam first, 2 only the fireteam */
+vmCvar_t cg_vgEffectDistance; /* VanguardMod: bullet marks and smoke farther away are not drawn, 0 = all */
 vmCvar_t cg_vgTdmHud;        /* VanguardMod: Team Deathmatch score line (cg_vg_tdm.c) */
 vmCvar_t cg_vgHitVolume;     /* VanguardMod: hit sound louder for more damage, if the server sends it (vg_fun_hitvolume) */
 vmCvar_t cg_vgTjKeysX;       /* its place: from the middle of the screen */
@@ -483,6 +489,12 @@ static cvarTable_t cvarTable[] =
 	{ &cg_vgTjHud,                            "cg_vgTjHud",                            "15",          CVAR_ARCHIVE,                 0 },
 	{ &cg_vgTjKeys,                            "cg_vgTjKeys",                         "1",            CVAR_ARCHIVE,                 0 },
 	{ &cg_vgDangerZones,                       "cg_vgDangerZones",                    "7",            CVAR_ARCHIVE,                 0 },
+	{ &cg_vgDynamite,                          "cg_vgDynamite",                       "1",            CVAR_ARCHIVE,                 0 },
+	{ &cg_vgWatermark,                         "cg_vgWatermark",                      "1",           CVAR_ARCHIVE,                 0 },
+	{ &cg_vgStance,                            "cg_vgStance",                         "0",           CVAR_ARCHIVE,                 0 },
+	{ &cg_vgWeaponBar,                         "cg_vgWeaponBar",                      "0",           CVAR_ARCHIVE,                 0 },
+	{ &cg_vgFollowFireteam,                    "cg_vgFollowFireteam",                 "0",           CVAR_ARCHIVE,                 0 },
+	{ &cg_vgEffectDistance,                    "cg_vgEffectDistance",                 "0",           CVAR_ARCHIVE,                 0 },
 	{ &cg_vgTdmHud,                            "cg_vgTdmHud",                         "1",            CVAR_ARCHIVE,                 0 },
 	{ &cg_vgHitVolume,                         "cg_vgHitVolume",                      "1",            CVAR_ARCHIVE,                 0 },
 	{ &cg_vgTjKeysX,                           "cg_vgTjKeysX",                        "95",           CVAR_ARCHIVE,                 0 },

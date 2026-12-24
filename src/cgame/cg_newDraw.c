@@ -33,6 +33,7 @@
  */
 
 #include "cg_local.h"
+#include "cg_vg_extras.h"   /* VanguardMod: the server's own menu */
 
 /**
  * @brief CG_TrimLeftPixels
@@ -675,6 +676,7 @@ void CG_MouseEvent(int x, int y)
 	case CGAME_EVENT_FIRETEAMMSG:
 	case CGAME_EVENT_SHOUTCAST:
 	case CGAME_EVENT_SPAWNPOINTMSG:
+	case CGAME_EVENT_VG_SERVERMENU:
 	case CGAME_EVENT_HUDEDITOR:
 
 #ifdef FEATURE_EDV
@@ -862,6 +864,7 @@ void CG_EventHandling(int type, qboolean fForced)
 	case CGAME_EVENT_FIRETEAMMSG:
 	case CGAME_EVENT_SHOUTCAST:
 	case CGAME_EVENT_SPAWNPOINTMSG:
+	case CGAME_EVENT_VG_SERVERMENU:
 	case CGAME_EVENT_MULTIVIEW:
 	case CGAME_EVENT_HUDEDITOR:
 	default:
@@ -942,6 +945,11 @@ void CG_EventHandling(int type, qboolean fForced)
 
 			trap_Cvar_Set("cl_bypassmouseinput", "0");
 		}
+		else if (cgs.eventHandling == CGAME_EVENT_VG_SERVERMENU)
+		{
+			CG_VG_ServerMenu_Show(qfalse);
+			trap_Cvar_Set("cl_bypassmouseinput", "0");
+		}
 		else if (cgs.eventHandling == CGAME_EVENT_SPAWNPOINTMSG)
 		{
 			cg.showSpawnpointsMenu = qfalse;
@@ -987,6 +995,13 @@ void CG_EventHandling(int type, qboolean fForced)
 	}
 	else if (type == CGAME_EVENT_SHOUTCAST)
 	{
+		cgDC.cursorVisible = qfalse;
+		trap_Cvar_Set("cl_bypassmouseinput", "1");
+		trap_Key_SetCatcher(KEYCATCH_CGAME);
+	}
+	else if (type == CGAME_EVENT_VG_SERVERMENU)
+	{
+		CG_VG_ServerMenu_Show(qtrue);
 		cgDC.cursorVisible = qfalse;
 		trap_Cvar_Set("cl_bypassmouseinput", "1");
 		trap_Key_SetCatcher(KEYCATCH_CGAME);
@@ -1043,6 +1058,12 @@ void CG_KeyEvent(int key, qboolean down)
 		break;
 	case CGAME_EVENT_SPAWNPOINTMSG:
 		CG_Spawnpoints_KeyHandling(key, down);
+		break;
+	case CGAME_EVENT_VG_SERVERMENU:
+		if (down)
+		{
+			CG_VG_ServerMenu_Key(key, qtrue);
+		}
 		break;
 	case CGAME_EVENT_GAMEVIEW:
 		CG_LimboPanel_KeyHandling(key, down);

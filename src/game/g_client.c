@@ -63,6 +63,8 @@
 #include "g_vg_ext.h"   /* VanguardMod: neutral extension-hook call sites */
 #include "vg_banlist_game.h"   /* VanguardMod: signed global ban list (public feature) */
 #include "g_vanguard.h"           /* vg_Fun_ModeString (v0.7.0 stats tag) */
+#include "g_vg_rules.h"   /* VanguardMod: small play rules */
+#include "g_vg_house.h"   /* VanguardMod: house rules of a server */
 
 /* VANGUARD: tighter XY footprint for competitive play.
  * Reduces phantom hits from overly generous bounding boxes.
@@ -859,8 +861,8 @@ void G_DropLimboHealth(gentity_t *ent)
 			launchvel[0] = crandom();
 			launchvel[1] = crandom();
 			launchvel[2] = 0;
-			VectorScale(launchvel, 100, launchvel);
-			launchvel[2] = 100;
+			VectorScale(launchvel, vg_Rule(VG_RL_DEATHPACK_SPEED), launchvel);   /* VanguardMod fun: stock 100 */
+			launchvel[2] = vg_Rule(VG_RL_DEATHPACK_SPEED);
 			VectorCopy(ent->r.currentOrigin, launchspot);
 
 			Weapon_Medic_Ext(ent, launchspot, launchspot, launchvel);
@@ -904,9 +906,9 @@ void G_DropLimboAmmo(gentity_t *ent)
 			launchvel[1] = crandom();
 			launchvel[2] = 0;
 
-			VectorScale(launchvel, 100, launchvel);
+			VectorScale(launchvel, vg_Rule(VG_RL_DEATHPACK_SPEED), launchvel);   /* VanguardMod fun: stock 100 */
 
-			launchvel[2] = 100;
+			launchvel[2] = vg_Rule(VG_RL_DEATHPACK_SPEED);
 			VectorCopy(ent->r.currentOrigin, launchspot);
 
 			Weapon_MagicAmmo_Ext(ent, launchspot, launchspot, launchvel);
@@ -1471,6 +1473,10 @@ void SetWolfSpawnWeapons(gclient_t *client)
 	/* VanguardMod fun mode: vg_fun_bundle - the bundle grenade for the
 	 * soldier who has earned it (g_vg_fun_arsenal.c). */
 	vg_FunBundle_Spawn(client);
+
+	/* VanguardMod fun mode: vg_fun_medic_*, vg_fun_soldier_* take away or
+	 * add guns. Last, on the finished loadout (g_vg_rules.c). */
+	vg_Rule_SpawnFix(client);
 }
 
 /**
@@ -2190,6 +2196,8 @@ void ClientUserinfoChanged(int clientNum)
 	 * anybody. The userinfo keeps the original, pers.netname is what the
 	 * game shows everywhere. */
 	vg_Censor_Name(clientNum, client->pers.netname, sizeof(client->pers.netname));
+	/* VanguardMod: vg_rename_max, vg_mute_rename. */
+	vg_House_Name(clientNum, oldname, client->pers.netname, sizeof(client->pers.netname));
 
 	if (client->pers.connected == CON_CONNECTED)
 	{
@@ -2295,7 +2303,8 @@ void ClientUserinfoChanged(int clientNum)
 		len += snprintf(configStr + len, infoLen - len, "\\sc\\%i", client->sess.shoutcaster);
 	}
 
-	if (client->sess.uci)
+	/* VanguardMod: no country flag for an admin in vg_admin_hidden. */
+	if (client->sess.uci && !vg_House_Hidden(clientNum))
 	{
 		len += snprintf(configStr + len, infoLen - len, "\\u\\%u", client->sess.uci);
 	}
@@ -2740,10 +2749,15 @@ char *ClientConnect(int clientNum, qboolean firstTime, qboolean isBot)
 	{
 		char *admReject = vg_Admin_ClientConnect(clientNum, firstTime, isBot);
 
+		/* House rules: vg_level_min, vg_ip_max. */
+		if (!admReject)
+		{
+			admReject = vg_House_ClientConnect(clientNum, isBot);
+		}
 		if (admReject)
 		{
 			client->pers.connected = CON_DISCONNECTED;
-			return admReject;
+			return (char *)vg_House_DropText(admReject);   /* + vg_dropmsg */
 		}
 	}
 	{
@@ -3602,7 +3616,9 @@ void ClientSpawn(gentity_t *ent, qboolean revived, qboolean teamChange, qboolean
 		}
 		else
 		{
-			client->ps.powerups[PW_INVULNERABLE] = level.time + 3000;
+			/* VanguardMod fun mode: vg_fun_spawnshield, stock 3 s; a
+			 * revive keeps its 3 s. */
+			client->ps.powerups[PW_INVULNERABLE] = level.time + (revived ? 3000 : vg_Rule(VG_RL_SPAWNSHIELD) * 1000);
 		}
 
 		client->isSpawnInvulnerability = !revived;
@@ -3613,6 +3629,7 @@ void ClientSpawn(gentity_t *ent, qboolean revived, qboolean teamChange, qboolean
 	{
 		G_UpdateCharacter(client);
 		vg_FunBundle_NewLife(client);   /* VanguardMod fun mode: before the loadout (g_vg_fun_arsenal.c) */
+		vg_Rule_SpawnCharge(ent);       /* VanguardMod fun mode: vg_fun_kill_charge (g_vg_rules.c) */
 	}
 
 	SetWolfSpawnWeapons(client);
@@ -3815,6 +3832,7 @@ void ClientDisconnect(int clientNum)
 	/* VanguardMod: forget the admin slot state. */
 	vg_Admin_ClientDisconnect(clientNum);
 	vg_Censor_ClientDisconnect(clientNum);
+	vg_House_ClientDisconnect(clientNum);
 
 	/* VanguardMod fun mode (group C): forget the slot's spree, revenge,
 	 * instant-spawn and damage-XP state so the next player in the slot

@@ -194,6 +194,12 @@ extern vmCvar_t cg_vgModeHud;       /* VanguardMod game-mode framework HUD (cg_v
 extern vmCvar_t cg_vgTjHud;         /* VanguardMod Trickjump HUD bits (cg_vg_trickjump.c) */
 extern vmCvar_t cg_vgTjKeys;
 extern vmCvar_t cg_vgDangerZones;
+extern vmCvar_t cg_vgDynamite;
+extern vmCvar_t cg_vgWatermark;
+extern vmCvar_t cg_vgStance;
+extern vmCvar_t cg_vgWeaponBar;
+extern vmCvar_t cg_vgFollowFireteam;
+extern vmCvar_t cg_vgEffectDistance;
 extern vmCvar_t cg_vgTdmHud;
 extern vmCvar_t cg_vgHitVolume;
 extern vmCvar_t cg_vgTjKeysX;

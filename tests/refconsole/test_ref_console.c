@@ -373,6 +373,18 @@ int vg_Mode_Vote(struct gentity_s *ent, unsigned int dwVoteIndex, char *arg, cha
 	(void)fRefereeCmd;
 	return G_INVALID;
 }
+/* House rules (g_vg_house.c), called from the vote functions. */
+void vg_House_VotedMute(int slot)
+{
+	(void)slot;
+}
+int vg_House_CustomVote(gentity_t *ent, char *arg, char *arg2)
+{
+	(void)ent;
+	(void)arg;
+	(void)arg2;
+	return G_INVALID;
+}
 
 /* ------------------------------------------------------------------ */
 /* Test helpers                                                        */

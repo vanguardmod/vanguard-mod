@@ -39,6 +39,7 @@
 
 #include "g_local.h"
 #include "g_vanguard.h"
+#include "g_vg_rules.h"   /* VanguardMod: small play rules */
 #include "bg_vg_arsenal_table.h"
 #include "bg_vg_i18n.h"
 #include "g_vg_fun_arsenal.h"
@@ -117,6 +118,7 @@ void vg_FunArsenal_Refresh(void)
 		s_ar.ppsh.rate    = vg_Fun_GetInt("vg_fun_ppsh_rate", 140);
 		vg_PP_Clamp(&s_ar.ppsh);
 	}
+	vg_BG_SmgApply(vg_Rules_Pm()->smgChoice);   /* vg_fun_smg_choice */
 	vg_BG_PpshApply(&s_ar.ppsh);
 
 	s_ar.on       = fun && vg_Fun_GetInt("vg_fun_bundle", 0);

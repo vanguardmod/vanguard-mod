@@ -31,6 +31,7 @@ VanguardMod's own and do **not** match any other mod one to one.
 - [Commands (phase 2)](#commands-phase-2)
 - [Map records](#map-records)
 - [Word filter](#word-filter)
+- [House rules](#house-rules)
 - [Custom commands (v0.25.8)](#custom-commands-v0258)
 - [Bot control (v0.14.0)](#bot-control-v0140)
 - [Game modes: !mode (v0.18.0)](#game-modes-mode-v0180)
@@ -349,6 +350,7 @@ seven days?).
 | `!givexp` | `<player> <1-1000> [skill]` | give XP; skill: `battle` (default), `engineer`, `medic`, `signals`, `light`, `heavy`, `covert`. Needs `vg_fun 1` and a running match; the team score does not change. Permission `resetxp` |
 | `!stats` | `[player]` | kills, deaths, headshots, accuracy, revives and damage on this map; without a name your own. Permission `time` |
 | `!records` | `[mapname]` | the best players of this server on a map, see [Map records](#map-records). Permission `time` |
+| `!spree` | | who is on a kill streak right now, the best streak of the map in brackets, and your own. Permission `time` |
 | `!userlist` | `[part of a name]` | the 15 last seen stored players with id, level and last visit. Permission `finger` |
 | `!userdelete` | `<#id>` | delete a stored player who is not here: level, names and warnings. Refused while he is banned or muted. Permission `setlevel` |
 | `!teamstats` | | both teams side by side: players, kills, deaths, damage, headshots, accuracy, revives. Permission `time` |
@@ -598,6 +600,163 @@ er auch `a$$`, `a55`, `asss`, `a.s.s` und `a s s`. Strafen in
 8 stumm für `vg_censor_mutetime` Sekunden, 16 verliert `vg_censor_xp` XP,
 32 brennt. Auf Cup-Servern (`vg_fun 0`) entfallen 1, 4, 16 und 32. Admins
 mit dem Recht `immune` sind ausgenommen.
+
+## House rules
+
+Settings for running a server: private messages, limits against spam and
+abuse, XP that wears off, votes, settings by number of players, notices, a
+watermark and a menu of your own. **All off by default.** They work with
+`vg_fun 0` too. A change counts within half a second; the files are read at
+map start. *Deutsch weiter unten.*
+
+### Players
+
+| Cvar | Default | Meaning |
+|---|---|---|
+| `vg_privatemsg` | `0` | 1 = private messages: `/m <player> <text>`, `/mt` for team mates only, `/r <text>` to answer |
+| `vg_ignore_max` | `-1` | how many players somebody can `/ignore` per map, -1 = no limit |
+| `vg_rename_max` | `-1` | name changes per map, -1 = no limit; admins with `rename` are free |
+| `vg_mute_rename` | `1` | 0 = no name change while muted |
+| `vg_ip_max` | `0` | players from the same address at a time, 0 = no limit |
+| `vg_level_min` | `0` | admin level needed to join, 0 = everybody |
+| `vg_kick_ban` | `0` | how long `!kick` keeps a player out (`90`, `15m`, `3h`, `2d`) |
+| `vg_teamhits_kick` | `0` | percent of a player's hits that may be on team mates before he is kicked, 0 = off |
+| `vg_teamhits_min` | `6` | hits before that counts |
+| `vg_teamhits_ban` | `0` | how long that kick keeps him out |
+| `vg_dropmsg` | `""` | text behind every kick and ban message, e.g. where to complain |
+| `vg_admin_hidden` | `""` | ids (as in `!listplayers`) of admins who are shown as level 0 and without a country flag |
+
+A private message may name several players (part of a name) and is held to
+the mute, the word filter, the flood protection and the ignore list. The
+text is not written to the game log; a server with `developer 1` shows every
+command a player types. Flame hits count a tenth and mines half in
+`vg_teamhits_*`, a revive takes two team hits off, admins with `immune` are
+never kicked, and `/teamhits` shows a player his own numbers.
+
+### XP
+
+| Cvar | Default | Meaning |
+|---|---|---|
+| `vg_xp_max` | `0` | at this many XP a player starts again from 0, 0 = never |
+| `vg_xp_warn` | `90%` | from where he is warned: `90%`, `950` or `-75` (75 before), 0 = no warning |
+| `vg_xp_max_bots` | `0` | the same limit for bots |
+| `vg_xp_decay` | `0` | XP every skill loses per minute while playing |
+| `vg_xp_decay_floor` | `0` | no skill falls below this |
+| `vg_xp_decay_class` | `1` | 0 = the skill of the class he plays does not decay |
+| `vg_xp_decay_keep` | `0` | skills that never decay: 1 battle sense, 2 engineering, 4 first aid, 8 signals, 16 light weapons, 32 heavy weapons, 64 covert ops |
+
+Not in warmup, for spectators, in Last Man Standing or in a game mode.
+
+### Votes
+
+| Cvar | Default | Meaning |
+|---|---|---|
+| `vg_vote_block` | `""` | seconds from the start of the map before a vote is possible: `nextmap=300 map=600 *=60` (`*` = all others) |
+| `vg_vote_wait` | `0` | seconds between two votes of one player |
+| `vg_vote_mute` | `0` | how long a voted mute lasts (`3h`), 0 = as before: until he leaves |
+| `vg_vote_teams` | `0` | 1 = admins with `cancelvote` see how each team voted, 2 = everybody |
+| `vg_vote_custom` | `0` | 1 = votes of your own, `/callvote custom <name>`, from `vg_votes.cfg` |
+| `vg_mapvote_include` | `""` | maps that are always in the map vote (`oasis radar`), whatever `g_excludedMaps`, `g_minMapAge` or the player numbers say; never the map just played |
+
+`vg_votes.cfg` has the format of the [custom commands](#custom-commands-v0258):
+
+```
+[command]
+command = panzer
+exec    = set team_maxRockets 0
+desc    = No more panzerfausts
+```
+
+`desc` is what the players read; with `levels` only these admin levels may
+call it.
+
+### Settings by number of players
+
+`vg_playercfg "players.cfg"` runs the lines of the file that fit the players
+in the two teams, at map start and when the number has changed for ten
+seconds. Bots count; `vg_playercfg_bots 0` leaves them out.
+
+```
+set g_friendlyFire 1
+
+[players 0-10]
+set team_maxMortars 0
+[/players]
+
+[players 11-*]
+set team_maxMortars 1
+[/players]
+```
+
+Lines outside a block always run. A block with a broken head is skipped and
+named on the console. The three files of this section are only read from the
+server's disk, never out of a pk3: a downloaded map cannot bring its own.
+
+### Inactivity and notices
+
+| Cvar | Default | Meaning |
+|---|---|---|
+| `vg_inactive_follow` | `0` | 1 = spectators who watch a player are not dropped for inactivity |
+| `vg_inactive_always` | `0` | 1 = `g_spectatorInactivity` drops spectators also while the server is not full |
+| `vg_inactive_admins` | `0` | 1 = admins with `immune` are left alone |
+| `vg_objective_notice` | `0` | 1 = everybody reads who built, planted, defused or destroyed what |
+| `vg_mine_notice` | `0` | found landmines: 0 a notice for each, 1 one sum when the binoculars go down, 2 none, 3 both |
+| `vg_gib_notice` | `0` | 1 = everybody reads who gibbed whom |
+| `vg_obituary` | `1` | 0 = nobody reads who killed whom |
+| `vg_uneven_diff` | `0` | from this difference on everybody is told that the teams are uneven, 0 = off |
+| `vg_uneven_time` | `30` | seconds between two of these |
+
+### Watermark and your own menu
+
+| Cvar | Default | Meaning |
+|---|---|---|
+| `vg_watermark` | `""` | a picture at the bottom right, by its path in a pk3 of yours (`watermark/logo`), twice as wide as high |
+| `vg_watermark_time` | `0 0` | seconds until it fades and how long the fading takes, 0 = it stays |
+| `vg_servermenu` | `0` | 1 = `/servermenu` opens up to nine lines from `vg_servermenu.cfg`, chosen with the number keys |
+
+One line per entry, `text | command`:
+
+```
+Records of this map | !records
+Play the next map | callvote nextmap
+```
+
+The command goes to the server as if the player had typed it and is never
+run on his own machine; only commands the server knows are taken (admin
+commands with `!`, `say`, `callvote`, `team`, `class` ...). The server writes
+an example file when there is none.
+
+### On the player's side
+
+| Cvar | Default | Meaning |
+|---|---|---|
+| `cg_vgWatermark` | `1` | 0..1, how strong the server's watermark is drawn |
+| `cg_vgDynamite` | `1` | 0 = no dynamite list (`vg_fun_dynamite_timer`) |
+| `cg_vgStance` | `0` | 1 = the word "crouched" or "prone" above the health |
+| `cg_vgWeaponBar` | `0` | milliseconds the carried weapons are shown after a weapon change |
+| `cg_vgFollowFireteam` | `0` | whom you watch from limbo: 1 your fireteam first, 2 only your fireteam |
+| `cg_vgEffectDistance` | `0` | bullet marks and smoke farther away than this are not drawn, 0 = all |
+
+Code: `src/game/g_vg_house.c`, `g_vg_house_core.{c,h}` (test
+`tests/house/`), `src/cgame/cg_vg_extras.c`.
+
+*Deutsch:* Hausregeln für den Betrieb eines Servers, **ab Werk alle aus**,
+auch auf Cup-Servern nutzbar. **Spieler:** private Nachrichten
+(`vg_privatemsg 1`, dann `/m Name Text`, `/mt`, `/r`), Grenzen für `/ignore`,
+Namenswechsel und Spieler pro Adresse, Mindest-Level zum Betreten, Sperrzeit
+nach `!kick`, Kick bei zu vielen Treffern auf Mitspieler, Zusatztext bei Kick
+und Bann, unsichtbare Admins. **XP:** Neustart bei einer Höchstzahl mit
+Vorwarnung, XP-Verfall pro Minute. **Abstimmungen:** Sperrzeit nach
+Map-Start (`vg_vote_block "nextmap=300 *=60"`), Wartezeit pro Spieler, Dauer
+einer abgestimmten Stummschaltung, Ergebnis nach Teams, eigene Abstimmungen
+aus `vg_votes.cfg`, Maps, die immer zur Wahl stehen. **Einstellungen nach
+Spielerzahl:** `vg_playercfg` mit Blöcken `[players 0-10]` ... `[/players]`.
+**Meldungen:** Missionsziele, gefundene Minen als Summe, Zerfetzte, ungleiche
+Teams, Todesmeldungen abschaltbar. **Untätigkeit:** Zuschauer und Admins
+ausnehmen. **Wasserzeichen** (`vg_watermark`) und ein **eigenes Menü** des
+Servers (`/servermenu`, Datei `vg_servermenu.cfg`). Spieler stellen selbst
+ein: `cg_vgWatermark`, `cg_vgDynamite`, `cg_vgStance`, `cg_vgWeaponBar`,
+`cg_vgFollowFireteam`, `cg_vgEffectDistance`.
 
 ## Custom commands (v0.25.8)
 

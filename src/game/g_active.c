@@ -44,6 +44,8 @@
 #include "bg_vg_hns.h"         /* Hide 'n Seek rules (spawn values now VG_MODE_SPAWN_*, same numbers) */
 #include "g_vg_ext.h"   /* VanguardMod: neutral extension-hook call sites */
 #include "g_vg_botfreeze.h"   /* VanguardMod v0.25.0-dev4: bot freeze (vg_bot_freeze) usercmd filter */
+#include "g_vg_rules.h" /* VanguardMod: small play rules */
+#include "g_vg_house.h"   /* VanguardMod: house rules of a server */
 #include "g_vg_ads.h"   /* VanguardMod: fun aim down sights, bots never aim (vg_FunAds_FilterCmd) */
 
 #ifdef FEATURE_OMNIBOT
@@ -53,6 +55,20 @@
 #ifdef FEATURE_SERVERMDX
 #include "g_mdx.h"
 #endif
+
+/**
+ * @brief VanguardMod: a shot from a mounted gun takes the uniform, unless
+ *        vg_fun_disguise_mg keeps it (stock: always).
+ */
+static void vg_Active_MountedShot(gentity_t *ent)
+{
+	vg_Rule_ShotFired(ent);
+	if (!ent->client->ps.powerups[PW_OPS_DISGUISED] || vg_Rule_DisguiseLost(ent, VG_DS_MOUNTED))
+	{
+		ent->client->ps.powerups[PW_OPS_DISGUISED] = 0;
+		ent->client->disguiseClientNum             = -1;
+	}
+}
 
 /**
  * @brief Called just before a snapshot is sent to the given player.
@@ -756,9 +772,9 @@ qboolean ClientInactivityTimer(gclient_t *client)
 	qboolean inTeam         = (client->sess.sessionTeam == TEAM_ALLIES || client->sess.sessionTeam == TEAM_AXIS) ? qtrue : qfalse;
 
 #ifdef FEATURE_OMNIBOT
-	qboolean doDrop = (g_spectatorInactivity.integer && (g_maxclients.integer - level.numNonSpectatorClients + g_OmniBotPlaying.integer <= 0)) ? qtrue : qfalse;
+	qboolean doDrop = (g_spectatorInactivity.integer && (vg_House(VG_HS_INACTIVE_ALWAYS) || g_maxclients.integer - level.numNonSpectatorClients + g_OmniBotPlaying.integer <= 0)) ? qtrue : qfalse;
 #else
-	qboolean doDrop = (g_spectatorInactivity.integer && (g_maxclients.integer - level.numNonSpectatorClients <= 0)) ? qtrue : qfalse;
+	qboolean doDrop = (g_spectatorInactivity.integer && (vg_House(VG_HS_INACTIVE_ALWAYS) || g_maxclients.integer - level.numNonSpectatorClients <= 0)) ? qtrue : qfalse;
 #endif
 
 	// no countdown in warmup and intermission
@@ -789,7 +805,8 @@ qboolean ClientInactivityTimer(gclient_t *client)
 	     * shooting stands still on the operator's order, it is not idle
 	     * (the timer would move it to the spectators, where Omni-bot
 	     * loses it). */
-	    vg_BotFreeze_ClientActive(client))
+	    vg_BotFreeze_ClientActive(client) ||
+	    vg_House_InactiveOk(client))   /* VanguardMod: vg_inactive_follow, vg_inactive_admins */
 	{
 		client->inactivityWarning = qfalse;
 
@@ -1077,6 +1094,18 @@ void G_FallDamage(gentity_t *ent, int event)
 		         event_name, damage);
 	}
 
+	/* VanguardMod fun mode: vg_fun_goomba_self - landing on a player's
+	 * head can be softer (stock: the full fall damage). */
+	if (ent->client->ps.groundEntityNum >= 0 && ent->client->ps.groundEntityNum < MAX_CLIENTS && vg_Rule(VG_RL_GOOMBA_SELF) != 100
+	    && event != EV_FALL_NDIE && vg_Fun_GetInt("vg_fun_goomba", 0))
+	{
+		damage = vg_RL_Percent(damage, vg_Rule(VG_RL_GOOMBA_SELF));
+		if (damage < 1)
+		{
+			return;
+		}
+	}
+
 	ent->pain_debounce_time = level.time + 200; // no normal pain sound
 	G_Damage(ent, NULL, NULL, NULL, NULL, damage, 0, MOD_FALLING);
 }
@@ -1117,8 +1146,7 @@ void ClientEvents(gentity_t *ent, int oldEventSequence)
 			break;
 		case EV_FIRE_WEAPON_MG42:
 			// reset player disguise on firing mounted mg
-			ent->client->ps.powerups[PW_OPS_DISGUISED] = 0;
-			ent->client->disguiseClientNum             = -1;
+			vg_Active_MountedShot(ent);
 
 			G_HistoricalTraceBegin(ent);
 			mg42_fire(ent);
@@ -1137,8 +1165,7 @@ void ClientEvents(gentity_t *ent, int oldEventSequence)
 			}
 
 			// reset player disguise on firing tank mg
-			ent->client->ps.powerups[PW_OPS_DISGUISED] = 0;
-			ent->client->disguiseClientNum             = -1;
+			vg_Active_MountedShot(ent);
 
 			G_HistoricalTraceBegin(ent);
 			mountedmg42_fire(ent);
@@ -1161,8 +1188,7 @@ void ClientEvents(gentity_t *ent, int oldEventSequence)
 			break;
 		case EV_FIRE_WEAPON_AAGUN:
 			// reset player disguise on firing aagun
-			ent->client->ps.powerups[PW_OPS_DISGUISED] = 0;
-			ent->client->disguiseClientNum             = -1;
+			vg_Active_MountedShot(ent);
 
 			G_HistoricalTraceBegin(ent);
 			aagun_fire(ent);

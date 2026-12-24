@@ -28,6 +28,7 @@ typedef enum
 	VG_REC_DAMAGE,
 	VG_REC_REVIVES,
 	VG_REC_ACCURACY,           /* tenths of a percent                  */
+	VG_REC_SPREE,              /* most kills without dying             */
 	VG_REC_KINDS
 } vg_rec_kind_t;
 

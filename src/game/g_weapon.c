@@ -37,6 +37,9 @@
 #include "g_vg_fun_arsenal.h"   /* VanguardMod: the bundle grenade's fire function */
 #include "g_vg_mode.h"   /* VanguardMod: vg_Mode_SameTeamCombat, free-for-all modes treat team mates as rivals (v0.22.0) */
 #include "g_vanguard.h"   /* VanguardMod fun group D hooks (poison, dog tags) */
+#include "g_vg_rules.h"   /* VanguardMod: small play rules */
+#include "g_vg_house.h"   /* VanguardMod: house rules of a server */
+#include "bg_vg_i18n.h"
 #include "g_vg_ext.h"   /* VanguardMod: neutral extension-hook call sites */
 #include "g_vanguard.h"        /* VanguardMod: fun-mode hooks - revive sprees (vg_FunC_SpreesRevive), explosives & projectiles (vg_FunB_*), group A pack throwing and adrenaline sharing */
 #include "g_lua.h"
@@ -393,6 +396,13 @@ void G_ReviveEntityEx(gentity_t *ent, gentity_t *traceEnt, int quiet)
 	{
 		healamt = traceEnt->client->ps.stats[STAT_MAX_HEALTH];
 	}
+	/* VanguardMod fun mode: vg_fun_medic_fullrevive - a medic who has the
+	 * skill himself comes back with full health whoever helps him. */
+	else if (vg_Rule(VG_RL_MEDIC_FULLREVIVE) && traceEnt->client->sess.playerType == PC_MEDIC
+	         && BG_IsSkillAvailable(traceEnt->client->sess.skill, SK_FIRST_AID, SK_MEDIC_FULL_REVIVE))
+	{
+		healamt = traceEnt->client->ps.stats[STAT_MAX_HEALTH];
+	}
 	else
 	{
 		healamt = (int)(traceEnt->client->ps.stats[STAT_MAX_HEALTH] * 0.5);
@@ -667,6 +677,10 @@ gentity_t *Weapon_Syringe(gentity_t *ent)
 
 		/* VanguardMod fun mode (vg_fun_sprees 32): medic revive sprees. */
 		vg_FunC_SpreesRevive(ent, traceEnt);
+		/* vg_fun_revive_notice, vg_fun_smoke_xp (g_vg_rules.c). */
+		vg_Rule_ReviveNotice(ent, traceEnt);
+		vg_House_Revived(ent);   /* vg_teamhits_kick */
+		vg_Rule_SmokeHelped(ent);
 
 		if (!traceEnt->isProp) // flag for if they were teamkilled or not
 		{
@@ -1240,6 +1254,7 @@ static qboolean TryConstructing(gentity_t *ent, gentity_t *trigger)
 
 			constructible->s.angles2[0] = 0;
 			HandleEntsThatBlockConstructible(ent, constructible, qtrue, qfalse);
+			vg_House_ObjectiveDone(ent, VG_HS_DID_BUILD, trigger->track);   /* VanguardMod: vg_objective_notice */
 		}
 		else
 		{
@@ -1960,6 +1975,15 @@ void G_DisarmLandmine(gentity_t *traceEnt, gentity_t *ent)
 		return;
 	}
 
+	/* VanguardMod fun mode: vg_fun_landmine_team 2 - only the engineer who
+	 * planted it takes an own mine away. */
+	if (!vg_RL_MineDefuse(vg_Rule(VG_RL_LANDMINE_TEAM), traceEnt->s.teamNum == (int)ent->client->sess.sessionTeam,
+	                      traceEnt->s.otherEntityNum == ent->s.number))
+	{
+		G_PrintClientSpammyCenterPrint(ent - g_entities, vg_Tr("Only the engineer who planted this mine can defuse it"));
+		return;
+	}
+
 	if (BG_IsSkillAvailable(ent->client->sess.skill, SK_EXPLOSIVES_AND_CONSTRUCTION, SK_ENGINEER_STAMINA))
 	{
 		traceEnt->health += LANDMINE_DISARM_RATE * 2;
@@ -2194,6 +2218,9 @@ void G_DynamitePlantedAnnoucement(gentity_t *traceEnt, gentity_t *ent, gentity_t
 	Bot_AddDynamiteGoal(traceEnt, traceEnt->s.teamNum, va("%s_%i", Goalname, hit->numPlanted));
 #endif
 
+	/* VanguardMod: vg_objective_notice. */
+	vg_House_ObjectiveDone(ent, VG_HS_DID_PLANT, hit->s.eType != ET_OID_TRIGGER && hit->parent ? hit->parent->track : hit->track);
+
 	pm                = G_PopupMessage(PM_DYNAMITE);
 	pm->s.effect2Time = 0;         // 0 = planted
 	pm->s.teamNum     = ent->client->sess.sessionTeam;
@@ -2336,6 +2363,7 @@ void G_ArmDynamite(gentity_t *traceEnt, gentity_t *ent)
 	if (hit)
 	{
 		G_DynamitePlantedAnnoucement(traceEnt, ent, hit);
+		vg_Rule_SmokeHelped(ent);   /* VanguardMod fun mode: vg_fun_smoke_xp */
 	}
 }
 
@@ -2361,6 +2389,13 @@ void G_DisarmDynamite(gentity_t *traceEnt, gentity_t *ent)
 
 	if (traceEnt->health >= PLIERS_TASK_COMPLETED)         // have to do this so we don't score multiple times
 	{
+		return;
+	}
+
+	/* VanguardMod fun mode: vg_fun_dynamite_defuse 0 - only the enemy. */
+	if (!vg_Rule(VG_RL_DYNAMITE_DEFUSE) && traceEnt->s.teamNum == (int)ent->client->sess.sessionTeam)
+	{
+		G_PrintClientSpammyCenterPrint(ent - g_entities, vg_Tr("Your own dynamite cannot be defused on this server"));
 		return;
 	}
 
@@ -2437,6 +2472,7 @@ void G_DisarmDynamite(gentity_t *traceEnt, gentity_t *ent)
 		if (hit->spawnflags & (ent->client->sess.sessionTeam == TEAM_AXIS ? AXIS_OBJECTIVE : ALLIED_OBJECTIVE))
 		{
 			G_LogPrintf("Dynamite_Diffuse: %d %s\n", (int)(ent - g_entities), hit->parent ? hit->parent->track : hit->track);
+			vg_House_ObjectiveDone(ent, VG_HS_DID_DEFUSE, hit->parent ? hit->parent->track : hit->track);   /* VanguardMod: vg_objective_notice */
 			G_AddSkillPoints(ent, SK_EXPLOSIVES_AND_CONSTRUCTION, 6.f, "defusing dynamite");
 		}
 
@@ -2491,6 +2527,7 @@ void G_DisarmDynamite(gentity_t *traceEnt, gentity_t *ent)
 		if (hit->s.teamNum == ent->client->sess.sessionTeam)
 		{
 			G_LogPrintf("Dynamite_Diffuse: %d %s\n", (int)(ent - g_entities), hit->parent ? hit->parent->track : hit->track);
+			vg_House_ObjectiveDone(ent, VG_HS_DID_DEFUSE, hit->parent ? hit->parent->track : hit->track);   /* VanguardMod: vg_objective_notice */
 			G_AddSkillPoints(ent, SK_EXPLOSIVES_AND_CONSTRUCTION, 6.f, "defusing dynamite");
 		}
 
@@ -3139,8 +3176,20 @@ void weapon_callAirStrike(gentity_t *ent)
 	end[2] += MAX_TRACE;
 
 	trap_Trace(&tr, ent->s.pos.trBase, NULL, NULL, end, ent->s.number, MASK_SHOT);
+	/* VanguardMod fun mode: vg_fun_airstrike_teamblock / _skill - look
+	 * through players who may not block this one. */
+	for (i = 0; i < MAX_CLIENTS && tr.fraction < 1.0f && vg_Rule_AirstrikeIgnores(ent, tr.entityNum); i++)
+	{
+		G_TempTraceIgnoreEntity(&g_entities[tr.entityNum]);
+		trap_Trace(&tr, ent->s.pos.trBase, NULL, NULL, end, ent->s.number, MASK_SHOT);
+	}
+	if (i)
+	{
+		G_ResetTempTraceIgnoreEnts();
+	}
 	if ((tr.fraction < 1.0f) && (!(tr.surfaceFlags & SURF_NOIMPACT)))           //SURF_SKY)) ) { // changed for trenchtoast foggie prollem
 	{
+		vg_Rule_AirstrikeAborted(ent, tr.entityNum);   /* VanguardMod fun mode: vg_fun_airstrike_refund / _notice / _xp */
 		G_HQSay(ent->parent, COLOR_YELLOW, "Pilot: ", "Aborting, can't see target.");
 
 		G_GlobalClientEvent(EV_AIRSTRIKEMESSAGE, 1, ent->parent - g_entities);
@@ -3770,6 +3819,14 @@ gentity_t *Bullet_Fire(gentity_t *ent)
 	 * so "0.6" always means 40 % less spread than the same shot from the
 	 * hip. Exactly 1.0 in cup mode and for bots (g_vg_ads.c). */
 	spread *= vg_FunAds_SpreadScale(ent);
+	/* VanguardMod fun mode: vg_fun_covert_spread - a level 4 covert ops
+	 * scatters less through the scope. */
+	if (vg_Rule(VG_RL_COVERT_SPREAD) != 100 && (GetWeaponTableData(ent->s.weapon)->type & WEAPON_TYPE_SCOPED)
+	    && ent->client->sess.playerType == PC_COVERTOPS
+	    && BG_IsSkillAvailable(ent->client->sess.skill, SK_MILITARY_INTELLIGENCE_AND_SCOPED_WEAPONS, SK_COVERTOPS_BREATH_CONTROL))
+	{
+		spread *= (float)vg_Rule(VG_RL_COVERT_SPREAD) / 100.0f;
+	}
 
 	Bullet_Endpos(ent, spread, &end);
 
@@ -4608,11 +4665,19 @@ void FireWeapon(gentity_t *ent)
 	{
 		if (!(GetWeaponTableData(ent->s.weapon)->attributes & WEAPON_ATTRIBUT_NEVER_LOST_DESGUISE))
 		{
-			if (!(GetWeaponTableData(ent->s.weapon)->attributes & WEAPON_ATTRIBUT_KEEP_DESGUISE) || G_PlayerCanBeSeenByOthers(ent))
+			/* VanguardMod fun mode: vg_fun_disguise_* decide; with the
+			 * stock values a loud weapon always gives him away and a
+			 * silent one when an enemy sees it. */
+			if (vg_Rule_DisguiseLost(ent, (GetWeaponTableData(ent->s.weapon)->attributes & WEAPON_ATTRIBUT_KEEP_DESGUISE) ? VG_DS_SILENT : VG_DS_LOUD))
 			{
 				ent->client->ps.powerups[PW_OPS_DISGUISED] = 0;
 				ent->client->disguiseClientNum             = -1;
 			}
+		}
+		else if (vg_Rule(VG_RL_DISGUISE_ANY) && vg_Rule_DisguiseLost(ent, VG_DS_NEVER))
+		{
+			ent->client->ps.powerups[PW_OPS_DISGUISED] = 0;
+			ent->client->disguiseClientNum             = -1;
 		}
 	}
 
@@ -4620,6 +4685,7 @@ void FireWeapon(gentity_t *ent)
 	 * artillery cases returned above). muzzleTrace was just computed by
 	 * CalcMuzzlePoints. */
 	VG_Ext_WeaponFire(ent, muzzleTrace);
+	vg_Rule_ShotFired(ent);   /* VanguardMod fun mode: vg_fun_spawnshield_fire */
 
 	// fire the specific weapon
 	if (weapFireTable[ent->s.weapon].fire)

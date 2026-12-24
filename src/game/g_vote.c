@@ -34,6 +34,7 @@
  */
 
 #include "g_local.h"
+#include "g_vg_house.h"   /* VanguardMod: house rules of a server */
 #include "g_vg_mode.h"   /* VanguardMod v0.18.0: callvote mode (vg_Mode_Vote) */
 #include "../../etmain/ui/menudef.h" // For vote options
 
@@ -69,6 +70,7 @@ typedef struct
  * (vg_Mode_Vote); this wrapper only adapts the qboolean argument of the
  * stock table signature. */
 static int G_VgMode_v(gentity_t *ent, unsigned int dwVoteIndex, char *arg, char *arg2, qboolean fRefereeCmd);
+static int G_VgCustom_v(gentity_t *ent, unsigned int dwVoteIndex, char *arg, char *arg2, qboolean fRefereeCmd);
 
 /**
  * @var aVoteInfo
@@ -106,6 +108,8 @@ static const vote_reference_t aVoteInfo[] =
 	/* VanguardMod v0.18.0 game-mode framework (g_vg_mode.c): fun servers
 	 * only, gated by vg_vote_allow_mode and the vg_vote_modes list. */
 	{ 0x1ff, "mode",                   G_VgMode_v,                 "Game mode",                  " <name|none>^7\n  Switches the game mode (Hide 'n Seek: hns), fun servers only" },
+	/* VanguardMod: the server's own votes (vg_votes.cfg, g_vg_house.c). */
+	{ 0x1ff, "custom",                 G_VgCustom_v,               "Vote",                       " <name>^7\n  A vote of this server; without a name a list"           },
 	{ 0,     0,                        NULL,                       0,                            0                                                                     },
 };
 
@@ -606,6 +610,7 @@ int G_Mute_v(gentity_t *ent, unsigned int dwVoteIndex, char *arg, char *arg2, qb
 		{
 			trap_SendServerCommand(pid, va("cpm \"^3You have been muted\""));
 			level.clients[pid].sess.muted = qtrue;
+			vg_House_VotedMute(pid);   /* VanguardMod: vg_vote_mute */
 			AP(va("cp \"%s\n^3has been muted!\n\"", level.clients[pid].pers.netname));
 			ClientUserinfoChanged(pid);
 		}
@@ -2044,4 +2049,12 @@ int G_CoinToss_v(gentity_t *ent, unsigned int dwVoteIndex, char *arg, char *arg2
 static int G_VgMode_v(gentity_t *ent, unsigned int dwVoteIndex, char *arg, char *arg2, qboolean fRefereeCmd)
 {
 	return vg_Mode_Vote(ent, dwVoteIndex, arg, arg2, fRefereeCmd ? 1 : 0);
+}
+
+/** @brief VanguardMod: the server's own votes (g_vg_house.c). */
+static int G_VgCustom_v(gentity_t *ent, unsigned int dwVoteIndex, char *arg, char *arg2, qboolean fRefereeCmd)
+{
+	(void)dwVoteIndex;
+	(void)fRefereeCmd;
+	return vg_House_CustomVote(ent, arg, arg2);
 }

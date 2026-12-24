@@ -150,8 +150,8 @@ void P_WorldEffects(gentity_t *ent)
 	if (ent->client->noclip)
 	{
 		// air left while underwater
-		ent->client->ps.stats[STAT_AIRLEFT] = HOLDBREATHTIME;
-		ent->client->airOutTime             = level.time + HOLDBREATHTIME;
+		ent->client->ps.stats[STAT_AIRLEFT] = vg_Rule(VG_RL_BREATH) * 1000;   /* VanguardMod fun: stock 12 s */
+		ent->client->airOutTime             = level.time + vg_Rule(VG_RL_BREATH) * 1000;
 		return;
 	}
 

@@ -29,8 +29,12 @@
 #ifndef VANGUARD_CGAME_CG_VG_ARSENAL_H
 #define VANGUARD_CGAME_CG_VG_ARSENAL_H
 
+#include "../game/bg_vg_rules.h"
+
 /** @brief CS_VG_FUN is new: put the server's PPSh into the tables. */
 void vg_CG_ArsenalConfig(void);
+/** @brief The small play rules the client needs (bg_vg_rules.h). */
+const vg_rulesPm_t *vg_CG_RulesPm(void);
 
 /** @brief Weapon file to load: "weapons/<name>_own.weap" when the pk3s have
  *         one, else "weapons/<name>.weap" (stock models and sounds). */

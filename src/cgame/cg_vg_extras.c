@@ -34,6 +34,10 @@
  * nine lines, number keys. The chosen command is only ever sent to the
  * server, like something the player typed, and never run on this machine.
  *
+ * Grenade warning, names over the wounded, ammo of a team mate
+ * (vg_fun_grenade_warn, _wounded_names, _ammo_view): the server allows the
+ * first two and sends the third ("vgam"), the player can switch them off.
+ *
  * Watermark (vg_watermark over there): a picture from a pk3 of the server;
  * cg_vgWatermark 0..1 is the player's own say in it.
  */
@@ -41,6 +45,7 @@
 #include "cg_local.h"
 #include "cg_vg_extras.h"
 #include "cg_vg_look.h"
+#include "cg_vg_arsenal.h"   /* vg_CG_RulesPm */
 
 #define VG_DYN_MAX  6
 #define VG_MENU_MAX 9
@@ -70,6 +75,8 @@ static struct
 	int markTime;              /* cg.time it was announced */
 
 	int followSent;            /* cg_vgFollowFireteam the server knows, + 1 */
+
+	int ammoFor, ammoClip, ammoReserve;   /* vgam: slot + 1, 0 = nobody */
 } s_ex;
 
 void CG_VG_Extras_Clear(void)
@@ -138,6 +145,13 @@ static void CG_VG_Extras_Watermark(void)
 
 qboolean CG_VG_Extras_ServerCommand(const char *cmd)
 {
+	if (!Q_stricmp(cmd, "vgam"))
+	{
+		s_ex.ammoFor     = Q_atoi(CG_Argv(1)) + 1;
+		s_ex.ammoClip    = Q_atoi(CG_Argv(2));
+		s_ex.ammoReserve = Q_atoi(CG_Argv(3));
+		return qtrue;
+	}
 	if (!Q_stricmp(cmd, "vgdyn"))
 	{
 		CG_VG_Extras_Dynamite(CG_Argv(1));
@@ -154,6 +168,118 @@ qboolean CG_VG_Extras_ServerCommand(const char *cmd)
 		return qtrue;
 	}
 	return qfalse;
+}
+
+/** @brief A picture in the direction of every live grenade near enough. */
+static void CG_VG_Extras_DrawGrenades(void)
+{
+	const playerState_t *ps    = &cg.snap->ps;
+	float               range = (float)vg_CG_RulesPm()->grenadeWarn;
+	int                 i;
+
+	if (range <= 0.f || !cg_vgGrenadeWarning.integer || ps->pm_type != PM_NORMAL || ps->stats[STAT_HEALTH] <= 0)
+	{
+		return;
+	}
+	for (i = 0; i < cg.snap->numEntities; i++)
+	{
+		const entityState_t *es = &cg.snap->entities[i];
+		const centity_t     *cent;
+		const weaponInfo_t  *wi;
+		vec3_t              d;
+		vec4_t              c = { 1.f, .25f, .2f, 0.f };
+		float               dist, yaw, x, y, size;
+
+		if (es->eType != ET_MISSILE || !IS_VALID_WEAPON(es->weapon)
+		    || !((GetWeaponTableData(es->weapon)->type & (WEAPON_TYPE_GRENADE | WEAPON_TYPE_RIFLENADE)) || es->weapon == WP_VG_BUNDLE))
+		{
+			continue;
+		}
+		/* The one he has just thrown is no surprise while it flies. */
+		if (es->clientNum == cg.clientNum && es->pos.trType != TR_STATIONARY)
+		{
+			continue;
+		}
+		cent = &cg_entities[es->number];
+		VectorSubtract(cent->lerpOrigin, cg.refdef_current->vieworg, d);
+		dist = VectorLength(d);
+		if (dist > range)
+		{
+			continue;
+		}
+		wi = &cg_weapons[es->weapon];
+		if (!wi->weaponIcon[0])
+		{
+			continue;
+		}
+		/* Up = in front, right = to his right. */
+		yaw  = DEG2RAD(AngleNormalize180(cg.refdefViewAngles[YAW] - RAD2DEG(atan2(d[1], d[0]))));
+		size = 14.f + 8.f * (1.f - dist / range);
+		x    = Ccg_WideX(SCREEN_WIDTH) * .5f + (float)sin(yaw) * 72.f - size * .5f;
+		y    = SCREEN_HEIGHT * .5f - (float)cos(yaw) * 72.f - size * .5f;
+		c[3] = .65f + .35f * (float)sin(cg.time / 70.0);
+		trap_R_SetColor(c);
+		CG_DrawPic(x, y, size, size, wi->weaponIcon[0]);
+		trap_R_SetColor(NULL);
+	}
+}
+
+/** @brief A medic reads who lies there. */
+static void CG_VG_Extras_DrawWounded(void)
+{
+	const playerState_t *ps = &cg.snap->ps;
+	int                 i;
+
+	if (!vg_CG_RulesPm()->woundedNames || !cg_vgWoundedNames.integer || ps->pm_type != PM_NORMAL || ps->stats[STAT_HEALTH] <= 0
+	    || ps->stats[STAT_PLAYER_CLASS] != PC_MEDIC)
+	{
+		return;
+	}
+	for (i = 0; i < cg.snap->numEntities; i++)
+	{
+		const entityState_t *es = &cg.snap->entities[i];
+		vec3_t              at;
+		vec4_t              c;
+		trace_t             tr;
+		float               x, y, dist, scale;
+
+		if (es->eType != ET_PLAYER || es->number >= MAX_CLIENTS || es->number == cg.clientNum || !(es->eFlags & EF_DEAD)
+		    || !cgs.clientinfo[es->number].infoValid || (int)cgs.clientinfo[es->number].team != ps->persistant[PERS_TEAM])
+		{
+			continue;
+		}
+		VectorCopy(cg_entities[es->number].lerpOrigin, at);
+		at[2] += 12.f;
+		dist   = VectorDistance(at, cg.refdef_current->vieworg);
+		if (dist > 1500.f || !CG_WorldCoordToScreenCoordFloat(at, &x, &y))
+		{
+			continue;
+		}
+		/* Not through walls. */
+		CG_Trace(&tr, cg.refdef_current->vieworg, NULL, NULL, at, cg.clientNum, CONTENTS_SOLID);
+		if (tr.fraction < 1.f)
+		{
+			continue;
+		}
+		scale = .22f - .08f * dist / 1500.f;
+		Vector4Copy(vg_lookText, c);
+		c[3] = dist > 1100.f ? (1500.f - dist) / 400.f : 1.f;
+		CG_VgLook_Text(x, y, cgs.clientinfo[es->number].name, scale, c, ITEM_ALIGN_CENTER, 0.f, 0.f, &cgs.media.limboFont2);
+	}
+}
+
+/** @brief Under the name of the team mate he aims at: magazine / reserve. */
+static void CG_VG_Extras_DrawAmmo(void)
+{
+	const hudStucture_t *hud = CG_GetActiveHUD();
+
+	if (!s_ex.ammoFor || cg.crosshairEntNum != s_ex.ammoFor - 1 || cg.time - cg.crosshairEntTime > 300)
+	{
+		return;
+	}
+	CG_VgLook_Text(hud->crosshairtext.location.x + hud->crosshairtext.location.w * .5f, hud->crosshairtext.location.y - 4.f,
+	               va(__("Ammo: %d / %d"), s_ex.ammoClip, s_ex.ammoReserve), .16f,
+	               s_ex.ammoClip + s_ex.ammoReserve > 0 ? vg_lookText : vg_lookRed, ITEM_ALIGN_CENTER, 0.f, 0.f, &cgs.media.limboFont2);
 }
 
 static void CG_VG_Extras_DrawDynamite(void)
@@ -314,6 +440,9 @@ void CG_VG_Extras_Draw2D(void)
 	CG_VG_Extras_SendFollow();
 	CG_VG_Extras_DrawWatermark();
 	CG_VG_Extras_DrawDynamite();
+	CG_VG_Extras_DrawGrenades();
+	CG_VG_Extras_DrawWounded();
+	CG_VG_Extras_DrawAmmo();
 	CG_VG_Extras_DrawStance();
 	CG_VG_Extras_DrawMenu();
 }

@@ -6716,6 +6716,26 @@ msgid "{1} small rules changed"
 msgstr ""
 
 #. vg_Tr
+#: src/game/g_vg_rules_more.c
+msgid "You can man the tank gun again in {1} s"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_rules_more.c
+msgid "Helping {1}^7 up: {2} percent"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_rules_more.c
+msgid "You helped {1}^7 up"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_rules_more.c
+msgid "^1Get out!^7 Your own team's bombs come down here"
+msgstr ""
+
+#. vg_Tr
 #: src/game/g_vg_throwknife.c
 msgid "^7Throwing knives: ^3{1}^7/{2}"
 msgstr ""
@@ -8192,6 +8212,34 @@ msgstr ""
 
 #: etmain/ui/options_customise_game_2.menu
 msgid "Yes: pressing the weapon's own number key again (7 or 5) takes the next kind.\nOnly where the server offers kinds (cg_vgKindKey)"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "WARNINGS AND WEAPON CHANGE"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "Grenade Warning:"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "Yes: a red picture shows where a live grenade lies.\nOnly where the server allows it (cg_vgGrenadeWarning)"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "Names Over the Wounded:"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "Yes: as a medic you read who lies there.\nOnly where the server allows it (cg_vgWoundedNames)"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "After the Panzerfaust:"
+msgstr ""
+
+#: etmain/ui/options_customise_game_2.menu
+msgid "The weapon you hold after the panzerfaust, a smoke grenade\nor the adrenaline syringe (cg_vgNextWeapon)"
 msgstr ""
 
 #: etmain/ui/options_customise_hud.menu etmain/ui/options_customise_hud_2.menu
@@ -11693,6 +11741,11 @@ msgstr ""
 
 #: src/cgame/cg_vg_duel.c
 msgid "no duel was finished on this map"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_extras.c
+msgid "Ammo: %d / %d"
 msgstr ""
 
 #: src/cgame/cg_vg_extras.c

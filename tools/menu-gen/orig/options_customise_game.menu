@@ -133,6 +133,15 @@ menuDef {
 	YESNO(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(KINDS_Y, 1), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, _("Alt Weapon Key Changes the Kind:"), .2, 8, "cg_vgKindAlt", _("Yes: with a mine or smoke grenade in hand the Alt Weapon key (MOUSE2)\ntakes the next kind. Only where the server offers kinds (cg_vgKindAlt)"))
 	YESNO(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(KINDS_Y, 2), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, _("Weapon Key Again Changes the Kind:"), .2, 8, "cg_vgKindKey", _("Yes: pressing the weapon's own number key again (7 or 5) takes the next kind.\nOnly where the server offers kinds (cg_vgKindKey)"))
 
+// VanguardMod: help on the screen (cg_vg_extras.c) and the weapon after
+// the panzerfaust (cg_weapons.c CG_VG_NextWeapon).
+#define VGSCR_Y (KINDS_Y + KINDS_H + SUBWINDOW_OPTION_Y_PADDING)
+#define VGSCR_H SUBWINDOW_OPTION_COMPUTE_H(3)
+	SUBWINDOW(SUBWINDOW_OPTION_HEADER_X2_START, VGSCR_Y, SUBWINDOW_OPTION_HEADER_WIDTH_R, VGSCR_H, _("WARNINGS AND WEAPON CHANGE"))
+	YESNO(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(VGSCR_Y, 1), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, _("Grenade Warning:"), .2, 8, "cg_vgGrenadeWarning", _("Yes: a red picture shows where a live grenade lies.\nOnly where the server allows it (cg_vgGrenadeWarning)"))
+	YESNO(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(VGSCR_Y, 2), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, _("Names Over the Wounded:"), .2, 8, "cg_vgWoundedNames", _("Yes: as a medic you read who lies there.\nOnly where the server allows it (cg_vgWoundedNames)"))
+	MULTI(SUBWINDOW_OPTION_X2_START, SUBWINDOW_OPTION_COMPUTE_Y(VGSCR_Y, 3), SUBWINDOW_OPTION_WIDTH_R, SUBWINDOW_OPTION_HEIGHT, _("After the Panzerfaust:"), .2, 8, "cg_vgNextWeapon", cvarFloatList { "Default" 0 "Knife" 1 "Pistol" 2 "Main Weapon" 3 "Grenade" 4 "Weapon Before" 5 }, _("The weapon you hold after the panzerfaust, a smoke grenade\nor the adrenaline syringe (cg_vgNextWeapon)"))
+
 // Buttons //
 	BUTTON(SUBWINDOW_OPTION_HEADER_X1_START, WINDOW_HEIGHT - 24, WINDOW_WIDTH - 12, 18, _("MSGID_MENU_BACK"), .3, 14, close options_customise_game ; open options)
 }

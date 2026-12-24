@@ -112,6 +112,30 @@ typedef enum
 	VG_RL_HITSOUND_WOUNDED,    /* 0: none for shots at a body on the ground            */
 	VG_RL_HITSOUND_BLAST,      /* 0: none for explosives                               */
 	VG_RL_HITSOUND_TEAM,       /* 0: none for team mates                               */
+	/* kills and deaths */
+	VG_RL_KILL_HEALTH,         /* health points for killing an enemy                   */
+	VG_RL_DEATHNADE,           /* percent, chance that the dead drops a live grenade   */
+	/* classes */
+	VG_RL_SWITCH_SPEED,        /* percent, speed of changing the weapon                */
+	VG_RL_BREATH,              /* seconds of air under water                           */
+	VG_RL_REVIVE_ALL,          /* seconds everybody needs to revive with activate, 0 off */
+	VG_RL_REVIVE_ALL_HEALTH,   /* percent of full health after such a revive           */
+	VG_RL_CABINET_REFILL,      /* percent of a cabinet one pack fills, 0 off           */
+	VG_RL_DISGUISE_VOICE,      /* 1: in disguise his calls for a medic / ammo go to the enemy */
+	VG_RL_HEALTH_SOLDIER,      /* full health of the class, 0 stock                    */
+	VG_RL_HEALTH_MEDIC,
+	VG_RL_HEALTH_ENGINEER,
+	VG_RL_HEALTH_FIELDOPS,
+	VG_RL_HEALTH_COVERTOPS,
+	VG_RL_TANK_WAIT,           /* seconds before he may man a tank gun again           */
+	/* respawn time */
+	VG_RL_SPAWNTIME_PLAYERS,   /* players for the map's full respawn time, 0 off       */
+	VG_RL_SPAWNTIME_MIN,       /* percent of it on an empty server                     */
+	/* on the player's screen */
+	VG_RL_GRENADE_WARN,        /* units in which a live grenade is shown, 0 off        */
+	VG_RL_ARTILLERY_WARN,      /* 1: warned in the area of the own team's bombs        */
+	VG_RL_WOUNDED_NAMES,       /* 1: medics see the names of wounded team mates        */
+	VG_RL_AMMO_VIEW,           /* 1: field ops see the ammo of the team mate they aim at */
 	VG_RL_COUNT
 } vg_rule_t;
 
@@ -144,6 +168,10 @@ typedef struct
 	int smgChoice;
 	int satchelSwitch;
 	int gunShowsHim;       /* 1 = manning a mounted gun takes the uniform (stock) */
+	int switchSpeed;       /* percent */
+	int breath;            /* seconds */
+	int grenadeWarn;       /* units, 0 = off */
+	int woundedNames;
 } vg_rulesPm_t;
 
 void vg_RL_PmDefault(vg_rulesPm_t *p);
@@ -194,6 +222,21 @@ int vg_RL_DisguiseLost(int shot, int seen, int ruleSeen, int ruleLoud, int ruleM
  * @param chargeTime  time for a full bar
  */
 int vg_RL_ChargeStart(int now, int chargeTime, int percent);
+
+/**
+ * @brief Respawn time for the players who are here (vg_fun_spawntime_*).
+ * @param stockMs     the map's time
+ * @param fullAt      players for the full time, 0 = off
+ * @param minPercent  share of it with nobody here; in between it grows evenly
+ * @return whole seconds in ms, at least one, never more than the map's time
+ */
+int vg_RL_SpawnTime(int stockMs, int players, int fullAt, int minPercent);
+
+/**
+ * @brief Is a point near a line of bombs? All in the plane, height does not count.
+ * @param px,py  the point, ax,ay the start of the line, dx,dy its length
+ */
+int vg_RL_NearLine(float px, float py, float ax, float ay, float dx, float dy, float range);
 
 /** @brief Percent of a value, rounded down, 100 = unchanged bit for bit. */
 int vg_RL_Percent(int value, int percent);

@@ -67,6 +67,10 @@ menuDef {
 	VG_SECTION(VG_ROWX(1), 215.5, VG_ROW_IN_W, _("KINDS OF MINES AND SMOKE GRENADES"))
 	VG_YESNO(1, 236.5, _("Alt Weapon Key Changes the Kind:"), "cg_vgKindAlt", _("Yes: with a mine or smoke grenade in hand the Alt Weapon key (MOUSE2)\ntakes the next kind. Only where the server offers kinds (cg_vgKindAlt)"))
 	VG_YESNO(1, 251.0, _("Weapon Key Again Changes the Kind:"), "cg_vgKindKey", _("Yes: pressing the weapon's own number key again (7 or 5) takes the next kind.\nOnly where the server offers kinds (cg_vgKindKey)"))
+	VG_SECTION(VG_ROWX(1), 267.5, VG_ROW_IN_W, _("WARNINGS AND WEAPON CHANGE"))
+	VG_YESNO(1, 288.5, _("Grenade Warning:"), "cg_vgGrenadeWarning", _("Yes: a red picture shows where a live grenade lies.\nOnly where the server allows it (cg_vgGrenadeWarning)"))
+	VG_YESNO(1, 303.0, _("Names Over the Wounded:"), "cg_vgWoundedNames", _("Yes: as a medic you read who lies there.\nOnly where the server allows it (cg_vgWoundedNames)"))
+	VG_MULTI(1, 317.5, _("After the Panzerfaust:"), "cg_vgNextWeapon", cvarFloatList { "Default" 0 "Knife" 1 "Pistol" 2 "Main Weapon" 3 "Grenade" 4 "Weapon Before" 5 }, _("The weapon you hold after the panzerfaust, a smoke grenade\nor the adrenaline syringe (cg_vgNextWeapon)"))
 
 // Buttons //
 

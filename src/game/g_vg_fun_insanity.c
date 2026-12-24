@@ -833,6 +833,8 @@ static void vg_IN_ShowSlot(int slot)
 	         (double)cl->ps.origin[0], (double)cl->ps.origin[1], (double)cl->ps.origin[2]);
 }
 
+void G_Voice(gentity_t *ent, gentity_t *target, int mode, const char *id, const char *customChat, qboolean voiceonly, int vsayNum);   /* g_cmds.c */
+
 void vg_FunC_TestCmd(void)
 {
 	char sub[16], a1[16], a2[16], a3[16], a4[16];
@@ -849,6 +851,22 @@ void vg_FunC_TestCmd(void)
 	trap_Argv(4, a3, sizeof(a3));
 	trap_Argv(5, a4, sizeof(a4));
 
+	/* voice <client> <id>: a call to the team, as from the voice menu;
+	 * bots cannot be told to make one (vg_fun_disguise_voice). */
+	if (!Q_stricmp(sub, "voice"))
+	{
+		char buf[MAX_QPATH];
+		int  who;
+
+		trap_Argv(2, buf, sizeof(buf));
+		who = Q_atoi(buf);
+		trap_Argv(3, buf, sizeof(buf));
+		if (who >= 0 && who < level.maxclients && g_entities[who].inuse && g_entities[who].client && buf[0])
+		{
+			G_Voice(&g_entities[who], NULL, SAY_TEAM, buf, "", qfalse, 0);
+		}
+		return;
+	}
 	if (!Q_stricmp(sub, "hurt"))
 	{
 		victim   = Q_atoi(a1);

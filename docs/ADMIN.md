@@ -734,6 +734,9 @@ an example file when there is none.
 | `cg_vgDynamite` | `1` | 0 = no dynamite list (`vg_fun_dynamite_timer`) |
 | `cg_vgStance` | `0` | 1 = the word "crouched" or "prone" above the health |
 | `cg_vgWeaponList` | `-1` | small list of the carried weapons: -1 after a number key on servers with [kinds of mines](VG_FUN_MODE.md#kinds-of-mines-and-smoke-grenades), 0 never, 1 after a number key, 2 after every change, 3 always; more settings [there](VG_FUN_MODE.md#the-weapon-list-on-the-screen) |
+| `cg_vgNextWeapon` | `0` | weapon after the panzerfaust, a smoke grenade or adrenaline: 0 stock order, 1 knife, 2 pistol, 3 main weapon, 4 grenade, 5 the one before |
+| `cg_vgGrenadeWarning` | `1` | 0 = no grenade warning (`vg_fun_grenade_warn`) |
+| `cg_vgWoundedNames` | `1` | 0 = no names over wounded team mates (`vg_fun_wounded_names`) |
 | `cg_vgFollowFireteam` | `0` | whom you watch from limbo: 1 your fireteam first, 2 only your fireteam |
 | `cg_vgEffectDistance` | `0` | bullet marks and smoke farther away than this are not drawn, 0 = all |
 

@@ -2199,6 +2199,9 @@ void G_InitGame(int levelTime, int randomSeed, int restart, int etLegacyServer, 
  */
 void G_ShutdownGame(int restart)
 {
+	/* VanguardMod fun mode (vg_fun_spawntime_players): the next map must
+	 * not start with the shortened respawn times. */
+	vg_Rule_SpawnTimeRestore();
 	time_t aclock;
 	char   timeFt[32];
 

@@ -90,7 +90,28 @@ static const vg_ruleDef_t s_rules[VG_RL_COUNT] =
 	{ "vg_fun_revive_notice",      0,   0,  1    },
 	{ "vg_fun_hitsound_wounded",   1,   0,  1    },
 	{ "vg_fun_hitsound_blast",     1,   0,  1    },
-	{ "vg_fun_hitsound_team",      1,   0,  1    }
+	{ "vg_fun_hitsound_team",      1,   0,  1    },
+	{ "vg_fun_kill_health",        0,   0,  200  },
+	{ "vg_fun_deathnade",          0,   0,  100  },
+	{ "vg_fun_switch_speed",       100, 25, 400  },
+	/* 30: the air left travels as a signed 16 bit number of ms. */
+	{ "vg_fun_breath",             12,  1,  30   },
+	{ "vg_fun_revive_all",         0,   0,  30   },
+	{ "vg_fun_revive_all_health",  25,  1,  100  },
+	{ "vg_fun_cabinet_refill",     0,   0,  100  },
+	{ "vg_fun_disguise_voice",     0,   0,  1    },
+	{ "vg_fun_health_soldier",     0,   0,  500  },
+	{ "vg_fun_health_medic",       0,   0,  500  },
+	{ "vg_fun_health_engineer",    0,   0,  500  },
+	{ "vg_fun_health_fieldops",    0,   0,  500  },
+	{ "vg_fun_health_covertops",   0,   0,  500  },
+	{ "vg_fun_tank_wait",          0,   0,  60   },
+	{ "vg_fun_spawntime_players",  0,   0,  64   },
+	{ "vg_fun_spawntime_min",      50,  10, 100  },
+	{ "vg_fun_grenade_warn",       0,   0,  1000 },
+	{ "vg_fun_artillery_warn",     0,   0,  1    },
+	{ "vg_fun_wounded_names",      0,   0,  1    },
+	{ "vg_fun_ammo_view",          0,   0,  1    }
 };
 
 const vg_ruleDef_t *vg_RL_Def(int rule)
@@ -113,6 +134,10 @@ void vg_RL_PmDefault(vg_rulesPm_t *p)
 	p->smgChoice        = 0;
 	p->satchelSwitch    = 0;
 	p->gunShowsHim      = 1;
+	p->switchSpeed      = 100;
+	p->breath           = 12;
+	p->grenadeWarn      = 0;
+	p->woundedNames     = 0;
 }
 
 int vg_RL_PmPack(const vg_rulesPm_t *p, char *out, int size)
@@ -131,8 +156,9 @@ int vg_RL_PmPack(const vg_rulesPm_t *p, char *out, int size)
 	{
 		return 0;
 	}
-	/* Six numbers inside their limits: 20 characters at most. */
-	n = sprintf(buf, "%d,%d,%d,%d,%d,%d", p->smgRate, p->jumpStamina, p->adrenalineCharge, p->smgChoice, p->satchelSwitch, p->gunShowsHim);
+	/* Ten numbers inside their limits: 34 characters at most. */
+	n = sprintf(buf, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d", p->smgRate, p->jumpStamina, p->adrenalineCharge, p->smgChoice, p->satchelSwitch, p->gunShowsHim,
+	            p->switchSpeed, p->breath, p->grenadeWarn, p->woundedNames);
 	if (n >= size)
 	{
 		return 0;
@@ -147,7 +173,8 @@ void vg_RL_PmUnpack(const char *text, vg_rulesPm_t *p)
 
 	vg_RL_PmDefault(p);
 	if (!text || !text[0]
-	    || sscanf(text, "%d,%d,%d,%d,%d,%d", &v.smgRate, &v.jumpStamina, &v.adrenalineCharge, &v.smgChoice, &v.satchelSwitch, &v.gunShowsHim) != 6)
+	    || sscanf(text, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d", &v.smgRate, &v.jumpStamina, &v.adrenalineCharge, &v.smgChoice, &v.satchelSwitch, &v.gunShowsHim,
+	              &v.switchSpeed, &v.breath, &v.grenadeWarn, &v.woundedNames) != 10)
 	{
 		return;
 	}
@@ -158,6 +185,10 @@ void vg_RL_PmUnpack(const char *text, vg_rulesPm_t *p)
 	p->smgChoice        = v.smgChoice != 0;
 	p->satchelSwitch    = v.satchelSwitch != 0;
 	p->gunShowsHim      = v.gunShowsHim != 0;
+	p->switchSpeed      = vg_RL_Clamp(VG_RL_SWITCH_SPEED, v.switchSpeed);
+	p->breath           = vg_RL_Clamp(VG_RL_BREATH, v.breath);
+	p->grenadeWarn      = vg_RL_Clamp(VG_RL_GRENADE_WARN, v.grenadeWarn);
+	p->woundedNames     = v.woundedNames != 0;
 }
 
 int vg_RL_ShotTime(int stockMs, int ratePercent)
@@ -224,4 +255,35 @@ int vg_RL_Percent(int value, int percent)
 	/* Whole numbers on purpose: the mod is built with fast float maths,
 	 * where 20 * 50 / 100 comes out as 9.99 and is cut to 9. */
 	return percent == 100 ? value : value * percent / 100;
+}
+
+int vg_RL_SpawnTime(int stockMs, int players, int fullAt, int minPercent)
+{
+	int t;
+
+	if (fullAt <= 0 || players >= fullAt || stockMs <= 1000)
+	{
+		return stockMs;
+	}
+	if (players < 0)
+	{
+		players = 0;
+	}
+	t = stockMs / 100 * (minPercent * fullAt + (100 - minPercent) * players) / fullAt;
+	t = t / 1000 * 1000;
+	return t < 1000 ? 1000 : t;
+}
+
+int vg_RL_NearLine(float px, float py, float ax, float ay, float dx, float dy, float range)
+{
+	float len = dx * dx + dy * dy, t = 0.0f;
+
+	if (len > 0.0f)
+	{
+		t = ((px - ax) * dx + (py - ay) * dy) / len;
+		t = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
+	}
+	px -= ax + t * dx;
+	py -= ay + t * dy;
+	return px * px + py * py <= range * range;
 }

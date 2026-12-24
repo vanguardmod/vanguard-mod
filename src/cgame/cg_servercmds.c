@@ -1846,6 +1846,7 @@ typedef struct bufferedVoiceChat_s
 	int vgMode;
 	char vgLoc[64];
 	char vgText[MAX_SAY_TEXT];
+	int vgSpeaker;   /* whose name stands there; clientNum unless he is in disguise */
 } bufferedVoiceChat_t;
 
 bufferedVoiceChat_t voiceChatBuffer[MAX_VOICECHATBUFFER];
@@ -1901,8 +1902,8 @@ void CG_PlayVoiceChat(bufferedVoiceChat_t *vchat)
 	{
 		/* VanguardMod chat makeover: voice chats keep their channel */
 		CG_VgChat_Hint(vchat->vgMode == SAY_BUDDY ? VG_CHAT_FIRETEAM : vchat->vgMode == SAY_TEAM ? VG_CHAT_TEAM : VG_CHAT_ALL,
-		               vchat->clientNum, vchat->vgLoc, vchat->vgText, qfalse);
-		CG_AddToTeamChat(vchat->message, vchat->clientNum);
+		               vchat->vgSpeaker, vchat->vgLoc, vchat->vgText, qfalse);
+		CG_AddToTeamChat(vchat->message, vchat->vgSpeaker);
 		CG_Printf("[skipnotify]%s\n", vchat->message);
 		CG_WriteToLog("%s\n", vchat->message);
 	}
@@ -1955,14 +1956,24 @@ void CG_VoiceChatLocal(int mode, qboolean voiceOnly, int clientNum, const char *
 	clientInfo_t    *ci;
 	sfxHandle_t     snd;
 	qhandle_t       sprite;
+	int             vgFalse = -1;   /* whose name he uses, -1 = his own */
 
 	if (clientNum < 0 || clientNum >= MAX_CLIENTS)
 	{
 		clientNum = 0;
 	}
 	ci = &cgs.clientinfo[clientNum];
+	/* VanguardMod fun mode (vg_fun_disguise_voice): a covert ops in our
+	 * uniform calls on our radio. He must not show his own name there, nor
+	 * his own language. */
+	if (mode == SAY_TEAM && clientNum != cg.clientNum && ci->team != cgs.clientinfo[cg.clientNum].team
+	    && ci->disguiseClientNum >= 0 && ci->disguiseClientNum < MAX_CLIENTS && cgs.clientinfo[ci->disguiseClientNum].infoValid)
+	{
+		vgFalse = ci->disguiseClientNum;
+		ci      = &cgs.clientinfo[vgFalse];
+	}
 
-	voiceChatList = CG_VoiceChatListForClient(clientNum);
+	voiceChatList = CG_VoiceChatListForClient(vgFalse >= 0 ? vgFalse : clientNum);
 
 	if (CG_GetVoiceChat(voiceChatList, cmd, &snd, &sprite, &chat, randomNum, vsayNum))
 	{
@@ -1978,6 +1989,7 @@ void CG_VoiceChatLocal(int mode, qboolean voiceOnly, int clientNum, const char *
 			const char          *loc = " ";
 
 			vchat.clientNum = clientNum;
+			vchat.vgSpeaker = vgFalse >= 0 ? vgFalse : clientNum;
 			vchat.snd       = snd;
 			vchat.sprite    = sprite;
 			vchat.voiceOnly = voiceOnly;

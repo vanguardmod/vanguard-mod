@@ -86,17 +86,23 @@ static void testTable(const char *listFile)
 	check(!strcmp(vg_RL_Def(VG_RL_KILL_CHARGE)->cvar, "vg_fun_kill_charge"), "order 6");
 	check(!strcmp(vg_RL_Def(VG_RL_GOOMBA_GIB)->cvar, "vg_fun_goomba_gib"), "order 7");
 	check(!strcmp(vg_RL_Def(VG_RL_HITSOUND_TEAM)->cvar, "vg_fun_hitsound_team"), "order 8");
+	check(!strcmp(vg_RL_Def(VG_RL_REVIVE_ALL)->cvar, "vg_fun_revive_all"), "order 9");
+	check(!strcmp(vg_RL_Def(VG_RL_HEALTH_COVERTOPS)->cvar, "vg_fun_health_covertops"), "order 10");
+	check(!strcmp(vg_RL_Def(VG_RL_AMMO_VIEW)->cvar, "vg_fun_ammo_view"), "order 11");
+	/* The air left is a signed 16 bit number of ms on the network. */
+	check(vg_RL_Def(VG_RL_BREATH)->max * 1000 < 32768, "breath fits");
 }
 
 static int samePm(const vg_rulesPm_t *a, const vg_rulesPm_t *b)
 {
 	return a->smgRate == b->smgRate && a->jumpStamina == b->jumpStamina && a->adrenalineCharge == b->adrenalineCharge
-	       && a->smgChoice == b->smgChoice && a->satchelSwitch == b->satchelSwitch && a->gunShowsHim == b->gunShowsHim;
+	       && a->smgChoice == b->smgChoice && a->satchelSwitch == b->satchelSwitch && a->gunShowsHim == b->gunShowsHim
+	       && a->switchSpeed == b->switchSpeed && a->breath == b->breath && a->grenadeWarn == b->grenadeWarn && a->woundedNames == b->woundedNames;
 }
 
 static void testPack(void)
 {
-	static const char *bad[] = { "", "1", "1,2,3,4", "x", ",,,,", "120,0,100,0", "120,0,100,0,0" };
+	static const char *bad[] = { "", "1", "1,2,3,4", "x", ",,,,", "120,0,100,0", "120,0,100,0,0", "120,0,100,0,0,1", "120,0,100,0,0,1,100,12,0" };
 	vg_rulesPm_t      p, q, def;
 	char              b[96], tiny[4];
 	int               i;
@@ -111,6 +117,10 @@ static void testPack(void)
 		p.smgChoice        = rand() & 1;
 		p.satchelSwitch    = rand() & 1;
 		p.gunShowsHim      = rand() & 1;
+		p.switchSpeed      = 25 + rand() % 376;
+		p.breath           = 1 + rand() % 30;
+		p.grenadeWarn      = rand() % 1001;
+		p.woundedNames     = rand() & 1;
 		vg_RL_PmPack(&p, b, sizeof(b));
 		vg_RL_PmUnpack(b, &q);
 		check(samePm(&p, &q), "pack and unpack");
@@ -123,8 +133,32 @@ static void testPack(void)
 	}
 	vg_RL_PmUnpack(NULL, &q);
 	check(samePm(&q, &def), "no text gives stock");
-	vg_RL_PmUnpack("99999,-5,900,7,-1,9", &q);
-	check(q.smgRate == 400 && q.jumpStamina == 0 && q.adrenalineCharge == 100 && q.smgChoice == 1 && q.satchelSwitch == 1 && q.gunShowsHim == 1, "limits on the client");
+	vg_RL_PmUnpack("99999,-5,900,7,-1,9,1,999,-3,5", &q);
+	check(q.smgRate == 400 && q.jumpStamina == 0 && q.adrenalineCharge == 100 && q.smgChoice == 1 && q.satchelSwitch == 1 && q.gunShowsHim == 1
+	      && q.switchSpeed == 25 && q.breath == 30 && q.grenadeWarn == 0 && q.woundedNames == 1, "limits on the client");
+}
+
+static void testSpawnAndLine(void)
+{
+	int n, last = 0;
+
+	check(vg_RL_SpawnTime(30000, 3, 0, 50) == 30000, "off");
+	check(vg_RL_SpawnTime(30000, 12, 12, 50) == 30000 && vg_RL_SpawnTime(30000, 40, 12, 50) == 30000, "full server");
+	check(vg_RL_SpawnTime(30000, 0, 12, 50) == 15000 && vg_RL_SpawnTime(30000, -1, 12, 50) == 15000, "empty server");
+	check(vg_RL_SpawnTime(30000, 6, 12, 50) == 22000, "half way, whole seconds");
+	check(vg_RL_SpawnTime(5000, 0, 64, 10) == 1000 && vg_RL_SpawnTime(1000, 0, 64, 10) == 1000 && vg_RL_SpawnTime(0, 0, 64, 10) == 0, "short times");
+	for (n = 0; n <= 20; n++)
+	{
+		int t = vg_RL_SpawnTime(20000, n, 20, 30);
+
+		check(t >= last && t <= 20000 && t % 1000 == 0, "grows with the players");
+		last = t;
+	}
+
+	check(vg_RL_NearLine(5, 5, 0, 0, 0, 0, 8) && !vg_RL_NearLine(6, 6, 0, 0, 0, 0, 8), "point");
+	check(vg_RL_NearLine(500, 90, 0, 0, 1000, 0, 100) && !vg_RL_NearLine(500, 110, 0, 0, 1000, 0, 100), "beside the line");
+	check(vg_RL_NearLine(1080, 0, 0, 0, 1000, 0, 100) && !vg_RL_NearLine(1120, 0, 0, 0, 1000, 0, 100) && !vg_RL_NearLine(-120, 0, 0, 0, 1000, 0, 100), "ends");
+	check(vg_RL_NearLine(-700, -700, 0, 0, -1000, -1000, 5), "negative direction");
 }
 
 static void testSums(void)
@@ -171,6 +205,7 @@ int main(int argc, char **argv)
 	testTable(argc > 1 ? argv[1] : "");
 	testPack();
 	testSums();
+	testSpawnAndLine();
 	printf("%d checks, %d failed\n", checks, failed);
 	return failed ? 1 : 0;
 }

@@ -42,7 +42,7 @@
 
 /* The small play rules pmove predicts with (bg_vg_rules.h). Filled by
  * vg_CG_ArsenalConfig before the first predicted frame. */
-static vg_rulesPm_t s_rules = { 100, 0, 100, 0, 0, 1 };
+static vg_rulesPm_t s_rules = { 100, 0, 100, 0, 0, 1, 100, 12, 0, 0 };
 
 void vg_CG_ArsenalConfig(void)
 {

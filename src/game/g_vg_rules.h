@@ -81,4 +81,21 @@ void vg_Rule_ReviveNotice(gentity_t *medic, gentity_t *revived);
 /** @brief Ammo of a weapon on the ground for the cursor hint, 0..255. */
 int vg_Rule_AmmoHint(gentity_t *item, int stockValue);
 
+/* g_vg_rules_more.c */
+void vg_RulesMore_Init(void);
+void vg_RulesMore_Frame(void);
+/** @brief A real death while the match runs: vg_fun_kill_health, vg_fun_deathnade. */
+void vg_Rule_Killed(gentity_t *self, gentity_t *attacker, int mod, qboolean hadNade);
+/** @brief Full health of his class (AddMedicTeamBonus). */
+int vg_Rule_MaxHealth(const gclient_t *client, int stock);
+/** @brief He got off a tank. */
+void vg_Rule_LeftTank(gentity_t *ent);
+/** @brief qfalse = he has to wait before the next one; he is told how long. */
+qboolean vg_Rule_TankOk(gentity_t *ent);
+/** @brief Who hears a call to the team: the team, or with vg_fun_disguise_voice
+ *         the enemy whose uniform the caller wears. */
+qboolean vg_Rule_VoiceReaches(gentity_t *ent, gentity_t *other, const char *id);
+/** @brief The respawn times of the map again (map end, setting switched off). */
+void vg_Rule_SpawnTimeRestore(void);
+
 #endif /* VANGUARD_GAME_G_VG_RULES_H */

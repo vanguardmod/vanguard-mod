@@ -9905,3 +9905,39 @@ msgstr "Geballte Ladung"
 
 msgid "Molotov"
 msgstr "Molotow"
+
+msgid "You can man the tank gun again in {1} s"
+msgstr "Du kannst das Panzer-MG in {1} s wieder besetzen"
+
+msgid "Helping {1}^7 up: {2} percent"
+msgstr "Du hilfst {1}^7 auf: {2} Prozent"
+
+msgid "You helped {1}^7 up"
+msgstr "Du hast {1}^7 aufgeholfen"
+
+msgid "^1Get out!^7 Your own team's bombs come down here"
+msgstr "^1Raus hier!^7 Hier schlagen die Bomben deines Teams ein"
+
+msgid "WARNINGS AND WEAPON CHANGE"
+msgstr "WARNUNGEN UND WAFFENWECHSEL"
+
+msgid "Grenade Warning:"
+msgstr "Granaten-Warnung:"
+
+msgid "Yes: a red picture shows where a live grenade lies.\nOnly where the server allows it (cg_vgGrenadeWarning)"
+msgstr "Ja: Ein rotes Bild zeigt, wo eine scharfe Granate liegt.\nNur wo der Server es erlaubt (cg_vgGrenadeWarning)"
+
+msgid "Names Over the Wounded:"
+msgstr "Namen über Verwundeten:"
+
+msgid "Yes: as a medic you read who lies there.\nOnly where the server allows it (cg_vgWoundedNames)"
+msgstr "Ja: Als Medic liest du, wer dort liegt.\nNur wo der Server es erlaubt (cg_vgWoundedNames)"
+
+msgid "After the Panzerfaust:"
+msgstr "Nach der Panzerfaust:"
+
+msgid "The weapon you hold after the panzerfaust, a smoke grenade\nor the adrenaline syringe (cg_vgNextWeapon)"
+msgstr "Deine Waffe nach der Panzerfaust, einer Rauchgranate\noder der Adrenalin-Spritze (cg_vgNextWeapon)"
+
+msgid "Ammo: %d / %d"
+msgstr "Munition: %d / %d"

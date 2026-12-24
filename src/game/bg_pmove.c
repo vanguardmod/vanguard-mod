@@ -3576,7 +3576,7 @@ static void PM_WaterEvents(void)
 			PM_AddEventExt(EV_WATER_CLEAR, 0);
 		}
 
-		pm->ps->stats[STAT_AIRLEFT] = HOLDBREATHTIME;
+		pm->ps->stats[STAT_AIRLEFT] = vg_pm_rules()->breath * 1000;   /* VanguardMod fun: vg_fun_breath, stock 12 s */
 	}
 
 	if (pml.previous_waterlevel == 3 && pm->waterlevel == 3)
@@ -3822,7 +3822,8 @@ static void PM_BeginWeaponChange(weapon_t oldWeapon, weapon_t newWeapon, qboolea
 		// play an animation
 		BG_AnimScriptEvent(pm->ps, pm->character->animModelInfo, ANIM_ET_DROPWEAPON, qfalse);
 
-		pm->ps->weaponTime += GetWeaponTableData(oldWeapon)->switchTimeBegin;            // dropping/raising usually takes 1/4 sec.
+		/* VanguardMod fun mode: vg_fun_switch_speed, stock 100. */
+		pm->ps->weaponTime += vg_RL_ShotTime(GetWeaponTableData(oldWeapon)->switchTimeBegin, vg_pm_rules()->switchSpeed);            // dropping/raising usually takes 1/4 sec.
 	}
 
 	pm->ps->weaponstate = reload ? WEAPON_DROPPING_TORELOAD : WEAPON_DROPPING;
@@ -3948,7 +3949,7 @@ static void PM_FinishWeaponChange(void)
 
 		PM_StartWeaponAnim(WEAP_RAISE);
 
-		pm->ps->weaponTime += GetWeaponTableData(newWeapon)->switchTimeFinish;                  // dropping/raising usually takes 1/4 sec.
+		pm->ps->weaponTime += vg_RL_ShotTime(GetWeaponTableData(newWeapon)->switchTimeFinish, vg_pm_rules()->switchSpeed);   // dropping/raising usually takes 1/4 sec.
 	}
 }
 

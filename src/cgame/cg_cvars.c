@@ -206,6 +206,9 @@ vmCvar_t cg_vgWeaponListY;
 vmCvar_t cg_vgWeaponListSize;
 vmCvar_t cg_vgWeaponListNames;
 vmCvar_t cg_vgWeaponListAmmo;
+vmCvar_t cg_vgNextWeapon;       /* after the panzer: 0 stock, 1..4 that key, 5 the one before */
+vmCvar_t cg_vgGrenadeWarning;   /* 0 = no picture where a live grenade lies */
+vmCvar_t cg_vgWoundedNames;     /* 0 = no names over wounded team mates */
 /* VanguardMod: what changes the kind of a mine or smoke grenade (cg_vg_kinds.c) */
 vmCvar_t cg_vgKindAlt;         /* alt weapon key */
 vmCvar_t cg_vgKindKey;         /* the weapon's number key again */
@@ -511,6 +514,9 @@ static cvarTable_t cvarTable[] =
 	{ &cg_vgWeaponListSize,                    "cg_vgWeaponListSize",                 "1",           CVAR_ARCHIVE,                 0 },
 	{ &cg_vgWeaponListNames,                   "cg_vgWeaponListNames",                "0",           CVAR_ARCHIVE,                 0 },
 	{ &cg_vgWeaponListAmmo,                    "cg_vgWeaponListAmmo",                 "0",           CVAR_ARCHIVE,                 0 },
+	{ &cg_vgNextWeapon,                        "cg_vgNextWeapon",                     "0",           CVAR_ARCHIVE,                 0 },
+	{ &cg_vgGrenadeWarning,                    "cg_vgGrenadeWarning",                 "1",           CVAR_ARCHIVE,                 0 },
+	{ &cg_vgWoundedNames,                      "cg_vgWoundedNames",                   "1",           CVAR_ARCHIVE,                 0 },
 	{ &cg_vgKindAlt,                           "cg_vgKindAlt",                        "1",           CVAR_ARCHIVE,                 0 },
 	{ &cg_vgKindKey,                           "cg_vgKindKey",                        "1",           CVAR_ARCHIVE,                 0 },
 	{ &cg_vgFollowFireteam,                    "cg_vgFollowFireteam",                 "0",           CVAR_ARCHIVE,                 0 },

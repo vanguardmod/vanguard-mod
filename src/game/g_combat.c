@@ -709,6 +709,9 @@ void player_die(gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int 
 		 * off (always in cup mode). */
 		vg_FunC_SpreesPlayerDie(self, attacker, meansOfDeath);
 		vg_House_Killed(self, attacker);   /* !spree */
+		/* vg_fun_kill_health, vg_fun_deathnade; not a second grenade next
+		 * to the one that falls out of his hand below. */
+		vg_Rule_Killed(self, attacker, meansOfDeath, self->client->ps.grenadeTimeLeft ? qtrue : qfalse);
 	}
 
 #ifdef FEATURE_LUA

@@ -1554,6 +1554,7 @@ void AddMedicTeamBonus(gclient_t *client)
 	 * spawn health, the medic regeneration cap and the stock "count down
 	 * health when over max" all use the mode's value. Stock value when no
 	 * mode runs (always on cup servers). */
+	client->pers.maxHealth = vg_Rule_MaxHealth(client, client->pers.maxHealth);   /* fun mode: vg_fun_health_* */
 	client->pers.maxHealth = vg_Mode_MaxHealth(client, client->pers.maxHealth);
 
 	client->ps.stats[STAT_MAX_HEALTH] = client->pers.maxHealth;
@@ -3454,8 +3455,8 @@ void ClientSpawn(gentity_t *ent, qboolean revived, qboolean teamChange, qboolean
 	G_LegacyRevive_OnClientSpawn(ent, revived);
 
 	// breathbar
-	client->ps.stats[STAT_AIRLEFT] = HOLDBREATHTIME;
-	client->airOutTime             = level.time + HOLDBREATHTIME;
+	client->ps.stats[STAT_AIRLEFT] = vg_Rule(VG_RL_BREATH) * 1000;   /* VanguardMod fun: stock 12 s */
+	client->airOutTime             = level.time + vg_Rule(VG_RL_BREATH) * 1000;
 
 	// clear entity values
 	client->ps.stats[STAT_MAX_HEALTH] = client->pers.maxHealth;

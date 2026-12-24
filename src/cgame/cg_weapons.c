@@ -40,6 +40,7 @@
  */
 
 #include "cg_local.h"
+#include "cg_vg_arsenal.h"   /* VanguardMod: vg_CG_RulesPm */
 #include "cg_vg_kinds.h"   /* VanguardMod: kinds of mines and smoke grenades */
 #include "cg_vg_extras.h"   /* VanguardMod: cg_vgEffectDistance */
 #include "cg_vg_venom.h"   /* VanguardMod: fun-mode Venom barrels */
@@ -3771,7 +3772,7 @@ void CG_AltWeapon_f(void)
 				if (cg_weapaltMgAutoProne.integer
 				    && (!(cgs.pronedelay & 2) || cg.predictedPlayerState.groundEntityNum != ENTITYNUM_NONE) // not in air
 				    && !(cg.predictedPlayerState.pm_flags & PMF_LADDER)                                     // not on a ladder
-				    && !(cg.predictedPlayerState.stats[STAT_AIRLEFT] < HOLDBREATHTIME)                      // not underwater
+				    && !(cg.predictedPlayerState.stats[STAT_AIRLEFT] < vg_CG_RulesPm()->breath * 1000)                      // not underwater
 				    )
 				{
 					// XXX : TODO: Eventually replace with something better
@@ -4642,6 +4643,39 @@ void CG_Weapon_f(void)
 int weapBankSwitchOrder[MAX_WEAP_BANK_SWITCH_ORDER] = { 3, 2, 4, 1 };   // rifle, pistol, grenade, knife
 
 /**
+ * @brief VanguardMod (cg_vgNextWeapon): what the player wants in his hand
+ *        after the panzerfaust, smoke grenade or adrenaline.
+ * @return 0 = no wish or not possible, then the stock order counts
+ */
+static int CG_VG_NextWeapon(void)
+{
+	static const int bank[] = { 0, 1, 2, 3, 4 };
+	int              want = cg_vgNextWeapon.integer, i, j;
+
+	if (want == 5)
+	{
+		/* the weapon he held before this one */
+		return cg.switchbackWeapon != cg.weaponSelect && CG_WeaponSelectable((weapon_t)cg.switchbackWeapon, qfalse) ? cg.switchbackWeapon : 0;
+	}
+	if (want < 1 || want > 4)
+	{
+		return 0;
+	}
+	for (i = bank[want], j = 0; j < MAX_WEAPS_IN_BANK_MP && weapBanksMultiPlayer[i][j]; j++)
+	{
+		weapon_t w = weapBanksMultiPlayer[i][j];
+
+		/* Not the empty panzerfaust again; the rifle, not its grenades. */
+		if (w == cg.weaponSelect || (GetWeaponTableData(w)->type & (WEAPON_TYPE_PANZER | WEAPON_TYPE_RIFLENADE)) || !CG_WeaponSelectable(w, qfalse))
+		{
+			continue;
+		}
+		return w;
+	}
+	return 0;
+}
+
+/**
  * @brief The current weapon has just run out of ammo, switch to another one
  * @param[in] allowForceSwitch - enable on EV_NOAMMO and disable on EV_WEAPONSWITCHED
  */
@@ -4685,6 +4719,11 @@ void CG_OutOfAmmoChange(qboolean allowForceSwitch)
 
 		if ((GetWeaponTableData(cg.weaponSelect)->type & WEAPON_TYPE_PANZER) || cg.weaponSelect == WP_SMOKE_BOMB || cg.weaponSelect == WP_MEDIC_ADRENALINE)
 		{
+			if (CG_VG_NextWeapon())
+			{
+				CG_FinishWeaponChange(cg.predictedPlayerState.weapon, CG_VG_NextWeapon());
+				return;
+			}
 			for (i = 0; i < MAX_WEAP_BANK_SWITCH_ORDER; i++)
 			{
 				for (j = 0; j < MAX_WEAPS_IN_BANK_MP && weapBanksMultiPlayer[weapBankSwitchOrder[i]][j]; j++)

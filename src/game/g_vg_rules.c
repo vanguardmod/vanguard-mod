@@ -92,6 +92,7 @@ void vg_Rules_RegisterCvars(void)
 
 	/* Runs at every map start: also forgets last map's players. */
 	Com_Memset(&s_rl, 0, sizeof(s_rl));
+	vg_RulesMore_Init();
 	for (i = 0; i < VG_RL_COUNT; i++)
 	{
 		vg_Fun_RegisterCvar(vg_RL_Def(i)->cvar, va("%d", vg_RL_Def(i)->def), CVAR_ARCHIVE);
@@ -121,6 +122,10 @@ void vg_Rules_Refresh(void)
 	s_rl.pm.smgChoice        = vg_Rule(VG_RL_SMG_CHOICE);
 	s_rl.pm.satchelSwitch    = vg_Rule(VG_RL_SATCHEL_SWITCH);
 	s_rl.pm.gunShowsHim      = vg_Rule(VG_RL_DISGUISE_MG);
+	s_rl.pm.switchSpeed      = vg_Rule(VG_RL_SWITCH_SPEED);
+	s_rl.pm.breath           = vg_Rule(VG_RL_BREATH);
+	s_rl.pm.grenadeWarn      = vg_Rule(VG_RL_GRENADE_WARN);
+	s_rl.pm.woundedNames     = vg_Rule(VG_RL_WOUNDED_NAMES);
 	bg_vgGunShowsHim         = s_rl.pm.gunShowsHim ? qtrue : qfalse;
 }
 
@@ -701,6 +706,7 @@ void vg_Rules_Frame(void)
 	int i;
 
 	vg_RL_DynamiteFrame();
+	vg_RulesMore_Frame();
 	if (vg_Rule(VG_RL_MINESPOT) <= 0)
 	{
 		return;

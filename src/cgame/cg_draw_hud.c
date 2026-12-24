@@ -35,6 +35,7 @@
  */
 
 #include "cg_local.h"
+#include "cg_vg_arsenal.h"   /* VanguardMod: vg_CG_RulesPm */
 #include "cg_vg_kinds.h"   /* VanguardMod: trip mines left */
 #include "cg_vg_throwknife.h"   /* VanguardMod: throwing knives */
 #include "../game/bg_vg_mode.h"   /* VanguardMod: vg_Mode_RoundClockSecs (round clock without timelimit) */
@@ -917,7 +918,7 @@ static qboolean CG_CheckPlayerUnderwater()
 		return (qboolean)(CG_PointContents(origin, cg.snap->ps.clientNum) & CONTENTS_WATER);
 	}
 
-	return cg.snap->ps.stats[STAT_AIRLEFT] < HOLDBREATHTIME;
+	return cg.snap->ps.stats[STAT_AIRLEFT] < vg_CG_RulesPm()->breath * 1000;
 }
 
 vec4_t bgcolor = { 1.f, 1.f, 1.f, .3f };    // bars backgound
@@ -1128,14 +1129,14 @@ void CG_DrawBreathBar(hudComponent_t *comp)
 	{
 		CG_DrawCircle(comp->location.x, comp->location.y, comp->location.w, comp->location.h,
 		              (comp->barStyle & BAR_LERP_COLOR) ? comp->colorSecondary : comp->colorMain, (comp->barStyle & BAR_LERP_COLOR) ? comp->colorMain : NULL,
-		              comp->colorBackground, comp->colorBorder, cg.snap->ps.stats[STAT_AIRLEFT] / HOLDBREATHTIME, 0.f, comp->barStyle, cgs.media.waterHintShader,
+		              comp->colorBackground, comp->colorBorder, cg.snap->ps.stats[STAT_AIRLEFT] / (vg_CG_RulesPm()->breath * 1000.f), 0.f, comp->barStyle, cgs.media.waterHintShader,
 		              comp->circleDensityPoint, comp->circleStartAngle, comp->circleEndAngle, comp->circleThickness);
 	}
 	else
 	{
 		CG_FilledBar(comp->location.x, comp->location.y, comp->location.w, comp->location.h,
 		             (comp->barStyle & BAR_LERP_COLOR) ? comp->colorSecondary : comp->colorMain, (comp->barStyle & BAR_LERP_COLOR) ? comp->colorMain : NULL,
-		             comp->colorBackground, comp->colorBorder, cg.snap->ps.stats[STAT_AIRLEFT] / HOLDBREATHTIME, 0.f, comp->barStyle, cgs.media.waterHintShader);
+		             comp->colorBackground, comp->colorBorder, cg.snap->ps.stats[STAT_AIRLEFT] / (vg_CG_RulesPm()->breath * 1000.f), 0.f, comp->barStyle, cgs.media.waterHintShader);
 	}
 
 	trap_R_SetColor(NULL);
@@ -1776,7 +1777,7 @@ void CG_DrawPlayerBreath(hudComponent_t *comp)
 		return;
 	}
 
-	str = va("%.0f%s", (cg.snap->ps.stats[STAT_AIRLEFT] / HOLDBREATHTIME) * 100, (comp->style & 1) ? " %" : "");
+	str = va("%.0f%s", (cg.snap->ps.stats[STAT_AIRLEFT] / (vg_CG_RulesPm()->breath * 1000.f)) * 100, (comp->style & 1) ? " %" : "");
 
 	CG_DrawCompText(comp, str, comp->colorMain, comp->styleText, &cgs.media.limboFont1);
 }

@@ -102,12 +102,25 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
 - **Poisoned throwing knives** (`vg_fun_throwknives_poison`) and **guns that
   stay cool** (`vg_fun_noheat`: Sten, machine gun). *Deutsch:* Wurfmesser mit
   Gift; Sten und MG ohne Überhitzung.
-- **About sixty small rules to choose from** (see
+- **More rules from other mods to choose from:** health for a kill, a live
+  grenade from the dead, everybody can help the wounded up, full health per
+  class, faster weapon change, more air under water, packs fill cabinets, a
+  covert ops on the enemy's radio, shorter respawn waves with few players, a
+  wait before the tank gun. *Deutsch:* Gesundheit für Abschüsse, scharfe Granate
+  beim Tod, jeder kann Verwundeten aufhelfen, Gesundheit je Klasse, schneller
+  Waffenwechsel, mehr Luft unter Wasser, Schränke auffüllen, Funk des Gegners,
+  kürzere Wartezeit bei wenigen Spielern, Wartezeit am Panzer-MG.
+- **Warnings and help on the screen:** grenades with their direction, your own
+  team's bombs, names over the wounded, ammunition of a team mate; choose the
+  weapon that follows the panzerfaust (`cg_vgNextWeapon`). *Deutsch:* Warnung vor
+  Granaten und eigenen Bomben, Namen über Verwundeten, Munition von Mitspielern,
+  Waffe nach der Panzerfaust wählbar.
+- **About eighty small rules to choose from** (see
   [VG_FUN_MODE.md](VG_FUN_MODE.md#small-play-rules)): own mines and dynamite,
   blocked airstrikes, uniforms, medic and soldier weapons, fire rate of the
   sub-machine guns, spare ammo in dropped weapons, `/kill` limits, spawn
   protection, team change without dying and more. All stock by default.
-  *Deutsch:* rund sechzig kleine Spielregeln zum Einstellen: Minen, Dynamit,
+  *Deutsch:* rund achtzig kleine Spielregeln zum Einstellen: Minen, Dynamit,
   Luftangriffe, Uniformen, Waffen von Sanitätern und Soldaten, `/kill`,
   Spawn-Schutz und mehr. Ab Werk alles wie bisher.
 - **Dynamite list on the screen** (`vg_fun_dynamite_timer`, player side
@@ -153,6 +166,13 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   `_duration`, `_linger`; `vg_fun_noheat`; `vg_fun_throwknives_poison`,
   `_poison_time`; player side `cg_vgWeaponList`, `_Time`, `_Side`, `_X`, `_Y`,
   `_Size`, `_Names`, `_Ammo`, `cg_vgKindAlt`, `cg_vgKindKey`;
+  `vg_fun_kill_health`, `vg_fun_deathnade`, `vg_fun_switch_speed`,
+  `vg_fun_breath`, `vg_fun_revive_all`, `_health`, `vg_fun_cabinet_refill`,
+  `vg_fun_disguise_voice`, `vg_fun_health_soldier`, `_medic`, `_engineer`,
+  `_fieldops`, `_covertops`, `vg_fun_tank_wait`, `vg_fun_spawntime_players`,
+  `vg_fun_spawntime_min`, `vg_fun_grenade_warn`, `vg_fun_artillery_warn`,
+  `vg_fun_wounded_names`, `vg_fun_ammo_view`; player side `cg_vgNextWeapon`,
+  `cg_vgGrenadeWarning`, `cg_vgWoundedNames`;
   `vg_mode_trickjump_ghost`; player side `cg_vgTjKeys`,
   `cg_vgTjKeysX`, `cg_vgTjKeysY`, `cg_vgTjStrafe`, `cg_vgTjJumps`; `vg_fun_bothsmg`, `vg_records`, `vg_fun_crazyspeed`, `_min`, `_max`,
   `_interval`, `vg_fun_throwknives_chargetime` (600 ms for a full throw).

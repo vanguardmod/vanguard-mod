@@ -3145,7 +3145,9 @@ void G_VoiceTo(gentity_t *ent, gentity_t *other, int mode, const char *id, qbool
 		return;
 	}
 
-	if (mode == SAY_TEAM && !OnSameTeam(ent, other))
+	/* VanguardMod fun mode: vg_fun_disguise_voice - a covert ops in the
+	 * enemy's uniform calls the enemy's medics, not his own. */
+	if (mode == SAY_TEAM && !vg_Rule_VoiceReaches(ent, other, id))
 	{
 		return;
 	}
@@ -4316,6 +4318,11 @@ qboolean Do_Activate_f(gentity_t *ent, gentity_t *traceEnt)
 	}
 	else if (traceEnt->s.eType == ET_MOVER && G_TankIsMountable(traceEnt, ent))
 	{
+		/* VanguardMod fun mode: vg_fun_tank_wait. */
+		if (!vg_Rule_TankOk(ent))
+		{
+			return qtrue;
+		}
 		G_Script_ScriptEvent(traceEnt, "mg42", "mount");
 		ent->tagParent = traceEnt->nextTrain;
 		Q_strncpyz(ent->tagName, "tag_player", MAX_QPATH);
@@ -4479,6 +4486,7 @@ void G_LeaveTank(gentity_t *ent, qboolean position)
 
 	tank->tankLink = NULL;
 	ent->tankLink  = NULL;
+	vg_Rule_LeftTank(ent);   /* VanguardMod fun mode: vg_fun_tank_wait */
 }
 
 /**

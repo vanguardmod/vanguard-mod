@@ -3469,7 +3469,7 @@ jeder Wechsel, immer), Dauer, Seite, Lage, Größe, Namen und Munition. Ab Werk 
 
 ## Small play rules
 
-About sixty small switches for the rules of the game, each with a setting of
+About eighty small switches for the rules of the game, each with a setting of
 its own. **Every default is the stock game**, and on a cup server
 (`vg_fun 0`) none of them does anything. They work next to each other and
 with the wars and game modes; a mapper may set them for his map.
@@ -3495,6 +3495,8 @@ damage that came out of those, or on something else altogether.
 | `vg_fun_hitsound_wounded` | 1 | 0, 1 | 0 = no hit sound for shots at a player on the ground |
 | `vg_fun_hitsound_blast` | 1 | 0, 1 | 0 = no hit sound for explosives |
 | `vg_fun_hitsound_team` | 1 | 0, 1 | 0 = no warning sound for hitting team mates |
+| `vg_fun_kill_health` | 0 | 0..200 | health points for killing an enemy, up to full health |
+| `vg_fun_deathnade` | 0 | 0..100 | chance in percent that a killed player drops a live hand grenade; not after `/kill`. It counts as his grenade |
 
 ### Mines and dynamite
 
@@ -3526,6 +3528,25 @@ Every player can hide the dynamite list with `cg_vgDynamite 0`.
 | `vg_fun_airstrike_skill` | 0 | 0..4 | signals level from which no player blocks his strikes, 0 = none |
 | `vg_fun_airstrike_notice` | 0 | 0, 1 | 1 = everybody reads who blocked it |
 | `vg_fun_airstrike_xp` | 0 | 0..50 | battle sense XP for the enemy who blocked it |
+| `vg_fun_artillery_warn` | 0 | 0, 1 | 1 = "Get out!" for a player who stands where his own team's airstrike or artillery comes down |
+| `vg_fun_cabinet_refill` | 0 | 0..100 | a health or ammo pack thrown at a cabinet fills this much of it, in percent. Cabinets that never run empty take none |
+| `vg_fun_ammo_view` | 0 | 0, 1 | 1 = a field ops who aims at a team mate reads his ammunition above the name |
+| `vg_fun_wounded_names` | 0 | 0, 1 | 1 = medics read the names of wounded team mates they can see (`cg_vgWoundedNames 0` hides them) |
+
+### All classes
+
+| Cvar | Default | Range | Meaning |
+|---|---|---|---|
+| `vg_fun_health_soldier`, `_medic`, `_engineer`, `_fieldops`, `_covertops` | 0 | 0..500 | full health of the class. 0 = stock: 100, 10 more for each medic in the team, more with battle sense. A number replaces all of that; medics still spawn a little below and heal up to it |
+| `vg_fun_revive_all` | 0 | 0..30 | seconds in which everybody helps a wounded team mate up: stand next to him, look at him, hold the activate key. 0 = medics only. No XP for it |
+| `vg_fun_revive_all_health` | 25 | 1..100 | percent of full health he then has |
+| `vg_fun_breath` | 12 | 1..30 | seconds of air under water |
+| `vg_fun_tank_wait` | 0 | 0..60 | seconds before a player can man a tank gun again after getting off |
+
+**A charge bar for each class:** changing the class does not have to be a way
+to a full bar. ET: Legacy has that already: with `g_stickyCharge 2` every class
+keeps its own bar over deaths and class changes (1 = only after `/kill`, 0 =
+always full). It works on cup servers too, so there is no `vg_fun_*` for it.
 
 ### Weapons
 
@@ -3538,6 +3559,13 @@ Every player can hide the dynamite list with `cg_vgDynamite 0`.
 | `vg_fun_mortar_size` | 0 | 0..32 | half the width of a mortar shell; 8 and it no longer fits through slits |
 | `vg_fun_weapon_dropammo` | 0 | 0, 1 | 1 = a dropped weapon keeps its spare ammo |
 | `vg_fun_weapon_ammohint` | 0 | 0, 1 | 1 = a bar shows how full a weapon on the ground is |
+| `vg_fun_switch_speed` | 100 | 25..400 | how fast weapons are changed, in percent; scope, silencer and rifle grenade keep their time |
+| `vg_fun_grenade_warn` | 0 | 0..1000 | a live grenade closer than this (units) shows as a red picture around the crosshair, in its direction: up = in front, down = behind. 0 = off; `cg_vgGrenadeWarning 0` hides it |
+
+After the panzerfaust, a smoke grenade or the adrenaline the game takes the
+main weapon, else the pistol. Every player can choose with `cg_vgNextWeapon`: 0
+that order, 1 knife, 2 pistol, 3 main weapon, 4 grenade, 5 the weapon he held
+before.
 
 ### Covert ops
 
@@ -3551,6 +3579,7 @@ Every player can hide the dynamite list with `cg_vgDynamite 0`.
 | `vg_fun_disguise_loud` | 1 | 0, 1 | 0 = loud weapons do not cost it |
 | `vg_fun_disguise_mg` | 1 | 0, 1 | 0 = a mounted gun does not cost it, neither manning it nor firing |
 | `vg_fun_disguise_any` | 0 | 0, 1 | 1 = any weapon, the knife too, costs it when an enemy looks |
+| `vg_fun_disguise_voice` | 0 | 0, 1 | 1 = in disguise his "Need a medic!" and "I need ammo!" to the team go to the enemy, under the name on his uniform. His own team hears nothing then |
 | `vg_fun_smoke_xp` | 0 | 0..50 | XP when his smoke covers a team mate who revives or arms dynamite on an objective |
 
 ### `/kill`, spawn, teams, movement
@@ -3565,6 +3594,8 @@ Every player can hide the dynamite list with `cg_vgDynamite 0`.
 | `vg_fun_teamchange_free` | 0 | 0, 1 | 1 = once per life a player changes teams without dying (not with limited lives or in a game mode) |
 | `vg_fun_objective_drops` | 0 | 0..100 | how often he can drop the objective per life, 0 = no limit |
 | `vg_fun_jump_stamina` | 0 | 0..100 | percent of stamina needed for a jump |
+| `vg_fun_spawntime_players` | 0 | 0..64 | so many players (bots too) for the map's full respawn time; with fewer it gets shorter. 0 = off |
+| `vg_fun_spawntime_min` | 50 | 10..100 | percent of the respawn time on an empty server; in between it grows evenly, in whole seconds |
 
 `!insanity` and the in-game information say how many of these rules a server
 changed. Diagnostic: `vg_funtest weapons <slot>` (rcon, `sv_cheats 1`) lists
@@ -3572,7 +3603,7 @@ what a player carries.
 
 ### Deutsch (Kurzfassung)
 
-Rund sechzig kleine Schalter für die Spielregeln. **Ab Werk ist alles wie im
+Rund achtzig kleine Schalter für die Spielregeln. **Ab Werk ist alles wie im
 normalen Spiel**, und auf Cup-Servern (`vg_fun 0`) wirkt keiner davon. Die
 Trefferzonen und `vanguard_dmg_*` bleiben unberührt.
 
@@ -3594,7 +3625,18 @@ Trefferzonen und `vanguard_dmg_*` bleiben unberührt.
   nützlichen Rauch.
 - **`/kill` und Spawn:** Anzahl pro Map, Ladebalken danach, Schutz nach dem
   Spawn, Teamwechsel ohne Tod, Missionsziel fallen lassen, Springen nur mit
-  Ausdauer.
+  Ausdauer, kürzere Wartezeit bis zum Spawn bei wenigen Spielern.
+- **Alle Klassen:** höchste Gesundheit pro Klasse, jeder kann Verwundeten
+  langsam aufhelfen (Aktivieren-Taste halten), Luft unter Wasser, Wartezeit
+  für das Panzer-MG, Gesundheit für Abschüsse, scharfe Granate beim Tod,
+  Waffen schneller wechseln. Eigene Ladeleiste je Klasse: `g_stickyCharge 2`.
+- **Anzeigen:** Warnung vor Granaten mit Richtung und vor den Bomben des
+  eigenen Teams, Namen über Verwundeten für Medics, Munition eines Mitspielers
+  für Field Ops. Schränke lassen sich mit Päckchen auffüllen. Im Funk des
+  Gegners kann ein getarnter Covert Ops Medic und Munition rufen.
+- **Spieler:** `cg_vgNextWeapon` wählt die Waffe nach Panzerfaust oder
+  Rauchgranate, `cg_vgGrenadeWarning` und `cg_vgWoundedNames` blenden die
+  Anzeigen aus.
 
 ## Danger zones
 

@@ -1882,7 +1882,12 @@ void G_RecoverLandmine(gentity_t *traceEnt, gentity_t *ent)
 	Add_Ammo(owner, WP_LANDMINE, 1, qfalse);
 
 	// give back the correct charge amount (potentially to "wrong" player, see the note above)
-	if (BG_IsSkillAvailable(ent->client->sess.skill, SK_EXPLOSIVES_AND_CONSTRUCTION, SK_ENGINEER_STAMINA))
+	/* VanguardMod: vg_mine_charge closes that, 1 = stock. */
+	if (!vg_House_MineCharge(owner, ent))
+	{
+		/* nobody */
+	}
+	else if (BG_IsSkillAvailable(ent->client->sess.skill, SK_EXPLOSIVES_AND_CONSTRUCTION, SK_ENGINEER_STAMINA))
 	{
 		ent->client->ps.classWeaponTime -= .33f * level.engineerChargeTime[ent->client->sess.sessionTeam - 1];
 	}

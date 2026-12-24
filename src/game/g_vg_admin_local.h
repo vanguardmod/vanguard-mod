@@ -406,6 +406,8 @@ void vg_admin_cmdGivexp(vg_admin_ctx_t *ctx);
 void vg_admin_cmdUserlist(vg_admin_ctx_t *ctx);
 void vg_admin_cmdUserdelete(vg_admin_ctx_t *ctx);
 void vg_admin_cmdDewarn(vg_admin_ctx_t *ctx);
+void vg_admin_cmdNote(vg_admin_ctx_t *ctx);
+void vg_admin_cmdDelnote(vg_admin_ctx_t *ctx);
 void vg_admin_cmdBaninfo(vg_admin_ctx_t *ctx);
 void vg_admin_cmdCountry(vg_admin_ctx_t *ctx);
 void vg_admin_cmdTeamstats(vg_admin_ctx_t *ctx);

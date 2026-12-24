@@ -374,6 +374,12 @@ int vg_Mode_Vote(struct gentity_s *ent, unsigned int dwVoteIndex, char *arg, cha
 	return G_INVALID;
 }
 /* House rules (g_vg_house.c), called from the vote functions. */
+qboolean vg_House_TimelimitOk(gentity_t *ent, const char *minutes)
+{
+	(void)ent;
+	(void)minutes;
+	return qtrue;
+}
 void vg_House_VotedMute(int slot)
 {
 	(void)slot;

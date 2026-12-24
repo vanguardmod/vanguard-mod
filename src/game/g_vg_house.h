@@ -73,6 +73,19 @@ typedef enum
 	VG_HS_DROPMSG,
 	VG_HS_HIDDEN,
 	VG_HS_SERVERMENU,
+	/* g_vg_house_more.c */
+	VG_HS_LASTKILL,
+	VG_HS_START_SOUND,
+	VG_HS_BALANCE,
+	VG_HS_BALANCE_TIME,
+	VG_HS_SHORTCUTS,
+	VG_HS_NAME_MIN,
+	VG_HS_TEAMCHANGE_WAIT,
+	VG_HS_EMPTY_TIME,
+	VG_HS_EMPTY_EXEC,
+	VG_HS_XP_IDLE,
+	VG_HS_VOTE_TIMELIMIT_MAX,
+	VG_HS_MINE_CHARGE,
 	VG_HS_COUNT
 } vg_house_t;
 
@@ -125,5 +138,20 @@ void vg_House_Gibbed(gentity_t *victim, gentity_t *attacker);
 void vg_House_Killed(gentity_t *victim, gentity_t *attacker);
 /** @brief Longest streak of a player on this map. */
 int vg_House_BestSpree(int slot);
+
+/* g_vg_house_more.c */
+void vg_HouseMore_Init(void);
+void vg_HouseMore_Frame(void);
+void vg_HouseMore_Killed(gentity_t *victim, gentity_t *attacker, int mod);
+/** @brief vg_teamchange_wait: may he change to this team now? Tells him why not. */
+qboolean vg_House_TeamOk(gentity_t *ent, int team);
+/** @brief vg_chat_shortcuts: [h] and the like in a chat line. */
+void vg_House_Shortcuts(gentity_t *ent, char *text, int size);
+/** @brief vg_xp_idle: no XP for killing him, he has not moved for a while. */
+qboolean vg_House_Idle(const gentity_t *victim);
+/** @brief vg_vote_timelimit_max: may this time limit be voted? */
+qboolean vg_House_TimelimitOk(gentity_t *ent, const char *minutes);
+/** @brief vg_mine_charge: who gets the charge of a mine that is taken back. */
+qboolean vg_House_MineCharge(const gentity_t *owner, const gentity_t *taker);
 
 #endif /* VANGUARD_GAME_G_VG_HOUSE_H */

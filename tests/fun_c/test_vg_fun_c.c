@@ -24,6 +24,8 @@
  */
 
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include "g_vg_fun_c_core.h"
 
@@ -133,6 +135,35 @@ static void test_metres(void)
 	check(vg_FunC_Metres(12.0f, 0.0f) == 12, "metres: bad scale counts as 1");
 }
 
+static void test_texts(void)
+{
+	static char t[VG_SPT_COUNT][VG_SPT_LEN];
+	char        out[64], small[8], line[400];
+	int         i;
+
+	memset(t, 0, sizeof(t));
+	check(vg_FunC_TextLine("", t) == 0 && vg_FunC_TextLine("  # a comment = x", t) == 0 && vg_FunC_TextLine("// spree1 = x", t) == 0, "texts: nothing to read");
+	check(vg_FunC_TextLine("spree1 = ^3[n]^7: [k] kills \r\n", t) == 1 && !strcmp(t[VG_SPT_SPREE1], "^3[n]^7: [k] kills"), "texts: a line");
+	check(vg_FunC_TextLine("\tdeaths=[n] % \" ; \\ x", t) == 1 && !strcmp(t[VG_SPT_DEATHS], "[n]         x"), "texts: dangerous characters");
+	check(vg_FunC_TextLine("spree7 = x", t) == -1 && vg_FunC_TextLine("spree = x", t) == -1 && vg_FunC_TextLine("no text here", t) == -1, "texts: unknown");
+	check(vg_FunC_TextLine("spree1 =", t) == 1 && !t[VG_SPT_SPREE1][0], "texts: empty = ours again");
+	strcpy(line, "ended = ");
+	memset(line + 8, 'a', 300);
+	line[308] = 0;
+	check(vg_FunC_TextLine(line, t) == 1 && strlen(t[VG_SPT_ENDED]) == VG_SPT_LEN - 1, "texts: too long is cut");
+	for (i = 0; i < VG_SPT_COUNT; i++)
+	{
+		sprintf(line, "%s = %d", vg_FunC_TextKey(i), i);
+		check(vg_FunC_TextLine(line, t) == 1 && atoi(t[i]) == i, vg_FunC_TextKey(i));
+	}
+	check(!strcmp(vg_FunC_TextKey(VG_SPT_DEATHS), "deaths") && !vg_FunC_TextKey(VG_SPT_COUNT)[0] && !vg_FunC_TextKey(-1)[0], "texts: names in step");
+
+	vg_FunC_TextFill("[n] got [o] ([k]) [x] [", "A", "B", 12, out, sizeof(out));
+	check(!strcmp(out, "A got B (12) [x] ["), "texts: filled in");
+	vg_FunC_TextFill("[n][n][n]", "abcd", "", 0, small, sizeof(small));
+	check(!strcmp(small, "abcdabc"), "texts: cut at the end");
+}
+
 int main(void)
 {
 	test_spree();
@@ -140,6 +171,7 @@ int main(void)
 	test_fear();
 	test_gravity();
 	test_metres();
+	test_texts();
 	printf("fun_c core: %d passed, %d failed\n", s_passed, s_failed);
 	return s_failed ? 1 : 0;
 }

@@ -1751,7 +1751,7 @@ void UI_VgAdmin_Script(char **args)
 		 * missing here makes its button silently do nothing, so every
 		 * GAME MODE button of vg_adminfun.menu needs its word in this
 		 * list. */
-		static const char *const modes[] = { "gungame", "hns", "zombie", "trickjump", "lms", "duel", "oitc", "juggernaut", "freezetag", "blueprint", "tdm", "none" };
+		static const char *const modes[] = { "gungame", "hns", "zombie", "trickjump", "lms", "duel", "oitc", "juggernaut", "freezetag", "blueprint", "tdm", "dm", "none" };
 		const char               *what;
 		size_t                   m;
 

@@ -200,6 +200,11 @@ qboolean CG_VG_MapVote(void);
 qboolean CG_VG_Tdm_Draw2D(const vg_mode_cs_t *st);
 /** @brief Team Deathmatch intermission bar, NULL for other modes. */
 const char *CG_VG_Tdm_MapLine(const vg_mode_cs_t *st, float *bg);
+/** @brief Deathmatch: the score line (cg_vg_dm.c, cg_vgDmHud); qfalse for other modes. */
+qboolean CG_VG_Dm_Draw2D(const vg_mode_cs_t *st);
+const char *CG_VG_Dm_MapLine(const vg_mode_cs_t *st, float *bg);
+/** @brief "vgdm": the own kills and place; qfalse = not this command. */
+qboolean CG_VG_Dm_ServerCommand(const char *cmd);
 
 /**
  * @brief Juggernaut's whole HUD (cg_vg_juggernaut.c): the banner with

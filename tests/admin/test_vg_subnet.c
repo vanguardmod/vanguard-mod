@@ -41,6 +41,18 @@ static const char *range(const char *in)
 static vg_sub_table_t t, u;
 static vg_admin_db_t  db;
 
+static char *s_out;
+static int  s_outSize;
+
+static void collectNotes(void *ctx, const char *text)
+{
+	(void)ctx;
+	if (strlen(s_out) + strlen(text) + 1 < (size_t)s_outSize)
+	{
+		strcat(s_out, text);
+	}
+}
+
 int main(void)
 {
 	vg_ipaddr_t n;
@@ -126,6 +138,37 @@ int main(void)
 	check(vg_AdminDB_RemoveLastWarn(&db, id) == 1 && db.numWarns == 2 && !strcmp(db.warns[0].reason, "one")
 	      && !strcmp(db.warns[1].reason, "other"), "dewarn newest");
 	check(vg_AdminDB_RemoveLastWarn(&db, id) == 1 && vg_AdminDB_RemoveLastWarn(&db, id) == 0 && db.numWarns == 1, "dewarn to none");
+
+	/* !note, !delnote: numbered per player, saved, gone with the user */
+	{
+		static char          text[4096];
+		static vg_admin_db_t back;
+		vg_admin_parser_t    p;
+		char                 oth[VG_ADMIN_ID_LEN + 1];
+
+		strcpy(oth, id);
+		oth[0] = 'c';
+		check(vg_AdminDB_AddNote(&db, id, "n", "first", "x", 10) == 0 && vg_AdminDB_AddNote(&db, oth, "o", "not him", "x", 11) == 0
+		      && vg_AdminDB_AddNote(&db, id, "n", "second\nline", "y", 12) == 0 && db.numNotes == 3, "notes");
+		check(vg_AdminDB_AddNote(&db, "x", "n", "t", "x", 1) == -1 && vg_AdminDB_AddNote(&db, id, "n", "", "x", 1) == -1, "notes refused");
+		check(vg_AdminDB_FindNote(&db, id, 1) == 0 && vg_AdminDB_FindNote(&db, id, 2) == 2 && vg_AdminDB_FindNote(&db, id, 3) == -1
+		      && vg_AdminDB_FindNote(&db, id, 0) == -1, "find notes");
+		s_out     = text;
+		text[0]   = 0;
+		s_outSize = (int)sizeof(text);
+		vg_AdminDB_WriteData(&db, collectNotes, NULL);
+		vg_AdminDB_Clear(&back);
+		check(vg_AdminDB_ParseText(&back, text, &p) == 0 && back.numNotes == 3 && !strcmp(back.notes[0].reason, "first")
+		      && !strcmp(back.notes[1].id, oth) && back.notes[2].created == 12 && !strcmp(back.notes[2].by, "y"), "notes saved and read");
+		check(back.numWarns == db.numWarns, "warnings stay warnings");
+		check(vg_AdminDB_RemoveNotes(&db, id, 1) == 1 && vg_AdminDB_FindNote(&db, id, 1) == 1 && vg_AdminDB_RemoveNotes(&db, id, 5) == 0, "one note removed");
+		check(vg_AdminDB_DeleteUser(&db, id) == 1 && db.numNotes == 1, "notes go with the player");
+		for (i = 0; i < VG_ADMIN_MAX_NOTES + 3; i++)
+		{
+			vg_AdminDB_AddNote(&db, oth, "o", "many", "x", 100 + i);
+		}
+		check(db.numNotes == VG_ADMIN_MAX_NOTES && db.notes[0].created == 103, "the oldest note drops out");
+	}
 
 	printf("vg_subnet: %d checks, %d failed\n", s_run, s_fail);
 	return s_fail ? 1 : 0;

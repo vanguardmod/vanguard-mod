@@ -1187,6 +1187,7 @@ void vg_AdminDB_ClearData(vg_admin_db_t *db)
 	db->numBans    = 0;
 	db->numMutes   = 0;
 	db->numWarns   = 0;
+	db->numNotes   = 0;
 	db->numPlayers = 0;
 	db->nextBanNum = 1;
 }
@@ -1571,6 +1572,57 @@ int vg_AdminDB_AddWarn(vg_admin_db_t *db, const char *id, const char *name, cons
 	return 0;
 }
 
+int vg_AdminDB_AddNote(vg_admin_db_t *db, const char *id, const char *name, const char *text, const char *by, int now)
+{
+	int i;
+
+	if (!vg_Admin_IdValid(id) || !text[0])
+	{
+		return -1;
+	}
+	if (db->numNotes >= VG_ADMIN_MAX_NOTES)
+	{
+		for (i = 0; i < db->numNotes - 1; i++)
+		{
+			db->notes[i] = db->notes[i + 1];
+		}
+		db->numNotes--;
+	}
+	vg_admin_fillRec(&db->notes[db->numNotes++], id, name, text, by, now, 0);
+	return 0;
+}
+
+int vg_AdminDB_FindNote(const vg_admin_db_t *db, const char *id, int n)
+{
+	int i;
+
+	for (i = 0; i < db->numNotes; i++)
+	{
+		if (!strcmp(db->notes[i].id, id) && --n == 0)
+		{
+			return i;
+		}
+	}
+	return -1;
+}
+
+int vg_AdminDB_RemoveNotes(vg_admin_db_t *db, const char *id, int n)
+{
+	int i, k = 0, seen = 0, removed;
+
+	for (i = 0; i < db->numNotes; i++)
+	{
+		if (!strcmp(db->notes[i].id, id) && (++seen == n || n == 0))
+		{
+			continue;
+		}
+		db->notes[k++] = db->notes[i];
+	}
+	removed      = db->numNotes - k;
+	db->numNotes = k;
+	return removed;
+}
+
 int vg_AdminDB_CountWarns(const vg_admin_db_t *db, const char *id, int now, int expireSecs)
 {
 	int i;
@@ -1770,6 +1822,7 @@ static void vg_admin_commit(vg_admin_db_t *db, vg_admin_parser_t *p)
 		return;
 	case VG_ADMIN_SEC_MUTE:
 	case VG_ADMIN_SEC_WARN:
+	case VG_ADMIN_SEC_NOTE:
 	{
 		vg_admin_rec_t *t;
 		int            *n;
@@ -1777,7 +1830,7 @@ static void vg_admin_commit(vg_admin_db_t *db, vg_admin_parser_t *p)
 
 		if (!vg_Admin_IdValid(p->rec.id))
 		{
-			vg_admin_error(p, "[mute]/[warn] without a valid id dropped");
+			vg_admin_error(p, "[mute]/[warn]/[note] without a valid id dropped");
 			return;
 		}
 		if (p->section == VG_ADMIN_SEC_MUTE)
@@ -1785,6 +1838,12 @@ static void vg_admin_commit(vg_admin_db_t *db, vg_admin_parser_t *p)
 			t   = db->mutes;
 			n   = &db->numMutes;
 			max = VG_ADMIN_MAX_MUTES;
+		}
+		else if (p->section == VG_ADMIN_SEC_NOTE)
+		{
+			t   = db->notes;
+			n   = &db->numNotes;
+			max = VG_ADMIN_MAX_NOTES;
 		}
 		else
 		{
@@ -1794,7 +1853,7 @@ static void vg_admin_commit(vg_admin_db_t *db, vg_admin_parser_t *p)
 		}
 		if (*n >= max)
 		{
-			vg_admin_error(p, "too many mutes/warnings, record dropped");
+			vg_admin_error(p, "too many mutes/warnings/notes, record dropped");
 			return;
 		}
 		t[(*n)++] = p->rec;
@@ -1906,6 +1965,7 @@ static void vg_admin_setKey(vg_admin_parser_t *p, const char *key, const char *v
 	case VG_ADMIN_SEC_BAN:
 	case VG_ADMIN_SEC_MUTE:
 	case VG_ADMIN_SEC_WARN:
+	case VG_ADMIN_SEC_NOTE:
 		if (!strcmp(key, "id"))
 		{
 			vg_admin_copy(p->rec.id, value, sizeof(p->rec.id));
@@ -2025,6 +2085,10 @@ void vg_AdminDB_ParseLine(vg_admin_db_t *db, vg_admin_parser_t *p, const char *l
 		else if (!vg_admin_stricmp(s, "warn"))
 		{
 			p->section = VG_ADMIN_SEC_WARN;
+		}
+		else if (!vg_admin_stricmp(s, "note"))
+		{
+			p->section = VG_ADMIN_SEC_NOTE;
 		}
 		else if (!vg_admin_stricmp(s, "player"))
 		{
@@ -2168,7 +2232,7 @@ void vg_AdminDB_WriteData(const vg_admin_db_t *db, vg_admin_writefn_t fn, void *
 	int i;
 
 	fn(ctx, "# vg_admindb 1\n");
-	fn(ctx, "# VanguardMod admin database: admins, local bans, mutes, warnings,\n");
+	fn(ctx, "# VanguardMod admin database: admins, local bans, mutes, warnings, notes,\n");
 	fn(ctx, "# name history ([player]: hashed id, names, first/last visit; no IPs).\n");
 	fn(ctx, "# Written by the server on every change (docs/ADMIN.md). Edit only\n");
 	fn(ctx, "# while the server is stopped, or run !readconfig right after.\n");
@@ -2197,6 +2261,11 @@ void vg_AdminDB_WriteData(const vg_admin_db_t *db, vg_admin_writefn_t fn, void *
 	for (i = 0; i < db->numWarns; i++)
 	{
 		vg_admin_writeRec(fn, ctx, "[warn]\n", &db->warns[i], 0, 0);
+	}
+	/* Versions before the notes skip the section when they read. */
+	for (i = 0; i < db->numNotes; i++)
+	{
+		vg_admin_writeRec(fn, ctx, "[note]\n", &db->notes[i], 0, 0);
 	}
 	/* Name history last: it is the largest and least important part,
 	 * so the records an admin edits by hand stay at the top. Older
@@ -2464,6 +2533,10 @@ int vg_AdminDB_FindIdPrefix(const vg_admin_db_t *db, const char *prefix, char id
 	{
 		vg_admin_prefixHit(db->warns[i].id, pre, plen, idOut, second, &count);
 	}
+	for (i = 0; i < db->numNotes; i++)
+	{
+		vg_admin_prefixHit(db->notes[i].id, pre, plen, idOut, second, &count);
+	}
 	/* A full 64-digit id that is stored nowhere is still a valid
 	 * target for an offline ban (e.g. copied from the website or from
 	 * another server's log): it names exactly one identity. */
@@ -2486,7 +2559,7 @@ static int vg_admin_cleanContains(const char *hay, const char *needle)
 
 int vg_AdminDB_DeleteUser(vg_admin_db_t *db, const char *id)
 {
-	int found = vg_AdminDB_ClearWarns(db, id) > 0;
+	int found = (vg_AdminDB_ClearWarns(db, id) + vg_AdminDB_RemoveNotes(db, id, 0)) > 0;
 	int i     = vg_AdminDB_FindAdmin(db, id);
 
 	if (i >= 0)

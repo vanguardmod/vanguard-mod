@@ -1108,11 +1108,13 @@ texture, no new `MOD_*`.
 
 | Cvar | Default | Range | Description |
 |---|---|---|---|
-| `vg_fun_sprees` | 0 | 0..63 | Kill announcements, bitmask: 1 killing sprees, 2 multikills, 4 first blood, 8 revenge, 16 spree ended, 32 medic revive sprees (63 = all) |
+| `vg_fun_sprees` | 0 | 0..255 | Kill announcements, bitmask: 1 killing sprees, 2 multikills, 4 first blood, 8 revenge, 16 spree ended, 32 medic revive sprees, 64 deaths in a row, 128 first headshot (255 = all) |
 | `vg_fun_sprees_step` | 5 | 2..50 | A spree line every N kills (5, 10, 15, ...) |
 | `vg_fun_sprees_ended_min` | 5 | 2..100 | Shortest spree whose end is announced |
 | `vg_fun_sprees_multikill_ms` | 3000 | 500..10000 | Window between two kills of a multikill (restarts with every kill) |
 | `vg_fun_sprees_revive_step` | 5 | 2..50 | A revive-spree line every N revives |
+| `vg_fun_sprees_death_step` | 5 | 2..50 | A line every N deaths without a kill in between |
+| `vg_fun_sprees_texts` | "" | file | Your own texts, see [below](#own-texts-for-the-announcements) |
 | `vg_fun_sprees_print` | 0 | 0..2 | Where: 0 popup (left), 1 centre of the screen, 2 chat |
 | `vg_fun_sprees_maxpersec` | 4 | 1..20 | Server-wide cap of announcements per second (extra lines are dropped, still logged) |
 | `vg_fun_sprees_sound_spree` | "" | path | Optional sound per family: `sound/....wav` or `.ogg` that the clients have; "" = none |
@@ -1121,6 +1123,7 @@ texture, no new `MOD_*`.
 | `vg_fun_sprees_sound_revenge` | "" | path | (as above) |
 | `vg_fun_sprees_sound_ended` | "" | path | (as above) |
 | `vg_fun_sprees_sound_revive` | "" | path | (as above) |
+| `vg_fun_sprees_sound_deaths`, `_headshot` | "" | path | (as above) |
 | `vg_fun_killerhp` | 0 | 0..7 | Killer info on death, bitmask: 1 the killer's health, 2 the distance, 4 the killer reads "You killed X from N m" |
 | `vg_fun_killerhp_unitspermetre` | 40 | 8..200 | Game units per metre for the distance (a player is 72 units, ~1.8 m) |
 | `vg_fun_fear` | 0 | 0, 100..30000 | Fear window in ms: a `/kill` this soon after enemy damage counts as a kill for that enemy (0 = off) |
@@ -1159,6 +1162,30 @@ texture, no new `MOD_*`.
 \rcon vg_fun_fear 2000
 \rcon vg_fun_crazygravity 1
 ```
+
+#### Own texts for the announcements
+
+`vg_fun_sprees_texts "vg_sprees.cfg"` reads your own texts from a file in the
+server's mod folder (from the disk only, never out of a pk3), at map start and
+when the setting changes. `[n]` is the player, `[o]` the other one, `[k]` the
+number. A text that is not in the file stays ours, which is translated; yours
+are shown to everybody as you write them.
+
+```
+# spree1..spree6: 5, 10, ... 30 kills   kills2..kills6: double kill and more
+spree1     = ^3[n]^7 is warming up ([k])
+kills2     = ^5Two at once: [n]
+firstblood = [n] drew first blood from [o]
+headshot   = [n] aims well: [o]
+revenge    = [n] pays [o] back
+ended      = [n] stopped [o] after [k] kills
+over       = [n] is done after [k] kills
+revives    = [n] has helped [k] up
+deaths     = [n] should try another map ([k])
+```
+
+*Deutsch:* Eigene Texte für die Meldungen: eine Datei neben der Server-Config,
+eine Zeile pro Text. `[n]` Spieler, `[o]` der andere, `[k]` Anzahl.
 
 A "chaos server": `vg_fun_instantspawn 1`, `vg_fun_infiniteammo 3`,
 `vg_fun_nocharge 1`.

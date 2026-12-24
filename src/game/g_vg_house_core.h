@@ -112,4 +112,16 @@ int vg_HS_MenuLine(const char *line, vg_smItem_t *item);
 /** @brief May a server put this command into a player's menu? */
 int vg_HS_MenuCmdOk(const char *cmd);
 
+/** @brief Fewer than min characters that can be seen (colours do not count)? */
+int vg_HS_NameShort(const char *name, int min);
+
+/**
+ * @brief Replace [x] in a chat line.
+ * @param value  text for a letter, or NULL = no shortcut, leave it as it is
+ */
+void vg_HS_Shortcuts(char *text, int size, const char *(*value)(void *ctx, char letter), void *ctx);
+
+/** Who gets the charge of a landmine that is taken back (vg_mine_charge). */
+int vg_HS_MineCharge(int rule, int sameMan);
+
 #endif /* VANGUARD_GAME_G_VG_HOUSE_CORE_H */

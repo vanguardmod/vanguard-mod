@@ -608,6 +608,8 @@ const vg_mode_def_t *vg_ModeOitc_Def(void);
 
 /** @brief Team Deathmatch, mode "tdm" (g_vg_mode_tdm.c). */
 const vg_mode_def_t *vg_ModeTdm_Def(void);
+/** @brief Deathmatch (g_vg_mode_dm.c). */
+const vg_mode_def_t *vg_ModeDm_Def(void);
 
 /** @brief Juggernaut, mode "juggernaut" (g_vg_mode_juggernaut.c). */
 const vg_mode_def_t *vg_ModeJuggernaut_Def(void);

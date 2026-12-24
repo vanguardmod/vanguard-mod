@@ -65,6 +65,12 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   `/kill` can be switched off, and the players can vote for the next map at
   the end. *Deutsch:* Team-Deathmatch: Jeder Gegner ist ein Punkt, Ende
   nach Punkten, Zeit oder beidem, auf Wunsch mit Map-Abstimmung.
+- **Deathmatch** (`!mode dm`, vote and admin buttons): everybody against
+  everybody, the first with 30 kills wins; own respawn time, own score line.
+  *Deutsch:* Deathmatch jeder gegen jeden, wer zuerst 30 Abschüsse hat, gewinnt.
+- **Own texts for kill streaks** (`vg_fun_sprees_texts`), and two new lines: deaths
+  in a row and the first headshot of the round. *Deutsch:* eigene Texte für
+  Kill-Serien, dazu Pechsträhnen und erster Kopfschuss.
 - **Danger zones** (`vg_fun_dangerzones`): a covert ops marks a place
   through his binoculars; his team sees a red ring on the map and is warned
   on walking in. *Deutsch:* Covert Ops markieren Gefahrenzonen; das Team
@@ -134,6 +140,15 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   Nachrichten, Grenzen gegen Missbrauch, XP-Verfall, eigene Abstimmungen,
   Einstellungen nach Spielerzahl, Meldungen, Wasserzeichen und ein eigenes
   Server-Menü. Ab Werk alles aus.
+- **More house rules:** last kill of the round, a sound for the start, teams even
+  themselves, `[h]` for your health and more in the chat, shortest name, wait
+  between team changes, a command for the empty server, no XP for idle victims, a
+  limit for time limit votes, no charge handed on with landmines (cup servers
+  too), and `!note` for notes about players. *Deutsch:* letzter Abschuss, Ton zum
+  Start, automatischer Team-Ausgleich, Kürzel im Chat, Mindestlänge für Namen,
+  Wartezeit beim Teamwechsel, Befehl für den leeren Server, keine XP für untätige
+  Spieler, Obergrenze für die Spielzeit, keine Ladung über Minen weitergeben,
+  Notizen zu Spielern.
 - **`!spree`** shows who is on a kill streak; the most kills without dying
   are a map record now. *Deutsch:* `!spree` zeigt Serien, die längste zählt
   als Kartenrekord.
@@ -146,7 +161,12 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   penalties of your choice; also finds disguised words, leaves words like
   "assassin" alone. Off until you give it a list. *Deutsch:* Wort-Filter
   für Chat und Namen mit einstellbaren Strafen, ab Werk aus.
-- New cvars: `vg_mode_tdm_type`, `_score`, `_objective`, `_negative`,
+- New cvars: `vg_mode_dm_score`, `_negative`, `_respawn`, `_selfkill`,
+  `_mapvote`, `_maptime`, player side `cg_vgDmHud`; `vg_fun_sprees_texts`,
+  `_death_step`, `_sound_deaths`, `_sound_headshot`; `vg_lastkill`,
+  `vg_start_sound`, `vg_balance`, `vg_balance_time`, `vg_chat_shortcuts`,
+  `vg_name_min`, `vg_teamchange_wait`, `vg_empty_time`, `vg_empty_exec`,
+  `vg_xp_idle`, `vg_vote_timelimit_max`, `vg_mine_charge`; `vg_mode_tdm_type`, `_score`, `_objective`, `_negative`,
   `_selfkill`, `_mapvote`, `_maptime`; `vg_fun_dangerzones`, `_team`,
   `_time`, `_radius`, `_compost`; `vg_censor`, `vg_censor_names`, `_allow`,
   `_tolerant`, `_penalty`, `_mutetime`, `_xp`; player side `cg_vgTdmHud`,

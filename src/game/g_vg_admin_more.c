@@ -555,6 +555,83 @@ void vg_admin_cmdDewarn(vg_admin_ctx_t *ctx)
 	}
 }
 
+/* !note <player|#id> [text]: write a note, or without a text read them.
+ * Only admins with "warn" see them; the player learns nothing. */
+void vg_admin_cmdNote(vg_admin_ctx_t *ctx)
+{
+	vg_admin_db_t *db = vg_Admin_DB();
+	int           slot, kind, i, n;
+	char          id[VG_ADMIN_ID_LEN + 1], nm[VG_ADMIN_NAME_MAX], text[VG_ADMIN_REASON_MAX], date[32];
+
+	if (ctx->args.argc < 2)
+	{
+		vg_Admin_Reply(ctx, "^3usage:^7 !note <player|#id> [text]   (without a text: read the notes)");
+		return;
+	}
+	kind = vg_Admin_TargetAny(ctx, 1, qtrue, qtrue, &slot, id);
+	if (kind == VG_ADMIN_TGT_NONE)
+	{
+		return;
+	}
+	if (!id[0])
+	{
+		vg_Admin_Reply(ctx, "^3!note:^7 nothing can be stored about that player (a bot, or no valid cl_guid)");
+		return;
+	}
+	if (kind == VG_ADMIN_TGT_ONLINE)
+	{
+		vg_Admin_SlotName(slot, nm, sizeof(nm));
+	}
+	else
+	{
+		Q_strncpyz(nm, vg_AdminDB_KnownName(db, id), sizeof(nm));
+	}
+	if (ctx->args.argc < 3)
+	{
+		for (n = 1; (i = vg_AdminDB_FindNote(db, id, n)) >= 0; n++)
+		{
+			vg_Admin_FormatDate(db->notes[i].created, date, sizeof(date));
+			vg_Admin_Reply(ctx, "  %d. %s  %s^7 (%s^7)", n, date, db->notes[i].reason, db->notes[i].by);
+		}
+		vg_Admin_Reply(ctx, "^3!note:^7 %d notes about %s", n - 1, nm);
+		return;
+	}
+	vg_Admin_Sanitize(vg_Admin_ArgsRest(&ctx->args, 2), text, sizeof(text));
+	if (vg_AdminDB_AddNote(db, id, nm, text, ctx->name, vg_Admin_Now()) != 0)
+	{
+		vg_Admin_Reply(ctx, "^3!note:^7 not stored");
+		return;
+	}
+	vg_Admin_SaveDB();
+	vg_Admin_Reply(ctx, "^3!note:^7 stored for %s^7", nm);
+	vg_Admin_LogId(ctx, "ok", id, nm, text);
+}
+
+/* !delnote <player|#id> <number|all> */
+void vg_admin_cmdDelnote(vg_admin_ctx_t *ctx)
+{
+	vg_admin_db_t *db = vg_Admin_DB();
+	int           slot, n = 0, gone;
+	char          id[VG_ADMIN_ID_LEN + 1];
+
+	if (ctx->args.argc != 3 || (Q_stricmp(ctx->args.argv[2], "all") && (vg_Admin_ParseInt(ctx->args.argv[2], &n) != 0 || n < 1)))
+	{
+		vg_Admin_Reply(ctx, "^3usage:^7 !delnote <player|#id> <number|all>   (numbers: !note <player>)");
+		return;
+	}
+	if (vg_Admin_TargetAny(ctx, 1, qtrue, qtrue, &slot, id) == VG_ADMIN_TGT_NONE)
+	{
+		return;
+	}
+	gone = id[0] ? vg_AdminDB_RemoveNotes(db, id, n) : 0;
+	if (gone)
+	{
+		vg_Admin_SaveDB();
+		vg_Admin_LogId(ctx, "ok", id, vg_AdminDB_KnownName(db, id), va("%d removed", gone));
+	}
+	vg_Admin_Reply(ctx, "^3!delnote:^7 %d notes deleted", gone);
+}
+
 void vg_admin_cmdBaninfo(vg_admin_ctx_t *ctx)
 {
 	vg_admin_db_t        *db = vg_Admin_DB();

@@ -1335,6 +1335,8 @@ const vg_admin_cmd_t vg_admin_modCmds[] =
 	{ "country",    VG_PERM_TIME,       vg_admin_cmdCountry,    "[player]",                     VG_N_("the country players connect from") },
 	{ "resetmyxp",  VG_PERM_TIME,       vg_admin_cmdResetmyxp,  "yes",                          VG_N_("set your own XP and skills back to zero") },
 	{ "dewarn",     VG_PERM_WARN,       vg_admin_cmdDewarn,     "<player|#id> [all]",           VG_N_("take back the last warning of a player, or all") },
+	{ "note",       VG_PERM_WARN,       vg_admin_cmdNote,       "<player|#id> [text]",          VG_N_("write a note about a player for the other admins, or read them") },
+	{ "delnote",    VG_PERM_WARN,       vg_admin_cmdDelnote,    "<player|#id> <number|all>",    VG_N_("delete a note about a player, or all") },
 	{ "baninfo",    VG_PERM_SHOWBANS,   vg_admin_cmdBaninfo,    "<ban number>",                 VG_N_("details of a local ban (numbers: !showbans)") },
 	/* g_vg_admin_subnet.c, with the permissions of the normal bans */
 	{ "subnetban",  VG_PERM_BAN,        vg_admin_cmdSubnetban,  "<player|address[/bits]> [duration] [reason]", VG_N_("ban the whole network of a player (can hit neighbours; admins always get in)") },

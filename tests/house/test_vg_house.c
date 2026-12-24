@@ -153,6 +153,36 @@ static void testMenu(void)
 	check(!vg_HS_MenuLine(longLine, &it), "too long");
 }
 
+static const char *letters(void *ctx, char c)
+{
+	(void)ctx;
+	return c == 'h' ? "100" : (c == 'l' ? "a very long place name" : NULL);
+}
+
+static void testMore(void)
+{
+	char t[32];
+
+	check(!vg_HS_NameShort("", 0) && !vg_HS_NameShort("a", 0), "no rule");
+	check(vg_HS_NameShort("^1a^2b", 3) && !vg_HS_NameShort("^1a^2bc", 3), "colours do not count");
+	check(vg_HS_NameShort("a   b", 3) && vg_HS_NameShort("^7^7^7", 1) && vg_HS_NameShort("", 1), "blanks do not count");
+	check(!vg_HS_NameShort("^^", 2) && vg_HS_NameShort("a^", 3), "single carets");
+
+	strcpy(t, "I have [h] HP [x] [ [h");
+	vg_HS_Shortcuts(t, sizeof(t), letters, NULL);
+	check(!strcmp(t, "I have 100 HP [x] [ [h"), t);
+	strcpy(t, "[h][h]");
+	vg_HS_Shortcuts(t, sizeof(t), letters, NULL);
+	check(!strcmp(t, "100100"), t);
+	strcpy(t, "[l] [l] [l] [l]");
+	vg_HS_Shortcuts(t, sizeof(t), letters, NULL);
+	check(strlen(t) == sizeof(t) - 1 && !strncmp(t, "a very long place name a very l", 31), "cut at the end");
+
+	check(vg_HS_MineCharge(1, 0) && vg_HS_MineCharge(1, 1), "stock: whoever takes it");
+	check(!vg_HS_MineCharge(2, 0) && vg_HS_MineCharge(2, 1), "only who threw it");
+	check(!vg_HS_MineCharge(0, 0) && !vg_HS_MineCharge(0, 1), "nobody");
+}
+
 int main(void)
 {
 	testVotes();
@@ -162,6 +192,7 @@ int main(void)
 	testList();
 	testCfg();
 	testMenu();
+	testMore();
 	printf("%d checks, %d failed\n", checks, failed);
 	return failed ? 1 : 0;
 }

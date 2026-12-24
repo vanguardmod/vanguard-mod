@@ -178,6 +178,10 @@ void vg_FunC_RegisterCvars(void)
 	vg_Fun_RegisterCvar("vg_fun_sprees_sound_revenge",    "",     CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_sprees_sound_ended",      "",     CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_sprees_sound_revive",     "",     CVAR_ARCHIVE);
+	vg_Fun_RegisterCvar("vg_fun_sprees_sound_deaths",     "",     CVAR_ARCHIVE);
+	vg_Fun_RegisterCvar("vg_fun_sprees_sound_headshot",   "",     CVAR_ARCHIVE);
+	vg_Fun_RegisterCvar("vg_fun_sprees_death_step",       "5",    CVAR_ARCHIVE);
+	vg_Fun_RegisterCvar("vg_fun_sprees_texts",            "",     CVAR_ARCHIVE);
 	/* Killer info: bitmask 1 killer's HP, 2 distance, 4 tell the
 	 * killer the distance as well. */
 	vg_Fun_RegisterCvar("vg_fun_killerhp",                "0",    CVAR_ARCHIVE);

@@ -10,7 +10,7 @@ eighth (`juggernaut`), Freeze Tag the ninth
 (`freezetag`, team rounds in which killed players freeze and team mates
 thaw them) and Blueprint the tenth (`blueprint`, a race to build a
 structure from salvage that only the contested Foundry produces). The
-next release adds Team Deathmatch (`tdm`). Modes
+next release adds Team Deathmatch (`tdm`) and Deathmatch (`dm`). Modes
 written in Lua (since v0.21.0)
 are further modes of the same framework
 (owner decision 2026-12-07: "Fun-modes as plugins — Gun Game, LMS,
@@ -38,6 +38,7 @@ Contents:
 - [1v1 Duel](#1v1-duel)
 - [One in the Chamber](#one-in-the-chamber)
 - [Team Deathmatch](#team-deathmatch)
+- [Deathmatch](#deathmatch)
 - [Juggernaut](#juggernaut)
 - [Freeze Tag](#freeze-tag)
 - [Blueprint](#blueprint)
@@ -186,6 +187,7 @@ setting:
 | Freeze Tag (dev) | `vg_mode_ft_maptime` | `-1` | `vg_mode_ft_rounds`; `vg_mode_ft_wins` ends it earlier |
 | Blueprint (dev) | `vg_mode_bp_maptime` | `0` | `vg_mode_bp_rounds` (races, default 1); `vg_mode_bp_wins` ends it earlier |
 | Team Deathmatch | `vg_mode_tdm_maptime` | `-1` | `vg_mode_tdm_score` (a score, not rounds); `vg_mode_tdm_type 3` always plays without a clock |
+| Deathmatch | `vg_mode_dm_maptime` | `-1` | `vg_mode_dm_score` (kills, not rounds) |
 | Trickjump | `vg_mode_trickjump_maptime` | `-1` | none (no rounds) |
 
 Values (range -1..1440, map-settable like every mode setting):
@@ -1297,6 +1299,59 @@ Map abstimmen. Gleichstand bei Zeitende ist ein Unentschieden und beendet
 die Map. Die Punkte gehören dem Team: Wer wechselt oder später kommt, spielt
 mit dem Stand, der da ist. Sind beide Teams 30 Sekunden leer, beginnt es bei
 0 : 0. Die Anzeige schaltet jeder Spieler mit `cg_vgTdmHud` ab.
+
+## Deathmatch
+
+`vg_mode dm`, `!mode dm`, `/callvote mode dm`, the DEATHMATCH buttons, or
+`vg_mode dm` in a map's `.vgfun`. Fun servers only, and not in the gametypes
+Stopwatch and Last Man Standing. *Deutsch weiter unten.*
+
+Everybody against everybody: whoever has the target number of kills first wins
+the map. There are still two teams for uniforms, classes and spawn places, but
+a kill inside the team is a normal kill with normal XP, and friendly fire
+always applies.
+
+| Cvar | Default | Range | Meaning |
+|---|---|---|---|
+| `vg_mode_dm_score` | `30` | 0..9999 | kills that win the map, 0 = only the clock (on a map without a clock 30 counts then, or it would never end) |
+| `vg_mode_dm_negative` | `1` | 0, 1 | 1 = a selfkill costs a kill |
+| `vg_mode_dm_respawn` | `3` | -1..60 | seconds until the next life, -1 = the respawn waves of the map |
+| `vg_mode_dm_selfkill` | `1` | 0, 1 | 0 = `/kill` is refused while kills count |
+| `vg_mode_dm_mapvote` | `0` | 0, 1 | 1 = the players vote for the next map in the intermission |
+| `vg_mode_dm_maptime` | `-1` | -1..1440 | map clock, see [Map time](#map-time-v0220) |
+
+**The end.** The first one at the target wins. When the time is up, the one
+with the most kills does; two or more with the same number are a draw. The map
+objective does not end the map. For the campaign and the team statistics the
+map is a tie.
+
+**What does not count:** deaths by the map, changing teams (the kills stay),
+the warmup. A map restart and switching the mode on start at 0; who leaves
+loses his kills.
+
+**HUD.** `DEATHMATCH  to 30 kills  -  <name> leads with 12` at the top, below it
+the own kills and place; `cg_vgDmHud 0` hides both.
+
+**games.log**
+
+```
+VG_DM: end why=score winnerclient=3 kills=30 second=27 t=842
+VG_Mode: mode=dm rounds=1 axiswins=0 allieswins=0 winner=player winnerclient=3 kills=30
+```
+
+**Code:** rules `src/game/bg_vg_dm.{c,h}` (unit test `tests/dm/`), server
+`src/game/g_vg_mode_dm.c`, HUD `src/cgame/cg_vg_dm.c`.
+
+### Deutsch
+
+Jeder gegen jeden: Wer zuerst `vg_mode_dm_score` Abschüsse hat (30), gewinnt die
+Map. Teams gibt es nur noch für Uniform, Klasse und Spawn-Ort; Abschüsse im
+eigenen Team zählen ganz normal. Nach `vg_mode_dm_respawn` Sekunden (3) ist man
+wieder da, -1 = wie auf der Map üblich. Selbstmord kostet einen Abschuss
+(`vg_mode_dm_negative 0` = aus), `vg_mode_dm_selfkill 0` verbietet `/kill`,
+`vg_mode_dm_mapvote 1` lässt am Ende über die nächste Map abstimmen. Ist die Zeit
+um, gewinnt, wer die meisten hat; bei Gleichstand ist es ein Unentschieden. Die
+Anzeige schaltet jeder mit `cg_vgDmHud 0` ab.
 
 ## Juggernaut
 
@@ -2742,6 +2797,10 @@ Lua modes are not in the generated vote menu; players vote with
 | `src/game/g_vg_mode_tdm.c` | Team Deathmatch, mode `tdm` (`vg_ModeTdm_Def`) |
 | `src/cgame/cg_vg_tdm.c` | Team Deathmatch score line and intermission bar |
 | `tests/tdm/` | unit test of `bg_vg_tdm.c` (CI) |
+| `src/game/bg_vg_dm.{c,h}` | Deathmatch rules (SDK-free): settings, leader, place, `vgdm` packer |
+| `src/game/g_vg_mode_dm.c` | Deathmatch, mode `dm` (`vg_ModeDm_Def`) |
+| `src/cgame/cg_vg_dm.c` | Deathmatch score line and intermission bar |
+| `tests/dm/` | unit test of `bg_vg_dm.c` (CI) |
 | `src/game/bg_vg_juggernaut.{c,h}` | Juggernaut rules (SDK-free): settings, weapon word, buff arithmetic, scoring, clock-end winner, `vgj` packer |
 | `src/game/g_vg_mode_juggernaut.c` | Juggernaut, mode `juggernaut` (`vg_ModeJuggernaut_Def`): the crown, buffs, heavy weapon, scoring |
 | `src/cgame/cg_vg_juggernaut.c` | Juggernaut HUD banner (crown, weapon, score / win score, leader) and intermission bar |

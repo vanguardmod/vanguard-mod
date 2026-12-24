@@ -53,6 +53,7 @@
 #define VG_ADMIN_MAX_BANS        1024
 #define VG_ADMIN_MAX_MUTES       256
 #define VG_ADMIN_MAX_WARNS       1024
+#define VG_ADMIN_MAX_NOTES       512
 
 /* Name history (phase 2): one record per identity that was ever seen
  * on this server, with its most recent names. 2048 records of 6
@@ -551,6 +552,8 @@ typedef struct
 	int              numMutes;
 	vg_admin_rec_t   warns[VG_ADMIN_MAX_WARNS];
 	int              numWarns;
+	vg_admin_rec_t   notes[VG_ADMIN_MAX_NOTES];   /* !note, reason = the text */
+	int              numNotes;
 	int              nextBanNum;     /* next free ban number            */
 	/* phase 2: name history ([player] records) */
 	vg_admin_player_t players[VG_ADMIN_MAX_PLAYERS];
@@ -566,6 +569,7 @@ enum
 	VG_ADMIN_SEC_BAN,
 	VG_ADMIN_SEC_MUTE,
 	VG_ADMIN_SEC_WARN,
+	VG_ADMIN_SEC_NOTE,
 	VG_ADMIN_SEC_PLAYER,
 	VG_ADMIN_SEC_UNKNOWN
 };
@@ -703,6 +707,15 @@ int vg_AdminDB_DeleteUser(vg_admin_db_t *db, const char *id);
 
 /** @brief Remove every warning of an id. @return number removed. */
 int vg_AdminDB_ClearWarns(vg_admin_db_t *db, const char *id);
+
+/** @brief Note of an admin about a player (!note); a full table drops the oldest. */
+int vg_AdminDB_AddNote(vg_admin_db_t *db, const char *id, const char *name, const char *text, const char *by, int now);
+
+/** @brief The n-th note (1 = oldest) about an id. @return index in notes, or -1 */
+int vg_AdminDB_FindNote(const vg_admin_db_t *db, const char *id, int n);
+
+/** @brief Remove the n-th note, 0 = all. @return number removed. */
+int vg_AdminDB_RemoveNotes(vg_admin_db_t *db, const char *id, int n);
 
 /** @brief Remove the newest warning of id. @return 1, or 0 if there is none */
 int vg_AdminDB_RemoveLastWarn(vg_admin_db_t *db, const char *id);

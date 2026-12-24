@@ -357,6 +357,8 @@ seven days?).
 | `!country` | `[player]` | the country players connect from (the flag of the scoreboard; IPv6 players and those with `cg_allowGeoIP 0` are "unknown"; off with `g_countryflags 0`). Permission `time` |
 | `!resetmyxp` | `yes` | your own XP and skills back to zero. Permission `time` |
 | `!dewarn` | `<player\|#id> [all]` | take back the last warning, or all. Permission `warn` |
+| `!note` | `<player\|#id> [text]` | write a note about a player for the other admins; without a text read the notes. He learns nothing of it. Kept in the admin file, up to 512 notes. Permission `warn` |
+| `!delnote` | `<player\|#id> <number\|all>` | delete a note (numbers: `!note <player>`), or all. Permission `warn` |
 | `!baninfo` | `<ban#>` | one local ban in detail: who, when, by whom, until when, why. Permission `showbans` |
 | `!subnetban` | `<player\|address[/bits]> [duration] [reason]` | ban a whole network, see [Subnet bans](#subnet-bans). Permission `ban`, for a permanent one also `permban` |
 | `!subnets` | `[page]` | list the banned networks. Permission `showbans` |
@@ -647,10 +649,14 @@ never kicked, and `/teamhits` shows a player his own numbers.
 
 Not in warmup, for spectators, in Last Man Standing or in a game mode.
 
+`vg_xp_idle` (`0`): no XP for killing a player who has not moved, looked around
+or fired for this many seconds. Bots always count as awake.
+
 ### Votes
 
 | Cvar | Default | Meaning |
 |---|---|---|
+| `vg_vote_timelimit_max` | `0` | the longest time limit players can vote, in minutes (then also not 0 = endless); referees are free. 0 = no limit |
 | `vg_vote_block` | `""` | seconds from the start of the map before a vote is possible: `nextmap=300 map=600 *=60` (`*` = all others) |
 | `vg_vote_wait` | `0` | seconds between two votes of one player |
 | `vg_vote_mute` | `0` | how long a voted mute lasts (`3h`), 0 = as before: until he leaves |
@@ -692,6 +698,25 @@ Lines outside a block always run. A block with a broken head is skipped and
 named on the console. The three files of this section are only read from the
 server's disk, never out of a pk3: a downloaded map cannot bring its own.
 
+### An empty server
+
+`vg_empty_exec "exec public.cfg"` with `vg_empty_time 10` runs that line on the
+server console ten minutes after the last player has left (bots do not count):
+load a config, change the map, or `quit` where the host restarts the server. It
+runs once, then not again before somebody has been here. After a server start
+it waits for the first player, so a `quit` cannot loop.
+
+### Names, teams, chat, mines
+
+| Cvar | Default | Meaning |
+|---|---|---|
+| `vg_name_min` | `0` | shortest name, colours and blanks do not count. Who joins with a shorter one is called "Player 3" until he takes a longer one |
+| `vg_teamchange_wait` | `0` | seconds between two changes of the side during the match. The first team of a player and going to the spectators are always free; admins can move him any time |
+| `vg_balance` | `0` | from this difference on (at least 2) the teams are evened: the next player of the bigger team who dies goes to the other side, of several the one who joined last. Everybody is told first. Each player at most once, bots too, never a referee; not in Last Man Standing and game modes other than Team Deathmatch. 0 = off |
+| `vg_balance_time` | `30` | seconds the teams have to be uneven before that |
+| `vg_chat_shortcuts` | `0` | 1 = in a chat line `[h]` becomes the player's health, `[a]` his ammo, `[w]` weapon, `[c]` class, `[l]` place on the command map, `[k]` who killed him last, `[v]` whom he killed last, `[n]` his name |
+| `vg_mine_charge` | `1` | who gets charge back when a landmine is taken back instead of armed: 1 = whoever does it (stock, which lets players hand their charge on), 2 = only the one who threw it, 0 = nobody. Works on cup servers |
+
 ### Inactivity and notices
 
 | Cvar | Default | Meaning |
@@ -703,6 +728,8 @@ server's disk, never out of a pk3: a downloaded map cannot bring its own.
 | `vg_mine_notice` | `0` | found landmines: 0 a notice for each, 1 one sum when the binoculars go down, 2 none, 3 both |
 | `vg_gib_notice` | `0` | 1 = everybody reads who gibbed whom |
 | `vg_obituary` | `1` | 0 = nobody reads who killed whom |
+| `vg_lastkill` | `0` | 1 = in the intermission everybody reads the last kill of the round |
+| `vg_start_sound` | `""` | a sound for the start of the round: `sound/....wav` or `.ogg` that the clients have (a pk3 of yours) |
 | `vg_uneven_diff` | `0` | from this difference on everybody is told that the teams are uneven, 0 = off |
 | `vg_uneven_time` | `30` | seconds between two of these |
 
@@ -740,7 +767,7 @@ an example file when there is none.
 | `cg_vgFollowFireteam` | `0` | whom you watch from limbo: 1 your fireteam first, 2 only your fireteam |
 | `cg_vgEffectDistance` | `0` | bullet marks and smoke farther away than this are not drawn, 0 = all |
 
-Code: `src/game/g_vg_house.c`, `g_vg_house_core.{c,h}` (test
+Code: `src/game/g_vg_house.c`, `g_vg_house_more.c`, `g_vg_house_core.{c,h}` (test
 `tests/house/`), `src/cgame/cg_vg_extras.c`.
 
 *Deutsch:* Hausregeln für den Betrieb eines Servers, **ab Werk alle aus**,
@@ -759,7 +786,14 @@ Teams, Todesmeldungen abschaltbar. **Untätigkeit:** Zuschauer und Admins
 ausnehmen. **Wasserzeichen** (`vg_watermark`) und ein **eigenes Menü** des
 Servers (`/servermenu`, Datei `vg_servermenu.cfg`). Spieler stellen selbst
 ein: `cg_vgWatermark`, `cg_vgDynamite`, `cg_vgStance`, `cg_vgWeaponList`,
-`cg_vgFollowFireteam`, `cg_vgEffectDistance`.
+`cg_vgFollowFireteam`, `cg_vgEffectDistance`. **Außerdem für den Server:** letzter Abschuss der
+Runde (`vg_lastkill`), Ton zum Start (`vg_start_sound`), Teams ausgleichen
+(`vg_balance`), Kürzel wie `[h]` im Chat (`vg_chat_shortcuts`), Namenslänge
+(`vg_name_min`), Wartezeit beim Teamwechsel (`vg_teamchange_wait`), Befehl für
+den leeren Server (`vg_empty_exec`, `vg_empty_time`), keine XP für untätige
+Opfer (`vg_xp_idle`), längste Spielzeit per Abstimmung
+(`vg_vote_timelimit_max`), Ladung zurückgenommener Minen (`vg_mine_charge`) und
+Notizen zu Spielern (`!note`, `!delnote`).
 
 ## Custom commands (v0.25.8)
 
@@ -1080,7 +1114,7 @@ the intermission.
   `vg_mode`. The mode starts its first round after its own countdown.
   The words are those of `docs/GAME_MODES.md` (`hns`, `gungame`,
   `zombie`, `trickjump`, `lms`, `duel`, `oitc`; since v0.25.0 also
-  `juggernaut`, `freezetag` and `blueprint`; `tdm` in the next release),
+  `juggernaut`, `freezetag` and `blueprint`; `tdm` and `dm` in the next release),
   plus any Lua mode the
   server loaded. `!mode blueprint` on a map without a Blueprint layout is
   allowed (the reply warns that the map has no build sites yet): the map
@@ -1484,8 +1518,8 @@ second GAME MODE row under it: **BLUEPRINT** (`!mode blueprint`, the
 race to build a structure around the Foundry; a map needs a layout,
 placed with `/vg_bp_place`, see
 [Blueprint layouts](#blueprint-layouts-vg_bp_place-vg_bp_drop-v0250))
-in its first cell, and **TEAM DEATHMATCH** (`!mode tdm`) next to it; the
-other cells are free for later modes. The LAST
+in its first cell, **TEAM DEATHMATCH** (`!mode tdm`) and **DEATHMATCH**
+(`!mode dm`) next to it; the other cells are free for later modes. The LAST
 RESULTS box below moved down by one row and now shows the newest line
 only (it scrolls to the newest result after every click; the admin
 panel keeps the full history). They

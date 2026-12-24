@@ -105,11 +105,10 @@ game type). The DEVELOPMENT BUILD banner sits under the match chip.
   server, vote flag `CV_SVF_MODE`). BLUEPRINT is not greyed on a map
   without a Blueprint layout: the server refuses that vote with a reason
   ("admins place them with /vg_bp_place"), which the page cannot know in
-  advance. The rows sit at y 367, 389 and 411 (`MODE_Y` + 20 + row * 22
-  in `tools/menu-gen/gen_vote.py`); the third row ends at 429, above the
-  footer (450). The third row is full since TEAM DEATHMATCH (`tdm`, the 12th button); a
-  13th button would need a fourth row, which touches the footer, so the
-  layout must change then (smaller rows or a second page). Lua modes
+  advance. The rows sit at y 367, 387, 407 and 427 (`MODE_Y` + 20 + row * 20
+  in `tools/menu-gen/gen_vote.py`); the fourth ends at 445, above the
+  footer (450). DEATHMATCH (`dm`) is its first button, three cells are free;
+  a fifth row does not fit. Lua modes
   have no button (voted with `/callvote mode <name>`).
 - **MAPS**: maps / campaigns list with a levelshot preview and OK (a map
   without a levelshot of its own shows its command map or the "NO

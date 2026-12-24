@@ -1399,6 +1399,10 @@ int G_Timelimit_v(gentity_t *ent, unsigned int dwVoteIndex, char *arg, char *arg
 			G_refPrintf(ent, "Sorry, can't specify a timelimit < 0!");
 			return G_INVALID;
 		}
+		else if (!fRefereeCmd && !vg_House_TimelimitOk(ent, arg2))   /* VanguardMod: vg_vote_timelimit_max */
+		{
+			return G_INVALID;
+		}
 
 		Com_sprintf(level.voteInfo.vote_value, VOTE_MAXSTRING, "%s", arg2);
 

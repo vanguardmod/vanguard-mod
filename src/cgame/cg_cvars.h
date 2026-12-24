@@ -212,6 +212,7 @@ extern vmCvar_t cg_vgKindAlt;
 extern vmCvar_t cg_vgKindKey;
 extern vmCvar_t cg_vgFollowFireteam;
 extern vmCvar_t cg_vgEffectDistance;
+extern vmCvar_t cg_vgDmHud;
 extern vmCvar_t cg_vgTdmHud;
 extern vmCvar_t cg_vgHitVolume;
 extern vmCvar_t cg_vgTjKeysX;

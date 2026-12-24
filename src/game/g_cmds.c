@@ -1561,6 +1561,12 @@ qboolean SetTeam(gentity_t *ent, const char *s, qboolean force, weapon_t w1, wea
 			return qfalse;
 		}
 
+		/* VanguardMod: vg_teamchange_wait. */
+		if (!force && !vg_House_TeamOk(ent, team))
+		{
+			return qfalse;
+		}
+
 		if (g_noTeamSwitching.integer && (team != ent->client->sess.sessionTeam && ent->client->sess.sessionTeam != TEAM_SPECTATOR) && g_gamestate.integer == GS_PLAYING && !force)
 		{
 			trap_SendServerCommand(clientNum, "cp \"You cannot switch during a match, please wait until the round ends.\"");
@@ -3017,6 +3023,12 @@ void G_Say(gentity_t *ent, gentity_t *target, int mode, const char *chatText)
 	char text[MAX_SAY_TEXT];
 
 	Q_strncpyz(text, chatText, sizeof(text));
+	/* VanguardMod: vg_chat_shortcuts, before the filter reads the line. */
+	if (vg_House(VG_HS_SHORTCUTS))
+	{
+		vg_House_Shortcuts(ent, text, sizeof(text));
+		chatText = text;
+	}
 	/* VanguardMod word filter (vg_censor), first of all: the log line below
 	 * is read by log tools that repeat it in public. The original text has
 	 * a log line of its own. */

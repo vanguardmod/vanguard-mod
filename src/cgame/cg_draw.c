@@ -39,6 +39,7 @@
 #include "cg_vg_cup.h"   /* VanguardMod v0.24.0: cup tools HUD */
 #include "cg_vg_funcams.h"   /* VanguardMod fun cameras (missile / killer cam) */
 #include "cg_vg_hns.h"       /* VanguardMod Hide 'n Seek blindfold, countdown, banner (v0.16.0) */
+#include "cg_vg_zones.h"     /* VanguardMod danger zones: the warning text */
 #include "cg_vg_mode.h"      /* VanguardMod game-mode framework: shared round HUD + map result (v0.18.0) */
 #include "cg_vg_chat.h"      /* VanguardMod chat makeover: looks A / B / C + typing view */
 #include "cg_vg_ads.h"       /* VanguardMod fun aim down sights: the sights replace the crosshair */
@@ -4527,6 +4528,8 @@ static void CG_Draw2D(void)
 			CG_VG_FunCams_Draw2D();
 			/* VanguardMod fun mode: charge bar of a throwing knife. */
 			CG_VgKnife_Draw2D();
+			/* VanguardMod fun mode: "you walked into a danger zone". */
+			CG_VG_Zones_Draw2D();
 			/* VanguardMod Hide 'n Seek: countdown / status line, round
 			 * banner, radar pings (cg_vg_hns.c). Nothing while it is off. */
 			CG_VG_Hns_Draw2D();

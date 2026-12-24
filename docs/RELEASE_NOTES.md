@@ -59,7 +59,25 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   (`vg_fun_classmod_carry 8`) and **`!war sten`**. *Deutsch:* Teamschaden
   trifft den Schützen, Trefferton je nach Schaden lauter, Adrenalin für
   alle Klassen, Sten-War.
-- New cvars: `vg_fun_dmg_*`, `vg_fun_radius_*`, `vg_fun_headshot_min`,
+- **Team Deathmatch** (`!mode tdm`, vote and admin buttons): every enemy
+  killed is a point; the map ends by target score, by time or by both.
+  Points for the objective, minus points for selfkills and teamkills,
+  `/kill` can be switched off, and the players can vote for the next map at
+  the end. *Deutsch:* Team-Deathmatch: Jeder Gegner ist ein Punkt, Ende
+  nach Punkten, Zeit oder beidem, auf Wunsch mit Map-Abstimmung.
+- **Danger zones** (`vg_fun_dangerzones`): a covert ops marks a place
+  through his binoculars; his team sees a red ring on the map and is warned
+  on walking in. *Deutsch:* Covert Ops markieren Gefahrenzonen; das Team
+  sieht sie auf der Karte und wird beim Betreten gewarnt.
+- **Word filter** for chat and names (`vg_censor`, `vg_censor_names`), with
+  penalties of your choice; also finds disguised words, leaves words like
+  "assassin" alone. Off until you give it a list. *Deutsch:* Wort-Filter
+  für Chat und Namen mit einstellbaren Strafen, ab Werk aus.
+- New cvars: `vg_mode_tdm_type`, `_score`, `_objective`, `_negative`,
+  `_selfkill`, `_mapvote`, `_maptime`; `vg_fun_dangerzones`, `_team`,
+  `_time`, `_radius`, `_compost`; `vg_censor`, `vg_censor_names`, `_allow`,
+  `_tolerant`, `_penalty`, `_mutetime`, `_xp`; player side `cg_vgTdmHud`,
+  `cg_vgDangerZones`; `vg_fun_dmg_*`, `vg_fun_radius_*`, `vg_fun_headshot_min`,
   `vg_fun_headshot_ratio`, `vg_fun_adrenaline_damage`, `vg_fun_medicregen`,
   `_high`, `_pause`, `vg_fun_cabinet_health`, `vg_fun_cabinet_ammo`,
   `vg_fun_stamina`, `vg_fun_reflect`, `vg_fun_reflect_weapons`,

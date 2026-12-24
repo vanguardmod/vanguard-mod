@@ -416,7 +416,7 @@ msgid "reload the levels file and the admin database"
 msgstr ""
 
 #. vg_Tr
-#: src/game/g_vg_admin.c
+#: src/game/g_vg_admin.c src/game/g_vg_censor.c
 msgid "^2Your mute has expired"
 msgstr ""
 
@@ -2303,6 +2303,11 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_botfreeze_core.c src/ui/ui_vg_admin.c
 msgid "no movement, hold fire, no turning"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_censor.c
+msgid "^3You are muted for {1} seconds: mind your language"
 msgstr ""
 
 #. vg_Tr
@@ -4471,6 +4476,31 @@ msgid "^3usage:^7 !insanity {1} <0|1>"
 msgstr ""
 
 #. vg_Tr
+#: src/game/g_vg_fun_zones.c
+msgid "Nothing to mark there"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_zones.c
+msgid "Danger zone removed"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_zones.c
+msgid "Your team has no danger zone left"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_zones.c
+msgid "{1}^7 marked a danger zone"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_fun_zones.c
+msgid "covert ops mark danger zones"
+msgstr ""
+
+#. vg_Tr
 #: src/game/g_vg_funmap.c
 msgid "weapon war {1}"
 msgstr ""
@@ -4786,12 +4816,12 @@ msgid "^3{1}:^7 {2} win the map, round wins {3} : {4}"
 msgstr ""
 
 #. vg_Tr
-#: src/game/g_vg_mode.c
+#: src/game/g_vg_mode.c src/game/g_vg_mode_tdm.c
 msgid "the Axis"
 msgstr ""
 
 #. vg_Tr
-#: src/game/g_vg_mode.c
+#: src/game/g_vg_mode.c src/game/g_vg_mode_tdm.c
 msgid "the Allies"
 msgstr ""
 
@@ -5976,6 +6006,56 @@ msgid "One in the Chamber"
 msgstr ""
 
 #. vg_Tr
+#: src/game/g_vg_mode_tdm.c
+msgid "^3Team Deathmatch:^7 a draw, {1} : {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_tdm.c
+msgid "^3Team Deathmatch:^7 {1} win the map, Axis {2} : {3} Allies"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_tdm.c
+msgid "^3Team Deathmatch^7 is over: normal game rules again"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_tdm.c
+msgid "^3Team Deathmatch^7 is on: every enemy counts a point"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_tdm.c
+msgid "^3Team Deathmatch:^7 {1} get {2} points for the objective"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_tdm.c
+msgid "^3/kill^7 is off in this Team Deathmatch"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_tdm.c
+msgid "Team Deathmatch does not run in this gametype"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_tdm.c
+msgid "Axis {1} : {2} Allies, target {3}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_tdm.c
+msgid "Axis {1} : {2} Allies"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_mode_tdm.c src/cgame/cg_vg_tdm.c
+msgid "Team Deathmatch"
+msgstr ""
+
+#. vg_Tr
 #: src/game/g_vg_mode_trickjump.c
 msgid "^5Trickjump^7 is on: no damage, /save and /load, timed runs"
 msgstr ""
@@ -6856,6 +6936,14 @@ msgstr ""
 
 #: etmain/ui/ingame_vote_misc.menu etmain/ui/ingame_vote_misc_refrcon.menu
 msgid "Vote for Blueprint: hold the Foundry, haul salvage, build your structure and power it on first"
+msgstr ""
+
+#: etmain/ui/ingame_vote_misc.menu etmain/ui/ingame_vote_misc_refrcon.menu etmain/ui/vg_adminfun.menu
+msgid "TEAM DEATHMATCH"
+msgstr ""
+
+#: etmain/ui/ingame_vote_misc.menu etmain/ui/ingame_vote_misc_refrcon.menu
+msgid "Vote for Team Deathmatch: every enemy killed is a point, the better team wins the map"
 msgstr ""
 
 #: etmain/ui/ingame_vote_misc_refrcon.menu
@@ -9770,6 +9858,10 @@ msgstr ""
 msgid "!mode blueprint: Blueprint - build race around the Foundry; the map needs build sites (/vg_bp_place)"
 msgstr ""
 
+#: etmain/ui/vg_adminfun.menu
+msgid "!mode tdm: Team Deathmatch - every enemy killed is a point, the better team wins the map"
+msgstr ""
+
 #: etmain/ui/vg_adminlevels.menu etmain/ui/vg_adminpage.h etmain/ui/vg_adminpanel.menu
 msgid "Not allowed at your admin level"
 msgstr ""
@@ -11004,11 +11096,11 @@ msgstr ""
 msgid "Your team leads in stages - your body dropped catch-up salvage"
 msgstr ""
 
-#: src/cgame/cg_vg_blueprint.c src/cgame/cg_vg_mode.c
+#: src/cgame/cg_vg_blueprint.c src/cgame/cg_vg_mode.c src/cgame/cg_vg_tdm.c
 msgid "the Axis win the map"
 msgstr ""
 
-#: src/cgame/cg_vg_blueprint.c src/cgame/cg_vg_mode.c
+#: src/cgame/cg_vg_blueprint.c src/cgame/cg_vg_mode.c src/cgame/cg_vg_tdm.c
 msgid "the Allies win the map"
 msgstr ""
 
@@ -11561,6 +11653,20 @@ msgid "Lives %d   Kills %d"
 msgstr ""
 
 #, c-format
+#: src/cgame/cg_vg_tdm.c
+msgid "^3TEAM DEATHMATCH^7  ^1Axis %d^7 : ^$%d Allies^7  to %d"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_tdm.c
+msgid "^3TEAM DEATHMATCH^7  ^1Axis %d^7 : ^$%d Allies"
+msgstr ""
+
+#: src/cgame/cg_vg_tdm.c
+msgid "a draw"
+msgstr ""
+
+#, c-format
 #: src/cgame/cg_vg_throwknife.c
 msgid "^3Knives thrown: ^7%3d   ^3Hits: ^7%3d   ^3Kills: ^7%3d   ^3Farthest: ^7%d m\n"
 msgstr ""
@@ -11679,6 +11785,10 @@ msgstr ""
 
 #: src/cgame/cg_vg_zombie.c
 msgid "the humans win the map"
+msgstr ""
+
+#: src/cgame/cg_vg_zones.c
+msgid "DANGER ZONE"
 msgstr ""
 
 #: src/ui/ui_loadpanel.c

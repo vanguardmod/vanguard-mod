@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 VanguardMod Project Contributors
-"""Makes the sounds of !crybaby and !chicken from nothing but arithmetic.
+"""Makes the sounds of !crybaby, !chicken and the danger zones from nothing
+but arithmetic.
 
-No recording and no foreign sample is involved, so both files are ours.
+No recording and no foreign sample is involved, so the files are ours.
 A voice is a row of harmonics of one gliding base tone, each as loud as
 two or three "formants" (resonances of a mouth) let it be, plus breath
-noise. Run it without arguments; it rewrites the two WAV files (mono,
+noise. Run it without arguments; it rewrites the WAV files (mono,
 16 bit, 22050 Hz) and always gives the same bytes.
 """
 import math
@@ -103,6 +104,22 @@ def chicken():
     save('chicken.wav', buf)
 
 
+def dangerzone():
+    # Two short falling tones, twice: heard through gunfire, but nothing
+    # like a hit sound or a grenade warning.
+    buf = [0.0] * int(0.62 * RATE)
+    for start in (0.0, 0.30):
+        for at, hz in ((0.0, 988.0), (0.12, 740.0)):
+            n = int(0.11 * RATE)
+            for i in range(n):
+                t = i / RATE
+                edge = min(1.0, i / (0.004 * RATE), (n - i) / (0.03 * RATE))
+                buf[int((start + at) * RATE) + i] += edge * (
+                    math.sin(2 * math.pi * hz * t) + 0.35 * math.sin(6 * math.pi * hz * t))
+    save('dangerzone.wav', [v * 0.6 for v in buf])
+
+
 if __name__ == '__main__':
     crybaby()
     chicken()
+    dangerzone()

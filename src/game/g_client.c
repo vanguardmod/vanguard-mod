@@ -2181,6 +2181,10 @@ void ClientUserinfoChanged(int clientNum)
 	// set name
 	Q_strncpyz(oldname, client->pers.netname, sizeof(oldname));
 	ClientCleanName(cs_name, client->pers.netname, sizeof(client->pers.netname));
+	/* VanguardMod word filter (vg_censor_names): before the name goes to
+	 * anybody. The userinfo keeps the original, pers.netname is what the
+	 * game shows everywhere. */
+	vg_Censor_Name(clientNum, client->pers.netname, sizeof(client->pers.netname));
 
 	if (client->pers.connected == CON_CONNECTED)
 	{
@@ -3705,7 +3709,7 @@ void ClientSpawn(gentity_t *ent, qboolean revived, qboolean teamChange, qboolean
 		MoveClientToIntermission(ent, (EF_VOTED & client->ps.eFlags));
 
 		// send current mapvote tally
-		if (g_gametype.integer == GT_WOLF_MAPVOTE)
+		if (vg_Mode_MapVoteOn())
 		{
 			G_IntermissionVoteTally(ent);
 		}
@@ -3804,6 +3808,7 @@ void ClientDisconnect(int clientNum)
 
 	/* VanguardMod: forget the admin slot state. */
 	vg_Admin_ClientDisconnect(clientNum);
+	vg_Censor_ClientDisconnect(clientNum);
 
 	/* VanguardMod fun mode (group C): forget the slot's spree, revenge,
 	 * instant-spawn and damage-XP state so the next player in the slot
@@ -3950,7 +3955,7 @@ void ClientDisconnect(int clientNum)
 	}
 
 	// remove mapvote
-	if (g_gametype.integer == GT_WOLF_MAPVOTE && g_gamestate.integer == GS_INTERMISSION)
+	if (vg_Mode_MapVoteOn() && g_gamestate.integer == GS_INTERMISSION)
 	{
 		if (g_mapVoteFlags.integer & MAPVOTE_MULTI_VOTE && ent->client->ps.eFlags & EF_VOTED)
 		{

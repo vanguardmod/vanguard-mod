@@ -107,7 +107,7 @@ game type). The DEVELOPMENT BUILD banner sits under the match chip.
   ("admins place them with /vg_bp_place"), which the page cannot know in
   advance. The rows sit at y 367, 389 and 411 (`MODE_Y` + 20 + row * 22
   in `tools/menu-gen/gen_vote.py`); the third row ends at 429, above the
-  footer (450). One cell of the third row is free (the 12th button); a
+  footer (450). The third row is full since TEAM DEATHMATCH (`tdm`, the 12th button); a
   13th button would need a fourth row, which touches the footer, so the
   layout must change then (smaller rows or a second page). Lua modes
   have no button (voted with `/callvote mode <name>`).

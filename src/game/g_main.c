@@ -2166,6 +2166,9 @@ void G_InitGame(int levelTime, int randomSeed, int restart, int etLegacyServer, 
 	 * ClientConnect for the players carried over from the last map,
 	 * which happens after G_InitGame returns. */
 	vg_Admin_Init();
+	/* Word filter (g_vg_censor.c): also before the players come back, their
+	 * names are checked on the way in. */
+	vg_Censor_Init();
 
 	/* VanguardMod v0.6.1: Phase 7.3 diagnostics-foundation log.
 	 * vanguard_diag_movement is registered through gameCvarTable in
@@ -2246,6 +2249,7 @@ void G_ShutdownGame(int restart)
 	 * since the last save (it is saved lazily, see vg_Admin_Frame).
 	 * Before games.log is closed below, so a save problem is logged. */
 	vg_Admin_Shutdown();
+	vg_Censor_Shutdown();   /* before the session data is written */
 
 	/* VanguardMod: tear down the extension hook and the ban list.
 	 * Idempotent. Runs BEFORE games.log is closed below so any shutdown
@@ -2670,7 +2674,7 @@ void MoveClientToIntermission(gentity_t *ent, qboolean hasVoted)
 	}
 
 	// initialize vars
-	if (!hasVoted && g_gametype.integer == GT_WOLF_MAPVOTE)
+	if (!hasVoted && vg_Mode_MapVoteOn())
 	{
 		ent->client->sess.mapVotedFor[0] = -1;
 		ent->client->sess.mapVotedFor[1] = -1;
@@ -2873,9 +2877,10 @@ void BeginIntermission(void)
 	/* VanguardMod: map records (!records), while the counters are still
 	 * those of this map. */
 	vg_Records_MapEnd();
+	vg_Mode_MapVoteLatch();   /* VanguardMod: a game mode may want a map vote, too */
 
 	// MAPVOTE: initialize and populate the map struct for map voting
-	if (g_gametype.integer == GT_WOLF_MAPVOTE)
+	if (vg_Mode_MapVoteOn())
 	{
 		char bspNames[8192];    // 32 x 128 chars = 4096 minimum. Up to 64 (full-sized) mapnames fit in 8192 bytes..
 		int  len, maxMaps;
@@ -3106,7 +3111,9 @@ void ExitLevel(void)
 {
 	int i;
 
-	switch (g_gametype.integer)
+	/* VanguardMod: a map vote that a game mode asked for ends like one in
+	 * the gametype map voting (vg_Mode_MapVoteOn). */
+	switch (vg_Mode_MapVoteOn() ? GT_WOLF_MAPVOTE : g_gametype.integer)
 	{
 	case GT_WOLF_STOPWATCH:
 	{
@@ -3259,7 +3266,7 @@ void ExitLevel(void)
 	}
 
 	// MAPVOTE
-	if (g_gametype.integer == GT_WOLF_MAPVOTE)
+	if (vg_Mode_MapVoteOn())
 	{
 		G_MapVoteInfoWrite();
 	}
@@ -3718,7 +3725,7 @@ void CheckIntermissionExit(void)
 
 		// if((100.0f * (ready / (level.numConnectedClients * 1.0f))) >=
 		// changed to not include spectators since they are excluded above
-		if (readyVoters && g_gametype.integer != GT_WOLF_MAPVOTE)
+		if (readyVoters && !vg_Mode_MapVoteOn())
 		{
 			if ((100.0f * (ready / (readyVoters * 1.0f))) >= (g_intermissionReadyPercent.value * 1.0f))
 			{
@@ -3903,6 +3910,14 @@ void CheckExitRules(void)
 				 * then decide the map winner (CS_MULTI_MAPWINNER), before
 				 * the tie / sudden-death checks read it. No-op otherwise. */
 				vg_Mode_Timelimit();
+				if (level.intermissionQueued)
+				{
+					/* Team Deathmatch has ended the map itself, with its own
+					 * winner. The tie and dynamite rules below are about the
+					 * objective, and the map script's "timelimit_hit" would
+					 * announce a winner of its own. */
+					return;
+				}
 
 				// check for sudden death
 				if (ScoreIsTied())
@@ -5038,6 +5053,8 @@ void G_RunFrame(int levelTime)
 
 	/* VanguardMod: lift timed admin mutes (once per second inside). */
 	vg_Admin_Frame(level.time);
+	/* VanguardMod word filter: penalties and settings. */
+	vg_Censor_Frame();
 
 	/* VanguardMod v0.7.1.1 (Phase 10 perf): rate-limited stats summary.
 	 * When vanguard_perf_stats is set, emits one VG_Perf line per
@@ -5108,6 +5125,8 @@ void G_RunFrame(int levelTime)
 	vg_FunA_Refresh();
 	/* v0.25.8: timers of the admin effects (g_vg_fun_fx.c). */
 	vg_FunFx_Frame();
+	/* Danger zones: age, who gets told, who walked in (g_vg_fun_zones.c). */
+	vg_Zones_Frame();
 
 	level.axisAirstrikeCounter   -= level.frameTime;
 	level.alliedAirstrikeCounter -= level.frameTime;

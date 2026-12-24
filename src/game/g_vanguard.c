@@ -708,6 +708,8 @@ void vg_Fun_Init(void)
 	 * g_vg_fun_a.c (one call here keeps this shared file merge-friendly). */
 	vg_FunA_RegisterCvars();
 	vg_Tune_RegisterCvars();   /* weapon damage, medic, cabinets, stamina, reflect (g_vg_tuning.c) */
+	vg_Zones_RegisterCvars();  /* danger zones (g_vg_fun_zones.c) */
+	vg_Zones_Init();
 	/* Fun-mode Venom (v0.14.0, g_vg_fun_venom.c): its tunables from the
 	 * one settings table in bg_vg_venom.c, then the asset check that
 	 * decides whether the gun can be handed out on this map at all. */

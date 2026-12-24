@@ -30,6 +30,7 @@ VanguardMod's own and do **not** match any other mod one to one.
 - [Commands (phase 1)](#commands-phase-1)
 - [Commands (phase 2)](#commands-phase-2)
 - [Map records](#map-records)
+- [Word filter](#word-filter)
 - [Custom commands (v0.25.8)](#custom-commands-v0258)
 - [Bot control (v0.14.0)](#bot-control-v0140)
 - [Game modes: !mode (v0.18.0)](#game-modes-mode-v0180)
@@ -528,6 +529,76 @@ Trefferquote). `!records` zeigt sie, `vg_records 0` schaltet das ab. Datei
 löschen = von vorn anfangen. Gespeichert wird nur der Name, keine Id und
 keine IP.
 
+## Word filter
+
+Stars out words in the chat and in player names. Off while the lists are
+empty (the default). Works in fun mode and on cup servers. *Deutsch weiter
+unten.*
+
+| Cvar | Default | Meaning |
+|---|---|---|
+| `vg_censor` | `""` | words for the chat, separated by commas |
+| `vg_censor_names` | `""` | words for player names |
+| `vg_censor_allow` | `""` | words that are fine although an entry hits them |
+| `vg_censor_tolerant` | `1` | 1 = also find disguised words |
+| `vg_censor_penalty` | `0` | what happens to the player, see below |
+| `vg_censor_mutetime` | `60` | seconds of the mute |
+| `vg_censor_xp` | `5` | XP he loses |
+
+**Words.** An entry is a whole word, upper and lower case are the same:
+`ass` hits "you ASS!" but not "assassin". `*` stands for any letters or
+none, `?` for exactly one:
+
+```
+set vg_censor       "ass, *fuck*, b?tch, go home"
+set vg_censor_allow "fuckingham"
+```
+
+Up to 128 entries of up to 30 letters per list, and at most about 1000
+characters per list; the server console says how many entries it left out.
+
+**Tolerant** finds `a$$`, `a55`, `asss`, `a.s.s` and `a s s`, too. Plain
+numbers are never hit ("455 hp"), and colour codes never hide a word.
+`vg_censor_allow` is always compared exactly. The time per chat line has a
+fixed upper limit whatever a player types, which is why there are no regular
+expressions.
+
+**Where:** global, team and fireteam chat and the text of voice chats;
+renames and the name at the connect. The log shows the starred text and one
+extra line with the original:
+`vg_censor: chat client=3 word="ass" text="..."`.
+
+**Penalty**, add up:
+
+| Value | Penalty |
+|---|---|
+| 1 | dies |
+| 2 | is kicked (bad name only) |
+| 4 | is blown to pieces |
+| 8 | is muted for `vg_censor_mutetime` seconds |
+| 16 | loses `vg_censor_xp` XP, but never a skill level |
+| 32 | burns |
+
+1, 4, 16 and 32 change the match and are left out on cup servers
+(`vg_fun 0`). A bad name is punished once, not with every settings change.
+The mute is the one of `!mute`: it survives a reconnect and `!unmute` lifts
+it. With `vg_admin 0`, or for a player without an id, it ends with the map
+at the latest. Admins with the permission `immune` are not filtered. Bots
+are filtered but never punished.
+
+Code: `src/game/g_vg_censor_core.{c,h}` (matching, test `tests/censor/`),
+`g_vg_censor.c`.
+
+*Deutsch:* Der Wort-Filter ersetzt Wörter im Chat (`vg_censor`) und in Namen
+(`vg_censor_names`) durch Sterne. Ohne Liste ist er aus. Ein Eintrag trifft
+nur das ganze Wort; `*` steht für beliebig viele Buchstaben, `?` für genau
+einen. `vg_censor_allow` nimmt Wörter aus. Mit `vg_censor_tolerant 1` findet
+er auch `a$$`, `a55`, `asss`, `a.s.s` und `a s s`. Strafen in
+`vg_censor_penalty` zusammenzählen: 1 stirbt, 2 Kick (nur Namen), 4 zerfetzt,
+8 stumm für `vg_censor_mutetime` Sekunden, 16 verliert `vg_censor_xp` XP,
+32 brennt. Auf Cup-Servern (`vg_fun 0`) entfallen 1, 4, 16 und 32. Admins
+mit dem Recht `immune` sind ausgenommen.
+
 ## Custom commands (v0.25.8)
 
 Your own `!` commands live in `vg_admincmds.cfg` in the server's
@@ -847,7 +918,8 @@ the intermission.
   `vg_mode`. The mode starts its first round after its own countdown.
   The words are those of `docs/GAME_MODES.md` (`hns`, `gungame`,
   `zombie`, `trickjump`, `lms`, `duel`, `oitc`; since v0.25.0 also
-  `juggernaut`, `freezetag` and `blueprint`), plus any Lua mode the
+  `juggernaut`, `freezetag` and `blueprint`; `tdm` in the next release),
+  plus any Lua mode the
   server loaded. `!mode blueprint` on a map without a Blueprint layout is
   allowed (the reply warns that the map has no build sites yet): the map
   plays the normal game until the layout is placed with `/vg_bp_place`
@@ -1250,7 +1322,8 @@ second GAME MODE row under it: **BLUEPRINT** (`!mode blueprint`, the
 race to build a structure around the Foundry; a map needs a layout,
 placed with `/vg_bp_place`, see
 [Blueprint layouts](#blueprint-layouts-vg_bp_place-vg_bp_drop-v0250))
-in its first cell; the other cells are free for later modes. The LAST
+in its first cell, and **TEAM DEATHMATCH** (`!mode tdm`) next to it; the
+other cells are free for later modes. The LAST
 RESULTS box below moved down by one row and now shows the newest line
 only (it scrolls to the newest result after every click; the admin
 panel keeps the full history). They

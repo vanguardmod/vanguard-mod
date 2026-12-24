@@ -1746,11 +1746,12 @@ void UI_VgAdmin_Script(char **args)
 		 * dev-first since v0.25.0-dev1, button added with Freeze Tag);
 		 * "freezetag": FREEZE TAG (g_vg_mode_freezetag.c);
 		 * "blueprint": BLUEPRINT (g_vg_mode_blueprint.c, v0.25.0-dev,
-		 * the first cell of the second GAME MODE row). A word
+		 * the first cell of the second GAME MODE row);
+		 * "tdm": TEAM DEATHMATCH (g_vg_mode_tdm.c) next to it. A word
 		 * missing here makes its button silently do nothing, so every
 		 * GAME MODE button of vg_adminfun.menu needs its word in this
 		 * list. */
-		static const char *const modes[] = { "gungame", "hns", "zombie", "trickjump", "lms", "duel", "oitc", "juggernaut", "freezetag", "blueprint", "none" };
+		static const char *const modes[] = { "gungame", "hns", "zombie", "trickjump", "lms", "duel", "oitc", "juggernaut", "freezetag", "blueprint", "tdm", "none" };
 		const char               *what;
 		size_t                   m;
 

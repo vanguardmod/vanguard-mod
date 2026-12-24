@@ -359,6 +359,11 @@ void Svcmd_SwapTeams_f(void)
 }
 
 /* g_vg_mode.c is not part of this test (see the header comment) */
+int vg_Mode_MapVoteOn(void)
+{
+	return g_gametype.integer == GT_WOLF_MAPVOTE;   /* no game mode here */
+}
+
 int vg_Mode_Vote(struct gentity_s *ent, unsigned int dwVoteIndex, char *arg, char *arg2, int fRefereeCmd)
 {
 	(void)ent;

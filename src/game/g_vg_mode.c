@@ -122,7 +122,8 @@ static const vg_mode_accessor_t s_vg_modeTable[] =
 	vg_ModeOitc_Def,       /* "oitc": One in the Chamber (g_vg_mode_oitc.c, v0.22.0)      */
 	vg_ModeJuggernaut_Def, /* "juggernaut": one buffed player, the killer inherits the crown (g_vg_mode_juggernaut.c) */
 	vg_ModeFreezeTag_Def,  /* "freezetag": downed = frozen, team mates thaw (g_vg_mode_freezetag.c) */
-	vg_ModeBlueprint_Def   /* "blueprint": a race to build a structure from salvage (g_vg_mode_blueprint.c) */
+	vg_ModeBlueprint_Def,  /* "blueprint": a race to build a structure from salvage (g_vg_mode_blueprint.c) */
+	vg_ModeTdm_Def         /* "tdm": Team Deathmatch, kills win the map (g_vg_mode_tdm.c) */
 };
 
 /* The built-in modes: fixed, in table order. */
@@ -148,6 +149,8 @@ static struct
 	char why[16];                          /* where the selection came from (log)          */
 	char badName[VG_MODE_NAME_MAX * 2];    /* last unknown vg_mode word warned about       */
 	char cs[VG_MODE_NAME_MAX + 128];       /* packed "vgm" of this frame                   */
+	int  scriptWinner;                     /* last wm_setwinner: 1 Axis, 2 Allies, 0 none  */
+	int  mapVote;                          /* vg_Mode_MapVoteLatch: this mode's map vote   */
 } s_vgm;
 
 /*
@@ -536,6 +539,10 @@ static void vg_Mode_LogStats(void)
 	}
 	G_LogPrintf("VG_Mode: mode=%s rounds=%d axiswins=%d allieswins=%d winner=%s%s%s\n", m->name, cs.round,
 	            cs.axisWins, cs.alliesWins, vg_Mode_WinWord(w), extra[0] ? " " : "", extra);
+	if (m->flags & VG_MODE_F_OWNRESULT)
+	{
+		return;
+	}
 	/* The announcement for the players (the intermission banner in
 	 * cgame shows the same from "vgm"). Only when rounds were played: a
 	 * mode that waited for players all map long has no result. */
@@ -1240,9 +1247,63 @@ void vg_Mode_Timelimit(void)
 	vg_Mode_BuildCS();
 }
 
+void vg_Mode_ScriptWinner(int num)
+{
+	s_vgm.scriptWinner = (num == 0 || num == 1) ? num + 1 : 0;
+}
+
+void vg_Mode_ObjectiveDone(void)
+{
+	const vg_mode_def_t *m = vg_Mode_Selected();
+
+	if (m && m->objective && s_vgm.scriptWinner)
+	{
+		m->objective(s_vgm.scriptWinner);
+	}
+}
+
+int vg_Mode_SelfkillOk(gentity_t *ent)
+{
+	int i;
+
+	for (i = 0; i < VG_MODE_COUNT; i++)
+	{
+		if (vg_Mode_At(i)->selfkillOk && !vg_Mode_At(i)->selfkillOk(ent))
+		{
+			return 0;
+		}
+	}
+	return 1;
+}
+
+int vg_Mode_MapVoteOn(void)
+{
+	return g_gametype.integer == GT_WOLF_MAPVOTE || s_vgm.mapVote;
+}
+
+void vg_Mode_MapVoteLatch(void)
+{
+	const vg_mode_def_t *m = vg_Mode_Selected();
+
+	/* Only the plain objective gametype: a campaign and Stopwatch decide
+	 * themselves what comes next. */
+	s_vgm.mapVote = g_gametype.integer == GT_WOLF && m && m->mapVote && m->mapVote();
+	if (s_vgm.mapVote)
+	{
+		/* what G_InitGame does in the gametype map voting */
+		level.mapVotePlayersCount = CG_ParseMapVotePlayersCountConfig();
+	}
+}
+
 void vg_Mode_AppendConfigstring(char *info, int size)
 {
 	int i;
+
+	/* "vgmp": cgame shows the map vote page (CG_VG_MapVote). */
+	if (s_vgm.mapVote)
+	{
+		Info_SetValueForKey(info, VG_MODE_MAPVOTE_CS_KEY, "1");
+	}
 
 	/* "vgm": the shared round info, only while a mode is selected, so a
 	 * normal fun server sends nothing extra (MAX_INFO_STRING is tight). */

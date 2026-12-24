@@ -294,6 +294,12 @@ static const char *const s_whitelist[] =
 	"vg_fun_reflect",
 	"vg_fun_reflect_weapons",
 	"vg_fun_hitvolume",
+	/* danger zones (g_vg_fun_zones.c) */
+	"vg_fun_dangerzones",
+	"vg_fun_dangerzones_team",
+	"vg_fun_dangerzones_time",
+	"vg_fun_dangerzones_radius",
+	"vg_fun_dangerzones_compost",
 	/* Fun: items & classes (agent A, g_vg_fun_a.c): every gameplay
 	 * value of the group; ranges are clamped where they are read. */
 	"vg_fun_drop",
@@ -548,6 +554,14 @@ static const char *const s_whitelist[] =
 	 * a map can tune the buffs, the scoring and the heavy weapon for its
 	 * size (a cramped arena wants a slower, less tanky Juggernaut; a big
 	 * open map a faster one and a higher win score). */
+	/* Team Deathmatch (g_vg_mode_tdm.c) */
+	"vg_mode_tdm_type",
+	"vg_mode_tdm_score",
+	"vg_mode_tdm_objective",
+	"vg_mode_tdm_negative",
+	"vg_mode_tdm_selfkill",
+	"vg_mode_tdm_mapvote",
+	"vg_mode_tdm_maptime",
 	"vg_mode_jug_health",
 	"vg_mode_jug_dmg_taken",
 	"vg_mode_jug_dmg_dealt",

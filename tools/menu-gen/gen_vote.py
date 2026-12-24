@@ -117,6 +117,8 @@ MODES = [
     # know that in advance, so it stays live like every other mode
     # button and the refusal arrives as the usual vote answer.
     ('blueprint', '_("BLUEPRINT")', '_("Vote for Blueprint: hold the Foundry, haul salvage, build your structure and power it on first")'),
+    # Team Deathmatch (g_vg_mode_tdm.c): the last free cell of row 2.
+    ('tdm', '_("TEAM DEATHMATCH")', '_("Vote for Team Deathmatch: every enemy killed is a point, the better team wins the map")'),
 ]
 MODE_Y = 347
 
@@ -244,8 +246,8 @@ menuDef {
     # game modes (g_vg_mode.c, docs/GAME_MODES.md): one button per mode
     # in the 4-column grid, so a later mode (gungame, zombie, trickjump,
     # lms, ...) is one more MODES row; two grid rows fit 8 modes. The
-    # third row holds Juggernaut, Freeze Tag and Blueprint and has one
-    # free cell left (the 12th button); a fourth row (y 433..451) would
+    # third row holds Juggernaut, Freeze Tag, Blueprint and Team
+    # Deathmatch and is full, too; a fourth row (y 433..451) would
     # touch the footer (y 450), so the 13th button needs a new layout
     # (smaller rows or a second page)
     o += '''

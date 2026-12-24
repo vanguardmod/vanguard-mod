@@ -333,6 +333,8 @@ menuDef {
 	// The word is in the modes[] whitelist of UI_VgAdmin_Script
 	// (src/ui/ui_vg_admin.c); without it the button would do nothing.
 	VGA_PBTN("vgm_blueprint", WAR_COL(0), MODE2_Y, WAR_W, VGA_BTN_H, _("BLUEPRINT"), SB_SC, uiScript vgAdmin mode blueprint, "ui_vg_admm_live", _("!mode blueprint: Blueprint - build race around the Foundry; the map needs build sites (/vg_bp_place)"), _("Not available: not allowed at your admin level"), uiScript vgAdmin modedenied)
+	// Team Deathmatch (g_vg_mode_tdm.c), same permission, same whitelist.
+	VGA_PBTN("vgm_tdm", WAR_COL(1), MODE2_Y, WAR_W, VGA_BTN_H, _("TEAM DEATHMATCH"), SB_SC, uiScript vgAdmin mode tdm, "ui_vg_admm_live", _("!mode tdm: Team Deathmatch - every enemy killed is a point, the better team wins the map"), _("Not available: not allowed at your admin level"), uiScript vgAdmin modedenied)
 
 // Results: the same rows as LAST RESULTS of the other pages; one line
 // since the second GAME MODE row (see MODE2_Y / RES_Y) //

@@ -9,7 +9,8 @@ seventh (`oitc`, since v0.22.0); since v0.25.0 Juggernaut is the
 eighth (`juggernaut`), Freeze Tag the ninth
 (`freezetag`, team rounds in which killed players freeze and team mates
 thaw them) and Blueprint the tenth (`blueprint`, a race to build a
-structure from salvage that only the contested Foundry produces). Modes
+structure from salvage that only the contested Foundry produces). The
+next release adds Team Deathmatch (`tdm`). Modes
 written in Lua (since v0.21.0)
 are further modes of the same framework
 (owner decision 2026-12-07: "Fun-modes as plugins — Gun Game, LMS,
@@ -36,6 +37,7 @@ Contents:
 - [Last Man Standing](#last-man-standing)
 - [1v1 Duel](#1v1-duel)
 - [One in the Chamber](#one-in-the-chamber)
+- [Team Deathmatch](#team-deathmatch)
 - [Juggernaut](#juggernaut)
 - [Freeze Tag](#freeze-tag)
 - [Blueprint](#blueprint)
@@ -49,13 +51,13 @@ Contents:
 | Server cvar | `set vg_mode hns` | Archived. `""` = not chosen (old switches decide), `none` / `off` / `0` / `normal` = the normal game. |
 | Map setting | `vg_mode hns` in `maps/<map>.vgfun` or the worldspawn | For this map only; beats the server cvar (like every map setting, see `VG_FUN_MODE.md` "For mappers"). |
 | Admin | `!mode hns`, `!mode none`, `!mode restart` | Permission `mode` (letter `g`, part of `*`). See `ADMIN.md`. |
-| Vote | `/callvote mode hns`, `/callvote mode gungame`, `/callvote mode zombie`, `/callvote mode trickjump`, `/callvote mode lms`, `/callvote mode duel`, `/callvote mode oitc`, `/callvote mode juggernaut`, `/callvote mode freezetag`, `/callvote mode blueprint`, `/callvote mode none`, or ESC → VOTE → MISC → GAME MODE | `vg_vote_allow_mode` (default 1), `vg_vote_modes` (default `""` = every mode). |
+| Vote | `/callvote mode hns`, `/callvote mode gungame`, `/callvote mode zombie`, `/callvote mode trickjump`, `/callvote mode lms`, `/callvote mode duel`, `/callvote mode oitc`, `/callvote mode juggernaut`, `/callvote mode freezetag`, `/callvote mode blueprint`, `/callvote mode tdm`, `/callvote mode none`, or ESC → VOTE → MISC → GAME MODE | `vg_vote_allow_mode` (default 1), `vg_vote_modes` (default `""` = every mode). |
 | Old switch | `set vg_fun_hns 1`, `!hns on`, `!insanity hns 1` | Unchanged since v0.16.0, see below. |
 
 Mode names are lower case `[a-z0-9-]`, at most 23 characters (so they
 are legal map values and safe in log lines). An unknown name plays the
 normal game and logs one warning
-(`VG_Mode: unknown mode "x" (known: hns gungame zombie trickjump lms duel oitc juggernaut freezetag blueprint none), playing the normal game`;
+(`VG_Mode: unknown mode "x" (known: hns gungame zombie trickjump lms duel oitc juggernaut freezetag blueprint tdm none), playing the normal game`;
 the list is built from the mode registry, so it always names the modes
 of the running build).
 
@@ -128,15 +130,14 @@ button per mode (NORMAL GAME = `none`, HIDE 'N SEEK = `hns`, GUN GAME =
 `gungame`, ZOMBIE = `zombie`, TRICKJUMP, LAST MAN STANDING, 1V1 DUEL,
 and since v0.22.0 ONE IN THE CHAMBER = `oitc`, which fills the eighth
 and last cell of the two grid rows; since v0.25.0 a third row with
-JUGGERNAUT = `juggernaut`, FREEZE TAG = `freezetag` and BLUEPRINT =
-`blueprint`) that runs
+JUGGERNAUT = `juggernaut`, FREEZE TAG = `freezetag`, BLUEPRINT =
+`blueprint` and TEAM DEATHMATCH = `tdm`) that runs
 `callvote mode <name>` (`ref mode <name>` on the referee page). The
 buttons are greyed when the server refuses mode votes: the vote flag
 `CV_SVF_MODE` (`etmain/ui/menudef.h`) is set by `G_voteFlags` for
 `vg_vote_allow_mode 0` and on cup servers. A new mode is one more row
 of `MODES` in the vote page (see `docs/INGAME_MENU.md`); three grid rows
-fit 12 buttons (NORMAL GAME included), so one cell of the third row is
-still free. Blueprint's vote is also refused on a map without a
+fit 12 buttons (NORMAL GAME included) and are full now. Blueprint's vote is also refused on a map without a
 Blueprint layout (the mode's `voteCheck` hook, see [Blueprint](#blueprint));
 the button cannot know that in advance and stays live.
 
@@ -147,7 +148,7 @@ GAME MODE row since the menu redesign (stage 3): one button per mode
 (`!mode <name>`, permission `mode`), see `docs/ADMIN.md`; on the dev
 line it holds all eight built-in modes besides Hide 'n Seek (which stays
 the `!insanity hns` toggle) plus NORMAL GAME in its first row, which is
-full; BLUEPRINT opens a second row.
+full; BLUEPRINT and TEAM DEATHMATCH open a second row.
 
 ## What players see
 
@@ -184,6 +185,7 @@ setting:
 | Juggernaut (dev) | `vg_mode_jug_maptime` | `-1` | `vg_mode_jug_winscore` (a score, not rounds) |
 | Freeze Tag (dev) | `vg_mode_ft_maptime` | `-1` | `vg_mode_ft_rounds`; `vg_mode_ft_wins` ends it earlier |
 | Blueprint (dev) | `vg_mode_bp_maptime` | `0` | `vg_mode_bp_rounds` (races, default 1); `vg_mode_bp_wins` ends it earlier |
+| Team Deathmatch | `vg_mode_tdm_maptime` | `-1` | `vg_mode_tdm_score` (a score, not rounds); `vg_mode_tdm_type 3` always plays without a clock |
 | Trickjump | `vg_mode_trickjump_maptime` | `-1` | none (no rounds) |
 
 Values (range -1..1440, map-settable like every mode setting):
@@ -1220,6 +1222,81 @@ bullet, the knife when it is empty; a knife request with attack pressed
 **Code:** rules `src/game/bg_vg_oitc.{c,h}` (unit test `tests/oitc/`,
 which also drives a round through the reused LMS machine), glue
 `src/game/g_vg_mode_oitc.c`, HUD and banner `src/cgame/cg_vg_oitc.c`.
+
+## Team Deathmatch
+
+`vg_mode tdm`, `!mode tdm`, `/callvote mode tdm`, the TEAM DEATHMATCH
+buttons, or `vg_mode tdm` in a map's `.vgfun`. Fun servers only, and not in
+the gametypes Stopwatch and Last Man Standing. *Deutsch weiter unten.*
+
+Every enemy killed is a point for the team. Teams, classes, respawn waves,
+XP and friendly fire stay as they are on the server.
+
+| Cvar | Default | Range | Meaning |
+|---|---|---|---|
+| `vg_mode_tdm_type` | `2` | 1..3 | what ends the map: 1 the clock, 2 the target score or the clock, whichever comes first, 3 the target score only (the map then has no clock) |
+| `vg_mode_tdm_score` | `100` | 1..9999 | target score |
+| `vg_mode_tdm_objective` | `20` | 0..1000 | points for the map objective, 0 = none |
+| `vg_mode_tdm_negative` | `1` | 0, 1 | 1 = a selfkill or teamkill costs the own team a point |
+| `vg_mode_tdm_selfkill` | `1` | 0, 1 | 0 = `/kill` is refused while points count |
+| `vg_mode_tdm_mapvote` | `0` | 0, 1 | 1 = the players vote for the next map in the intermission |
+| `vg_mode_tdm_maptime` | `-1` | -1..1440 | map clock, see [Map time](#map-time-v0220) |
+
+**The objective** no longer ends the map. The team that does it gets its
+points, once per map, and play goes on. Who did it is what the map script
+says (`wm_setwinner` before `wm_endround`).
+
+**The end.** The team with more points wins. The same score when the time is
+up is a draw and ends the map too; `vg_tie_limit` and sudden death do not
+apply. A map without any clock (`timelimit 0`) also ends at the target
+score with type 1, because nothing else would end it. Lowering the target
+during the game counts at once.
+
+**What does not count:** deaths by the map or by an admin command, changing
+teams, everything in the warmup. A map restart and switching the mode on
+start at 0 : 0. Points stay with the team: who changes sides or joins late
+plays for the score as it is. When both teams have been empty for 30
+seconds the score starts over, so nobody walks into a half finished match.
+
+**Map vote.** `vg_mode_tdm_mapvote 1` gives a normal objective server
+(`g_gametype 2`) the voting page of the gametype map voting after a Team
+Deathmatch. It uses the settings of that gametype (`g_excludedMaps`,
+`g_maxMapsVotedFor`, `g_minMapAge`, `g_mapVoteFlags`, `g_intermissionTime`).
+Without a vote a random map from the list comes next, as in that gametype.
+The gametype map voting (`g_gametype 6`) votes anyway. A campaign keeps its
+own order.
+
+**HUD.** `TEAM DEATHMATCH  Axis 12 : 9 Allies  to 100` at the top; the
+player's switch is `cg_vgTdmHud` (0 hides it). `cg_vgModeHud 0` hides it
+together with the result bar of the intermission.
+
+**games.log**
+
+```
+VG_TDM: objective team=allies points=20 axis=3 allies=25
+VG_TDM: reset, both teams empty (was 4:7)
+VG_TDM: end why=score axis=88 allies=100 winner=allies t=1312
+VG_Mode: mode=tdm rounds=1 axiswins=0 allieswins=1 winner=allies axispoints=88 alliespoints=100
+```
+
+`why` is `score` or `time`; the whole map counts as one round in `VG_Mode`.
+
+**Code:** rules `src/game/bg_vg_tdm.{c,h}` (unit test `tests/tdm/`), server
+`src/game/g_vg_mode_tdm.c`, HUD `src/cgame/cg_vg_tdm.c`.
+
+### Deutsch
+
+Jeder getötete Gegner ist ein Punkt fürs Team. `vg_mode_tdm_type` legt fest,
+was die Map beendet: 1 nur die Zeit, 2 Zielpunkte oder Zeit, 3 nur die
+Zielpunkte (dann ohne Uhr). `vg_mode_tdm_score` sind die Zielpunkte (100).
+Das Missionsziel beendet die Map nicht mehr, sondern gibt einmal
+`vg_mode_tdm_objective` Punkte (20, 0 = keine). Selbstmord und Teamkill
+kosten einen Punkt (`vg_mode_tdm_negative 0` = aus); `vg_mode_tdm_selfkill 0`
+verbietet `/kill`; `vg_mode_tdm_mapvote 1` lässt am Ende über die nächste
+Map abstimmen. Gleichstand bei Zeitende ist ein Unentschieden und beendet
+die Map. Die Punkte gehören dem Team: Wer wechselt oder später kommt, spielt
+mit dem Stand, der da ist. Sind beide Teams 30 Sekunden leer, beginnt es bei
+0 : 0. Die Anzeige schaltet jeder Spieler mit `cg_vgTdmHud` ab.
 
 ## Juggernaut
 
@@ -2533,7 +2610,10 @@ outlines, carrier crate, command map, victory camera
    `VG_MODE_BOTQ_*` = `VG_BOTQ_*` in `g_etbot_interface.h`),
    `intermissionPoint` (the camera at the map end) and `voteCheck`
    (a vote or `!mode` for this mode: 0 + a reason refuses the vote;
-   `!mode` only warns)) and the
+   `!mode` only warns)), and since Team Deathmatch `objective` (the map
+   script's `wm_endround`, with the team that did it), `selfkillOk`
+   (`/kill` of a living player: 0 = refused) and `mapVote` (1 = vote for
+   the next map in the intermission)) and the
    presentation hooks (`appendConfigstring` for private CS_VG_FUN keys,
    `roundInfo` for the shared HUD and the stats line, `addInfo`,
    `statusLine` for `!mode`, `restartRound`, `statsFields`).
@@ -2566,7 +2646,8 @@ that is not "stock" (`vg_Mode_HoldDown`, `vg_Mode_ReviveRule`);
 `pliers`, `spawnPoint`, `cursorHint`, `botQuery` and
 `intermissionPoint` the first mode that answers; `explosion` every
 mode; `voteCheck` only the mode the vote asks for (a vote for another
-mode never runs it). Every hook returns "stock" while no mode runs, so
+mode never runs it); `selfkillOk` all must allow; `objective` and
+`mapVote` only the selected mode. Every hook returns "stock" while no mode runs, so
 the stock paths (tap-out, syringe, `/kill`, pliers, spawn points, the
 cursor hint, the intermission camera, Omni-bot's answers) stay untouched
 in normal play.
@@ -2657,6 +2738,10 @@ Lua modes are not in the generated vote menu; players vote with
 | `src/game/g_vg_mode_oitc.c` | One in the Chamber, mode `oitc` (`vg_ModeOitc_Def`), on Last Man Standing's round machine |
 | `src/cgame/cg_vg_oitc.c` | One in the Chamber HUD (round line, own lives / bullets / kills), round banner, intermission bar |
 | `tests/oitc/` | unit test of `bg_vg_oitc.c` with the reused LMS machine and the shared bot rule (CI) |
+| `src/game/bg_vg_tdm.{c,h}` | Team Deathmatch rules (SDK-free): settings, points of a death, target, map clock, `vgtd` packer |
+| `src/game/g_vg_mode_tdm.c` | Team Deathmatch, mode `tdm` (`vg_ModeTdm_Def`) |
+| `src/cgame/cg_vg_tdm.c` | Team Deathmatch score line and intermission bar |
+| `tests/tdm/` | unit test of `bg_vg_tdm.c` (CI) |
 | `src/game/bg_vg_juggernaut.{c,h}` | Juggernaut rules (SDK-free): settings, weapon word, buff arithmetic, scoring, clock-end winner, `vgj` packer |
 | `src/game/g_vg_mode_juggernaut.c` | Juggernaut, mode `juggernaut` (`vg_ModeJuggernaut_Def`): the crown, buffs, heavy weapon, scoring |
 | `src/cgame/cg_vg_juggernaut.c` | Juggernaut HUD banner (crown, weapon, score / win score, leader) and intermission bar |

@@ -77,6 +77,18 @@ static struct
 	char line[CG_VGML_LINES][256];
 } s_cg_vgml;
 
+qboolean CG_VG_MapVote(void)
+{
+	const char *cs;
+
+	if (cgs.gametype == GT_WOLF_MAPVOTE)
+	{
+		return qtrue;
+	}
+	cs = CG_ConfigString(CS_VG_FUN);
+	return cs[0] && Info_ValueForKey(cs, VG_MODE_MAPVOTE_CS_KEY)[0] == '1';
+}
+
 void CG_VG_Mode_LuaInit(void)
 {
 	Com_Memset(&s_cg_vgml, 0, sizeof(s_cg_vgml));
@@ -278,7 +290,7 @@ void CG_VG_Mode_Draw2D(void)
 	 * at once for every other mode). One in the Chamber (v0.22.0) too:
 	 * lives, bullets and kills of the own player (cg_vg_oitc.c). */
 	if (CG_VG_Lms_Draw2D(&st, left, last) || CG_VG_Duel_Draw2D(&st, left) || CG_VG_Oitc_Draw2D(&st, left, last)
-	    || CG_VG_Jug_Draw2D(&st, left))
+	    || CG_VG_Jug_Draw2D(&st, left) || CG_VG_Tdm_Draw2D(&st))
 	{
 		return;
 	}
@@ -432,6 +444,10 @@ void CG_VG_Mode_DrawIntermission(void)
 	if (!line)
 	{
 		line = CG_VG_Jug_MapLine(&st, bg);
+	}
+	if (!line)
+	{
+		line = CG_VG_Tdm_MapLine(&st, bg);
 	}
 	/* Blueprint: the race wins, then how the last race was decided
 	 * ("- powered on at 14:32", "- 4 : 3 stages at the time limit"). */

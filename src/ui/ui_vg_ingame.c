@@ -619,6 +619,9 @@ void UI_VgIg_Frame(void)
 /* ownerdraws                                                          */
 /* ------------------------------------------------------------------ */
 
+/* Where the emblem and "VANGUARDMOD" of VG_TOPBAR (vg_shell.h) end. */
+#define VG_IG_MARK_END 190.f
+
 /**
  * @brief Match chip in the top bar (mockup .match): [tag] SERVER, MAP,
  * MISSION TIME, AXIS : ALLIES - boxes side by side, centred in the rect,
@@ -663,11 +666,29 @@ static void UI_VgIg_DrawMatch(float x, float y, float w, float h)
 		tagW   = UI_VgIg_Width(vg_ig.tag, .17f, UI_FONT_ARIBLK_16) + 10 + 2 * pad;
 		total += tagW;
 	}
+	/* On a 4:3 screen the rect reaches under the word mark on the left; the
+	 * boxes covered "MOD" there. Start behind it, and when the room is too
+	 * small the server name gives way first (it is scaled down to fit). */
+	if (x < VG_IG_MARK_END)
+	{
+		w -= VG_IG_MARK_END - x;
+		x  = VG_IG_MARK_END;
+	}
 	if (total > w)
 	{
-		total = w;
+		float less = total - w;
+
+		if (less > segW[0] - 2 * pad - 50)
+		{
+			less = segW[0] - 2 * pad - 50;
+		}
+		if (less > 0)
+		{
+			segW[0] -= less;
+			total   -= less;
+		}
 	}
-	cx = x + (w - total) * .5f;
+	cx = x + (total < w ? (w - total) * .5f : 0);
 	UI_FillRect(cx, y, total, h, vgIgChip);
 	UI_VgIg_Outline(cx, y, total, h, vgIgBorder);
 

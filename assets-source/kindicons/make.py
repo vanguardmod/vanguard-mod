@@ -95,8 +95,10 @@ def pixel(parts, px, py):
 
 def main():
     for name, parts in ICONS.items():
-        data = bytearray(struct.pack('<BBBHHBHHHHBB', 0, 0, 2, 0, 0, 0, 0, 0, N, N, 32, 0x28))
-        for y in range(N):
+        # Bottom row first (descriptor 0x08): the ET 2.60b client ignores the
+        # "top row first" flag of a TGA and shows such an icon upside down.
+        data = bytearray(struct.pack('<BBBHHBHHHHBB', 0, 0, 2, 0, 0, 0, 0, 0, N, N, 32, 0x08))
+        for y in range(N - 1, -1, -1):
             for x in range(N):
                 r, g, b, a = pixel(parts, x, y)
                 data += bytes((b, g, r, a))

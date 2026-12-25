@@ -219,6 +219,13 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   still live!". *Deutsch:* Weggetretenes Dynamit wurde als entschärft
   gemeldet, obwohl es noch scharf war. Jetzt steht da „Dynamit weggetreten,
   noch scharf“.
+- **ET 2.60b showed our logos upside down** (menu, loading screen), and in
+  the first question for a new profile the language stood on top of the
+  player name. *Deutsch:* Unter ET 2.60b standen unsere Logos auf dem Kopf,
+  und beim ersten Profil lag die Sprache über dem Spielernamen.
+- **4:3 screens:** the server name in the head of the menus covered the end
+  of "VANGUARDMOD". *Deutsch:* Auf 4:3-Bildschirmen verdeckte der Servername
+  oben im Menü das Ende von „VANGUARDMOD“.
 
 ## v0.25.8 — More admin commands, your own commands, map rotation fix (2026-12-23)
 

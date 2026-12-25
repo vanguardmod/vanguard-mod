@@ -9567,6 +9567,10 @@ msgstr "Team-Deathmatch"
 msgid "TEAM DEATHMATCH"
 msgstr "TEAM-DEATHMATCH"
 
+#: etmain/ui/vg_adminfun.menu
+msgid "TEAM DM"
+msgstr "TEAM-DM"
+
 msgid "Vote for Team Deathmatch: every enemy killed is a point, the better team wins the map"
 msgstr "Für Team-Deathmatch stimmen: Jeder getötete Gegner ist ein Punkt, das bessere Team gewinnt die Map"
 

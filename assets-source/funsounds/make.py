@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 VanguardMod Project Contributors
-"""Makes the sounds of !crybaby, !chicken and the danger zones from nothing
-but arithmetic.
+"""Makes the sounds of !crybaby, !chicken, the danger zones and the shotgun
+from nothing but arithmetic.
 
 No recording and no foreign sample is involved, so the files are ours.
 A voice is a row of harmonics of one gliding base tone, each as loud as
@@ -56,14 +56,15 @@ def voice(buf, start, dur, pitch, loud, formants, rng, noise=0.05, vib=(0, 0), r
             buf[at + i] += s * curve(loud, x) * edge
 
 
-def save(name, buf):
+def save(name, buf, level=0.85):
+    """level = loudest point of the file, 1.0 = as loud as a file can be"""
     top = max(abs(v) for v in buf)
     os.makedirs(OUT, exist_ok=True)
     with wave.open(os.path.join(OUT, name), 'wb') as w:
         w.setnchannels(1)
         w.setsampwidth(2)
         w.setframerate(RATE)
-        w.writeframes(b''.join(struct.pack('<h', int(v / top * 0.85 * 32767)) for v in buf))
+        w.writeframes(b''.join(struct.pack('<h', int(v / top * level * 32767)) for v in buf))
 
 
 def crybaby():
@@ -116,7 +117,10 @@ def dangerzone():
                 edge = min(1.0, i / (0.004 * RATE), (n - i) / (0.03 * RATE))
                 buf[int((start + at) * RATE) + i] += edge * (
                     math.sin(2 * math.pi * hz * t) + 0.35 * math.sin(6 * math.pi * hz * t))
-    save('dangerzone.wav', [v * 0.6 for v in buf])
+    # A steady tone is much louder to the ear than a shot with the same peak.
+    # At 0.85 it was 5-8 dB over the other sounds played straight to the
+    # player (hit sounds, medic call); 0.42 puts it among them.
+    save('dangerzone.wav', buf, 0.42)
 
 
 def shotgun_fire():
@@ -139,8 +143,10 @@ def shotgun_fire():
             if t > at:
                 d = t - at
                 v += 0.16 * (r * 0.8 + math.sin(2 * math.pi * hz * d)) * math.exp(-d / 0.014)
-        buf.append(math.tanh(1.5 * v) * min(1.0, (n - i) / (0.05 * RATE)))
-    save('shotgun_fire.wav', buf)
+        # 0.4 ms in: starting at full level is a click of its own.
+        # Level like the stock rifles, which use the whole range.
+        buf.append(math.tanh(1.5 * v) * min(1.0, i / (0.0004 * RATE), (n - i) / (0.05 * RATE)))
+    save('shotgun_fire.wav', buf, 0.97)
 
 
 def shotgun_shell():
@@ -158,8 +164,10 @@ def shotgun_shell():
             if t > at:
                 d = t - at
                 v += g * (0.7 * r + math.sin(2 * math.pi * hz * d)) * math.exp(-d / 0.007)
-        buf.append(v * min(1.0, (n - i) / (0.02 * RATE)))
-    save('shotgun_shell.wav', [0.7 * v for v in buf])
+        # tanh flattens the two clicks, so the scrape between them is heard
+        # about as well as the stock reload sounds.
+        buf.append(math.tanh(2.2 * v) * min(1.0, (n - i) / (0.02 * RATE)))
+    save('shotgun_shell.wav', buf, 0.7)
 
 
 if __name__ == '__main__':

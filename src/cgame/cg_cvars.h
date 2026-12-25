@@ -214,6 +214,7 @@ extern vmCvar_t cg_vgFollowFireteam;
 extern vmCvar_t cg_vgEffectDistance;
 extern vmCvar_t cg_vgDmHud;
 extern vmCvar_t cg_vgTdmHud;
+extern vmCvar_t cg_vgAnnouncer;
 extern vmCvar_t cg_vgHitVolume;
 extern vmCvar_t cg_vgTjKeysX;
 extern vmCvar_t cg_vgTjKeysY;

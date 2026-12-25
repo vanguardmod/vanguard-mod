@@ -68,6 +68,11 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
 - **Deathmatch** (`!mode dm`, vote and admin buttons): everybody against
   everybody, the first with 30 kills wins; own respawn time, own score line.
   *Deutsch:* Deathmatch jeder gegen jeden, wer zuerst 30 Abschüsse hat, gewinnt.
+- **Sounds for kill streaks** (`vg_fun_sprees_sounds 1`): double kill, triple
+  kill, first blood and fifteen more, each stage with a sound of its own. A
+  player can switch them off (`cg_vgAnnouncer`). *Deutsch:* Töne für
+  Kill-Serien: Doppelkill, Dreifachkill, First Blood und fünfzehn weitere, für
+  jede Stufe ein eigener. Jeder Spieler kann sie abschalten.
 - **Own texts for kill streaks** (`vg_fun_sprees_texts`), and two new lines: deaths
   in a row and the first headshot of the round. *Deutsch:* eigene Texte für
   Kill-Serien, dazu Pechsträhnen und erster Kopfschuss.

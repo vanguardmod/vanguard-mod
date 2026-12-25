@@ -53,6 +53,7 @@
 #include "cg_vg_hns.h"     /* VanguardMod Hide 'n Seek radar pings: vghp command (v0.16.0) */
 #include "cg_vg_mode.h"    /* VanguardMod Trickjump: vgtjz / vgtjr / vgtjb commands */
 #include "cg_vg_chat.h"    /* VanguardMod chat makeover: channel / sender of every chat line */
+#include "cg_vg_announcer.h" /* VanguardMod kill announcements: vgann */
 #include "cg_vg_zones.h"   /* VanguardMod danger zones: vgdz / vgdzin */
 #include "cg_vg_mode.h"    /* VanguardMod v0.21.0: "vgml" (Lua mode title and HUD lines) */
 /* VanguardMod: decoder of translatable server texts (docs/I18N.md). */
@@ -3426,6 +3427,11 @@ static void CG_ServerCommand(void)
 		return;
 	}
 	if (CG_VG_Extras_ServerCommand(cmd))
+	{
+		return;
+	}
+	/* VanguardMod sounds of the kill announcements (cg_vg_announcer.c). */
+	if (CG_VG_Announcer_ServerCommand(cmd))
 	{
 		return;
 	}

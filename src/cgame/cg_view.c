@@ -40,6 +40,7 @@
  */
 
 #include "cg_local.h"
+#include "cg_vg_announcer.h"
 #include "cg_vg_throwknife.h"   /* VanguardMod: throwing knives */
 #include "cg_vg_funcams.h"   /* VanguardMod fun cameras (missile / killer cam) */
 #include "cg_vg_hns.h"       /* VanguardMod Hide 'n Seek hider cam (v0.17.1) */
@@ -2708,6 +2709,8 @@ void CG_DrawActiveFrame(int serverTime, qboolean demoPlayback)
 	CG_VgAds_Frame();
 	/* VanguardMod: a wound-up throwing knife, is the key still down? */
 	CG_VgKnife_Frame();
+	/* VanguardMod: the next waiting kill announcement (cg_vg_announcer.c). */
+	CG_VG_Announcer_Frame();
 
 	DEBUGTIME
 

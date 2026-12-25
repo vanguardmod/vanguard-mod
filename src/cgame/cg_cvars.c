@@ -216,6 +216,7 @@ vmCvar_t cg_vgFollowFireteam; /* VanguardMod: from limbo watch 1 the fireteam fi
 vmCvar_t cg_vgEffectDistance; /* VanguardMod: bullet marks and smoke farther away are not drawn, 0 = all */
 vmCvar_t cg_vgTdmHud;        /* VanguardMod: Team Deathmatch score line (cg_vg_tdm.c) */
 vmCvar_t cg_vgDmHud;         /* VanguardMod: Deathmatch score line (cg_vg_dm.c) */
+vmCvar_t cg_vgAnnouncer;     /* VanguardMod: sounds of the kill announcements: 0 never, 1 all, 2 only about me (cg_vg_announcer.c) */
 vmCvar_t cg_vgHitVolume;     /* VanguardMod: hit sound louder for more damage, if the server sends it (vg_fun_hitvolume) */
 vmCvar_t cg_vgTjKeysX;       /* its place: from the middle of the screen */
 vmCvar_t cg_vgTjKeysY;       /* and from the top (0..480) */
@@ -524,6 +525,7 @@ static cvarTable_t cvarTable[] =
 	{ &cg_vgEffectDistance,                    "cg_vgEffectDistance",                 "0",           CVAR_ARCHIVE,                 0 },
 	{ &cg_vgTdmHud,                            "cg_vgTdmHud",                         "1",            CVAR_ARCHIVE,                 0 },
 	{ &cg_vgDmHud,                             "cg_vgDmHud",                          "1",            CVAR_ARCHIVE,                 0 },
+	{ &cg_vgAnnouncer,                         "cg_vgAnnouncer",                      "1",            CVAR_ARCHIVE,                 0 },
 	{ &cg_vgHitVolume,                         "cg_vgHitVolume",                      "1",            CVAR_ARCHIVE,                 0 },
 	{ &cg_vgTjKeysX,                           "cg_vgTjKeysX",                        "95",           CVAR_ARCHIVE,                 0 },
 	{ &cg_vgTjKeysY,                           "cg_vgTjKeysY",                        "330",          CVAR_ARCHIVE,                 0 },

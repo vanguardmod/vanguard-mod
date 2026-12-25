@@ -26,9 +26,9 @@
 #   python3 scripts/branding/make-logos.py            # all assets
 #   python3 scripts/branding/make-logos.py pause      # only logo_pause
 #
-# Output format: uncompressed 32-bit BGRA TGA (type 2), top-left origin
-# (descriptor 0x28), the same format the engine already loads for these
-# files.
+# Output format: uncompressed 32-bit BGRA TGA (type 2), bottom row first
+# (descriptor 0x08): the only row order the ET 2.60b client shows the right
+# way up.
 
 import os
 import struct
@@ -211,7 +211,11 @@ def make(name, size, framing, w, h, px):
             body[4 * i + 1] = min(255, int(g * f + 0.5))
             body[4 * i + 2] = min(255, int(r * f + 0.5))
             body[4 * i + 3] = min(255, int(a + 0.5))
-    header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, size, size, 32, 0x28)
+    # Bottom row first (descriptor 0x08). The ET 2.60b client ignores the "top
+    # row first" flag (0x20) and showed our logos upside down until v0.25.8.
+    row = 4 * size
+    body = b"".join(bytes(body[y * row:(y + 1) * row]) for y in range(size - 1, -1, -1))
+    header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, size, size, 32, 0x08)
     path = os.path.join(OUTDIR, f"logo_{name}.tga")
     with open(path, "wb") as f:
         f.write(header + body)

@@ -729,7 +729,7 @@ it waits for the first player, so a `quit` cannot loop.
 | `vg_gib_notice` | `0` | 1 = everybody reads who gibbed whom |
 | `vg_obituary` | `1` | 0 = nobody reads who killed whom |
 | `vg_lastkill` | `0` | 1 = in the intermission everybody reads the last kill of the round |
-| `vg_start_sound` | `""` | a sound for the start of the round: `sound/....wav` or `.ogg` that the clients have (a pk3 of yours) |
+| `vg_start_sound` | `""` | a sound for the start of the round: `sound/....wav` or `.ogg` that the clients have (a pk3 of yours). Each player hears it once when he is in the game, so nobody misses it while the map loads (up to 45 seconds after the start) |
 | `vg_uneven_diff` | `0` | from this difference on everybody is told that the teams are uneven, 0 = off |
 | `vg_uneven_time` | `30` | seconds between two of these |
 

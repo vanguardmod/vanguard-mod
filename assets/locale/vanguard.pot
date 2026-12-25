@@ -7398,7 +7398,7 @@ msgstr ""
 msgid "Vote for Blueprint: hold the Foundry, haul salvage, build your structure and power it on first"
 msgstr ""
 
-#: etmain/ui/ingame_vote_misc.menu etmain/ui/ingame_vote_misc_refrcon.menu etmain/ui/vg_adminfun.menu
+#: etmain/ui/ingame_vote_misc.menu etmain/ui/ingame_vote_misc_refrcon.menu
 msgid "TEAM DEATHMATCH"
 msgstr ""
 
@@ -10448,6 +10448,10 @@ msgstr ""
 
 #: etmain/ui/vg_adminfun.menu
 msgid "!mode blueprint: Blueprint - build race around the Foundry; the map needs build sites (/vg_bp_place)"
+msgstr ""
+
+#: etmain/ui/vg_adminfun.menu
+msgid "TEAM DM"
 msgstr ""
 
 #: etmain/ui/vg_adminfun.menu

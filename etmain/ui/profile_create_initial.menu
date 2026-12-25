@@ -62,7 +62,14 @@
 #define RW              (MW-24)
 #define BOXW            (.36*MW)
 #define ROW_H           11
+// Clients without ET: Legacy's own language question (2.60b) get one row more
+// here, so their rows stand closer; the last one ends at the same height.
+#ifdef ETLEGACY
 #define ROW(N)          (MY+96+(N)*17.5)
+#else
+#define ROW(N)          (MY+96+(N)*15)
+#endif
+#define ROWS_END        (MY+96+105)
 #define BTNS_Y          (MY+MH-28)
 
 menuDef {
@@ -102,7 +109,7 @@ menuDef {
 
 	// TODO (upstream): use FEEDER_LANGUAGES to automatically show available localizations
 #ifndef ETLEGACY
-	VGPF_ROW_COMBO(RX, ROW(0), RW, ROW_H, BOXW, _("Language:"), "ui_cl_lang", LEGACY_LANGUAGES, clearFocus)
+	VGPF_ROW_COMBO(RX, ROW(7), RW, ROW_H, BOXW, _("Language:"), "ui_cl_lang", LEGACY_LANGUAGES, clearFocus)
 #endif
 	VGHP_ROW_EDIT(RX, ROW(0), RW, ROW_H, BOXW, _("Player Alias:"), "ui_profile", 36, 18)
 	VGHP_ROW_MULTI(RX, ROW(1), RW, ROW_H, BOXW, _("Quality Preset:"), "ui_glPreset", cvarFloatList { "Very Low" 3 "Low" 2 "Normal" 1 "High" 0 }, uiScript update "ui_glPreset")
@@ -118,7 +125,7 @@ menuDef {
 	VGHP_ROW_MULTI(RX, ROW(6), RW, ROW_H, BOXW, _("Handedness:"), "ui_handedness", cvarFloatList { "Right" 0 "Left" 1 }, clearFocus)
 
 	// upstream's way back to the recommended video settings
-	VGHP_BTN("defaults", MX+.5*(MW-160), ROW(6)+22, 160, 15, _("DEFAULT VIDEO SETTINGS"),
+	VGHP_BTN("defaults", MX+.5*(MW-160), ROWS_END+22, 160, 15, _("DEFAULT VIDEO SETTINGS"),
 	       conditionalscript com_recommendedSet 0
 	       ("clearfocus")
 	           ("abort")
@@ -127,9 +134,9 @@ menuDef {
 	       ("setcvar ui_glPreset 0 ; uiScript update ui_glPreset")
 	           ("copycvar com_recommended ui_glPreset ; uiScript update ui_glPreset") "-1")
 
-	HUB_TEXT(RX, ROW(6)+45, RW, 10, _("^1LET'S KEEP ET ALIVE!"), UI_FONT_ARIBLK_16, .15, ITEM_ALIGN_CENTER, .5*RW, COL_TEXT)
+	HUB_TEXT(RX, ROWS_END+45, RW, 10, _("^1LET'S KEEP ET ALIVE!"), UI_FONT_ARIBLK_16, .15, ITEM_ALIGN_CENTER, .5*RW, COL_TEXT)
 	/* VANGUARD: rebranded user-visible string (was "ET: Legacy"). Not in the upstream .po catalogues, so it shows in English for every language. */
-	HUB_TEXT(RX, ROW(6)+57, RW, 10, _("Thank you for playing VanguardMod"), UI_FONT_ARIBLK_16, .15, ITEM_ALIGN_CENTER, .5*RW, COL_LABEL)
+	HUB_TEXT(RX, ROWS_END+57, RW, 10, _("Thank you for playing VanguardMod"), UI_FONT_ARIBLK_16, .15, ITEM_ALIGN_CENTER, .5*RW, COL_LABEL)
 
 	VGHP_BTN("quit", RX+RW-2*90-6, BTNS_Y, 90, BTN_H, _("QUIT"), close profile_create_initial ; close main ; open credits_quit)
 	VGHP_BTN_RED("create", RX+RW-90, BTNS_Y, 90, BTN_H, _("CREATE"),

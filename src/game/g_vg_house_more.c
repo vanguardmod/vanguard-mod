@@ -61,8 +61,8 @@ static struct
 {
 	vg_houseMore_t pl[MAX_CLIENTS];
 	int nextSecond;
-	int soundDone;
-	char soundPath[MAX_QPATH];
+	char soundHeard[MAX_CLIENTS];
+	int soundIndex;
 	char lastKiller[MAX_NETNAME], lastVictim[MAX_NETNAME];
 	int lastMod, lastTold;
 	int unevenSince, unevenTold;
@@ -121,8 +121,7 @@ void vg_HouseMore_Init(void)
 		G_Printf("^3vg_start_sound: \"%s\" ignored (file not found)\n", s);
 		return;
 	}
-	Q_strncpyz(s_hm.soundPath, s, sizeof(s_hm.soundPath));
-	G_SoundIndex(s_hm.soundPath);
+	s_hm.soundIndex = G_SoundIndex(s);
 }
 
 /* ------------------------------------------------------------------ */
@@ -411,15 +410,43 @@ static void vg_HM_Watch(gentity_t *ent, vg_houseMore_t *p)
 	VectorCopy(ent->client->ps.origin, p->at);
 }
 
+/* How long after the start of the round somebody may still come out of the
+ * loading screen and hear the start sound. */
+#define VG_START_SOUND_LATE 45000
+
+/**
+ * @brief vg_start_sound, to each player when he is really there
+ *
+ * One sound for all half a second into the round was lost after a map change
+ * without warmup: everybody was still loading the map.
+ */
+static void vg_HM_StartSound(void)
+{
+	int i;
+
+	if (!s_hm.soundIndex || g_gamestate.integer != GS_PLAYING || level.time - level.startTime > VG_START_SOUND_LATE)
+	{
+		return;
+	}
+	for (i = 0; i < level.numConnectedClients; i++)
+	{
+		int       num = level.sortedClients[i];
+		gentity_t *ent = &g_entities[num];
+
+		if (!s_hm.soundHeard[num] && ent->client->pers.connected == CON_CONNECTED && !(ent->r.svFlags & SVF_BOT)
+		    && level.time - ent->client->pers.enterTime >= 500 && level.time - level.startTime >= 500)
+		{
+			s_hm.soundHeard[num] = 1;
+			G_ClientSound(ent, s_hm.soundIndex);
+		}
+	}
+}
+
 void vg_HouseMore_Frame(void)
 {
 	int i;
 
-	if (s_hm.soundPath[0] && !s_hm.soundDone && g_gamestate.integer == GS_PLAYING && level.time - level.startTime >= 500)
-	{
-		s_hm.soundDone = 1;
-		G_globalSound(s_hm.soundPath);
-	}
+	vg_HM_StartSound();
 	if (level.intermissiontime && !s_hm.lastTold)
 	{
 		s_hm.lastTold = 1;

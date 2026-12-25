@@ -434,6 +434,9 @@ jobs:
             echo "no 32-bit toolchain on this runner: 64-bit only"
           fi
 
+      - name: Assets tests (pictures and sounds the ET 2.60b client can read)
+        run: tests/assets/run_tests.sh
+
       - name: Weapon kinds tests (network value, keys, gas cloud, bouncing mine)
         run: |
           # bg_vg_kinds.c is shared by qagame, cgame and ui. C90, 64- and

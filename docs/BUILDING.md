@@ -430,8 +430,9 @@ helper scripts. `main`/`small`/`tiny` are the whole master canvas scaled
 down; `pause` (ESC menu, drawn at 80x80) is the emblem's tight alpha box
 with a 3 % margin, so the "VANGUARDMOD" ribbon stays legible. Never crop
 inside the emblem: until v0.13.0 the pause logo kept only the top 80 %
-and cut the ribbon in half. Output is uncompressed 32-bit TGA with a
-top-left origin, the format the engine loads.
+and cut the ribbon in half. Output is uncompressed 32-bit TGA with
+the bottom row first: ET 2.60b ignores the "top row first" flag and shows
+such a picture upside down (`tests/assets` checks every TGA).
 
 ## Releases
 

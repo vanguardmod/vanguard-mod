@@ -222,6 +222,7 @@ static const char *const s_whitelist[] =
 	"vg_fun_sprees_revive_step",
 	"vg_fun_sprees_death_step",
 	"vg_fun_sprees_print",
+	"vg_fun_sprees_sounds",
 	"vg_fun_sprees_maxpersec",
 	"vg_fun_killerhp",
 	"vg_fun_killerhp_unitspermetre",

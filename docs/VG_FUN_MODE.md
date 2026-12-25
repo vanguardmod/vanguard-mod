@@ -1117,6 +1117,7 @@ texture, no new `MOD_*`.
 | `vg_fun_sprees_texts` | "" | file | Your own texts, see [below](#own-texts-for-the-announcements) |
 | `vg_fun_sprees_print` | 0 | 0..2 | Where: 0 popup (left), 1 centre of the screen, 2 chat |
 | `vg_fun_sprees_maxpersec` | 4 | 1..20 | Server-wide cap of announcements per second (extra lines are dropped, still logged) |
+| `vg_fun_sprees_sounds` | 0 | 0/1 | 1 = the sounds that come with the mod, one per stage, see [below](#sounds-of-the-announcements). A player switches them off with `cg_vgAnnouncer 0`, 2 = only what is about him |
 | `vg_fun_sprees_sound_spree` | "" | path | Optional sound per family: `sound/....wav` or `.ogg` that the clients have; "" = none |
 | `vg_fun_sprees_sound_multikill` | "" | path | (as above) |
 | `vg_fun_sprees_sound_firstblood` | "" | path | (as above) |
@@ -1187,6 +1188,33 @@ deaths     = [n] should try another map ([k])
 *Deutsch:* Eigene Texte für die Meldungen: eine Datei neben der Server-Config,
 eine Zeile pro Text. `[n]` Spieler, `[o]` der andere, `[k]` Anzahl.
 
+#### Sounds of the announcements
+
+`vg_fun_sprees_sounds 1` plays one of these files with every line, all in
+`sound/vanguard/announcer/`. They were made by us from pure arithmetic
+(`assets-source/funsounds/announcer.py`) and stand in for spoken lines.
+
+| Event | File |
+|---|---|
+| 2, 3, 4, 5, 6 and more kills at once | `doublekill` `triplekill` `multikill` `megakill` `monsterkill` |
+| 5, 10, 15, 20, 25, 30 and more kills in one life | `killingspree` `rampage` `dominating` `unstoppable` `godlike` `legendary` |
+| first kill, first head shot of the round | `firstblood` `firstheadshot` |
+| revenge | `revenge` |
+| a spree stopped by an enemy, over by his own fault | `spreestopped` `spreeover` |
+| revive spree, deaths in a row | `revivespree` `badluck` |
+
+- **Your own sounds:** put files with the same names into a pk3 of your own
+  that sorts behind ours (`zz_....pk3`). WAV, **mono**, 16 bit, 22050 or
+  44100 Hz, at most 1.3 seconds. ET 2.60b cannot play stereo.
+- Several events at once play one after the other; what would come more than
+  3.5 seconds late is left out.
+- A path in `vg_fun_sprees_sound_*` still wins for its family.
+
+*Deutsch:* `vg_fun_sprees_sounds 1` spielt zu jeder Meldung einen eigenen Ton,
+für jede Stufe einen anderen. Eigene Töne: gleiche Dateinamen in ein eigenes
+pk3, WAV in Mono, höchstens 1,3 Sekunden. Jeder Spieler kann sie mit
+`cg_vgAnnouncer 0` abschalten, mit 2 hört er nur, was ihn selbst betrifft.
+
 A "chaos server": `vg_fun_instantspawn 1`, `vg_fun_infiniteammo 3`,
 `vg_fun_nocharge 1`.
 
@@ -1210,8 +1238,8 @@ A "chaos server": `vg_fun_instantspawn 1`, `vg_fun_infiniteammo 3`,
   on the client. Each line is also written to `games.log`:
   `VG_Spree: spree client=3 count=10 text=...` (stats tools, the smoke
   test).
-- **Sounds:** text first, because VanguardMod ships no sounds from
-  other mods. Each family can play any sound file the clients have,
+- **Sounds:** `vg_fun_sprees_sounds 1` for ours, see
+  [above](#sounds-of-the-announcements). Or each family can play any sound file the clients have,
   e.g. stock `sound/misc/referee.wav` or `sound/osp/fight.wav`, or an
   own voice line in a server pk3. Paths are checked once per change
   (must be `sound/...wav|ogg` and exist), a bad one gets one console

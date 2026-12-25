@@ -172,6 +172,7 @@ void vg_FunC_RegisterCvars(void)
 	vg_Fun_RegisterCvar("vg_fun_sprees_revive_step",      "5",    CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_sprees_print",            "0",    CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_sprees_maxpersec",        "4",    CVAR_ARCHIVE);
+	vg_Fun_RegisterCvar("vg_fun_sprees_sounds",           "0",    CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_sprees_sound_spree",      "",     CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_sprees_sound_multikill",  "",     CVAR_ARCHIVE);
 	vg_Fun_RegisterCvar("vg_fun_sprees_sound_firstblood", "",     CVAR_ARCHIVE);

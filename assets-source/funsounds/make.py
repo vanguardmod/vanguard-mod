@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 VanguardMod Project Contributors
-"""Makes the sounds of !crybaby, !chicken, the danger zones and the shotgun
+"""(The kill announcements have a file of their own: announcer.py.)
+Makes the sounds of !crybaby, !chicken, the danger zones and the shotgun
 from nothing but arithmetic.
 
 No recording and no foreign sample is involved, so the files are ours.

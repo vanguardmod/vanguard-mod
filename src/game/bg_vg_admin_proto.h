@@ -126,6 +126,16 @@
  *       leveledit): one page of the stored admins of a level; slot -1 =
  *       not connected.
  *
+ * MAPS page (g_vg_maps.c; requested with "vgadm_maps", permission map,
+ * and pushed to the issuer after every !maps change):
+ *
+ *   vgadm_maph <on> <rotation> <rate> <count> <today> <next>
+ *       vg_maps, vg_maps_rotation, vg_maps_rate, the number of maps, the
+ *       day of the server (20261224) and the next map ("-" = unknown).
+ *   vgadm_mapr <first> <row> ...
+ *       As many maps as fit, by name; first = number of the first one
+ *       from 0. The rows: vg_Maps_FormatRow (bg_vg_maps.h).
+ *
  * Every line of these lists is sent a few per server frame
  * (vg_AdminGui_Frame), so a full list never floods the client's
  * reliable command buffer.

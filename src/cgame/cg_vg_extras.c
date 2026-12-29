@@ -76,6 +76,8 @@ static struct
 
 	int followSent;            /* cg_vgFollowFireteam the server knows, + 1 */
 
+	int rateOn, rateGood, rateBad, rateOwn;   /* vgrate: the rating of this map */
+
 	int ammoFor, ammoClip, ammoReserve;   /* vgam: slot + 1, 0 = nobody */
 } s_ex;
 
@@ -162,12 +164,45 @@ qboolean CG_VG_Extras_ServerCommand(const char *cmd)
 		CG_VG_Extras_Menu();
 		return qtrue;
 	}
+	if (!Q_stricmp(cmd, "vgrate"))
+	{
+		s_ex.rateOn   = 1;
+		s_ex.rateGood = Q_atoi(CG_Argv(1));
+		s_ex.rateBad  = Q_atoi(CG_Argv(2));
+		s_ex.rateOwn  = Q_atoi(CG_Argv(3));
+		return qtrue;
+	}
 	if (!Q_stricmp(cmd, "vgwm"))
 	{
 		CG_VG_Extras_Watermark();
 		return qtrue;
 	}
 	return qfalse;
+}
+
+/* The question of vg_maps_rate, at the place of the votes and with their
+ * keys (CG_DrawVote). Only in warmup, NULL = nothing to ask. */
+const char *CG_VG_Extras_RateText(const char *yes, const char *no)
+{
+	const char *own;
+
+	if (!s_ex.rateOn || cg.demoPlayback || (cgs.gamestate != GS_WARMUP && cgs.gamestate != GS_WARMUP_COUNTDOWN
+	                                        && cgs.gamestate != GS_WAITING_FOR_PLAYERS))
+	{
+		return NULL;
+	}
+	if (!s_ex.rateOwn)
+	{
+		/* "(???)" = the vote keys are not bound */
+		own = strchr(yes, '?') || strchr(no, '?') ? __("Type !rate good or !rate bad")
+		      : va(__("Press '%s' for GOOD, or '%s' for BAD"), yes, no);
+	}
+	else
+	{
+		own = s_ex.rateOwn > 0 ? __("You like it. Thank you!") : __("You do not like it. Thank you!");
+	}
+	return va("%s\n^*%s   ^2%s %d   ^1%s %d", __("Do you like this map?"), own, __("GOOD"),
+	          s_ex.rateGood, __("BAD"), s_ex.rateBad);
 }
 
 /** @brief A picture in the direction of every live grenade near enough. */

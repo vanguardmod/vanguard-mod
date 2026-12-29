@@ -461,6 +461,17 @@ jobs:
             echo "no 32-bit toolchain on this runner: 64-bit only"
           fi
 
+      - name: Maps tests (vg_maps - dates, menu rows, order, map vote, ratings)
+        run: |
+          # g_vg_maps_core.c and bg_vg_maps.c. C90, 64- and 32-bit. Docs: docs/ADMIN.md.
+          set -euo pipefail
+          tests/maps/run_tests.sh
+          if echo 'int main(void){return 0;}' | cc -m32 -x c - -o /dev/null 2>/dev/null; then
+            CC="cc -m32" tests/maps/run_tests.sh
+          else
+            echo "no 32-bit toolchain on this runner: 64-bit only"
+          fi
+
       - name: House rules tests (vote times, durations, XP, team hits, settings by players, own menu)
         run: |
           # g_vg_house_core.c holds the decisions of g_vg_house.c. C90, 64- and

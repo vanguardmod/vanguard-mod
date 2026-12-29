@@ -65,6 +65,7 @@
 #include "g_vg_download.h"   /* VanguardMod: downloads from the game server itself */
 #include "g_vg_house.h"   /* VanguardMod: house rules of a server */
 #include "g_vg_house_core.h"
+#include "g_vg_maps.h"
 #include "g_vg_fun_tripmine.h"   /* VanguardMod v0.15.0: trip mine hint + pause */
 #include "g_vg_fun_hns.h"        /* VanguardMod v0.16.0: Hide 'n Seek rounds, blind seekers, timelimit */
 #include "g_vg_mode.h"            /* VanguardMod v0.18.0: game-mode framework, forwards to Hide 'n Seek & later modes */
@@ -2180,6 +2181,7 @@ void G_InitGame(int levelTime, int randomSeed, int restart, int etLegacyServer, 
 	vg_Censor_Init();
 	/* House rules of the server (g_vg_house.c), for the same reason. */
 	vg_House_Init();
+	vg_Maps_Init();   /* after vg_House_Init, which registers its cvars */
 	/* Downloads from the game server itself (vg_download): early, players
 	 * whose download ran over the map change are waiting. */
 	vg_Download_Init();
@@ -2267,6 +2269,7 @@ void G_ShutdownGame(int restart)
 	/* VanguardMod admin system: write the name history if it changed
 	 * since the last save (it is saved lazily, see vg_Admin_Frame).
 	 * Before games.log is closed below, so a save problem is logged. */
+	vg_Maps_Shutdown();
 	vg_Admin_Shutdown();
 	vg_Censor_Shutdown();   /* before the session data is written */
 
@@ -2900,6 +2903,7 @@ void BeginIntermission(void)
 	/* VanguardMod: map records (!records), while the counters are still
 	 * those of this map. */
 	vg_Records_MapEnd();
+	vg_Maps_MapEnd();   /* before the map vote, which asks for the maps */
 	vg_Mode_MapVoteLatch();   /* VanguardMod: a game mode may want a map vote, too */
 
 	// MAPVOTE: initialize and populate the map struct for map voting
@@ -2912,7 +2916,13 @@ void BeginIntermission(void)
 		char *bspptrEnd;
 		char str[128] = "\0";
 
-		level.mapVoteNumMaps = trap_FS_GetFileList("maps", ".bsp", bspNames, sizeof(bspNames));
+		/* VanguardMod: with vg_maps 1 only the active maps, drawn from
+		 * all of them and not from the first 64 files. */
+		level.mapVoteNumMaps = vg_Maps_VoteFiles(bspNames, sizeof(bspNames));
+		if (!level.mapVoteNumMaps)
+		{
+			level.mapVoteNumMaps = trap_FS_GetFileList("maps", ".bsp", bspNames, sizeof(bspNames));
+		}
 		bspptr               = bspNames;
 
 		// A real shuffle ...
@@ -2934,7 +2944,7 @@ void BeginIntermission(void)
 				Q_strncpyz(str, bspptrTmp, strlen(bspptrTmp) + 1);
 				Q_strncpyz(str, Q_StrReplace(str, ".bsp", ""), sizeof(str));
 				/* VanguardMod: vg_mapvote_include beats every other filter. */
-				if (!vg_HS_InList(vg_House_Text(VG_HS_MAPVOTE_INCLUDE), str) && strstr(g_excludedMaps.string, va(":%s:", str)))
+				if (!vg_Maps_VoteAlways(str) && strstr(g_excludedMaps.string, va(":%s:", str)))
 				{
 					bspptrTmp += strlen(bspptrTmp) + 1;
 					continue;
@@ -2959,7 +2969,7 @@ void BeginIntermission(void)
 						}
 					}
 
-					if (!isValid && !vg_HS_InList(vg_House_Text(VG_HS_MAPVOTE_INCLUDE), str))
+					if (!isValid && !vg_Maps_VoteAlways(str))
 					{
 						bspptrTmp += strlen(bspptrTmp) + 1;
 						continue;
@@ -2992,7 +3002,7 @@ void BeginIntermission(void)
 				{
 					int n = (r + k) % maxMaps;
 
-					if (!shuffled[n] && vg_HS_InList(vg_House_Text(VG_HS_MAPVOTE_INCLUDE), shuffledNames[n]))
+					if (!shuffled[n] && vg_Maps_VoteAlways(shuffledNames[n]))
 					{
 						r = n;
 						break;
@@ -3046,7 +3056,7 @@ void BeginIntermission(void)
 			/* VanguardMod: only the first g_maxMapsVotedFor of the sorted
 			 * list can be voted for, so vg_mapvote_include has to win the
 			 * draw as well, not only pass the filters. */
-			if (vg_HS_InList(vg_House_Text(VG_HS_MAPVOTE_INCLUDE), str))
+			if (vg_Maps_VoteAlways(str))
 			{
 				level.mapvoteinfo[i].zOrder = 0x7fffffff;
 			}
@@ -3074,7 +3084,7 @@ void BeginIntermission(void)
 			// played too recently?
 			/* VanguardMod: vg_mapvote_include, but never the map just played */
 			if (level.mapvoteinfo[i].lastPlayed != -1 && level.mapvoteinfo[i].lastPlayed <= g_minMapAge.integer
-			    && (level.mapvoteinfo[i].lastPlayed == 0 || !vg_HS_InList(vg_House_Text(VG_HS_MAPVOTE_INCLUDE), level.mapvoteinfo[i].bspName)))
+			    && (level.mapvoteinfo[i].lastPlayed == 0 || !vg_Maps_VoteAlways(level.mapvoteinfo[i].bspName)))
 			{
 				level.sortedMaps[i]         = -1;
 				level.mapvoteinfo[i].zOrder = 0;
@@ -5116,6 +5126,7 @@ void G_RunFrame(int levelTime)
 	vg_Censor_Frame();
 	/* VanguardMod house rules: settings, limits, notices. */
 	vg_House_Frame();
+	vg_Maps_Frame();
 	/* VanguardMod vg_download: files, address, log. */
 	vg_Download_Frame();
 

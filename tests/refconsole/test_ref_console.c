@@ -392,6 +392,17 @@ int vg_House_CustomVote(gentity_t *ent, char *arg, char *arg2)
 	return G_INVALID;
 }
 
+/* Switched-off maps (g_vg_maps.c) and the texts for the players. */
+static const char *s_blockedMap = "";
+qboolean vg_Maps_Blocked(const char *name)
+{
+	return !Q_stricmp(name, s_blockedMap) ? qtrue : qfalse;
+}
+const char *vg_Tr(const char *fmt, ...)
+{
+	return fmt;
+}
+
 /* ------------------------------------------------------------------ */
 /* Test helpers                                                        */
 /* ------------------------------------------------------------------ */
@@ -619,6 +630,7 @@ static void test_player_paths(void)
 {
 	gentity_t *runner = &g_entities[0];
 	char      arg2[VOTE_MAXSTRING];
+	int       i;
 
 	/* non-referee player, referee votes disabled (stock default) */
 	reset_world();
@@ -653,6 +665,23 @@ static void test_player_paths(void)
 	s_clients[1].sess.referee = RL_REFEREE;
 	check(run_ref(runner, "unreferee", "Other", NULL) == G_OK && s_clients[1].sess.referee == RL_NONE,
 	      "referee player: ref unreferee Other works");
+
+	/* a map an admin has switched off (vg_maps): not for players, but for
+	 * referees and the console, and every other map as before */
+	s_blockedMap = "off_map";
+	for (i = 0; i < 4; i++)
+	{
+		char arg[VOTE_MAXSTRING];
+
+		reset_world();
+		vote_allow_map.integer    = 1;
+		s_clients[0].sess.referee = i == 2 ? RL_REFEREE : RL_NONE;
+		Q_strncpyz(arg, "map", sizeof(arg));
+		Q_strncpyz(arg2, i == 1 ? "radar" : "off_map", sizeof(arg2));
+		set_args("map", arg2);
+		check(G_voteCmdCheck(i == 3 ? NULL : runner, arg, arg2, i >= 2) == (i ? G_OK : G_INVALID), "callvote map: switched-off map");
+	}
+	s_blockedMap = "";
 
 	/* a player's surrender still names the caller's team */
 	reset_world();

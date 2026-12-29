@@ -910,6 +910,7 @@ static void UI_VgAdmin_OutChanged(void)
 	 * would land below the visible rows. */
 	UI_VgAdmin_ScrollEnd("vg_adminbanners", "vgBnrResults", uiVgPanel.out.count);
 	UI_VgAdmin_ScrollEnd("vg_adminlevels", "vgLvlResults", uiVgPanel.out.count);
+	UI_VgAdmin_ScrollEnd("vg_adminmaps", "vgMapResults", uiVgPanel.out.count);
 }
 
 /* A note of the menu itself ("Select a player first.") goes to the

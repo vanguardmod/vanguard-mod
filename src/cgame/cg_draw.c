@@ -2871,6 +2871,15 @@ void CG_DrawVote(hudComponent_t *comp)
 		return;
 	}
 
+	/* VanguardMod: do you like this map (vg_maps_rate)? After the votes, which use the same keys. */
+	CG_GetBindingKeyForVote(str1, str2);
+	str = CG_VG_Extras_RateText(str1, str2);
+	if (str)
+	{
+		CG_DrawCompMultilineText(comp, str, comp->colorMain, comp->alignText, comp->styleText, &cgs.media.limboFont2);
+		return;
+	}
+
 	if (cgs.complaintEndTime > cg.time && !cg.demoPlayback && (comp->style & 1) && cgs.complaintClient < 0)
 	{
 		switch (cgs.complaintClient)

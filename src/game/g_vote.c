@@ -35,6 +35,8 @@
 
 #include "g_local.h"
 #include "g_vg_house.h"   /* VanguardMod: house rules of a server */
+#include "g_vg_maps.h"    /* VanguardMod: which maps are played */
+#include "bg_vg_i18n.h"
 #include "g_vg_mode.h"   /* VanguardMod v0.18.0: callvote mode (vg_Mode_Vote) */
 #include "../../etmain/ui/menudef.h" // For vote options
 
@@ -718,6 +720,13 @@ int G_Map_v(gentity_t *ent, unsigned int dwVoteIndex, char *arg, char *arg2, qbo
 		else if (G_voteDescription(ent, fRefereeCmd, dwVoteIndex))
 		{
 			G_voteCurrentSetting(ent, arg, Info_ValueForKey(serverinfo, "mapname"));
+			return G_INVALID;
+		}
+
+		/* VanguardMod: a map an admin has switched off (vg_maps). */
+		if (ent && !ent->client->sess.referee && g_gametype.integer != GT_WOLF_CAMPAIGN && vg_Maps_Blocked(arg2))
+		{
+			G_refPrintf(ent, "%s", vg_Tr("^3This map is switched off on this server."));
 			return G_INVALID;
 		}
 

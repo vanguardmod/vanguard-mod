@@ -1,0 +1,107 @@
+// VanguardMod admin pages, MAPS: which maps this server plays - switched
+// on and off, by date (a Christmas map comes and goes by itself), always
+// in the map vote - with their numbers and ratings.
+//
+// Opened with the MAPS tab of every admin page or "/vg_adminmenu maps";
+// ESC returns to the admin menu. Code: src/ui/ui_vg_admin_maps.c
+// ("uiScript vgAdmin map...", feeder FEEDER_VG_ADMMAPS); data:
+// vgadm_maph / vgadm_mapr (bg_vg_admin_proto.h); server:
+// src/game/g_vg_maps.c, permission "map".
+//
+// ON and PIN are only marked (yellow) until SAVE; the days and the three
+// switches at the right are sent at once.
+// Labels: English here, German from assets/locale/de.po (cl_lang).
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#include "ui/vg_shell.h"
+#include "ui/vg_adminpage.h"
+
+// Columns: the list, the selected map (fractions of the content width)
+#define LX				VG_CX
+#define LW				(VG_CW*.7)
+#define RX				(LX+LW+8)
+#define RW				(VG_CR-RX)
+#define RIX				(RX+8)
+#define RIW				(RW-16)
+#define T_Y				164
+#define T_H				182
+#define B_Y				350
+
+#define VGMAPBTN(NAME, X, Y, WD, TEXT, ACTION, TIP) \
+	VGA_PBTN(NAME, X, Y, WD, VGA_BTN_H, TEXT, VGA_SC, uiScript vgAdmin ACTION, "ui_vg_admp_map", TIP, _("Not allowed at your admin level"), uiScript vgAdmin denied)
+
+// A switch of the server: its name, ON / OFF, a button
+#define VGMAPSWITCH(NAME, Y, TEXT, CVAR, ACTION, TIP) \
+	VGA_LABEL(RIX, Y, RIW*.5, TEXT) \
+	VG_CVARTEXT(RIX+RIW*.52, Y+2, RIW*.16, 10, CVAR, UI_FONT_COURBD_21, .15, VG_COL_TEXT) \
+	VGMAPBTN(NAME, RIX+RIW*.7, Y-1, RIW*.3, _("SWITCH"), ACTION, TIP)
+
+menuDef {
+	name		"vg_adminmaps"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	onEsc {
+		close vg_adminmaps ;
+		open vg_admin
+	}
+
+	VGA_PAGE(vg_adminmaps, _("ADMIN ^1//^9 MAPS"), _("MAPS"), 3)
+	VGA_TABS(vg_adminmaps)
+	VGA_TABON_MAPS
+
+// Status and search //
+	VG_CVARTEXT(LX, 137, LW*.62, 12, "ui_vg_admmap_st", UI_FONT_COURBD_21, .15, VG_COL_LABEL)
+	VGA_LABEL(LX+LW*.64, 135, LW*.12, _("Search:"))
+	VGA_EDIT("vgMapFind", LX+LW*.77, 135, LW*.23, "ui_vg_admmap_find", 24, 14, _("Only maps with this in their name"))
+
+// List //
+	VG_PANEL(LX, 152, LW, T_Y+T_H-152)
+	VGA_HEAD(LX+4, 154, LW*.06, _("On"))
+	VGA_HEAD(LX+3+LW*.07, 154, LW*.25, _("Map"))
+	VGA_HEAD(LX+3+LW*.33, 154, LW*.09, _("Played"))
+	VGA_HEAD(LX+3+LW*.43, 154, LW*.15, _("Last played"))
+	VGA_HEAD(LX+3+LW*.585, 154, LW*.07, _("Pl."))
+	VGA_HEAD(LX+3+LW*.635, 154, LW*.07, _("Good"))
+	VGA_HEAD(LX+3+LW*.7, 154, LW*.15, _("When"))
+	VGA_HEAD(LX+LW-34, 154, 20, _("Pin"))
+	VG_FILL(LX, T_Y-1, LW, .6, VG_COL_BORDER)
+	VGA_TABLE("vgMapList", LX+1, T_Y, LW-2, T_H, FEEDER_VG_ADMMAPS, 13, .13,
+		8	2 $evalfloat(LW*.06) 5	$evalfloat(LW*.07) $evalfloat(LW*.25) $evalint(VG_CW*175/3900)	$evalfloat(LW*.33) $evalfloat(LW*.09) 7	$evalfloat(LW*.43) $evalfloat(LW*.15) 12	$evalfloat(LW*.585) $evalfloat(LW*.05) 5	$evalfloat(LW*.635) $evalfloat(LW*.06) 6	$evalfloat(LW*.7) $evalfloat(LW*.2) 17	$evalfloat(LW-36) 20 5,
+		border WINDOW_BORDER_NONE doubleclick { uiScript vgAdmin maptoggle })
+
+	VGMAPBTN("vgMapToggle", LX, B_Y, (LW-10)/3, _("SWITCH ^_ON / OFF"), maptoggle, _("Play the selected map or not (also double-click; hotkey O) - SAVE sends it. The file stays on the server"))
+	VGMAPBTN("vgMapPin", LX+(LW-10)/3+5, B_Y, (LW-10)/3, _("^_PIN IN MAP VOTE"), mappin, _("Always offer the selected map in the map vote (hotkey P) - SAVE sends it"))
+	// SAVE: the page's primary action
+	VGA_TWIN("vgMapSave", LX+(LW-10)/3*2+10, B_Y, (LW-10)/3, VGA_BTN_H, _("^_SAVE"), VGA_SC, "ui_vg_admp_map", _("Not allowed at your admin level"), uiScript vgAdmin denied)
+	VG_BUTTONRED("vgMapSave", LX+(LW-10)/3*2+10, B_Y, (LW-10)/3, VGA_BTN_H, _("^_SAVE"), VGA_SC, uiScript vgAdmin mapsave, tooltip _("!maps set: send everything marked in yellow (hotkey S)") cvarTest "ui_vg_admp_map" showCvar { "1" })
+	VG_TEXT(LX, B_Y+20, LW, 10, _("[x] played   [ ] off, the file stays   yellow = not saved   Pin = always in the vote"), UI_FONT_COURBD_21, .12, ITEM_ALIGN_LEFT, 0, VG_COL_MUTED)
+
+// Selected map //
+	VG_PANEL(RX, 134, RW, 249)
+	VG_CVARTEXT(RIX, 138, RIW, 11, "ui_vg_admmap_name", UI_FONT_COURBD_21, .16, VG_COL_TEXT)
+	VG_CVARTEXT(RIX, 151, RIW, 10, "ui_vg_admmap_d1", UI_FONT_COURBD_21, .13, VG_COL_LABEL)
+	VG_CVARTEXT(RIX, 162, RIW, 10, "ui_vg_admmap_d2", UI_FONT_COURBD_21, .13, VG_COL_LABEL)
+	VG_CVARTEXT(RIX, 173, RIW, 10, "ui_vg_admmap_d3", UI_FONT_COURBD_21, .13, VG_COL_LABEL)
+	VG_CVARTEXT(RIX, 184, RIW, 10, "ui_vg_admmap_d4", UI_FONT_COURBD_21, .13, VG_COL_LABEL)
+
+	VG_SECTION(RIX, 194, RIW, _("PLAY IT ONLY"))
+	VGA_LABEL(RIX, 214, RIW*.3, _("From:"))
+	VGA_EDIT("vgMapFrom", RIX+RIW*.32, 214, RIW*.68, "ui_vg_admmap_from", 12, 12, _("12-01, 01.12. or Dec 01 = every year; 2026-12-01 = only once"))
+	VGA_LABEL(RIX, 231, RIW*.3, _("Until:"))
+	VGA_EDIT("vgMapUntil", RIX+RIW*.32, 231, RIW*.68, "ui_vg_admmap_until", 12, 12, _("The last day, for example 01-06; may be in the next year"))
+	VGMAPBTN("vgMapDate", RIX, 249, (RIW-5)*.5, _("SET DATE"), mapdate, _("!maps date: the map comes and goes by itself"))
+	VGMAPBTN("vgMapAlways", RIX+(RIW-5)*.5+5, 249, (RIW-5)*.5, _("ALL YEAR"), mapalways, _("!maps date always: no days, it is always played"))
+	VGA_NOTE(RIX, 268, RIW, 22, _("12-01 to 01-06 = every year. With the year = once."))
+
+	VG_SECTION(RIX, 288, RIW, _("THIS SERVER"))
+	VGMAPSWITCH("vgMapSwList", 308, _("Map list:"), "ui_vg_admmap_on", maplist, _("vg_maps: numbers, maplist.txt, and only the maps switched on here in the map vote"))
+	VGMAPSWITCH("vgMapSwOrder", 326, _("Own order:"), "ui_vg_admmap_rot", maporder, _("vg_maps_rotation: next is the map that has waited longest, not the order of the server config"))
+	VGMAPSWITCH("vgMapSwRate", 344, _("Rating:"), "ui_vg_admmap_rate", maprate, _("vg_maps_rate: ask the players in warmup whether they like the map"))
+	VGMAPBTN("vgMapWrite", RIX, 362, RIW, _("WRITE maplist.txt"), mapwrite, _("!maps write: the list as a text file in the mod folder (also written after every map)"))
+
+// Results //
+	VGA_RESULTS("vgMapResults", VG_CX, 388, VG_CW, 446-388)
+}

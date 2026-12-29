@@ -142,6 +142,8 @@ FILE(GLOB UI_SRC
 	# text cleaning) that cgame and qagame use - one implementation,
 	# pinned by tests/admin.
 	"src/game/bg_vg_admin_proto.c"
+	# VanguardMod: dates and rows of the MAPS page, as the server has them.
+	"src/game/bg_vg_maps.c"
 	# VanguardMod v0.14.0: the FUN panel's WEAPON WAR / INSANITY rows use
 	# the war-mode and !insanity tables the server uses (SDK-free, pinned
 	# by tests/funwar), so a new mode or switch needs no UI table.

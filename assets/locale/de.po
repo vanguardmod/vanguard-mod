@@ -10050,3 +10050,288 @@ msgstr "%s^7 führt mit %d"
 
 msgid "Your kills: %d   Place %d"
 msgstr "Deine Abschüsse: %d   Platz %d"
+
+msgid "which maps are played: switch them on and off, by date, always in the map vote"
+msgstr "welche Karten gespielt werden: an- und ausschalten, nach Datum, immer in der Kartenwahl"
+
+msgid "say whether you like this map, or see what the others think"
+msgstr "sagen, ob dir diese Karte gefällt, oder sehen, was die anderen meinen"
+
+msgid "^3!rate:^7 maps are not rated on this server (vg_maps, vg_maps_rate)"
+msgstr "^3!rate:^7 auf diesem Server werden Karten nicht bewertet (vg_maps, vg_maps_rate)"
+
+msgid "^3!rate:^7 only a player with an ET key can rate"
+msgstr "^3!rate:^7 bewerten kann nur ein Spieler mit einem ET-Key"
+
+msgid "^3usage:^7 !rate <good|bad>"
+msgstr "^3Aufruf:^7 !rate <good|bad>"
+
+msgid "^3!rate:^7 nobody has rated {1} yet: !rate good or !rate bad"
+msgstr "^3!rate:^7 {1} hat noch niemand bewertet: !rate good oder !rate bad"
+
+msgid "^3!rate:^7 {1}: ^2{2} percent^7 like it ({3} ratings)"
+msgstr "^3!rate:^7 {1}: ^2{2} Prozent^7 finden sie gut ({3} Bewertungen)"
+
+msgid "^3!maps:^7 there is no map {1} here"
+msgstr "^3!maps:^7 die Karte {1} gibt es hier nicht"
+
+msgid "^3!maps:^7 changed, but the file could not be written (see the server console)"
+msgstr "^3!maps:^7 geändert, aber die Datei konnte nicht geschrieben werden (siehe Serverkonsole)"
+
+msgid "^3!maps:^7 {1} changes saved, {2} of {3} maps are played now"
+msgstr "^3!maps:^7 {1} Änderungen gespeichert, {2} von {3} Karten werden jetzt gespielt"
+
+msgid "^3!maps:^7 fewer than two maps are left: the server goes on with the order of its config"
+msgstr "^3!maps:^7 weniger als zwei Karten übrig: Der Server nimmt die Reihenfolge aus seiner Einstellungsdatei"
+
+msgid "^3usage:^7 !maps date <map> <from> <until> or !maps date <map> always"
+msgstr "^3Aufruf:^7 !maps date <Karte> <von> <bis> oder !maps date <Karte> always"
+
+msgid "  12-01 01-06 = every year, 2026-12-01 2027-01-06 = once"
+msgstr "  01.12. 06.01. = jedes Jahr, 01.12.2026 06.01.2027 = einmal"
+
+msgid "^3!maps:^7 {1} is played from {2} to {3}"
+msgstr "^3!maps:^7 {1} wird von {2} bis {3} gespielt"
+
+msgid "^3!maps:^7 {1} is played all year"
+msgstr "^3!maps:^7 {1} wird das ganze Jahr gespielt"
+
+msgid "^3usage:^7 !maps [rotation|rate] <on|off>"
+msgstr "^3Aufruf:^7 !maps [rotation|rate] <on|off>"
+
+msgid "^3!maps:^7 {1} is now {2}"
+msgstr "^3!maps:^7 {1} ist jetzt {2}"
+
+msgid "^3!maps:^7 off on this server, switch it on with !maps on"
+msgstr "^3!maps:^7 auf diesem Server aus, einschalten mit !maps on"
+
+msgid "^3!maps:^7 {1} of {2} maps are played now, next: {3}"
+msgstr "^3!maps:^7 {1} von {2} Karten werden jetzt gespielt, nächste: {3}"
+
+msgid "^3usage:^7 !maps <enable|disable|pin|unpin> <maps>, !maps date <map> <from> <until>, !maps [rotation|rate] <on|off>, !maps write"
+msgstr "^3Aufruf:^7 !maps <enable|disable|pin|unpin> <Karten>, !maps date <Karte> <von> <bis>, !maps [rotation|rate] <on|off>, !maps write"
+
+msgid "^3!maps:^7 {1} was written to the mod folder of the server"
+msgstr "^3!maps:^7 {1} wurde in den Mod-Ordner des Servers geschrieben"
+
+msgid "^3!maps:^7 the file could not be written (see the server console)"
+msgstr "^3!maps:^7 die Datei konnte nicht geschrieben werden (siehe Serverkonsole)"
+
+msgid "^3This map is switched off on this server."
+msgstr "^3Diese Karte ist auf diesem Server ausgeschaltet."
+
+msgid "SWITCH"
+msgstr "ÄNDERN"
+
+msgid "ADMIN ^1//^9 MAPS"
+msgstr "ADMIN ^1//^9 MAPS"
+
+msgid "Search:"
+msgstr "Suche:"
+
+msgid "Only maps with this in their name"
+msgstr "Nur Karten mit diesem Wort im Namen"
+
+msgid "Played"
+msgstr "Gespielt"
+
+msgid "Last played"
+msgstr "Zuletzt"
+
+msgid "Pl."
+msgstr "Sp."
+
+msgid "Good"
+msgstr "Gut"
+
+msgid "When"
+msgstr "Wann"
+
+msgid "Pin"
+msgstr "Fest"
+
+msgid "SWITCH ^_ON / OFF"
+msgstr "^_AN / AUS"
+
+msgid "Play the selected map or not (also double-click; hotkey O) - SAVE sends it. The file stays on the server"
+msgstr "Gewählte Karte spielen oder nicht (auch Doppelklick; Taste A) - SPEICHERN sendet es. Die Datei bleibt auf dem Server"
+
+msgid "^_PIN IN MAP VOTE"
+msgstr "^_FEST IN KARTENWAHL"
+
+msgid "Always offer the selected map in the map vote (hotkey P) - SAVE sends it"
+msgstr "Gewählte Karte immer zur Wahl stellen (Taste F) - SPEICHERN sendet es"
+
+msgid "^_SAVE"
+msgstr "^_SPEICHERN"
+
+msgid "!maps set: send everything marked in yellow (hotkey S)"
+msgstr "!maps set: alles gelb Markierte senden (Taste S)"
+
+msgid "[x] played   [ ] off, the file stays   yellow = not saved   Pin = always in the vote"
+msgstr "[x] an   [ ] aus, Datei bleibt   gelb = nicht gespeichert   Fest = immer zur Wahl"
+
+msgid "PLAY IT ONLY"
+msgstr "NUR SPIELEN"
+
+msgid "From:"
+msgstr "Von:"
+
+msgid "12-01, 01.12. or Dec 01 = every year; 2026-12-01 = only once"
+msgstr "01.12. oder 12-01 = jedes Jahr; 01.12.2026 = nur einmal"
+
+msgid "Until:"
+msgstr "Bis:"
+
+msgid "The last day, for example 01-06; may be in the next year"
+msgstr "Der letzte Tag, zum Beispiel 06.01.; darf im nächsten Jahr liegen"
+
+msgid "SET DATE"
+msgstr "DATUM SETZEN"
+
+msgid "!maps date: the map comes and goes by itself"
+msgstr "!maps date: Die Karte kommt und geht von selbst"
+
+msgid "ALL YEAR"
+msgstr "GANZES JAHR"
+
+msgid "!maps date always: no days, it is always played"
+msgstr "!maps date always: ohne Datum, wird immer gespielt"
+
+msgid "12-01 to 01-06 = every year. With the year = once."
+msgstr "01.12. bis 06.01. = jedes Jahr. Mit Jahr = einmal."
+
+msgid "THIS SERVER"
+msgstr "DIESER SERVER"
+
+msgid "Map list:"
+msgstr "Kartenliste:"
+
+msgid "vg_maps: numbers, maplist.txt, and only the maps switched on here in the map vote"
+msgstr "vg_maps: Zahlen, maplist.txt, und nur die hier eingeschalteten Karten in der Kartenwahl"
+
+msgid "Own order:"
+msgstr "Reihenfolge:"
+
+msgid "vg_maps_rotation: next is the map that has waited longest, not the order of the server config"
+msgstr "vg_maps_rotation: Als nächste kommt die Karte, die am längsten nicht dran war, statt der Reihenfolge der Serverdatei"
+
+msgid "Rating:"
+msgstr "Bewertung:"
+
+msgid "vg_maps_rate: ask the players in warmup whether they like the map"
+msgstr "vg_maps_rate: Spieler in der Aufwärmzeit fragen, ob ihnen die Karte gefällt"
+
+msgid "WRITE maplist.txt"
+msgstr "maplist.txt SCHREIBEN"
+
+msgid "!maps write: the list as a text file in the mod folder (also written after every map)"
+msgstr "!maps write: die Liste als Textdatei im Mod-Ordner (wird auch nach jeder Karte geschrieben)"
+
+msgid "Jan"
+msgstr "Jan"
+
+msgid "Feb"
+msgstr "Feb"
+
+msgid "Mar"
+msgstr "Mär"
+
+msgid "Apr"
+msgstr "Apr"
+
+msgid "May"
+msgstr "Mai"
+
+msgid "Jun"
+msgstr "Jun"
+
+msgid "Jul"
+msgstr "Jul"
+
+msgid "Aug"
+msgstr "Aug"
+
+msgid "Sep"
+msgstr "Sep"
+
+msgid "Oct"
+msgstr "Okt"
+
+msgid "Nov"
+msgstr "Nov"
+
+msgid "Dec"
+msgstr "Dez"
+
+msgid "The map list is off on this server: switch it on at the right."
+msgstr "Die Kartenliste ist auf diesem Server aus: rechts einschalten."
+
+msgid "%d maps, %d on - ^3%d not saved yet"
+msgstr "%d Karten, %d an - ^3%d nicht gespeichert"
+
+msgid "%d maps, %d on, next: %s"
+msgstr "%d Karten, %d an, nächste: %s"
+
+msgid "^2ON"
+msgstr "^2AN"
+
+msgid "^1OFF"
+msgstr "^1AUS"
+
+msgid "Select a map on the left"
+msgstr "Links eine Karte wählen"
+
+msgid "Good: nobody has rated it yet"
+msgstr "Gut: noch keine Bewertung"
+
+msgid "Good: ^3%d%%^* (%d of %d ratings)"
+msgstr "Gut: ^3%d%%^* (%d von %d Bewertungen)"
+
+msgid "Played: %d times"
+msgstr "Gespielt: %d-mal"
+
+msgid "Last played: %s"
+msgstr "Zuletzt: %s"
+
+msgid "never"
+msgstr "nie"
+
+msgid "Average players: %d"
+msgstr "Spieler im Schnitt: %d"
+
+msgid "always"
+msgstr "immer"
+
+msgid "Nothing to save: switch a map on or off first."
+msgstr "Nichts zu speichern: Schalte zuerst eine Karte an oder aus."
+
+msgid "That were many maps: wait ten seconds and press SAVE again for the rest."
+msgstr "Das waren viele Karten: zehn Sekunden warten und für den Rest noch einmal SPEICHERN."
+
+msgid "Type both days like 12-01, 01.12. or Dec 01 (every year), or with the year (once)."
+msgstr "Beide Tage eingeben wie 01.12. oder 12-01 (jedes Jahr), oder mit Jahr (einmal)."
+
+msgid "Asking the server for its maps ..."
+msgstr "Frage den Server nach seinen Karten ..."
+
+msgid "Do you like this map?"
+msgstr "Gefällt dir diese Karte?"
+
+msgid "Press '%s' for GOOD, or '%s' for BAD"
+msgstr "Drücke '%s' für GUT oder '%s' für SCHLECHT"
+
+msgid "Type !rate good or !rate bad"
+msgstr "Schreibe !rate good oder !rate bad"
+
+msgid "You like it. Thank you!"
+msgstr "Sie gefällt dir. Danke!"
+
+msgid "You do not like it. Thank you!"
+msgstr "Sie gefällt dir nicht. Danke!"
+
+msgid "GOOD"
+msgstr "GUT"
+
+msgid "BAD"
+msgstr "SCHLECHT"

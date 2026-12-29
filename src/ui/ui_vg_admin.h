@@ -74,6 +74,15 @@ void UI_VgPages_Lvl_f(void);     /* vgadm_ui_lvl <level> <admins> <letters> <hex
 void UI_VgPages_Lvlah_f(void);   /* vgadm_ui_lvlah <level> <page> <pages> <total>            */
 void UI_VgPages_Lvla_f(void);    /* vgadm_ui_lvla <level> <sid> <slot> <hex name>            */
 
+/* MAPS page (ui_vg_admin_maps.c). */
+void UI_VgMaps_Open(void);
+qboolean UI_VgMaps_Script(const char *action);               /* uiScript vgAdmin map...       */
+int UI_VgMaps_FeederCount(void);
+const char *UI_VgMaps_FeederItemText(int index, int column);
+void UI_VgMaps_FeederSelection(int index);
+void UI_VgMaps_Header_f(void);   /* vgadm_ui_maph <on> <rotation> <rate> <count> <today> <next> */
+void UI_VgMaps_Rows_f(void);     /* vgadm_ui_mapr <first> <row> ...                         */
+
 /* Menu/UI redesign stage 3 (admin pages in the in-game shell): data for
  * the ownerdraws the shell pages draw in ui_vg_ingame.c (UI_VG_IG_ADMLEVEL,
  * UI_VG_IG_ADMSEL). Read-only views of this module's state. */

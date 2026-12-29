@@ -30,6 +30,7 @@ VanguardMod's own and do **not** match any other mod one to one.
 - [Commands (phase 1)](#commands-phase-1)
 - [Commands (phase 2)](#commands-phase-2)
 - [Map records](#map-records)
+- [Maps](#maps)
 - [Word filter](#word-filter)
 - [House rules](#house-rules)
 - [Custom commands (v0.25.8)](#custom-commands-v0258)
@@ -108,7 +109,7 @@ to letter strings (key `letters`, see below).
 |------------|--------|--------|
 | `help` | `h` | `!help` |
 | `admintest` | `a` | `!admintest` |
-| `time` | `t` | `!time`, `!uptime`, `!maplist` (v0.25.8), `!stats`, `!records` (after v0.25.8) |
+| `time` | `t` | `!time`, `!uptime`, `!maplist` (v0.25.8), `!stats`, `!records`, `!rate` (after v0.25.8) |
 | `listplayers` | `i` | `!listplayers` |
 | `kick` | `k` | `!kick` |
 | `ban` | `b` | `!ban` with a duration |
@@ -350,6 +351,8 @@ seven days?).
 | `!givexp` | `<player> <1-1000> [skill]` | give XP; skill: `battle` (default), `engineer`, `medic`, `signals`, `light`, `heavy`, `covert`. Needs `vg_fun 1` and a running match; the team score does not change. Permission `resetxp` |
 | `!stats` | `[player]` | kills, deaths, headshots, accuracy, revives and damage on this map; without a name your own. Permission `time` |
 | `!records` | `[mapname]` | the best players of this server on a map, see [Map records](#map-records). Permission `time` |
+| `!maps` | `enable\|disable\|pin\|unpin <maps>`, `date <map> <from> <until>`, `on\|off`, ... | which maps are played, see [Maps](#maps). Permission `map` |
+| `!rate` | `[good\|bad]` | say whether you like the map; without a word what the others think. Permission `time` |
 | `!spree` | | who is on a kill streak right now, the best streak of the map in brackets, and your own. Permission `time` |
 | `!userlist` | `[part of a name]` | the 15 last seen stored players with id, level and last visit. Permission `finger` |
 | `!userdelete` | `<#id>` | delete a stored player who is not here: level, names and warnings. Refused while he is banned or muted. Permission `setlevel` |
@@ -532,6 +535,58 @@ gespeichert (Kills, Kopftreffer, Schaden, Wiederbelebungen,
 Trefferquote). `!records` zeigt sie, `vg_records 0` schaltet das ab. Datei
 löschen = von vorn anfangen. Gespeichert wird nur der Name, keine Id und
 keine IP.
+
+## Maps
+
+Which maps does the server play, when, and which of them do the players
+like? Everything is off by default; with `vg_maps 0` nothing changes.
+
+| Cvar | Default | Meaning |
+|---|---|---|
+| `vg_maps` | `0` | 1 = the server counts how often and when a map is played and with how many players, writes `maplist.txt`, and offers only active maps in the map vote (`g_gametype 6`) and in `/callvote map` |
+| `vg_maps_rotation` | `0` | 1 = the next map is the active one that has waited longest, instead of the order in the server config. In the normal game and with map voting; campaign, stopwatch, last man standing and a map veto keep their own order |
+| `vg_maps_rate` | `0` | 1 = in warmup the players are asked "Do you like this map?" and answer with the vote keys, or at any time with `!rate good` / `!rate bad` |
+
+A map is **active** when it is installed, switched on and, if it has
+days, in them. New maps are switched on. A map that is switched off stays
+on the server; admins can still go to it with `!map`.
+
+| Command | Effect |
+|---|---|
+| `!maps` | how many maps are active, and the next one |
+| `!maps on` / `off` | `vg_maps` (also `!maps rotation on`, `!maps rate on`) |
+| `!maps enable <maps>` / `disable <maps>` | switch maps on or off, blanks or commas between them |
+| `!maps pin <maps>` / `unpin <maps>` | always in the map vote (as `vg_mapvote_include`) |
+| `!maps date <map> <from> <until>` | play it only between these days; `!maps date <map> always` takes them away |
+| `!maps write` | write `maplist.txt` now |
+
+Days: `12-01`, `01.12.` = every year, also over New Year (`!maps
+date my_xmas 12-01 01-06`); `2026-12-01` or `01.12.2026` = only once. The
+clock of the server counts.
+
+**MAPS page** of the admin menu (MAPS tab or `/vg_adminmenu maps`): the
+list with all numbers and a search field. SWITCH ON / OFF (or a double
+click) and PIN only mark a map in yellow, SAVE sends all marks at once.
+At the right are the days of the selected map and the three switches of
+the server.
+
+**What is counted:** a map counts as played when its round ends, or when it
+is left after five minutes, and only if there were human players. The
+average counts the humans in the teams.
+
+**Map vote:** without `vg_maps` the vote only knows the first 64 map files.
+With it every active map has the same chance, however many there are, and
+`g_minMapAge` goes by the numbers above. `g_excludedMaps` still works.
+
+**Files** in the mod folder: `maplist.txt`, the list for people, written at
+the start and the end of every map (one line per map, so 500 maps stay
+under 100 KB); `vg_maps.txt`, switches and numbers (edit it only while the
+server is stopped); `vg_mapratings.txt`, who rated what, so that everybody
+counts once per map - only the first eight characters of the hashed GUID,
+no name and no IP address. Deleting it keeps the totals.
+
+A map name with blanks or other signs that are not safe in a console
+command is not in the list; the server console names it at the start.
 
 ## Word filter
 
@@ -1415,11 +1470,11 @@ pages of the in-game shell (`etmain/ui/vg_shell.h`; the shared parts in
 `etmain/ui/vg_adminpage.h`): the rail on the left with ADMIN marked,
 the crumb "IN GAME // ADMIN", a page head "ADMIN // <TAB>" with the
 title, "Your admin level: N · <level name>" at the top right, the tab
-row ADMIN MENU / INFO PANEL / FUN / BOTS / BANNERS / LEVELS / BOT
-FREEZE (the last since v0.25.0) and key
+row ADMIN MENU / INFO PANEL / FUN / BOTS / MAPS / BANNERS / LEVELS / BOT
+FREEZE (the last since v0.25.0, MAPS after v0.25.8) and key
 hints at the bottom right. Nothing changed in what the pages can do:
 every button, field, list, hotkey and `/vg_adminmenu [panel|fun|bots|
-banners|levels|freeze]` works as before, and a button the level lacks is
+maps|banners|levels|freeze]` works as before, and a button the level lacks is
 still greyed with its tooltip (a greyed twin item under the live one).
 
 - **Tabs:** FUN, BOTS and BOT FREEZE follow the same gates as their old buttons
@@ -1869,6 +1924,7 @@ Server commands: `vg_adm <command> [args]` (prefix-less), `!<command>`,
 | `src/game/g_vg_banner.c` | v0.16.0: banner glue: cvars, load/save, rotation in `vg_Admin_Frame`, sending per position and language, `!banner`, `vgadm_bnrs`/`vgadm_bnr` |
 | `src/game/g_vg_admin_levels.c` | v0.16.0: `!level` (level editor glue: backup/restore, safe write, reload, log), the paced GUI list sender (`vg_AdminGui_Frame`: banners, levels, admins of a level, 4 lines per frame) |
 | `src/ui/ui_vg_admin_pages.c`, `etmain/ui/vg_adminbanners.menu`, `etmain/ui/vg_adminlevels.menu` | v0.16.0: BANNERS and LEVELS pages (feeders `FEEDER_VG_ADMBANNERS`, `FEEDER_VG_ADMLEVELS`, `FEEDER_VG_ADMLVLPERMS`, `FEEDER_VG_ADMLVLADMINS`; `uiScript vgAdmin bnr... / lvl...`); the UI's copy of the permission table is checked against the core by `tests/admin/test_permtable.py` |
+| `src/game/g_vg_maps.{c,h}`, `g_vg_maps_core.{c,h}`, `bg_vg_maps.{c,h}`, `src/ui/ui_vg_admin_maps.c`, `etmain/ui/vg_adminmaps.menu` | `vg_maps`: hooks, files and `!maps`; the tables and decisions; dates and rows shared with the menu; the MAPS page. Tests: `tests/maps/` |
 | `tests/banners/` | v0.16.0: unit tests of the banner core and the bilingual `vg_Tr` segment (`run_tests.sh`, C90, in CI) |
 | `tests/admin/` | unit tests of the core and the protocol (`run_tests.sh`, C90 `-pedantic -Werror`, like `tests/vg_link`; in CI) and the headless smoke test (`smoke.sh <etlded> <qagame.so> <mod-dir> <etmain>`: own `etlded` on port 27993 with a throw-away homepath, Omni-bots, a seeded name history, every phase 1 and phase 2 command and `!bot` over rcon; run by hand) |
 

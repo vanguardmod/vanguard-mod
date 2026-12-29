@@ -130,6 +130,7 @@
 #define FEEDER_VG_ADMLEVELS         0x67    // LEVELS page: the admin levels (v0.16.0)
 #define FEEDER_VG_ADMLVLPERMS       0x68    // LEVELS page: permissions of the selected level (v0.16.0)
 #define FEEDER_VG_ADMLVLADMINS      0x69    // LEVELS page: stored admins of the selected level (v0.16.0)
+#define FEEDER_VG_ADMMAPS           0x6A    // MAPS page: the maps of the server (vg_maps)
 // VanguardMod in-game menus, redesign stage 1: 0x70-0x77 (stage 2 of the
 // redesign, the hub pages, uses 0x78+).
 #define FEEDER_VG_CHANGELOGFILES    0x70    // changelog page: the release list (one changelog file each)

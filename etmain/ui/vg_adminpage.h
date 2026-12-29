@@ -16,6 +16,7 @@
  *                                         (v0.25.0-dev4)
  *   vg_adminbanners.menu     BANNERS      server banner editor
  *   vg_adminlevels.menu      LEVELS       admin level editor
+ *   vg_adminmaps.menu        MAPS         which maps are played, when
  *
  * Before stage 3 these were 608x448 windows of the old ET look, each
  * with its own BACK / CLOSE buttons. Now every one is a full-screen page
@@ -279,26 +280,26 @@
 	VG_OWNERDRAW(VG_CR-300, VG_TITLE_Y+10, 300, 10, UI_VG_IG_ADMLEVEL, 0)	\
 	VG_FOOTER(HINTS)
 
-/* Tab x / width (relative to VG_CX): ADMIN MENU, INFO PANEL, FUN, BOTS,
- * BANNERS, LEVELS - the mockup's widths, a little wider for German
- * ("ADMIN-MENÜ", "INFO-PANEL", "BANNER") at a smaller scale. */
+/* Tab x / width (relative to VG_CX). Eight tabs in the 486 units of a 4:3
+ * screen: the words are close to their width, UI_VgIg_FitMenu makes the
+ * longer German ones ("ADMIN-MENÜ", "EINFRIEREN") a little smaller. */
 #define VGA_TAB0_X		0
-#define VGA_TAB0_W		82
-#define VGA_TAB1_X		84
-#define VGA_TAB1_W		78
-#define VGA_TAB2_X		164
-#define VGA_TAB2_W		48
-#define VGA_TAB3_X		214
-#define VGA_TAB3_W		48
-#define VGA_TAB4_X		264
-#define VGA_TAB4_W		66
-#define VGA_TAB5_X		332
-#define VGA_TAB5_W		56
-/* v0.25.0-dev4: BOT FREEZE, the seventh tab. 390 + 82 = 472 units, inside
- * the 486 of the 4:3 content column; 82 like ADMIN MENU because the
- * German "EINFRIEREN" is as long as "ADMIN-MENÜ". */
-#define VGA_TAB6_X		390
-#define VGA_TAB6_W		82
+#define VGA_TAB0_W		74
+#define VGA_TAB1_X		76
+#define VGA_TAB1_W		72
+#define VGA_TAB2_X		150
+#define VGA_TAB2_W		40
+#define VGA_TAB3_X		192
+#define VGA_TAB3_W		44
+#define VGA_TAB7_X		238
+#define VGA_TAB7_W		46
+#define VGA_TAB4_X		286
+#define VGA_TAB4_W		62
+#define VGA_TAB5_X		350
+#define VGA_TAB5_W		52
+/* v0.25.0-dev4: BOT FREEZE */
+#define VGA_TAB6_X		404
+#define VGA_TAB6_W		80
 
 /* A tab that is greyed while its gate cvar is not "1" (FUN, BOTS): the
  * twin is a tab-styled button in the dim colour whose click explains
@@ -336,8 +337,9 @@
  *   BOTS        "uiScript vgAdmin botsopen" checks Omni-bot + the bot
  *               permission itself and opens the page (hotkey B, as the
  *               old BOTS ... button); greyed while ui_vg_admb_any is 0;
- *   BANNERS /   "uiScript vgAdmin bannersopen / levelsopen" ask the
- *   LEVELS      server for fresh data and open the page; always live,
+ *   BANNERS /   "uiScript vgAdmin bannersopen / levelsopen / mapsopen"
+ *   LEVELS /    ask the
+ *   MAPS        server for fresh data and open the page; always live,
  *               the page shows what the level may do;
  *   BOT FREEZE  (v0.25.0-dev4) "uiScript vgAdmin botfreezeopen": the
  *               bot freeze page (vg_bot_freeze, a test / practice
@@ -356,6 +358,7 @@
 	VG_TAB("vga_tabpanel", VGA_TAB1_X, VGA_TAB1_W, _("INFO PANEL"), close MENU ; open vg_adminpanel_results)	\
 	VGA_GATETAB("vga_tabfun", VGA_TAB2_X, VGA_TAB2_W, _("FUN"), uiScript vgAdmin funopen ; close MENU ; open vg_adminfun, "ui_vg_admf_any", _("Fun commands: off on this server, or not allowed at your admin level"), uiScript vgAdmin fundenied)	\
 	VGA_GATETAB("vga_tabbots", VGA_TAB3_X, VGA_TAB3_W, _("^_BOTS"), uiScript vgAdmin botsopen, "ui_vg_admb_any", _("Bot control: Omni-bot is off here, or not allowed at your level"), uiScript vgAdmin botsdenied)	\
+	VG_TAB("vga_tabmaps", VGA_TAB7_X, VGA_TAB7_W, _("MAPS"), uiScript vgAdmin mapsopen)	\
 	VG_TAB("vga_tabbanners", VGA_TAB4_X, VGA_TAB4_W, _("BANNERS"), uiScript vgAdmin bannersopen)	\
 	VG_TAB("vga_tablevels", VGA_TAB5_X, VGA_TAB5_W, _("LEVELS"), uiScript vgAdmin levelsopen)	\
 	VGA_GATETAB("vga_tabfreeze", VGA_TAB6_X, VGA_TAB6_W, _("BOT FREEZE"), uiScript vgAdmin botfreezeopen, "ui_vg_admb_any", _("Bot freeze: Omni-bot is off here, or not allowed at your level"), uiScript vgAdmin botsdenied)	\
@@ -383,6 +386,7 @@
 #define VGA_TABON_PANEL		VG_TABON(VGA_TAB1_X, VGA_TAB1_W, _("INFO PANEL"))
 #define VGA_TABON_FUN		VG_TABON(VGA_TAB2_X, VGA_TAB2_W, _("FUN"))
 #define VGA_TABON_BOTS		VG_TABON(VGA_TAB3_X, VGA_TAB3_W, _("BOTS"))
+#define VGA_TABON_MAPS		VG_TABON(VGA_TAB7_X, VGA_TAB7_W, _("MAPS"))
 #define VGA_TABON_BANNERS	VG_TABON(VGA_TAB4_X, VGA_TAB4_W, _("BANNERS"))
 #define VGA_TABON_LEVELS	VG_TABON(VGA_TAB5_X, VGA_TAB5_W, _("LEVELS"))
 #define VGA_TABON_FREEZE	VG_TABON(VGA_TAB6_X, VGA_TAB6_W, _("BOT FREEZE")) VGA_FREEZEMARK

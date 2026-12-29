@@ -212,6 +212,18 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   `vg_fun_throwknives_speed` is now the speed of a full throw, default
   1800 instead of 1500 (a saved value stays).
 
+- **Choose the maps of your server in the game** (`vg_maps`, new MAPS page of
+  the admin menu, `!maps`): switch maps on and off without deleting them, let
+  a Christmas map come and go by itself every year, keep a map always in the
+  map vote. The server counts how often and when each map was played and with
+  how many players, players say in warmup whether they like it
+  (`vg_maps_rate`, `!rate`), and all of it is in `maplist.txt`. Optional: the
+  map that has waited longest is next (`vg_maps_rotation`). The map vote then
+  knows all maps, not only the first 64. Off by default. See
+  [ADMIN.md](ADMIN.md#maps). *Deutsch:* Karten im Admin-Menü an- und
+  ausschalten, nach Datum spielen lassen, immer zur Wahl stellen; Zahlen und
+  Bewertungen je Karte, auch als Textdatei.
+
 ### Fixed
 
 - **LEVELS page of the admin menu was empty in v0.25.8** ("view only"):

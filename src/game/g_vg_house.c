@@ -38,6 +38,7 @@
 #include "g_vg_mode.h"
 #include "g_vg_house.h"
 #include "g_vg_house_core.h"
+#include "g_vg_maps.h"
 #include "g_vg_admin_custom_core.h"
 #include "bg_vg_i18n.h"
 
@@ -74,6 +75,9 @@ static const struct
 	{ "vg_vote_teams",          "0"   },
 	{ "vg_vote_custom",         "0"   },
 	{ "vg_mapvote_include",     ""    },
+	{ "vg_maps",                "0"   },
+	{ "vg_maps_rotation",       "0"   },
+	{ "vg_maps_rate",           "0"   },
 	{ "vg_playercfg",           ""    },
 	{ "vg_playercfg_bots",      "1"   },
 	{ "vg_inactive_follow",     "0"   },
@@ -608,6 +612,7 @@ qboolean vg_House_ClientCommand(gentity_t *ent, const char *cmd)
 	{
 		/* cgame started (again): it needs the watermark. */
 		vg_HS_Player(ent)->begun = 0;
+		vg_Maps_Resync(ent - g_entities);
 		return qtrue;
 	}
 	if (!Q_stricmp(cmd, "vgft"))

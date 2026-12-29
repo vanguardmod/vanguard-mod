@@ -347,6 +347,9 @@ void vg_AdminGui_Frame(void);
 /** @brief Queue the banner list (header + rows) for slot. */
 void vg_AdminGui_QueueBanners(int slot);
 
+/** @brief The same for the MAPS page (vg_Maps_GuiSend). */
+void vg_AdminGui_QueueMaps(int slot);
+
 /** @brief Drop a slot's queued GUI lists (disconnect, map change). */
 void vg_AdminGui_Reset(int slot);
 
@@ -401,6 +404,8 @@ void vg_admin_cmdDisguise(vg_admin_ctx_t *ctx);
 
 void vg_admin_cmdStats(vg_admin_ctx_t *ctx);
 void vg_admin_cmdRecords(vg_admin_ctx_t *ctx);
+void vg_admin_cmdMaps(vg_admin_ctx_t *ctx);     /* g_vg_maps.c */
+void vg_admin_cmdRate(vg_admin_ctx_t *ctx);     /* g_vg_maps.c */
 void vg_admin_cmdSpree(vg_admin_ctx_t *ctx);   /* g_vg_house.c */
 void vg_admin_cmdGivexp(vg_admin_ctx_t *ctx);
 void vg_admin_cmdUserlist(vg_admin_ctx_t *ctx);

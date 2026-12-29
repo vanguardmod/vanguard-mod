@@ -7827,6 +7827,7 @@ static int UI_FeederCount(int feederID)
 	case FEEDER_VG_ADMLEVELS:
 	case FEEDER_VG_ADMLVLPERMS:
 	case FEEDER_VG_ADMLVLADMINS:
+	case FEEDER_VG_ADMMAPS:
 		return UI_VgAdmin_FeederCount(feederID);
 	default:
 		return 0;
@@ -8471,6 +8472,7 @@ const char *UI_FeederItemText(int feederID, int index, int column, qhandle_t *ha
 	case FEEDER_VG_ADMLEVELS:
 	case FEEDER_VG_ADMLVLPERMS:
 	case FEEDER_VG_ADMLVLADMINS:
+	case FEEDER_VG_ADMMAPS:
 		return UI_VgAdmin_FeederItemText(feederID, index, column);
 	default:
 		break;
@@ -8758,6 +8760,7 @@ static void UI_FeederSelection(int feederID, int index)
 	case FEEDER_VG_ADMLEVELS:
 	case FEEDER_VG_ADMLVLPERMS:
 	case FEEDER_VG_ADMLVLADMINS:
+	case FEEDER_VG_ADMMAPS:
 		UI_VgAdmin_FeederSelection(feederID, index);
 		break;
 	case FEEDER_PROFILES:

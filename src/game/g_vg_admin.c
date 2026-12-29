@@ -43,6 +43,7 @@
  */
 
 #include "g_vg_admin_local.h"
+#include "g_vg_maps.h"
 #include "g_vg_house.h"   /* VanguardMod: house rules of a server */
 #include "g_vg_link_core.h"          /* vg_Link_GuidValid / vg_Link_GuidHash */
 #include "vg_hash.h"   /* VG_FormatUtc(Ceil)               */
@@ -1885,7 +1886,7 @@ qboolean vg_Admin_ClientCommand(gentity_t *ent, const char *cmd)
 	qboolean isBans = !Q_stricmp(cmd, "vgadm_bans") ? qtrue : qfalse;
 	/* v0.16.0: data requests of the BANNERS and LEVELS pages. */
 	qboolean isGui  = (!Q_stricmp(cmd, "vgadm_banners") || !Q_stricmp(cmd, "vgadm_levels")
-	                   || !Q_stricmp(cmd, "vgadm_lvladm")) ? qtrue : qfalse;
+	                   || !Q_stricmp(cmd, "vgadm_lvladm") || !Q_stricmp(cmd, "vgadm_maps")) ? qtrue : qfalse;
 
 	/* "vgadm_perms": cgame asks for its own level and command list again
 	 * (CG_VgAdmin_Init). Needed after a vid_restart or a cl_lang change:
@@ -1939,6 +1940,10 @@ qboolean vg_Admin_ClientCommand(gentity_t *ent, const char *cmd)
 		if (!Q_stricmp(cmd, "vgadm_banners"))
 		{
 			vg_Banner_ClientRequest(ent);
+		}
+		else if (!Q_stricmp(cmd, "vgadm_maps"))
+		{
+			vg_Maps_ClientRequest(ent);
 		}
 		else
 		{

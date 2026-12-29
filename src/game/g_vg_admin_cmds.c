@@ -1328,6 +1328,9 @@ const vg_admin_cmd_t vg_admin_modCmds[] =
 	{ "givexp",     VG_PERM_RESETXP,    vg_admin_cmdGivexp,     "<player> <1-1000> [skill]",    VG_N_("give a player XP (skill: battle, engineer, medic, signals, light, heavy, covert)") },
 	{ "stats",      VG_PERM_TIME,       vg_admin_cmdStats,      "[player]",                     VG_N_("kills, deaths, headshots, accuracy and damage on this map") },
 	{ "records",    VG_PERM_TIME,       vg_admin_cmdRecords,    "[mapname]",                    VG_N_("the best players of this server on a map") },
+	/* g_vg_maps.c. Who may change the map may also say which are played. */
+	{ "maps",       VG_PERM_MAP,        vg_admin_cmdMaps,       "[enable|disable|pin|unpin|date|rotation|rate|on|off|write] ...", VG_N_("which maps are played: switch them on and off, by date, always in the map vote") },
+	{ "rate",       VG_PERM_TIME,       vg_admin_cmdRate,       "[good|bad]",                   VG_N_("say whether you like this map, or see what the others think") },
 	{ "spree",      VG_PERM_TIME,       vg_admin_cmdSpree,      "",                             VG_N_("who is on a kill streak right now") },
 	{ "userlist",   VG_PERM_FINGER,     vg_admin_cmdUserlist,   "[part of a name]",             VG_N_("list the stored players: id, level, last visit, name") },
 	{ "userdelete", VG_PERM_SETLEVEL,   vg_admin_cmdUserdelete, "<#id>",                        VG_N_("delete a stored player who is not here: level, names and warnings") },

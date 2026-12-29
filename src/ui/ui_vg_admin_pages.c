@@ -616,6 +616,8 @@ int UI_VgPages_FeederCount(int feederID)
 		return uiVgPages.selL >= 0 ? UI_VGPERMS : 0;
 	case FEEDER_VG_ADMLVLADMINS:
 		return uiVgPages.numAdm;
+	case FEEDER_VG_ADMMAPS:
+		return UI_VgMaps_FeederCount();
 	default:
 		return -1;
 	}
@@ -623,6 +625,10 @@ int UI_VgPages_FeederCount(int feederID)
 
 const char *UI_VgPages_FeederItemText(int feederID, int index, int column)
 {
+	if (feederID == FEEDER_VG_ADMMAPS)
+	{
+		return UI_VgMaps_FeederItemText(index, column);
+	}
 	if (feederID == FEEDER_VG_ADMBANNERS)
 	{
 		const uiVgBanner_t *b;
@@ -721,6 +727,9 @@ qboolean UI_VgPages_FeederSelection(int feederID, int index)
 	case FEEDER_VG_ADMLVLADMINS:
 		uiVgPages.selAdm = index;
 		return qtrue;
+	case FEEDER_VG_ADMMAPS:
+		UI_VgMaps_FeederSelection(index);
+		return qtrue;
 	default:
 		return qfalse;
 	}
@@ -764,6 +773,11 @@ qboolean UI_VgPages_Open(const char *which)
 		 * server). */
 		UI_VgAdmin_SendLine("vgadm_banners");
 		UI_VgAdmin_OpenByName("vg_adminbanners");
+		return qtrue;
+	}
+	if (!Q_stricmp(which, "maps"))
+	{
+		UI_VgMaps_Open();
 		return qtrue;
 	}
 	if (!Q_stricmp(which, "levels"))
@@ -1051,7 +1065,7 @@ static qboolean UI_VgPages_LevelScript(const char *action)
 
 qboolean UI_VgPages_Script(const char *action)
 {
-	return UI_VgPages_BannerScript(action) || UI_VgPages_LevelScript(action);
+	return UI_VgPages_BannerScript(action) || UI_VgPages_LevelScript(action) || UI_VgMaps_Script(action);
 }
 
 void UI_VgPages_Init(void)

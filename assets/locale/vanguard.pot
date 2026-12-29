@@ -661,7 +661,7 @@ msgid "^3!readconfig:^7 {1} levels, {2} admins, {3} bans, {4} mutes, {5} warning
 msgstr ""
 
 #. vg_Tr
-#: src/game/g_vg_admin_bot.c src/game/g_vg_fun_hns.c src/game/g_vg_funmods.c src/game/g_vg_lua.c src/game/g_vg_mode_blueprint.c src/game/g_vg_mode_duel.c src/game/g_vg_mode_freezetag.c src/game/g_vg_mode_gungame.c src/game/g_vg_mode_lms.c src/game/g_vg_mode_oitc.c src/game/g_vg_mode_trickjump.c src/game/g_vg_mode_zombie.c src/ui/ui_vg_admin.c src/ui/ui_vg_admin_pages.c
+#: src/game/g_vg_admin_bot.c src/game/g_vg_fun_hns.c src/game/g_vg_funmods.c src/game/g_vg_lua.c src/game/g_vg_mode_blueprint.c src/game/g_vg_mode_duel.c src/game/g_vg_mode_freezetag.c src/game/g_vg_mode_gungame.c src/game/g_vg_mode_lms.c src/game/g_vg_mode_oitc.c src/game/g_vg_mode_trickjump.c src/game/g_vg_mode_zombie.c src/ui/ui_vg_admin.c src/ui/ui_vg_admin_maps.c src/ui/ui_vg_admin_pages.c
 msgid "off"
 msgstr ""
 
@@ -1558,6 +1558,16 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_admin_cmds.c
 msgid "the best players of this server on a map"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
+msgid "which maps are played: switch them on and off, by date, always in the map vote"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_cmds.c
+msgid "say whether you like this map, or see what the others think"
 msgstr ""
 
 #. vg_Tr
@@ -5156,6 +5166,106 @@ msgid "{1} (Lua, {2}): round {3}, phase {4}, round wins Axis {5} / Allies {6}"
 msgstr ""
 
 #. vg_Tr
+#: src/game/g_vg_maps.c
+msgid "^3!rate:^7 maps are not rated on this server (vg_maps, vg_maps_rate)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_maps.c
+msgid "^3!rate:^7 only a player with an ET key can rate"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_maps.c
+msgid "^3usage:^7 !rate <good|bad>"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_maps.c
+msgid "^3!rate:^7 nobody has rated {1} yet: !rate good or !rate bad"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_maps.c
+msgid "^3!rate:^7 {1}: ^2{2} percent^7 like it ({3} ratings)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_maps.c
+msgid "^3!maps:^7 there is no map {1} here"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_maps.c
+msgid "^3!maps:^7 changed, but the file could not be written (see the server console)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_maps.c
+msgid "^3!maps:^7 {1} changes saved, {2} of {3} maps are played now"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_maps.c
+msgid "^3!maps:^7 fewer than two maps are left: the server goes on with the order of its config"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_maps.c
+msgid "^3usage:^7 !maps date <map> <from> <until> or !maps date <map> always"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_maps.c
+msgid "  12-01 01-06 = every year, 2026-12-01 2027-01-06 = once"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_maps.c
+msgid "^3!maps:^7 {1} is played from {2} to {3}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_maps.c
+msgid "^3!maps:^7 {1} is played all year"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_maps.c
+msgid "^3usage:^7 !maps [rotation|rate] <on|off>"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_maps.c
+msgid "^3!maps:^7 {1} is now {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_maps.c
+msgid "^3!maps:^7 off on this server, switch it on with !maps on"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_maps.c
+msgid "^3!maps:^7 {1} of {2} maps are played now, next: {3}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_maps.c
+msgid "^3usage:^7 !maps <enable|disable|pin|unpin> <maps>, !maps date <map> <from> <until>, !maps [rotation|rate] <on|off>, !maps write"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_maps.c
+msgid "^3!maps:^7 {1} was written to the mod folder of the server"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_maps.c
+msgid "^3!maps:^7 the file could not be written (see the server console)"
+msgstr ""
+
+#. vg_Tr
 #: src/game/g_vg_mode.c
 msgid "^3{1}:^7 {2} win the map, round wins {3} : {4}"
 msgstr ""
@@ -6921,6 +7031,11 @@ msgid "stamina recharge x{1}"
 msgstr ""
 
 #. vg_Tr
+#: src/game/g_vote.c
+msgid "^3This map is switched off on this server."
+msgstr ""
+
+#. vg_Tr
 #: src/game/g_weapon.c
 msgid "Only the engineer who planted this mine can defuse it"
 msgstr ""
@@ -7130,7 +7245,7 @@ msgstr ""
 msgid "OPEN"
 msgstr ""
 
-#: etmain/ui/ingame_vote.menu etmain/ui/ingame_vote_map.menu etmain/ui/vg_shell.h
+#: etmain/ui/ingame_vote.menu etmain/ui/ingame_vote_map.menu etmain/ui/vg_adminmaps.menu etmain/ui/vg_adminpage.h etmain/ui/vg_shell.h
 msgid "MAPS"
 msgstr ""
 
@@ -10462,7 +10577,7 @@ msgstr ""
 msgid "!mode dm: Deathmatch - everybody against everybody, who reaches the target first wins the map"
 msgstr ""
 
-#: etmain/ui/vg_adminlevels.menu etmain/ui/vg_adminpage.h etmain/ui/vg_adminpanel.menu
+#: etmain/ui/vg_adminlevels.menu etmain/ui/vg_adminmaps.menu etmain/ui/vg_adminpage.h etmain/ui/vg_adminpanel.menu
 msgid "Not allowed at your admin level"
 msgstr ""
 
@@ -10596,6 +10711,150 @@ msgstr ""
 
 #: etmain/ui/vg_adminlevels.menu
 msgid "Changes are checked by the server: only levels below your own, and no permission your level lacks. The top level and level 0 cannot be deleted."
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "SWITCH"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "ADMIN ^1//^9 MAPS"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "Search:"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "Only maps with this in their name"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "Played"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "Last played"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "Pl."
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "Good"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "When"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "Pin"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "SWITCH ^_ON / OFF"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "Play the selected map or not (also double-click; hotkey O) - SAVE sends it. The file stays on the server"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "^_PIN IN MAP VOTE"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "Always offer the selected map in the map vote (hotkey P) - SAVE sends it"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "^_SAVE"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "!maps set: send everything marked in yellow (hotkey S)"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "[x] played   [ ] off, the file stays   yellow = not saved   Pin = always in the vote"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "PLAY IT ONLY"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "From:"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "12-01, 01.12. or Dec 01 = every year; 2026-12-01 = only once"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "Until:"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "The last day, for example 01-06; may be in the next year"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "SET DATE"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "!maps date: the map comes and goes by itself"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "ALL YEAR"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "!maps date always: no days, it is always played"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "12-01 to 01-06 = every year. With the year = once."
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "THIS SERVER"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "Map list:"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "vg_maps: numbers, maplist.txt, and only the maps switched on here in the map vote"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "Own order:"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "vg_maps_rotation: next is the map that has waited longest, not the order of the server config"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "Rating:"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "vg_maps_rate: ask the players in warmup whether they like the map"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "WRITE maplist.txt"
+msgstr ""
+
+#: etmain/ui/vg_adminmaps.menu
+msgid "!maps write: the list as a text file in the mod folder (also written after every map)"
 msgstr ""
 
 #: etmain/ui/vg_adminpage.h
@@ -11922,6 +12181,35 @@ msgstr ""
 msgid "no duel was finished on this map"
 msgstr ""
 
+#: src/cgame/cg_vg_extras.c
+msgid "Type !rate good or !rate bad"
+msgstr ""
+
+#, c-format
+#: src/cgame/cg_vg_extras.c
+msgid "Press '%s' for GOOD, or '%s' for BAD"
+msgstr ""
+
+#: src/cgame/cg_vg_extras.c
+msgid "You like it. Thank you!"
+msgstr ""
+
+#: src/cgame/cg_vg_extras.c
+msgid "You do not like it. Thank you!"
+msgstr ""
+
+#: src/cgame/cg_vg_extras.c
+msgid "Do you like this map?"
+msgstr ""
+
+#: src/cgame/cg_vg_extras.c
+msgid "GOOD"
+msgstr ""
+
+#: src/cgame/cg_vg_extras.c
+msgid "BAD"
+msgstr ""
+
 #, c-format
 #: src/cgame/cg_vg_extras.c
 msgid "Ammo: %d / %d"
@@ -12661,12 +12949,134 @@ msgstr ""
 msgid "Select a ban first."
 msgstr ""
 
-#: src/ui/ui_vg_admin.c
+#: src/ui/ui_vg_admin.c src/ui/ui_vg_admin_maps.c
 msgid "Select a map first."
 msgstr ""
 
 #: src/ui/ui_vg_admin.c src/ui/ui_vg_admin_pages.c
 msgid "Type the new name first."
+msgstr ""
+
+#: src/ui/ui_vg_admin_maps.c
+msgid "Jan"
+msgstr ""
+
+#: src/ui/ui_vg_admin_maps.c
+msgid "Feb"
+msgstr ""
+
+#: src/ui/ui_vg_admin_maps.c
+msgid "Mar"
+msgstr ""
+
+#: src/ui/ui_vg_admin_maps.c
+msgid "Apr"
+msgstr ""
+
+#: src/ui/ui_vg_admin_maps.c
+msgid "May"
+msgstr ""
+
+#: src/ui/ui_vg_admin_maps.c
+msgid "Jun"
+msgstr ""
+
+#: src/ui/ui_vg_admin_maps.c
+msgid "Jul"
+msgstr ""
+
+#: src/ui/ui_vg_admin_maps.c
+msgid "Aug"
+msgstr ""
+
+#: src/ui/ui_vg_admin_maps.c
+msgid "Sep"
+msgstr ""
+
+#: src/ui/ui_vg_admin_maps.c
+msgid "Oct"
+msgstr ""
+
+#: src/ui/ui_vg_admin_maps.c
+msgid "Nov"
+msgstr ""
+
+#: src/ui/ui_vg_admin_maps.c
+msgid "Dec"
+msgstr ""
+
+#: src/ui/ui_vg_admin_maps.c
+msgid "The map list is off on this server: switch it on at the right."
+msgstr ""
+
+#, c-format
+#: src/ui/ui_vg_admin_maps.c
+msgid "%d maps, %d on - ^3%d not saved yet"
+msgstr ""
+
+#, c-format
+#: src/ui/ui_vg_admin_maps.c
+msgid "%d maps, %d on, next: %s"
+msgstr ""
+
+#: src/ui/ui_vg_admin_maps.c
+msgid "^2ON"
+msgstr ""
+
+#: src/ui/ui_vg_admin_maps.c
+msgid "^1OFF"
+msgstr ""
+
+#: src/ui/ui_vg_admin_maps.c
+msgid "Select a map on the left"
+msgstr ""
+
+#: src/ui/ui_vg_admin_maps.c
+msgid "Good: nobody has rated it yet"
+msgstr ""
+
+#, c-format
+#: src/ui/ui_vg_admin_maps.c
+msgid "Good: ^3%d%%^* (%d of %d ratings)"
+msgstr ""
+
+#, c-format
+#: src/ui/ui_vg_admin_maps.c
+msgid "Played: %d times"
+msgstr ""
+
+#, c-format
+#: src/ui/ui_vg_admin_maps.c
+msgid "Last played: %s"
+msgstr ""
+
+#: src/ui/ui_vg_admin_maps.c
+msgid "never"
+msgstr ""
+
+#, c-format
+#: src/ui/ui_vg_admin_maps.c
+msgid "Average players: %d"
+msgstr ""
+
+#: src/ui/ui_vg_admin_maps.c
+msgid "always"
+msgstr ""
+
+#: src/ui/ui_vg_admin_maps.c
+msgid "Nothing to save: switch a map on or off first."
+msgstr ""
+
+#: src/ui/ui_vg_admin_maps.c
+msgid "That were many maps: wait ten seconds and press SAVE again for the rest."
+msgstr ""
+
+#: src/ui/ui_vg_admin_maps.c
+msgid "Type both days like 12-01, 01.12. or Dec 01 (every year), or with the year (once)."
+msgstr ""
+
+#: src/ui/ui_vg_admin_maps.c
+msgid "Asking the server for its maps ..."
 msgstr ""
 
 #: src/ui/ui_vg_admin_pages.c

@@ -36,6 +36,9 @@ void CG_VG_Extras_Clear(void);
 void CG_VG_Extras_Init(void);
 /** @brief qtrue when the server command was one of ours. */
 qboolean CG_VG_Extras_ServerCommand(const char *cmd);
+
+/** @brief "Do you like this map?" in warmup (vg_maps_rate), NULL = not now. */
+const char *CG_VG_Extras_RateText(const char *yes, const char *no);
 void CG_VG_Extras_Draw2D(void);
 
 /* The server's own menu (vg_servermenu.cfg on the server) */

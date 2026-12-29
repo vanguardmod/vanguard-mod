@@ -30,6 +30,7 @@
  */
 
 #include "g_vg_admin_local.h"
+#include "g_vg_maps.h"
 
 /* GUI lines per client and server frame. 4 x 20 frames = 80 lines per
  * second: a full list (33 lines) arrives within half a second, and the
@@ -44,6 +45,7 @@
 typedef struct
 {
 	int bnrNext;     /* -1 header, >= 0 row, IDLE                     */
+	int mapNext;     /* same for the maps                             */
 	int lvlNext;     /* same for the levels list                      */
 	int admLevel;    /* admin list: level and page being sent         */
 	int admPage;
@@ -70,6 +72,7 @@ void vg_AdminGui_Reset(int slot)
 	if (slot >= 0 && slot < MAX_CLIENTS)
 	{
 		vg_admgui[slot].bnrNext = VG_ADMGUI_IDLE;
+		vg_admgui[slot].mapNext = VG_ADMGUI_IDLE;
 		vg_admgui[slot].lvlNext = VG_ADMGUI_IDLE;
 		vg_admgui[slot].admNext = VG_ADMGUI_IDLE;
 		vg_admgui[slot].nextLvlReq = 0;
@@ -109,6 +112,14 @@ void vg_AdminGui_QueueBanners(int slot)
 		/* Restart from the header: a list already being sent is
 		 * replaced by the current one. */
 		vg_admgui[slot].bnrNext = -1;
+	}
+}
+
+void vg_AdminGui_QueueMaps(int slot)
+{
+	if (slot >= 0 && slot < MAX_CLIENTS)
+	{
+		vg_admgui[slot].mapNext = -1;
 	}
 }
 
@@ -213,7 +224,7 @@ void vg_AdminGui_Frame(void)
 		vg_admgui_slot_t *g = &vg_admgui[slot];
 		int              budget = VG_ADMGUI_PER_FRAME;
 
-		if (g->bnrNext == VG_ADMGUI_IDLE && g->lvlNext == VG_ADMGUI_IDLE && g->admNext == VG_ADMGUI_IDLE
+		if (g->bnrNext == VG_ADMGUI_IDLE && g->mapNext == VG_ADMGUI_IDLE && g->lvlNext == VG_ADMGUI_IDLE && g->admNext == VG_ADMGUI_IDLE
 		    && g->pendAdmLevel == VG_ADMGUI_IDLE)
 		{
 			continue;
@@ -222,6 +233,16 @@ void vg_AdminGui_Frame(void)
 		{
 			vg_AdminGui_Reset(slot);
 			continue;
+		}
+		/* One line per two frames: with a dozen maps in it, a line is far
+		 * longer than the others. A thousand maps take some ten seconds. */
+		if (g->mapNext != VG_ADMGUI_IDLE && (level.framenum & 1))
+		{
+			g->mapNext = vg_Maps_GuiSend(slot, g->mapNext);
+			if (g->mapNext < 0)
+			{
+				g->mapNext = VG_ADMGUI_IDLE;
+			}
 		}
 		while (budget > 0 && g->bnrNext != VG_ADMGUI_IDLE)
 		{

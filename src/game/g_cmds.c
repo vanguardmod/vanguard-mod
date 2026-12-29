@@ -38,6 +38,7 @@
 #include "g_vanguard.h"         /* VanguardMod: fun-mode shove + body dragging (g_vg_funmods.c), vg_Admin_* chat/console hooks */
 #include "g_vg_rules.h"   /* VanguardMod: small play rules */
 #include "g_vg_house.h"   /* VanguardMod: house rules of a server */
+#include "g_vg_maps.h"    /* VanguardMod: which maps are played */
 #include "g_vg_fun_hns.h"       /* VanguardMod: Hide 'n Seek team requests (v0.16.0) */
 #include "g_vg_mode.h"            /* VanguardMod v0.18.0: game-mode framework, forwards to Hide 'n Seek & later modes */
 
@@ -3974,6 +3975,12 @@ void Cmd_Vote_f(gentity_t *ent, unsigned int dwCommand, int value)
 
 	if (!level.voteInfo.voteTime)
 	{
+		/* VanguardMod: the vote keys rate the map in warmup (vg_maps_rate). */
+		trap_Argv(1, msg, sizeof(msg));
+		if (vg_Maps_VoteKey(ent, tolower(msg[0]) == 'y' || msg[0] == '1' ? qtrue : qfalse))
+		{
+			return;
+		}
 		trap_SendServerCommand(ent - g_entities, "print \"No vote in progress.\n\"");
 		return;
 	}

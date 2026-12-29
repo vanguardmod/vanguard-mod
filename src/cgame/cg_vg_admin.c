@@ -43,6 +43,7 @@
 #include "cg_vg_admin.h"
 #include "../game/bg_vg_admin_proto.h"
 #include "../game/bg_vg_i18n.h"   /* vg_TrDecode: panel texts in the player's language */
+#include "../game/bg_vg_maps.h"       /* vgadm_mapr: rows of the MAPS page */
 #include "../game/bg_vg_funwar.h"     /* vgadm_war: war table / !insanity table sizes */
 
 /* At most this many lines of one vgadm_out chunk reach the panel. A
@@ -518,6 +519,44 @@ static void CG_VgAdmin_LevelAdmin(void)
 	trap_SendConsoleCommand(va("vgadm_ui_lvla %d %s %d %s\n", lvl, sid, slot, nm));
 }
 
+/* vgadm_maph <on> <rotation> <rate> <count> <today> <next> */
+static void CG_VgAdmin_MapsHdr(void)
+{
+	char next[VG_MAPS_NAME];
+
+	Q_strncpyz(next, CG_Argv(6), sizeof(next));
+	/* Numbers are rebuilt, the name is checked: nothing of a hostile
+	 * server's text reaches the console. */
+	trap_SendConsoleCommand(va("vgadm_ui_maph %d %d %d %d %d %s\n", Q_atoi(CG_Argv(1)) ? 1 : 0, Q_atoi(CG_Argv(2)) ? 1 : 0,
+	                           Q_atoi(CG_Argv(3)) ? 1 : 0, Com_Clamp(0, VG_MAPS_MAX, Q_atoi(CG_Argv(4))), Q_atoi(CG_Argv(5)),
+	                           vg_Maps_ValidName(next) ? next : "-"));
+}
+
+/* vgadm_mapr <first> <row> ... */
+static void CG_VgAdmin_Maps(void)
+{
+	char out[MAX_STRING_CHARS], text[VG_MAPS_ROW];
+	int  i, argc = trap_Argc();
+
+	Com_sprintf(out, sizeof(out), "vgadm_ui_mapr %d", Q_atoi(CG_Argv(1)));
+	for (i = 2; i < argc; i++)
+	{
+		vg_map_t m;
+
+		Q_strncpyz(text, CG_Argv(i), sizeof(text));
+		/* Unlike the player list, one bad row ends the line: the rows are
+		 * counted, a gap would shift all the others. */
+		if (!vg_Maps_ParseRow(text, &m) || strlen(out) + strlen(text) + 3 > sizeof(out))
+		{
+			break;
+		}
+		Q_strcat(out, sizeof(out), " ");
+		Q_strcat(out, sizeof(out), text);
+	}
+	Q_strcat(out, sizeof(out), "\n");
+	trap_SendConsoleCommand(out);
+}
+
 qboolean CG_VgAdmin_ServerCommand(const char *cmd)
 {
 	/* Both names start with "vgadm_": one cheap test first, so the
@@ -600,6 +639,17 @@ qboolean CG_VgAdmin_ServerCommand(const char *cmd)
 	if (!Q_stricmp(cmd, "vgadm_lvla"))
 	{
 		CG_VgAdmin_LevelAdmin();
+		return qtrue;
+	}
+	/* MAPS page */
+	if (!Q_stricmp(cmd, "vgadm_maph"))
+	{
+		CG_VgAdmin_MapsHdr();
+		return qtrue;
+	}
+	if (!Q_stricmp(cmd, "vgadm_mapr"))
+	{
+		CG_VgAdmin_Maps();
 		return qtrue;
 	}
 	return qfalse;

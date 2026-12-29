@@ -122,6 +122,8 @@
 	// v0.16.0: BANNERS page (!banner) and LEVELS page (!level, !setlevel)
 	loadMenu { "ui/vg_adminbanners.menu" }
 	loadMenu { "ui/vg_adminlevels.menu" }
+	// MAPS page (vg_maps, !maps)
+	loadMenu { "ui/vg_adminmaps.menu" }
 	loadMenu { "ui/ingame_disconnect.menu" }
 	loadMenu { "ui/ingame_messagemode.menu" }
 	loadMenu { "ui/ingame_tapout.menu" }

@@ -59,6 +59,9 @@ typedef enum
 	VG_HS_VOTE_TEAMS,
 	VG_HS_VOTE_CUSTOM,
 	VG_HS_MAPVOTE_INCLUDE,
+	VG_HS_MAPS,                 /* g_vg_maps.c reads these three itself */
+	VG_HS_MAPS_ROTATION,
+	VG_HS_MAPS_RATE,
 	VG_HS_PLAYERCFG,
 	VG_HS_PLAYERCFG_BOTS,
 	VG_HS_INACTIVE_FOLLOW,

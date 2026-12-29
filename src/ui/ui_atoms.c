@@ -236,6 +236,9 @@ static uiConsoleCommand_t commands[] =
 	{ "vgadm_ui_lvl",   UI_VgPages_Lvl_f        },
 	{ "vgadm_ui_lvlah", UI_VgPages_Lvlah_f      },
 	{ "vgadm_ui_lvla",  UI_VgPages_Lvla_f       },
+	/* MAPS page (ui_vg_admin_maps.c) */
+	{ "vgadm_ui_maph",  UI_VgMaps_Header_f      },
+	{ "vgadm_ui_mapr",  UI_VgMaps_Rows_f        },
 	/* v0.13.0 FUN panel: may the admin fun commands run here at all
 	 * (vg_fun_tyranny, vg_fun_tyranny_all)? From cgame (vgadm_fun). */
 	{ "vgadm_ui_fun",  UI_VgAdmin_Fun_f         },

@@ -981,6 +981,7 @@ saves its settings to `omni-bot.cfg`).
 | `balance` | `!bot balance <on\|off>` | Omni-bot moves bots to keep the teams even |
 | `versus` | `!bot versus <axis\|allies> [1..10]`, `!bot versus off` (`vs`) | humans vs bots: all bots on one team, the humans on the other, `n` bots per human (default 3) |
 | `freeze` | `!bot freeze [0-7\|off\|on\|targets\|statues]`, `!bot freeze move\|fire\|turn [on\|off]` | v0.25.0, **test / practice**: bots stop moving, shooting and / or turning (cvar `vg_bot_freeze`, see [Bot freeze](#bot-freeze-v0250-test--practice)). Alone: shows the state (not logged) |
+| `limit` | `!bot limit`, `!bot limit <class\|weapon> <n\|off>`, `!bot limit off` | how many bots of a team may play a class or carry a weapon, see [Bot limits](#bot-limits). Alone: shows the limits (not logged) |
 
 **Security.** Only the subcommands above exist; anything else is
 "unknown subcommand" plus the usage, and nothing reaches the server
@@ -1032,6 +1033,44 @@ takes that line out of the console and `vg_Admin_BotParseState`
 accepts exactly eight integers. The server reads it every 2 s and
 0.3 s after every change, keeps the bot and human counts itself, and
 pushes `vgadm_bot` to panel clients only when something changed.
+
+### Bot limits
+
+Keep classes and weapons free for the players: **per team and for bots
+only**. Players are never limited by these settings (that is what
+`team_maxPanzers` and its relatives do, and they count bots and players
+together).
+
+| Cvar | Word for `!bot limit` | Limits |
+|------|-----------------------|--------|
+| `vg_bot_max_soldier`, `_medic`, `_engineer`, `_fieldops`, `_covertops` | `soldier`, `medic`, `engineer`, `fieldops`, `covertops` | bots playing the class |
+| `vg_bot_max_panzer` | `panzer` | Panzerfaust / Bazooka |
+| `vg_bot_max_flamer` | `flamer` | flamethrower |
+| `vg_bot_max_mg` | `mg` | MG 42 / Browning |
+| `vg_bot_max_mortar` | `mortar` | mortar |
+| `vg_bot_max_riflegrenade` | `riflegrenade` | the engineer's rifle with grenades |
+| `vg_bot_max_sniper` | `sniper` | scoped K43 / Garand |
+| `vg_bot_max_fg42` | `fg42` | FG42 |
+
+`-1` = no limit (default, everything as without this feature), `0` =
+never, `n` = at most n bots of a team. Values above 32 count as 32.
+
+- **In the game:** admin menu, BOTS, BOT LIMITS (permission `bot`), or
+  `!bot limit soldier 1`, `!bot limit panzer 0`, `!bot limit off`.
+- **A refused bot** gets another class with room (the one with the fewest
+  bots, at a tie the engineer) or the submachine gun of its class. If
+  there are more bots than places, no bot is left out: the class that is
+  exceeded least takes it, never one with limit 0 (unless all are 0).
+- **When:** from each bot's next spawn on; no bot is killed for a change.
+  The cvars are archived and stay for the next maps; a value in the
+  server config wins at the next server start.
+- A weapon that a bot picks up from the ground is not counted.
+- Fewer bots with more players is `!bot maxbots <n>`: Omni-bot fills up to
+  that many players, humans included.
+
+Code: `src/game/g_vg_botlimits.c` (hooks in `ClientSpawn` and the
+Omni-bot interface), decisions in `g_vg_botlimits_core.c`
+(`tests/botlimits`), page `etmain/ui/vg_adminbotlimits.menu`.
 
 ### Bot freeze (v0.25.0, test / practice)
 

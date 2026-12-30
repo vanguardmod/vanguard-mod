@@ -740,6 +740,13 @@ jobs:
           set -euo pipefail
           tests/pause/run_tests.sh
 
+      - name: Bot limit tests (vg_bot_max_*, class and weapon limits for bots)
+        run: |
+          # The decisions in the SDK-free src/game/g_vg_botlimits_core.c.
+          # Design: docs/ADMIN.md, "Bot limits".
+          set -euo pipefail
+          tests/botlimits/run_tests.sh
+
       - name: Bot freeze tests (vg_bot_freeze bits, bots only, released buttons, frozen view, turned movement)
         run: |
           # Bot freeze (v0.25.0-dev4, a test / practice switch): every

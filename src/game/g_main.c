@@ -69,6 +69,7 @@
 #include "g_vg_fun_tripmine.h"   /* VanguardMod v0.15.0: trip mine hint + pause */
 #include "g_vg_fun_hns.h"        /* VanguardMod v0.16.0: Hide 'n Seek rounds, blind seekers, timelimit */
 #include "g_vg_mode.h"            /* VanguardMod v0.18.0: game-mode framework, forwards to Hide 'n Seek & later modes */
+#include "g_vg_botlimits.h"       /* VanguardMod: class and weapon limits for bots (vg_bot_max_*) */
 #include "g_vg_botfreeze.h"       /* VanguardMod v0.25.0-dev4: bot freeze (vg_bot_freeze), test / practice */
 #include "bg_vg_i18n.h"          /* VanguardMod: vg_Tr, vote results in the player's language */
 
@@ -2170,6 +2171,9 @@ void G_InitGame(int levelTime, int randomSeed, int restart, int etLegacyServer, 
 	 * now (still on from the last map = one server log line, no new
 	 * announcement). After the cvars are registered above. */
 	vg_BotFreeze_Init();
+
+	/* VanguardMod: limits for the bots' classes and weapons. */
+	vg_BotLimits_Init();
 
 	/* VanguardMod: admin system (docs/ADMIN.md). Loads the levels file
 	 * and the admin database. Must run before the engine calls

@@ -240,6 +240,8 @@ void vg_Admin_FormatDate(int t, char *out, int size);
 
 /** @brief The !bot command handler (entry in vg_admin_modCmds). */
 void vg_admin_cmdBot(vg_admin_ctx_t *ctx);
+/** @brief Client command "vgadm_botlim": the values of the BOT LIMITS page. */
+void vg_AdminBot_LimitsRequest(gentity_t *ent);
 
 /**
  * @brief Send "vgadm_bot ..." (the BOTS panel's state, see

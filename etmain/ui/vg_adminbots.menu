@@ -126,6 +126,8 @@ menuDef {
 	BOTSTAT(1, _("AXIS / ALLIES"), "ui_vg_admbot_nteams")
 	BOTSTAT(2, _("HUMAN PLAYERS"), "ui_vg_admbot_nhumans")
 	BOTSTAT(3, _("SLOTS"), "ui_vg_admbot_nslots")
+	// Class and weapon limits have a page of their own (vg_adminbotlimits).
+	VGBOTBTN("vgBotLimits", VG_CX+VG_CW*.68, 145, VG_CW*.32-10, _("BOT LIMITS ..."), uiScript vgAdmin botlimitsopen, _("How many bots of a team may play a class or carry a weapon"))
 	itemDef {
 		name		"vgBotSt1"
 		rect		$evalfloat(VG_CX+10) 145 $evalfloat(VG_CW-20) 14

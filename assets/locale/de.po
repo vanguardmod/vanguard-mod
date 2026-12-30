@@ -10335,3 +10335,144 @@ msgstr "GUT"
 
 msgid "BAD"
 msgstr "SCHLECHT"
+
+msgid "rifle grenades"
+msgstr "Gewehrgranaten"
+
+msgid "sniper rifle"
+msgstr "Scharfschützengewehr"
+
+msgid "^3!bot:^7 bots per team, {1}: {2}"
+msgstr "^3!bot:^7 Bots je Team, {1}: {2}"
+
+msgid "^3!bot:^7 no class or weapon limits for bots"
+msgstr "^3!bot:^7 keine Klassen- oder Waffen-Grenzen für Bots"
+
+msgid "^3bot:^7 bots per team, {1}: {2} (by {3}^7)"
+msgstr "^3bot:^7 Bots je Team, {1}: {2} (von {3}^7)"
+
+msgid "^3bot:^7 no more class and weapon limits for bots (by {1}^7)"
+msgstr "^3bot:^7 keine Klassen- und Waffen-Grenzen mehr für Bots (von {1}^7)"
+
+msgid "^3bot:^7 class and weapon limits for bots changed by {1}^7"
+msgstr "^3bot:^7 Klassen- und Waffen-Grenzen für Bots geändert von {1}^7"
+
+msgid "^3!bot:^7 the limits apply from each bot's next spawn on"
+msgstr "^3!bot:^7 die Grenzen gelten ab dem nächsten Spawn jedes Bots"
+
+msgid "^3usage:^7 !bot limit [<class|weapon> <n|off>]   !bot limit off   weapons: panzer flamer mg mortar riflegrenade sniper fg42"
+msgstr "^3Benutzung:^7 !bot limit [<class|weapon> <n|off>]   !bot limit off   Waffen: panzer flamer mg mortar riflegrenade sniper fg42"
+
+msgid "^3!bot:^7 unknown class or weapon '{1}'"
+msgstr "^3!bot:^7 unbekannte Klasse oder Waffe '{1}'"
+
+msgid "No limit"
+msgstr "Keine Grenze"
+
+msgid "ADMIN ^1//^9 BOT LIMITS"
+msgstr "ADMIN ^1//^9 BOT-GRENZEN"
+
+msgid "BOT LIMITS"
+msgstr "BOT-GRENZEN"
+
+msgid "BOTS PER TEAM: CLASSES"
+msgstr "BOTS JE TEAM: KLASSEN"
+
+msgid "BOTS PER TEAM: WEAPONS"
+msgstr "BOTS JE TEAM: WAFFEN"
+
+msgid "Soldier:"
+msgstr "Soldat:"
+
+msgid "Medic:"
+msgstr "Sanitäter:"
+
+msgid "Engineer:"
+msgstr "Pionier:"
+
+msgid "Field Ops:"
+msgstr "Field Ops:"
+
+msgid "Covert Ops:"
+msgstr "Covert Ops:"
+
+msgid "Panzerfaust:"
+msgstr "Panzerfaust:"
+
+msgid "Flamethrower:"
+msgstr "Flammenwerfer:"
+
+msgid "Machine gun:"
+msgstr "Maschinengewehr:"
+
+msgid "Mortar:"
+msgstr "Mörser:"
+
+msgid "Rifle grenades:"
+msgstr "Gewehrgranaten:"
+
+msgid "Sniper rifle:"
+msgstr "Scharfschützengewehr:"
+
+msgid "FG42:"
+msgstr "FG42:"
+
+msgid "Apply all limits of this page"
+msgstr "Alle Grenzen dieser Seite übernehmen"
+
+msgid "NO LIMITS"
+msgstr "KEINE GRENZEN"
+
+msgid "!bot limit off: bots choose freely again"
+msgstr "!bot limit off: Bots wählen wieder frei"
+
+msgid "BACK TO BOTS"
+msgstr "ZURÜCK ZU BOTS"
+
+msgid "Back to the BOTS page"
+msgstr "Zurück zur Seite BOTS"
+
+msgid "Only bots are limited, never players. A refused bot takes a submachine gun or a class with room. Limits apply from each bot's next spawn on and stay for the next maps."
+msgstr "Nur Bots werden begrenzt, nie Spieler. Ein abgelehnter Bot nimmt die Maschinenpistole oder eine Klasse mit Platz. Gilt ab dem nächsten Spawn jedes Bots, auch auf den nächsten Karten."
+
+msgid "BOT LIMITS ..."
+msgstr "BOT-GRENZEN ..."
+
+msgid "How many bots of a team may play a class or carry a weapon"
+msgstr "Wie viele Bots eines Teams eine Klasse spielen oder eine Waffe tragen dürfen"
+
+msgid "Bots of each team that may play this class (vg_bot_max_soldier)"
+msgstr "Bots je Team, die diese Klasse spielen dürfen (vg_bot_max_soldier)"
+
+msgid "Bots of each team that may play this class (vg_bot_max_medic)"
+msgstr "Bots je Team, die diese Klasse spielen dürfen (vg_bot_max_medic)"
+
+msgid "Bots of each team that may play this class (vg_bot_max_engineer)"
+msgstr "Bots je Team, die diese Klasse spielen dürfen (vg_bot_max_engineer)"
+
+msgid "Bots of each team that may play this class (vg_bot_max_fieldops)"
+msgstr "Bots je Team, die diese Klasse spielen dürfen (vg_bot_max_fieldops)"
+
+msgid "Bots of each team that may play this class (vg_bot_max_covertops)"
+msgstr "Bots je Team, die diese Klasse spielen dürfen (vg_bot_max_covertops)"
+
+msgid "Bots of each team that may carry this weapon (vg_bot_max_panzer)"
+msgstr "Bots je Team, die diese Waffe tragen dürfen (vg_bot_max_panzer)"
+
+msgid "Bots of each team that may carry this weapon (vg_bot_max_flamer)"
+msgstr "Bots je Team, die diese Waffe tragen dürfen (vg_bot_max_flamer)"
+
+msgid "Bots of each team that may carry this weapon (vg_bot_max_mg)"
+msgstr "Bots je Team, die diese Waffe tragen dürfen (vg_bot_max_mg)"
+
+msgid "Bots of each team that may carry this weapon (vg_bot_max_mortar)"
+msgstr "Bots je Team, die diese Waffe tragen dürfen (vg_bot_max_mortar)"
+
+msgid "Bots of each team that may carry this weapon (vg_bot_max_riflegrenade)"
+msgstr "Bots je Team, die diese Waffe tragen dürfen (vg_bot_max_riflegrenade)"
+
+msgid "Bots of each team that may carry this weapon (vg_bot_max_sniper)"
+msgstr "Bots je Team, die diese Waffe tragen dürfen (vg_bot_max_sniper)"
+
+msgid "Bots of each team that may carry this weapon (vg_bot_max_fg42)"
+msgstr "Bots je Team, die diese Waffe tragen dürfen (vg_bot_max_fg42)"

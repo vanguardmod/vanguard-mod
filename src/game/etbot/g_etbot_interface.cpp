@@ -87,6 +87,11 @@ int vg_Mode_HoldDown(gentity_t *ent, int why);
  * BotCommand below. Declared here, not via g_vg_botfreeze.h, like the
  * other VanguardMod hooks of this C++ file. */
 int vg_BotFreeze_BotCommand(gentity_t *bot, const char *cmd);
+/* VanguardMod (g_vg_botlimits.c, vg_bot_max_*): take back a class or
+ * weapon Omni-bot chose beyond a limit, before the bot kills itself for
+ * it. Both do nothing without a limit. */
+void vg_BotLimits_Choice(gentity_t *ent);
+qboolean vg_BotLimits_PickRefused(gentity_t *ent, int oldWeapon);
 /* VanguardMod game modes (g_vg_mode.c, framework hook botQuery; first
  * used by Blueprint, g_vg_mode_blueprint_bots.c): the running mode may
  * answer one of Omni-bot's state questions (VG_BOTQ_* in
@@ -2434,6 +2439,8 @@ public:
 				bot->client->sess.latchPlayerWeapon2 = _weaponBotToGame(_chooseSecWeap(bot, iBotClass, team));
 			}
 		}
+
+		vg_BotLimits_Choice(bot);   /* VanguardMod: vg_bot_max_* */
 
 		// commit suicide to ensure new class is used
 		// CS: wait until shortly before next spawn
@@ -5438,6 +5445,10 @@ public:
 					}
 					else
 					{
+						/* VanguardMod: for vg_BotLimits_PickRefused below */
+						const int      vgOldWeapon  = pEnt->client->sess.playerWeapon;
+						const qboolean vgOldSuicide = pEnt->client->sess.botSuicide;
+
 						//CS: /kill shortly before next spawn
 						if (!(pEnt->client->ps.pm_flags & PMF_LIMBO) && pEnt->client->sess.playerWeapon != _weaponBotToGame(pMsg->m_Selection))
 						{
@@ -5464,6 +5475,12 @@ public:
 						{
 							pEnt->client->sess.playerWeapon = _weaponBotToGame(pMsg->m_Selection);
 							pEnt->client->sess.latchPlayerWeapon = _weaponBotToGame(pMsg->m_Selection);
+						}
+
+						/* VanguardMod: vg_bot_max_*, no suicide for a refused weapon */
+						if (vg_BotLimits_PickRefused(pEnt, vgOldWeapon))
+						{
+							pEnt->client->sess.botSuicide = vgOldSuicide;
 						}
 					}
 

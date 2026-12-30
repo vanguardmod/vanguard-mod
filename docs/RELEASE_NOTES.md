@@ -212,6 +212,14 @@ mechanics, see `docs/RELEASE_PROCESS.md`.
   `vg_fun_throwknives_speed` is now the speed of a full throw, default
   1800 instead of 1500 (a saved value stays).
 
+- **Class and weapon limits for bots** (`vg_bot_max_soldier` ...
+  `vg_bot_max_fg42`, `!bot limit`, new BOT LIMITS page behind BOTS in the
+  admin menu): at most n bots of a team as soldier, with a Panzerfaust, with
+  rifle grenades and so on, so that these stay free for the players. Only
+  bots are limited. Off by default. See
+  [ADMIN.md](ADMIN.md#bot-limits). *Deutsch:* Grenzen für Klassen und Waffen
+  der Bots, damit zum Beispiel die Panzerfaust für die Spieler frei bleibt.
+
 - **Choose the maps of your server in the game** (`vg_maps`, new MAPS page of
   the admin menu, `!maps`): switch maps on and off without deleting them, let
   a Christmas map come and go by itself every year, keep a map always in the

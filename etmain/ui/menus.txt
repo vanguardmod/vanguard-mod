@@ -117,6 +117,8 @@
 	loadMenu { "ui/vg_adminfun.menu" }
 	// v0.14.0: BOTS panel (Omni-bot control, !bot)
 	loadMenu { "ui/vg_adminbots.menu" }
+	// BOT LIMITS page (vg_bot_max_*, !bot limit), opened from the BOTS page
+	loadMenu { "ui/vg_adminbotlimits.menu" }
 	// v0.25.0-dev4: BOT FREEZE page (vg_bot_freeze, test / practice)
 	loadMenu { "ui/vg_adminbotfreeze.menu" }
 	// v0.16.0: BANNERS page (!banner) and LEVELS page (!level, !setlevel)

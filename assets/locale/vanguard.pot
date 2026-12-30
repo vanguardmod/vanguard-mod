@@ -246,7 +246,7 @@ msgid "MP34"
 msgstr ""
 
 #. vg_Tr
-#: src/game/bg_vg_gungame.c
+#: src/game/bg_vg_gungame.c src/game/g_vg_admin_bot.c
 msgid "FG42"
 msgstr ""
 
@@ -281,7 +281,7 @@ msgid "Browning"
 msgstr ""
 
 #. vg_Tr
-#: src/game/bg_vg_gungame.c
+#: src/game/bg_vg_gungame.c src/game/g_vg_admin_bot.c
 msgid "Panzerfaust"
 msgstr ""
 
@@ -726,6 +726,76 @@ msgid "^3!bot:^7 bot freeze off: bots move and fight normally"
 msgstr ""
 
 #. vg_Tr
+#: src/game/g_vg_admin_bot.c src/game/g_vg_fun_warcmds.c
+msgid "no limit"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_bot.c src/ui/ui_vg_admin_maps.c
+msgid "never"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_bot.c src/game/g_vg_funmods.c src/cgame/cg_vg_juggernaut.c
+msgid "flamethrower"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_bot.c src/cgame/cg_vg_juggernaut.c
+msgid "machine gun"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_bot.c src/game/g_vg_funmods.c
+msgid "mortar"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_bot.c
+msgid "rifle grenades"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_bot.c
+msgid "sniper rifle"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_bot.c
+msgid "^3!bot:^7 bots per team, {1}: {2}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_bot.c
+msgid "^3!bot:^7 no class or weapon limits for bots"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_bot.c
+msgid "^3!bot:^7 {1} is outside {2}..{3}, using {4}"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_bot.c
+msgid "^3bot:^7 bots per team, {1}: {2} (by {3}^7)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_bot.c
+msgid "^3bot:^7 no more class and weapon limits for bots (by {1}^7)"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_bot.c
+msgid "^3bot:^7 class and weapon limits for bots changed by {1}^7"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_bot.c
+msgid "^3!bot:^7 the limits apply from each bot's next spawn on"
+msgstr ""
+
+#. vg_Tr
 #: src/game/g_vg_admin_bot.c
 msgid "^3!bot:^7 {1} bots (Axis {2}, Allies {3}), {4} human players, {5} slots"
 msgstr ""
@@ -777,7 +847,7 @@ msgstr ""
 
 #. vg_Tr
 #: src/game/g_vg_admin_bot.c
-msgid "^3!bot:^7 {1} is outside {2}..{3}, using {4}"
+msgid "^3usage:^7 !bot limit [<class|weapon> <n|off>]   !bot limit off   weapons: panzer flamer mg mortar riflegrenade sniper fg42"
 msgstr ""
 
 #. vg_Tr
@@ -803,6 +873,11 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_admin_bot.c
 msgid "^3!bot:^7 use on or off"
+msgstr ""
+
+#. vg_Tr
+#: src/game/g_vg_admin_bot.c
+msgid "^3!bot:^7 unknown class or weapon '{1}'"
 msgstr ""
 
 #. vg_Tr
@@ -4602,11 +4677,6 @@ msgstr ""
 
 #. vg_Tr
 #: src/game/g_vg_fun_warcmds.c
-msgid "no limit"
-msgstr ""
-
-#. vg_Tr
-#: src/game/g_vg_fun_warcmds.c
 msgid "{1} strikes per team and minute"
 msgstr ""
 
@@ -4706,11 +4776,6 @@ msgid "riflenade"
 msgstr ""
 
 #. vg_Tr
-#: src/game/g_vg_funmods.c src/cgame/cg_vg_juggernaut.c
-msgid "flamethrower"
-msgstr ""
-
-#. vg_Tr
 #: src/game/g_vg_funmods.c
 msgid "poison"
 msgstr ""
@@ -4728,11 +4793,6 @@ msgstr ""
 #. vg_Tr
 #: src/game/g_vg_funmods.c
 msgid "pliers"
-msgstr ""
-
-#. vg_Tr
-#: src/game/g_vg_funmods.c
-msgid "mortar"
 msgstr ""
 
 #. vg_Tr
@@ -9769,7 +9829,7 @@ msgstr ""
 msgid "Time between two banners (vg_banners_interval)"
 msgstr ""
 
-#: etmain/ui/vg_adminbanners.menu etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu etmain/ui/vg_adminlevels.menu
+#: etmain/ui/vg_adminbanners.menu etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbotlimits.menu etmain/ui/vg_adminbots.menu etmain/ui/vg_adminlevels.menu
 msgid "SET"
 msgstr ""
 
@@ -9797,7 +9857,7 @@ msgstr ""
 msgid "!banner order with the chosen value"
 msgstr ""
 
-#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbots.menu
+#: etmain/ui/vg_adminbotfreeze.menu etmain/ui/vg_adminbotlimits.menu etmain/ui/vg_adminbots.menu
 msgid "Not available: Omni-bot is off here, or not allowed at your level"
 msgstr ""
 
@@ -9973,12 +10033,160 @@ msgstr ""
 msgid "Test / practice: frozen bots still take damage, die and respawn frozen; humans are never affected. Every change is announced to all players and logged. Console: rcon set vg_bot_freeze 0-7."
 msgstr ""
 
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "No limit"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "ADMIN ^1//^9 BOT LIMITS"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "BOT LIMITS"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "BOTS PER TEAM: CLASSES"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Soldier:"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Bots of each team that may play this class (vg_bot_max_soldier)"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Medic:"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Bots of each team that may play this class (vg_bot_max_medic)"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Engineer:"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Bots of each team that may play this class (vg_bot_max_engineer)"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Field Ops:"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Bots of each team that may play this class (vg_bot_max_fieldops)"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Covert Ops:"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Bots of each team that may play this class (vg_bot_max_covertops)"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Apply all limits of this page"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "NO LIMITS"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "!bot limit off: bots choose freely again"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "BOTS PER TEAM: WEAPONS"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Panzerfaust:"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Bots of each team that may carry this weapon (vg_bot_max_panzer)"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Flamethrower:"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Bots of each team that may carry this weapon (vg_bot_max_flamer)"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Machine gun:"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Bots of each team that may carry this weapon (vg_bot_max_mg)"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Mortar:"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Bots of each team that may carry this weapon (vg_bot_max_mortar)"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Rifle grenades:"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Bots of each team that may carry this weapon (vg_bot_max_riflegrenade)"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Sniper rifle:"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Bots of each team that may carry this weapon (vg_bot_max_sniper)"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "FG42:"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Bots of each team that may carry this weapon (vg_bot_max_fg42)"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "BACK TO BOTS"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Back to the BOTS page"
+msgstr ""
+
+#: etmain/ui/vg_adminbotlimits.menu
+msgid "Only bots are limited, never players. A refused bot takes a submachine gun or a class with room. Limits apply from each bot's next spawn on and stay for the next maps."
+msgstr ""
+
 #: etmain/ui/vg_adminbots.menu
 msgid "ADMIN ^1//^9 BOTS"
 msgstr ""
 
 #: etmain/ui/vg_adminbots.menu
 msgid "SLOTS"
+msgstr ""
+
+#: etmain/ui/vg_adminbots.menu
+msgid "BOT LIMITS ..."
+msgstr ""
+
+#: etmain/ui/vg_adminbots.menu
+msgid "How many bots of a team may play a class or carry a weapon"
 msgstr ""
 
 #: etmain/ui/vg_adminbots.menu
@@ -12475,10 +12683,6 @@ msgid "standard loadout"
 msgstr ""
 
 #: src/cgame/cg_vg_juggernaut.c
-msgid "machine gun"
-msgstr ""
-
-#: src/cgame/cg_vg_juggernaut.c
 msgid "Venom gun"
 msgstr ""
 
@@ -13048,10 +13252,6 @@ msgstr ""
 #, c-format
 #: src/ui/ui_vg_admin_maps.c
 msgid "Last played: %s"
-msgstr ""
-
-#: src/ui/ui_vg_admin_maps.c
-msgid "never"
 msgstr ""
 
 #, c-format

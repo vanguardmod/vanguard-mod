@@ -2926,6 +2926,8 @@ static const vg_admin_botword_t vg_admin_botSubs[] =
 	{ "vs",           VG_BOT_VERSUS     },
 	/* v0.25.0-dev4: bot freeze (test / practice targets) */
 	{ "freeze",       VG_BOT_FREEZE     },
+	{ "limit",        VG_BOT_LIMIT      },
+	{ "limits",       VG_BOT_LIMIT      },
 	{ NULL,           0                 }
 };
 
@@ -3013,6 +3015,43 @@ static const vg_admin_botword_t vg_admin_botFreezeBits[] =
 	{ "turn",  4 },
 	{ "look",  4 },
 	{ NULL,    0 }
+};
+
+/* !bot limit: classes and weapons by the words players use. */
+static const vg_admin_botword_t vg_admin_botLimits[] =
+{
+	{ "soldier",      VG_BL_SOLDIER    },
+	{ "medic",        VG_BL_MEDIC      },
+	{ "engineer",     VG_BL_ENGINEER   },
+	{ "engi",         VG_BL_ENGINEER   },
+	{ "fieldops",     VG_BL_FIELDOPS   },
+	{ "fops",         VG_BL_FIELDOPS   },
+	{ "covertops",    VG_BL_COVERTOPS  },
+	{ "cvops",        VG_BL_COVERTOPS  },
+	{ "covie",        VG_BL_COVERTOPS  },
+	{ "panzer",       VG_BL_PANZER     },
+	{ "panzerfaust",  VG_BL_PANZER     },
+	{ "bazooka",      VG_BL_PANZER     },
+	{ "flamer",       VG_BL_FLAMER     },
+	{ "flamethrower", VG_BL_FLAMER     },
+	{ "mg",           VG_BL_MG         },
+	{ "mg42",         VG_BL_MG         },
+	{ "mortar",       VG_BL_MORTAR     },
+	{ "riflegrenade", VG_BL_RIFLE      },
+	{ "riflenade",    VG_BL_RIFLE      },
+	{ "rifle",        VG_BL_RIFLE      },
+	{ "sniper",       VG_BL_SNIPER     },
+	{ "fg42",         VG_BL_FG42       },
+	{ NULL,           0                }
+};
+
+/* "off" and -1 are no limit; 0 is a limit: never. "none" is left out, it
+ * could mean both. */
+static const vg_admin_botword_t vg_admin_botNoLimit[] =
+{
+	{ "off",   VG_BL_NOLIMIT },
+	{ "reset", VG_BL_NOLIMIT },
+	{ NULL,    0             }
 };
 
 /* Look a word up in a table: 0 and *value set, or -1. */
@@ -3229,6 +3268,60 @@ int vg_Admin_BotParse(const vg_admin_args_t *a, int first, int maxClients, vg_ad
 		}
 		break;
 
+	case VG_BOT_LIMIT:
+	{
+		int k;
+
+		r->cls = VG_BOT_LIMIT_SHOW;
+		if (i >= a->argc)
+		{
+			break;
+		}
+		if (vg_admin_botWord(vg_admin_botNoLimit, a->argv[i], &r->value) == 0)
+		{
+			r->cls = VG_BOT_LIMIT_ALL;
+			for (k = 0; k < VG_BL_COUNT; k++)
+			{
+				r->limits[k] = VG_BL_NOLIMIT;
+			}
+			i++;
+			break;
+		}
+		if (!vg_admin_stricmp(a->argv[i], "all"))
+		{
+			i++;
+			for (k = 0; k < VG_BL_COUNT; k++)
+			{
+				err = vg_admin_botNumber(a, i++, VG_BL_NOLIMIT, VG_BL_MAX, r);
+				if (err != VG_BOTERR_OK)
+				{
+					return err;
+				}
+				r->limits[k] = r->value;
+			}
+			r->clamped = 0;   /* only the menu sends this form */
+			r->cls     = VG_BOT_LIMIT_ALL;
+			break;
+		}
+		if (vg_admin_botWord(vg_admin_botLimits, a->argv[i], &r->cls) != 0)
+		{
+			return VG_BOTERR_LIMIT;
+		}
+		i++;
+		if (i < a->argc && vg_admin_botWord(vg_admin_botNoLimit, a->argv[i], &r->value) == 0)
+		{
+			r->requested = r->value;
+			i++;
+			break;
+		}
+		err = vg_admin_botNumber(a, i++, VG_BL_NOLIMIT, VG_BL_MAX, r);
+		if (err != VG_BOTERR_OK)
+		{
+			return err;
+		}
+		break;
+	}
+
 	default:
 		r->sub = VG_BOT_INVALID;
 		return VG_BOTERR_SUB;
@@ -3406,7 +3499,7 @@ int vg_Admin_BotConsole(const vg_admin_botreq_t *r, char *out, int size)
 	default:
 		return -1;   /* STATUS needs no console command; INVALID none;
 		              * FREEZE (v0.25.0-dev4) sets a cvar, no Omni-bot
-		              * command (vg_BotFreeze_Set) */
+		              * command (vg_BotFreeze_Set); LIMIT the same */
 	}
 }
 

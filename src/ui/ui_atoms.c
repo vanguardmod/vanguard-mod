@@ -248,6 +248,8 @@ static uiConsoleCommand_t commands[] =
 	/* v0.14.0 BOTS panel: Omni-bot state for the status line and the
 	 * BOTS button. From cgame (vgadm_bot). */
 	{ "vgadm_ui_bot",  UI_VgAdmin_Bot_f         },
+	/* BOT LIMITS page: the limits as they are now. */
+	{ "vgadm_ui_botlim", UI_VgAdmin_BotLimits_f },
 	{ NULL,            NULL,                    },
 };
 

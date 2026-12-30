@@ -1353,7 +1353,7 @@ const vg_admin_cmd_t vg_admin_modCmds[] =
 	/* v0.14.0: Omni-bot control (g_vg_admin_bot.c). Last in the
 	 * moderation table, so !help lists it after the player commands
 	 * and before the fun-mode commands. */
-	{ "bot",        VG_PERM_BOT,        vg_admin_cmdBot,        "[status|add|kick|kickall|minbots|maxbots|difficulty|moveskill|balance|versus] ...", VG_N_("Omni-bot control: show the bots, add or kick bots, set minbots, maxbots and difficulty") },
+	{ "bot",        VG_PERM_BOT,        vg_admin_cmdBot,        "[status|add|kick|kickall|minbots|maxbots|difficulty|moveskill|balance|versus|freeze|limit] ...", VG_N_("Omni-bot control: show the bots, add or kick bots, set minbots, maxbots and difficulty") },
 	/* v0.16.0: server banners (g_vg_banner.c) and the level editor
 	 * (g_vg_admin_levels.c), both also driven by the admin menu's
 	 * BANNERS and LEVELS pages. */

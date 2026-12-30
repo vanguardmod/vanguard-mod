@@ -87,6 +87,13 @@
  *       cgame range-checks every one (a line with a bad field is
  *       dropped whole) and passes them on as "vgadm_ui_bot ...".
  *
+ *   vgadm_botlim <12 limits>
+ *       BOT LIMITS page: answer to the client command "vgadm_botlim"
+ *       (permission bot), and sent to the admin who has just changed
+ *       them. The order is VG_BL_* (g_vg_botlimits_core.h), each -1 (no
+ *       limit) .. 32. cgame checks them and passes them on as
+ *       "vgadm_ui_botlim ...".
+ *
  *   vgadm_bans <page> <pages> <total>
  *   vgadm_ban <num> <shortid> <secsleft> "<name>" "<by>" "<reason>"
  *       Answer to the client command "vgadm_bans <page>" (permission

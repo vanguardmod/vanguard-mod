@@ -86,6 +86,8 @@
  * glue). */
 #define VG_ADMIN_DURATION_MAX    (10 * 365 * 24 * 3600)
 
+#include "g_vg_botlimits_core.h"   /* VG_BL_*: !bot limit */
+
 /* Command line tokenizer limits. */
 #define VG_ADMIN_MAX_ARGS        16
 #define VG_ADMIN_ARG_MAX         256
@@ -906,7 +908,10 @@ typedef enum
 	/* v0.25.0-dev4: bot freeze (vg_bot_freeze, g_vg_botfreeze.c). Last
 	 * in the list so the numbers above keep their values. No console
 	 * command: the glue sets the cvar (vg_BotFreeze_Set). */
-	VG_BOT_FREEZE        /* freeze [0-7|off|on|targets|statues|move|fire|turn [on|off]] */
+	VG_BOT_FREEZE,       /* freeze [0-7|off|on|targets|statues|move|fire|turn [on|off]] */
+	/* Class and weapon limits (vg_bot_max_*, g_vg_botlimits.c). No
+	 * Omni-bot command either. */
+	VG_BOT_LIMIT         /* limit [<class|weapon> <n|off> | off | all <n> x 12] */
 } vg_admin_botsub_t;
 
 /* Parse errors (the glue turns them into translated replies). */
@@ -919,7 +924,8 @@ typedef enum
 	VG_BOTERR_TEAM,      /* not a team word                             */
 	VG_BOTERR_CLASS,     /* not a class word                            */
 	VG_BOTERR_ONOFF,     /* not on/off                                  */
-	VG_BOTERR_EXTRA      /* more arguments than the subcommand takes    */
+	VG_BOTERR_EXTRA,     /* more arguments than the subcommand takes    */
+	VG_BOTERR_LIMIT      /* limit: not a class or weapon                */
 } vg_admin_boterr_t;
 
 /* Ranges. Difficulty and moveskill are the ranges the stock Omni-bot
@@ -951,6 +957,11 @@ typedef enum
 #define VG_BOT_FREEZE_SHOW    -1   /* "!bot freeze" alone: show the state      */
 #define VG_BOT_FREEZE_TOGGLE  -2   /* "!bot freeze move": flip that bit        */
 
+/* !bot limit: the special values of vg_admin_botreq_t.cls; 0 and up is one
+ * limit (VG_BL_* of g_vg_botlimits_core.h). */
+#define VG_BOT_LIMIT_SHOW     -1   /* "!bot limit" alone: show the limits     */
+#define VG_BOT_LIMIT_ALL      -2   /* every limit at once, values in limits[] */
+
 /* A parsed !bot request. Only integers: nothing of the typed text
  * survives the parser except the kick target, which the glue resolves
  * to a slot (and which never reaches the console as text). */
@@ -969,6 +980,7 @@ typedef struct
 	int  requested;      /* the number as typed (before clamping)       */
 	int  clamped;        /* 1 if value != requested                     */
 	int  targetArg;      /* KICK: index of the target argument          */
+	int  limits[VG_BL_COUNT];   /* LIMIT with cls VG_BOT_LIMIT_ALL       */
 } vg_admin_botreq_t;
 
 /**
@@ -987,6 +999,10 @@ typedef struct
  *   versus <axis|allies> [ratio]   bots on that team, ratio 1..10 (3)
  *   versus off
  *   freeze [mask|word]             v0.25.0-dev4, see vg_Admin_BotFreezeMask
+ *   limit                          show the limits
+ *   limit <class|weapon> <n|off>   n = 0 (never) .. VG_BL_MAX bots per team
+ *   limit off                      no limits at all
+ *   limit all <n> ...              all VG_BL_COUNT in their order (the menu)
  *
  * Numbers are strict decimals (vg_Admin_ParseInt); a number outside the
  * range is CLAMPED (r->clamped = 1, r->requested keeps the typed value)

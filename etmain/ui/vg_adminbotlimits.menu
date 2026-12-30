@@ -1,0 +1,89 @@
+// VanguardMod admin pages, BOT LIMITS (a page behind the BOTS tab): how
+// many bots of a team may play a class or carry a weapon, so that players
+// find the Panzerfaust or a place as engineer free. Cvars vg_bot_max_*,
+// command "!bot limit", docs/ADMIN.md "Bot limits".
+//
+// "uiScript vgAdmin botlimitsopen" opens the page and asks the server for
+// the limits; they arrive in ui_vg_admbl_0 .. _11 (order: VG_BL_* in
+// src/game/g_vg_botlimits_core.h). SET sends all twelve in one line: one
+// announcement instead of twelve. Gate and greyed twins as on the BOTS
+// page (ui_vg_admb_any); the server checks everything again.
+#include "ui/menudef.h"
+#include "ui/menumacros.h"
+#include "ui/vg_shell.h"
+#include "ui/vg_adminpage.h"
+
+#define PW				(VG_CW*.5-5)
+#define P0X				VG_CX
+#define P1X				(VG_CX+VG_CW*.5+5)
+// "Scharfschützengewehr:" is the longest German label.
+#define LW				(PW*.42)
+#define F0X				(P0X+10+LW)
+#define F1X				(P1X+10+LW)
+#define FW				(PW-20-LW)
+#define P_Y				141
+#define P_B				322
+
+// 0 is a limit ("never"), -1 is none.
+#define VGLIM_VALUES { _("No limit"); "-1"; _("Never"); "0"; "1"; "1"; "2"; "2"; "3"; "3"; "4"; "4"; "5"; "5"; "6"; "6"; "8"; "8"; "10"; "10" }
+
+#define VGLIMBTN(NAME, X, WD, TEXT, ACTION, TIP) \
+	VGA_PBTN(NAME, X, P_B-21, WD, VGA_BTN_H, TEXT, VGA_SC, ACTION, "ui_vg_admb_any", TIP, _("Not available: Omni-bot is off here, or not allowed at your level"), uiScript vgAdmin botsdenied)
+
+menuDef {
+	name		"vg_adminbotlimits"
+	visible		0
+	fullscreen	0
+	rect		0 0 $evalint(VG_W) 480
+	style		WINDOW_STYLE_EMPTY
+
+	// ESC goes one step back: to the BOTS page this one was opened from.
+	onEsc {
+		close vg_adminbotlimits ;
+		open vg_adminbots
+	}
+
+	VGA_PAGE(vg_adminbotlimits, _("ADMIN ^1//^9 BOT LIMITS"), _("BOT LIMITS"), 3)
+	VGA_TABS(vg_adminbotlimits)
+	VGA_TABON_BOTS
+
+// Classes (left panel) //
+	VG_PANEL(P0X, P_Y, PW, P_B-P_Y)
+	VG_SECTION(P0X+10, P_Y+2, PW-20, _("BOTS PER TEAM: CLASSES"))
+	VGA_LABEL(P0X+10, P_Y+23, LW, _("Soldier:"))
+	VGA_SEL("vgLim0", F0X, P_Y+23, FW, "ui_vg_admbl_0", VGLIM_VALUES, _("Bots of each team that may play this class (vg_bot_max_soldier)"))
+	VGA_LABEL(P0X+10, P_Y+42, LW, _("Medic:"))
+	VGA_SEL("vgLim1", F0X, P_Y+42, FW, "ui_vg_admbl_1", VGLIM_VALUES, _("Bots of each team that may play this class (vg_bot_max_medic)"))
+	VGA_LABEL(P0X+10, P_Y+61, LW, _("Engineer:"))
+	VGA_SEL("vgLim2", F0X, P_Y+61, FW, "ui_vg_admbl_2", VGLIM_VALUES, _("Bots of each team that may play this class (vg_bot_max_engineer)"))
+	VGA_LABEL(P0X+10, P_Y+80, LW, _("Field Ops:"))
+	VGA_SEL("vgLim3", F0X, P_Y+80, FW, "ui_vg_admbl_3", VGLIM_VALUES, _("Bots of each team that may play this class (vg_bot_max_fieldops)"))
+	VGA_LABEL(P0X+10, P_Y+99, LW, _("Covert Ops:"))
+	VGA_SEL("vgLim4", F0X, P_Y+99, FW, "ui_vg_admbl_4", VGLIM_VALUES, _("Bots of each team that may play this class (vg_bot_max_covertops)"))
+	VGLIMBTN("vgLimSet", P0X+10, (PW-26)*.5, _("SET"), uiScript vgAdmin bot limits, _("Apply all limits of this page"))
+	VGLIMBTN("vgLimOff", P0X+16+(PW-26)*.5, (PW-26)*.5, _("NO LIMITS"), uiScript vgAdmin bot limitsoff, _("!bot limit off: bots choose freely again"))
+
+// Weapons (right panel) //
+	VG_PANEL(P1X, P_Y, PW, P_B-P_Y)
+	VG_SECTION(P1X+10, P_Y+2, PW-20, _("BOTS PER TEAM: WEAPONS"))
+	VGA_LABEL(P1X+10, P_Y+23, LW, _("Panzerfaust:"))
+	VGA_SEL("vgLim5", F1X, P_Y+23, FW, "ui_vg_admbl_5", VGLIM_VALUES, _("Bots of each team that may carry this weapon (vg_bot_max_panzer)"))
+	VGA_LABEL(P1X+10, P_Y+42, LW, _("Flamethrower:"))
+	VGA_SEL("vgLim6", F1X, P_Y+42, FW, "ui_vg_admbl_6", VGLIM_VALUES, _("Bots of each team that may carry this weapon (vg_bot_max_flamer)"))
+	VGA_LABEL(P1X+10, P_Y+61, LW, _("Machine gun:"))
+	VGA_SEL("vgLim7", F1X, P_Y+61, FW, "ui_vg_admbl_7", VGLIM_VALUES, _("Bots of each team that may carry this weapon (vg_bot_max_mg)"))
+	VGA_LABEL(P1X+10, P_Y+80, LW, _("Mortar:"))
+	VGA_SEL("vgLim8", F1X, P_Y+80, FW, "ui_vg_admbl_8", VGLIM_VALUES, _("Bots of each team that may carry this weapon (vg_bot_max_mortar)"))
+	VGA_LABEL(P1X+10, P_Y+99, LW, _("Rifle grenades:"))
+	VGA_SEL("vgLim9", F1X, P_Y+99, FW, "ui_vg_admbl_9", VGLIM_VALUES, _("Bots of each team that may carry this weapon (vg_bot_max_riflegrenade)"))
+	VGA_LABEL(P1X+10, P_Y+118, LW, _("Sniper rifle:"))
+	VGA_SEL("vgLim10", F1X, P_Y+118, FW, "ui_vg_admbl_10", VGLIM_VALUES, _("Bots of each team that may carry this weapon (vg_bot_max_sniper)"))
+	VGA_LABEL(P1X+10, P_Y+137, LW, _("FG42:"))
+	VGA_SEL("vgLim11", F1X, P_Y+137, FW, "ui_vg_admbl_11", VGLIM_VALUES, _("Bots of each team that may carry this weapon (vg_bot_max_fg42)"))
+	VG_BUTTON("vgLimBack", P1X+10, P_B-21, PW-20, VGA_BTN_H, _("BACK TO BOTS"), VGA_SC, uiScript vgAdmin botsopen, tooltip _("Back to the BOTS page"))
+
+	VGA_NOTE(VG_CX, P_B+4, VG_CW, 20, _("Only bots are limited, never players. A refused bot takes a submachine gun or a class with room. Limits apply from each bot's next spawn on and stay for the next maps."))
+
+// Results //
+	VGA_RESULTS("vgLimResults", VG_CX, 350, VG_CW, 446-350)
+}

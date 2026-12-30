@@ -53,6 +53,7 @@
 #include "g_vg_admin_local.h"
 #include "g_vg_botfreeze.h"   /* v0.25.0-dev4: !bot freeze, the freeze state in vgadm_bot */
 #include "g_vg_botfreeze_core.h"   /* v0.25.0-dev4: the freeze phrases (vg_BotFreeze_Phrase) */
+#include "g_vg_botlimits.h"   /* !bot limit: class and weapon limits for bots */
 #ifdef FEATURE_OMNIBOT
 #include "g_etbot_interface.h"
 #endif
@@ -356,6 +357,132 @@ static void vg_abot_freezeLine(vg_admin_ctx_t *ctx)
 	}
 }
 
+/* !bot limit: a limit as a value of a sentence. */
+static const char *vg_abot_limitWord(int v)
+{
+	return v < 0 ? vg_TrStr(VG_N_("no limit")) : v == 0 ? vg_TrStr(VG_N_("never")) : va("%d", v);
+}
+
+/* What a limit is about, VG_BL_* order. */
+static const char *vg_abot_limitName(int i)
+{
+	static const char *const names[VG_BL_COUNT] =
+	{
+		VG_N_("soldier"), VG_N_("medic"), VG_N_("engineer"), VG_N_("field ops"), VG_N_("covert ops"),
+		VG_N_("Panzerfaust"), VG_N_("flamethrower"), VG_N_("machine gun"), VG_N_("mortar"),
+		VG_N_("rifle grenades"), VG_N_("sniper rifle"), VG_N_("FG42")
+	};
+
+	return vg_TrStr(names[(i >= 0 && i < VG_BL_COUNT) ? i : 0]);
+}
+
+/* The limits that are set, one line each; a list of twelve times "no
+ * limit" would hide them. */
+static void vg_abot_limitLines(vg_admin_ctx_t *ctx)
+{
+	int limits[VG_BL_COUNT];
+	int i, set = 0;
+
+	vg_BotLimits_Get(limits);
+	for (i = 0; i < VG_BL_COUNT; i++)
+	{
+		if (limits[i] >= 0)
+		{
+			vg_Admin_Reply(ctx, "^3!bot:^7 bots per team, %s: %s", vg_abot_limitName(i), vg_abot_limitWord(limits[i]));
+			set++;
+		}
+	}
+	if (!set)
+	{
+		vg_Admin_Reply(ctx, "^3!bot:^7 no class or weapon limits for bots");
+	}
+}
+
+/* The BOT LIMITS page's values. Sent on request and to the admin who has
+ * just changed them; a client that does not know the line never asks. */
+static void vg_abot_sendLimits(int slot)
+{
+	int  limits[VG_BL_COUNT];
+	char line[128];
+	int  i;
+
+	vg_BotLimits_Get(limits);
+	Q_strncpyz(line, "vgadm_botlim", sizeof(line));
+	for (i = 0; i < VG_BL_COUNT; i++)
+	{
+		Q_strcat(line, sizeof(line), va(" %d", limits[i]));
+	}
+	trap_SendServerCommand(slot, line);
+}
+
+void vg_AdminBot_LimitsRequest(gentity_t *ent)
+{
+	int slot = (int)(ent - g_entities);
+
+	if (vg_AdminDB_LevelHasPerm(vg_Admin_DB(), vg_Admin_SlotLevel(slot), VG_PERM_BOT))
+	{
+		vg_abot_sendLimits(slot);
+	}
+}
+
+/* !bot limit. The new limits work from the bots' next spawn on. */
+static void vg_abot_limit(vg_admin_ctx_t *ctx, const vg_admin_botreq_t *r)
+{
+	int  limits[VG_BL_COUNT];
+	char detail[96];
+	int  i, changed = 0, any = 0;
+
+	if (r->cls == VG_BOT_LIMIT_SHOW)
+	{
+		vg_abot_limitLines(ctx);
+		return;   /* reading: not logged */
+	}
+	vg_BotLimits_Get(limits);
+	Q_strncpyz(detail, "limit", sizeof(detail));
+	for (i = 0; i < VG_BL_COUNT; i++)
+	{
+		const int want = r->cls == VG_BOT_LIMIT_ALL ? r->limits[i] : (r->cls == i ? r->value : limits[i]);
+
+		if (want != limits[i])
+		{
+			vg_BotLimits_Set(i, want);
+			changed++;
+		}
+		any = any || want >= 0;
+		Q_strcat(detail, sizeof(detail), va(" %d", want));
+	}
+	if (r->cls >= 0 && r->clamped)
+	{
+		vg_Admin_Reply(ctx, "^3!bot:^7 %d is outside %d..%d, using %d", r->requested, VG_BL_NOLIMIT, VG_BL_MAX, r->value);
+	}
+	if (!changed)
+	{
+		vg_abot_limitLines(ctx);
+	}
+	else if (r->cls >= 0)
+	{
+		vg_Admin_Announce("^3bot:^7 bots per team, %s: %s (by %s^7)", vg_abot_limitName(r->cls), vg_abot_limitWord(r->value), ctx->name);
+	}
+	else if (!any)
+	{
+		vg_Admin_Announce("^3bot:^7 no more class and weapon limits for bots (by %s^7)", ctx->name);
+	}
+	else
+	{
+		vg_Admin_Announce("^3bot:^7 class and weapon limits for bots changed by %s^7", ctx->name);
+		vg_abot_limitLines(ctx);
+	}
+	if (changed)
+	{
+		vg_Admin_Reply(ctx, "^3!bot:^7 the limits apply from each bot's next spawn on");
+	}
+	vg_Admin_Log(ctx, "ok", -1, detail);
+	if (ctx->clientNum >= 0)
+	{
+		vg_abot_sendLimits(ctx->clientNum);
+	}
+}
+
 static void vg_abot_status(vg_admin_ctx_t *ctx)
 {
 	const vg_abot_state_t *s = &vg_abot;
@@ -393,6 +520,7 @@ static void vg_abot_usage(vg_admin_ctx_t *ctx)
 	vg_Admin_Reply(ctx, "^3usage:^7 !bot minbots|maxbots <n|-1>   !bot difficulty <-1..6>   !bot moveskill <0..4>");
 	vg_Admin_Reply(ctx, "^3usage:^7 !bot balance <on|off>   !bot versus <axis|allies> [bots per human] | off");
 	vg_Admin_Reply(ctx, "^3usage:^7 !bot freeze [0-7|off|on|targets|statues]   !bot freeze move|fire|turn [on|off]");
+	vg_Admin_Reply(ctx, "^3usage:^7 !bot limit [<class|weapon> <n|off>]   !bot limit off   weapons: panzer flamer mg mortar riflegrenade sniper fg42");
 }
 
 /* The clamp note: the admin typed a number outside the range. */
@@ -431,6 +559,9 @@ void vg_admin_cmdBot(vg_admin_ctx_t *ctx)
 			break;
 		case VG_BOTERR_ONOFF:
 			vg_Admin_Reply(ctx, "^3!bot:^7 use on or off");
+			break;
+		case VG_BOTERR_LIMIT:
+			vg_Admin_Reply(ctx, "^3!bot:^7 unknown class or weapon '%s'", ctx->args.argv[2]);
 			break;
 		default:
 			break;   /* MISSING / EXTRA: the usage says it all */
@@ -489,6 +620,12 @@ void vg_admin_cmdBot(vg_admin_ctx_t *ctx)
 		vg_Admin_Log(ctx, "ok", -1, detail);
 		/* The admin pages get the new state within this frame
 		 * (vg_AdminBot_Frame notices the changed mask). */
+		return;
+	}
+
+	if (r.sub == VG_BOT_LIMIT)
+	{
+		vg_abot_limit(ctx, &r);
 		return;
 	}
 

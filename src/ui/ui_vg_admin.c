@@ -40,6 +40,7 @@
 
 #include "ui_local.h"
 #include "ui_vg_admin.h"
+#include "../game/g_vg_botlimits_core.h" /* BOT LIMITS page: number and range */
 #include "../game/bg_vg_admin_proto.h"   /* panel texts: hex transport, cleaning */
 #include "../game/bg_vg_funwar.h"       /* v0.14.0: war modes + !insanity switches */
 
@@ -501,6 +502,29 @@ static void UI_VgAdmin_BotCvars(void)
 	}
 }
 
+/* vgadm_ui_botlim: put the server's limits into the selectors of the BOT
+ * LIMITS page (ui_vg_admbl_0 ...). Checked again, anybody can type it. */
+void UI_VgAdmin_BotLimits_f(void)
+{
+	int i, v[VG_BL_COUNT];
+
+	if (trap_Argc() != VG_BL_COUNT + 1)
+	{
+		return;
+	}
+	for (i = 0; i < VG_BL_COUNT; i++)
+	{
+		if (vg_AdmProto_ParseInt(UI_Argv(i + 1), VG_BL_NOLIMIT, VG_BL_MAX, &v[i]) != 0)
+		{
+			return;
+		}
+	}
+	for (i = 0; i < VG_BL_COUNT; i++)
+	{
+		trap_Cvar_Set(va("ui_vg_admbl_%d", i), va("%d", v[i]));
+	}
+}
+
 void UI_VgAdmin_Bot_f(void)
 {
 	const char *fields[VG_ADMPROTO_BOT_FIELDS];
@@ -904,6 +928,7 @@ static void UI_VgAdmin_OutChanged(void)
 	UI_VgAdmin_ScrollEnd("vg_adminpanel_results", "vgPanelResults", uiVgPanel.out.count);
 	UI_VgAdmin_ScrollEnd("vg_adminfun", "vgFunResults", uiVgPanel.out.count);
 	UI_VgAdmin_ScrollEnd("vg_adminbots", "vgBotResults", uiVgPanel.out.count);
+	UI_VgAdmin_ScrollEnd("vg_adminbotlimits", "vgLimResults", uiVgPanel.out.count);
 	UI_VgAdmin_ScrollEnd("vg_adminbotfreeze", "vgFrzResults", uiVgPanel.out.count);   /* v0.25.0-dev4 */
 	/* v0.16.0: the BANNERS and LEVELS pages show the same results; their
 	 * strips are short (4 rows), so without this the answer to a SAVE
@@ -1913,6 +1938,20 @@ void UI_VgAdmin_Script(char **args)
 		Menus_ActivateByName("vg_adminbotfreeze", qtrue);
 		return;
 	}
+	/* BOT LIMITS page (vg_adminbotlimits.menu), opened from the BOTS page. */
+	if (!Q_stricmp(action, "botlimitsopen"))
+	{
+		if (!UI_VgAdmin_BotLive())
+		{
+			UI_VgAdmin_Note(uiVgAdm.botPerm ? __("Omni-bot is not running on this server.") : __("Not allowed at your admin level."));
+			return;
+		}
+		UI_VgAdmin_Send("vgadm_perms");
+		UI_VgAdmin_Send("vgadm_botlim");
+		Menus_CloseAll();
+		Menus_ActivateByName("vg_adminbotlimits", qtrue);
+		return;
+	}
 	if (!Q_stricmp(action, "bot"))
 	{
 		/* "uiScript vgAdmin bot <what> [word]": every value that goes
@@ -2028,6 +2067,31 @@ void UI_VgAdmin_Script(char **args)
 				return;
 			}
 			Q_strncpyz(raw, va("!bot %s %s", versus ? "versus" : "balance", word), sizeof(raw));
+		}
+		else if (!Q_stricmp(what, "limits"))
+		{
+			/* BOT LIMITS page: all selectors in one line. */
+			char v2[16];
+
+			Q_strncpyz(raw, "!bot limit all", sizeof(raw));
+			for (n = 0; n < VG_BL_COUNT; n++)
+			{
+				int limit;
+
+				trap_Cvar_VariableStringBuffer(va("ui_vg_admbl_%d", n), v2, sizeof(v2));
+				if (vg_AdmProto_ParseInt(v2, VG_BL_NOLIMIT, VG_BL_MAX, &limit) != 0)
+				{
+					/* The server's values have not arrived: sending
+					 * guesses would overwrite them. */
+					UI_VgAdmin_Note(__("Choose a value first."));
+					return;
+				}
+				Q_strcat(raw, sizeof(raw), va(" %d", limit));
+			}
+		}
+		else if (!Q_stricmp(what, "limitsoff"))
+		{
+			Q_strncpyz(raw, "!bot limit off", sizeof(raw));
 		}
 		else if (!Q_stricmp(what, "freeze"))
 		{

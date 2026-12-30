@@ -988,6 +988,32 @@ static void test_bot(void)
 	check(vg_Admin_BotParseState("3 6 1 -1 4 0 0 12345678901234567", st) == -1, "bot state: overlong token refused");
 	check(vg_Admin_BotParseState("", st) == -1 && vg_Admin_BotParseState(NULL, st) == -1, "bot state: empty refused");
 
+	/* !bot limit: class and weapon limits. */
+	{
+		vg_admin_botreq_t r;
+		char              out[256];
+		int               k, ok = 1;
+
+		check(botParse("bot limit", &r) == VG_BOTERR_OK && r.sub == VG_BOT_LIMIT && r.cls == VG_BOT_LIMIT_SHOW, "bot limit alone: show");
+		check(vg_Admin_BotConsole(&r, out, sizeof(out)) == -1 && out[0] == '\0', "bot limit: no Omni-bot console command");
+		check(botParse("bot limit Soldier 1", &r) == VG_BOTERR_OK && r.cls == VG_BL_SOLDIER && r.value == 1 && !r.clamped, "bot limit soldier 1");
+		check(botParse("bot limit riflenade 0", &r) == VG_BOTERR_OK && r.cls == VG_BL_RIFLE && r.value == 0, "bot limit riflenade 0: never");
+		check(botParse("bot limits fg42 off", &r) == VG_BOTERR_OK && r.cls == VG_BL_FG42 && r.value == -1, "bot limit fg42 off");
+		check(botParse("bot limit panzer 99", &r) == VG_BOTERR_OK && r.value == VG_BL_MAX && r.clamped, "bot limit panzer 99: clamped");
+		check(botParse("bot limit off", &r) == VG_BOTERR_OK && r.cls == VG_BOT_LIMIT_ALL, "bot limit off: all");
+		for (k = 0; k < VG_BL_COUNT; k++)
+		{
+			ok = ok && r.limits[k] == -1;
+		}
+		check(ok, "bot limit off: every value -1");
+		check(botParse("bot limit all 0 1 2 3 4 5 6 7 8 9 10 -1", &r) == VG_BOTERR_OK && r.cls == VG_BOT_LIMIT_ALL
+		      && r.limits[0] == 0 && r.limits[10] == 10 && r.limits[11] == -1, "bot limit all: twelve values in order");
+		check(botParse("bot limit all 1 2 3", &r) == VG_BOTERR_MISSING, "bot limit all: too few");
+		check(botParse("bot limit all 1 2 3 4 5 6 7 8 9 10 11 12 13", &r) == VG_BOTERR_EXTRA, "bot limit all: too many");
+		check(botParse("bot limit soldier", &r) == VG_BOTERR_MISSING && botParse("bot limit soldier x", &r) == VG_BOTERR_NUMBER
+		      && botParse("bot limit tank 1", &r) == VG_BOTERR_LIMIT && botParse("bot limit soldier 1 2", &r) == VG_BOTERR_EXTRA, "bot limit: refusals");
+	}
+
 	/* v0.25.0-dev4: !bot freeze [mask|word] and move|fire|turn [on|off].
 	 * The parser gives integers only; vg_Admin_BotFreezeMask turns them
 	 * into the new mask against the current one; no console command. */

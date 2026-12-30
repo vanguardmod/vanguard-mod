@@ -65,6 +65,7 @@
 #include "vg_banlist_game.h"   /* VanguardMod: signed global ban list (public feature) */
 #include "g_vanguard.h"           /* vg_Fun_ModeString (v0.7.0 stats tag) */
 #include "g_vg_rules.h"   /* VanguardMod: small play rules */
+#include "g_vg_botlimits.h"   /* VanguardMod: class and weapon limits for bots */
 #include "g_vg_house.h"   /* VanguardMod: house rules of a server */
 
 /* VANGUARD: tighter XY footprint for competitive play.
@@ -3462,6 +3463,13 @@ void ClientSpawn(gentity_t *ent, qboolean revived, qboolean teamChange, qboolean
 	client->ps.stats[STAT_MAX_HEALTH] = client->pers.maxHealth;
 	client->ps.eFlags                 = flags;
 	client->deathTime                 = savedDeathTime;
+
+	/* VanguardMod: vg_bot_max_*, bots only. Before the first use of the
+	 * chosen class below. */
+	if (!revived)
+	{
+		vg_BotLimits_Spawn(ent);
+	}
 
 	// Reset/restore special weapon time
 	if (

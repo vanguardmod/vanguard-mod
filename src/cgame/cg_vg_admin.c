@@ -43,6 +43,7 @@
 #include "cg_vg_admin.h"
 #include "../game/bg_vg_admin_proto.h"
 #include "../game/bg_vg_i18n.h"   /* vg_TrDecode: panel texts in the player's language */
+#include "../game/g_vg_botlimits_core.h"   /* vgadm_botlim: number and range of the limits */
 #include "../game/bg_vg_maps.h"       /* vgadm_mapr: rows of the MAPS page */
 #include "../game/bg_vg_funwar.h"     /* vgadm_war: war table / !insanity table sizes */
 
@@ -207,6 +208,30 @@ static void CG_VgAdmin_Bot(void)
 	trap_SendConsoleCommand(va("vgadm_ui_bot %d %d %d %d %d %d %d %d %d %d %d %d %d %d\n",
 	                           vals[0], vals[1], vals[2], vals[3], vals[4], vals[5], vals[6],
 	                           vals[7], vals[8], vals[9], vals[10], vals[11], vals[12], vals[13]));
+}
+
+/* vgadm_botlim <limits>: the BOT LIMITS page. One bad number drops the
+ * line; the console line is rebuilt from the checked numbers only. */
+static void CG_VgAdmin_BotLimits(void)
+{
+	char out[128];
+	int  i, v;
+
+	if (trap_Argc() != VG_BL_COUNT + 1)
+	{
+		return;
+	}
+	Q_strncpyz(out, "vgadm_ui_botlim", sizeof(out));
+	for (i = 0; i < VG_BL_COUNT; i++)
+	{
+		if (vg_AdmProto_ParseInt(CG_Argv(i + 1), VG_BL_NOLIMIT, VG_BL_MAX, &v) != 0)
+		{
+			return;
+		}
+		Q_strcat(out, sizeof(out), va(" %d", v));
+	}
+	Q_strcat(out, sizeof(out), "\n");
+	trap_SendConsoleCommand(out);
 }
 
 /* vgadm_list <first> [<slot>:<level>:<shortid>:<marks> ...] */
@@ -583,6 +608,11 @@ qboolean CG_VgAdmin_ServerCommand(const char *cmd)
 	if (!Q_stricmp(cmd, "vgadm_bot"))
 	{
 		CG_VgAdmin_Bot();
+		return qtrue;
+	}
+	if (!Q_stricmp(cmd, "vgadm_botlim"))
+	{
+		CG_VgAdmin_BotLimits();
 		return qtrue;
 	}
 	if (!Q_stricmp(cmd, "vgadm_list"))
